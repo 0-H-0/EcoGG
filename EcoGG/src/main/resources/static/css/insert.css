@@ -1,0 +1,474 @@
+
+/* ==============================
+   EcoGG Insert
+============================== */
+
+/* 전체 영역 */
+.insert-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 65px 20px 70px;
+}
+
+/* ==============================
+   페이지 소개
+============================== */
+
+.insert-heading {
+    padding: 42px 45px;
+    margin-bottom: 35px;
+    border-radius: 24px;
+    background: linear-gradient(
+        120deg,
+        #eaf5ff 0%,
+        #fff7eb 100%
+    );
+}
+
+.insert-eyebrow {
+    margin-bottom: 15px;
+    color: var(--eco-blue);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.insert-heading h1 {
+    margin-bottom: 17px;
+    color: var(--eco-navy);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -1.5px;
+}
+
+.insert-heading h1 span {
+    display: inline-block;
+    color: var(--eco-blue);
+}
+
+.insert-description {
+    margin: 0;
+    color: #66758a;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* ==============================
+   작성 카드
+============================== */
+
+.insert-card {
+    padding: 38px 42px;
+    border: 1px solid #edf0f4;
+    border-radius: 22px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 30px rgba(23, 35, 61, 0.05);
+}
+
+.insert-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 25px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--eco-border);
+}
+
+.insert-card-eyebrow {
+    margin-bottom: 7px;
+    color: var(--eco-blue);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.insert-card-header h2 {
+    margin-bottom: 9px;
+    color: var(--eco-navy);
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.insert-card-header p:last-child {
+    margin: 0;
+    color: var(--eco-muted);
+    font-size: 13px;
+}
+
+.insert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    background-color: var(--eco-light-blue);
+    font-size: 27px;
+}
+
+/* ==============================
+   입력 폼
+============================== */
+
+.form-group {
+    margin-bottom: 27px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 11px;
+    color: var(--eco-navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.required {
+    color: #e47769;
+}
+
+.optional {
+    color: var(--eco-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.form-control {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid #e2e9f1;
+    border-radius: 10px;
+    background-color: #fcfdff;
+    color: var(--eco-text);
+    font-size: 13px;
+    box-shadow: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: var(--eco-blue);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(20, 105, 195, 0.09);
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: #aab4c1;
+    font-size: 13px;
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+.content-input {
+    min-height: 260px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+/* ==============================
+   이미지 첨부
+============================== */
+
+.image-group {
+    margin-top: 5px;
+}
+
+.file-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 22px;
+    border: 1px dashed #b9d5f1;
+    border-radius: 13px;
+    background-color: #f8fbff;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.file-upload-box:hover {
+    border-color: var(--eco-blue);
+    background-color: var(--eco-light-blue);
+}
+
+.file-upload-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background-color: #eaf3ff;
+    font-size: 23px;
+}
+
+.file-upload-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-upload-text strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--eco-navy);
+    font-size: 13px;
+}
+
+.file-upload-text p {
+    margin: 0;
+    color: var(--eco-muted);
+    font-size: 11px;
+}
+
+.file-upload-box input[type="file"] {
+    display: none;
+}
+
+.file-select-btn {
+    flex-shrink: 0;
+    padding: 9px 15px;
+    border: 1px solid #dce8f5;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--eco-blue);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.file-select-btn:hover {
+    border-color: var(--eco-blue);
+    background-color: var(--eco-blue);
+    color: #ffffff;
+}
+
+.file-guide {
+    margin-top: 9px;
+    color: var(--eco-muted);
+    font-size: 11px;
+}
+
+/* ==============================
+   하단 버튼
+============================== */
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 25px;
+    margin-top: 32px;
+    border-top: 1px solid var(--eco-border);
+}
+
+.btn-cancel,
+.btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 115px;
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.btn-cancel {
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    color: #66758a;
+}
+
+.btn-cancel:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+    color: var(--eco-navy);
+}
+
+.btn-submit {
+    border: none;
+    background-color: var(--eco-blue);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.btn-submit span {
+    margin-left: 7px;
+    font-size: 16px;
+}
+
+.btn-submit:hover {
+    background-color: #1058a5;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(20, 105, 195, 0.2);
+}
+
+/* ==============================
+   하단 안내
+============================== */
+
+.insert-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 25px;
+    padding: 17px 20px;
+    border-radius: 12px;
+    background-color: #f5f9fd;
+}
+
+.insert-bottom span {
+    display: inline-block;
+    font-size: 18px;
+    animation: leafFloat 2.5s ease-in-out infinite;
+}
+
+.insert-bottom p {
+    margin: 0;
+    color: #718096;
+    font-size: 12px;
+}
+
+/* ==============================
+   푸터
+============================== */
+
+.insert-footer {
+    padding: 25px 15px;
+    border-top: 1px solid #edf0f4;
+    background-color: #ffffff;
+    text-align: center;
+}
+
+.insert-footer p {
+    margin: 0;
+    color: #98a2b1;
+    font-size: 12px;
+}
+
+/* ==============================
+   애니메이션
+============================== */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes leafFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+
+    50% {
+        transform: translateY(-6px) rotate(5deg);
+    }
+}
+
+.insert-heading {
+    animation: fadeUp 0.7s ease both;
+}
+
+.insert-card {
+    animation: fadeUp 0.7s ease 0.15s both;
+}
+
+/* ==============================
+   반응형
+============================== */
+
+@media (max-width: 768px) {
+
+    .insert-wrap {
+        padding: 35px 15px 40px;
+    }
+
+    .insert-heading {
+        padding: 32px 25px;
+        border-radius: 18px;
+    }
+
+    .insert-heading h1 {
+        font-size: 29px;
+    }
+
+    .insert-description {
+        font-size: 13px;
+    }
+
+    .insert-card {
+        padding: 25px 20px;
+    }
+
+    .insert-card-header h2 {
+        font-size: 22px;
+    }
+
+    .insert-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 23px;
+    }
+
+    .content-input {
+        min-height: 220px;
+    }
+
+    .file-upload-box {
+        flex-wrap: wrap;
+        padding: 17px;
+    }
+
+    .file-upload-text {
+        flex-basis: calc(100% - 70px);
+    }
+
+    .file-select-btn {
+        margin-left: 65px;
+    }
+
+    .form-buttons {
+        gap: 8px;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .insert-bottom {
+        align-items: flex-start;
+    }
+
+    .insert-bottom p {
+        line-height: 1.6;
+    }
+}
+
+/* 애니메이션 최소화 설정 */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,468 @@
+package semi.project.community.controller;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import lombok.RequiredArgsConstructor;
+import semi.project.community.model.service.CommunityService;
+import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.BoardImage;
+import semi.project.community.model.vo.CommunityCategory;
+import semi.project.member.model.vo.Member;
+
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/community")
+public class CommunityController {
+	@Value("${image.upload.path}")
+	private String imageUploadPath;
+    private final CommunityService cService;
+    
+ // 이미지 파일 저장 후 이미지 정보 반환
+    private BoardImage saveImageFile(MultipartFile image) {
+
+        if (image == null || image.isEmpty()) {
+            return null;
+        }
+
+        String originName = image.getOriginalFilename();
+
+        if (originName == null || originName.trim().isEmpty()) {
+            throw new RuntimeException("이미지 파일명이 올바르지 않습니다.");
+        }
+
+        String mimeType = image.getContentType();
+
+        if (mimeType == null
+                || (!mimeType.equals("image/jpeg")
+                && !mimeType.equals("image/png")
+                && !mimeType.equals("image/gif")
+                && !mimeType.equals("image/webp"))) {
+
+            throw new RuntimeException("지원하지 않는 이미지 형식입니다.");
+        }
+
+        int dotIndex = originName.lastIndexOf(".");
+
+        if (dotIndex == -1) {
+            throw new RuntimeException("이미지 확장자가 없습니다.");
+        }
+
+        String extension = originName.substring(dotIndex).toLowerCase();
+
+        if (!extension.equals(".jpg")
+                && !extension.equals(".jpeg")
+                && !extension.equals(".png")
+                && !extension.equals(".gif")
+                && !extension.equals(".webp")) {
+
+            throw new RuntimeException("지원하지 않는 이미지 확장자입니다.");
+        }
+
+        File folder = new File(imageUploadPath);
+
+        if (!folder.exists() && !folder.mkdirs()) {
+            throw new RuntimeException("이미지 폴더 생성 실패");
+        }
+
+        String rename = UUID.randomUUID().toString() + extension;
+
+        File saveFile = new File(folder, rename);
+
+        try {
+
+            image.transferTo(saveFile);
+
+            BoardImage boardImage = new BoardImage();
+
+            boardImage.setImageOrigin(originName);
+            boardImage.setImageRename(rename);
+            boardImage.setImagePath(imageUploadPath);
+
+            return boardImage;
+
+        } catch (IllegalStateException | IOException e) {
+
+            e.printStackTrace();
+
+            if (saveFile.exists()) {
+                saveFile.delete();
+            }
+
+            throw new RuntimeException("이미지 파일 저장 실패", e);
+        }
+    }
+    
+	    private boolean saveImage(
+	            MultipartFile image,
+	            int boardNo,
+	            StringBuilder errorMessage) {
+	
+	        if (image == null || image.isEmpty()) {
+	            return true;
+	        }
+	
+	        try {
+	            BoardImage boardImage = saveImageFile(image);
+	
+	            boardImage.setBoardNo(boardNo);
+	
+	            int result = cService.insertBoardImage(boardImage);
+	
+	            if (result > 0) {
+	                return true;
+	            }
+	
+	            File saveFile = new File(
+	                    boardImage.getImagePath(),
+	                    boardImage.getImageRename());
+	
+	            if (saveFile.exists()) {
+	                saveFile.delete();
+	            }
+	
+	            errorMessage.append("이미지 정보 등록 실패");
+	
+	            return false;
+	
+	        } catch (RuntimeException e) {
+	            e.printStackTrace();
+	
+	            errorMessage.append(e.getMessage());
+	
+	            return false;
+	        }
+	    }
+
+	 // 커뮤니티 게시글 목록
+	 @GetMapping({"", "/list"})
+	 public String selectBoardList(
+	         @RequestParam(value = "categoryNo", required = false) Integer categoryNo,
+	         @RequestParam(value = "page", defaultValue = "1") int page,
+	         Model model) {
+	
+	     if (page < 1) {
+	         page = 1;
+	     }
+	
+	     ArrayList<CommunityCategory> categoryList =
+	             cService.selectCategoryList();
+	
+	     int boardCount =
+	             cService.selectBoardCount(categoryNo);
+	
+	     int pageSize = 10;
+	     
+	     int maxPage =
+	             (int)Math.ceil((double)boardCount / pageSize);
+	
+	     if (maxPage == 0) {
+	         page = 1;
+	     }
+	     else if (page > maxPage) {
+	         page = maxPage;
+	     }
+	
+	     int pageLimit = 5;
+	
+	     int startPage =
+	             ((page - 1) / pageLimit) * pageLimit + 1;
+	
+	     int endPage =
+	             Math.min(startPage + pageLimit - 1, maxPage);
+	
+	     ArrayList<Board> list =
+	             cService.selectBoardList(categoryNo, page);
+	
+	     model.addAttribute("maxPage", maxPage);
+	     model.addAttribute("boardCount", boardCount);
+	     model.addAttribute("startPage", startPage);
+	     model.addAttribute("endPage", endPage);
+	     model.addAttribute("categoryList", categoryList);
+	     model.addAttribute("list", list);
+	     model.addAttribute("categoryNo", categoryNo);
+	     model.addAttribute("page", page);
+	
+	     return "views/community/list";
+	 }
+
+
+    // 게시글 상세 조회
+    @GetMapping("/detail")
+    public String selectBoardDetail(
+            @RequestParam("boardNo") int boardNo,
+            Model model, RedirectAttributes ra) {
+    	
+        Board board = cService.selectBoardDetail(boardNo);
+        
+        if(board == null) {
+        	ra.addFlashAttribute("msg", "삭제되었거나 존재하지 않는 게시글입니다.");
+        	return "redirect:/community/list";
+        }
+        model.addAttribute("board", board);
+        
+        ArrayList<BoardImage> imageList =
+                cService.selectBoardImageList(boardNo);
+
+        model.addAttribute("imageList", imageList);
+
+        return "views/community/detail";
+    }
+
+    // 게시글 등록 페이지
+    @GetMapping("/insert")
+    public String insertBoardForm(@SessionAttribute(value = "loginUser", required = false) Member loginUser, Model model) {
+        if (loginUser == null) {
+            return "redirect:/member/login";
+        }
+        ArrayList<CommunityCategory> categoryList =
+                cService.selectCategoryList();
+
+        model.addAttribute("categoryList", categoryList);
+
+        return "views/community/insert";
+    }
+
+	 // 게시글 등록 기능
+	    @PostMapping("/insert")
+	    public String insertBoard(
+	            Board board,
+	            @RequestParam(value = "images", required = false) List<MultipartFile> images,
+	            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
+	            RedirectAttributes ra) {
+	
+	        if (loginUser == null) {
+	            return "redirect:/member/login";
+	        }
+	
+	        board.setMemberNo(loginUser.getMemberNo());
+	
+	        // 저장된 이미지 정보 목록
+	        List<BoardImage> imageList = new ArrayList<>();
+	
+	        // 실제 저장된 이미지 파일 목록
+	        List<File> savedFiles = new ArrayList<>();
+	
+	        try {
+	
+	            // 이미지 파일 저장
+	            if (images != null) {
+	
+	                for (MultipartFile image : images) {
+	
+	                    if (image == null || image.isEmpty()) {
+	                        continue;
+	                    }
+	
+	                    BoardImage boardImage = saveImageFile(image);
+	
+	                    imageList.add(boardImage);
+	
+	                    savedFiles.add(new File(
+	                            boardImage.getImagePath(),
+	                            boardImage.getImageRename()));
+	                }
+	            }
+	
+	            // 게시글 및 이미지 정보 DB 등록
+	            int result = cService.insertBoardAndImages(board, imageList);
+	
+	            if (result > 0) {
+	
+	                ra.addFlashAttribute("msg", "게시글이 등록되었습니다.");
+	
+	                return "redirect:/community/detail?boardNo=" + result;
+	            }
+	
+	            throw new RuntimeException("게시글 등록에 실패했습니다.");
+	
+	        } catch (RuntimeException e) {
+	
+	            // DB 등록 실패 또는 이미지 저장 실패 시
+	            // 이미 저장된 실제 이미지 파일 삭제
+	            for (File file : savedFiles) {
+	
+	                if (file.exists()) {
+	                    file.delete();
+	                }
+	            }
+	
+	            e.printStackTrace();
+	
+	            ra.addFlashAttribute("msg", e.getMessage());
+	
+	            return "redirect:/community/insert";
+	        }
+	    }
+
+    // 게시글 수정 페이지
+    @GetMapping("/update")
+    public String updateBoardForm(
+            @RequestParam("boardNo") int boardNo,
+            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
+            Model model, RedirectAttributes ra) {
+        if (loginUser == null) {
+            return "redirect:/member/login";
+        }
+
+        Board board = cService.selectBoardDetail(boardNo);
+        if (board == null || board.getMemberNo() != loginUser.getMemberNo()) {
+            ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
+            return "redirect:/community/list";
+        }
+        model.addAttribute("board", board);
+
+        ArrayList<CommunityCategory> categoryList =
+                cService.selectCategoryList();
+
+        model.addAttribute("categoryList", categoryList);
+
+        ArrayList<BoardImage> imageList =
+                cService.selectBoardImageList(boardNo);
+
+        model.addAttribute("imageList", imageList);
+
+        return "views/community/update";
+    }
+
+	 // 게시글 수정 기능
+	    @PostMapping("/update")
+	    public String updateBoard(
+	            Board board,
+	            @RequestParam(value = "deleteImageNo", required = false) List<Integer> deleteImageNo,
+	            @RequestParam(value = "images", required = false) List<MultipartFile> images,
+	            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
+	            RedirectAttributes ra) {
+	
+	        // 로그인 여부 확인
+	        if (loginUser == null) {
+	            return "redirect:/member/login";
+	        }
+	
+	        board.setMemberNo(loginUser.getMemberNo());
+	
+	        // 게시글 수정
+	        int result = cService.updateBoard(board);
+	
+	        boolean imageSuccess = true;
+	
+	        if (result > 0) {
+	
+	            // 기존 이미지 삭제
+	            if (deleteImageNo != null) {
+	                for (int imageNo : deleteImageNo) {
+	
+	                    BoardImage image =
+	                            cService.selectBoardImage(imageNo, board.getBoardNo());
+	
+	                    if (image != null) {
+	
+	                        int deleteResult =
+	                                cService.deleteBoardImage(imageNo, board.getBoardNo());
+	
+	                        if (deleteResult > 0) {
+	
+	                            File file = new File(
+	                                    image.getImagePath(),
+	                                    image.getImageRename());
+	
+	                            if (file.exists()) {
+	                                boolean deleted = file.delete();
+	
+	                                if (!deleted) {
+	                                    imageSuccess = false;
+	                                }
+	                            }
+	
+	                        } else {
+	                            imageSuccess = false;
+	                        }
+	
+	                    } else {
+	                        imageSuccess = false;
+	                    }
+	                }
+	            }
+	
+	            // 새 이미지 등록
+	            String imageErrorMessage = "";
+	
+	            if (images != null) {
+	                for (MultipartFile image : images) {
+	
+	                    StringBuilder errorMessage = new StringBuilder();
+	
+	                    boolean resultImage = saveImage(
+	                            image,
+	                            board.getBoardNo(),
+	                            errorMessage);
+	
+	                    if (!resultImage) {
+	                        imageSuccess = false;
+	
+	                        if (imageErrorMessage.isEmpty()) {
+	                            imageErrorMessage = errorMessage.toString();
+	                        }
+	                    }
+	                }
+	            }
+	
+	            if (imageSuccess) {
+	
+	                ra.addFlashAttribute("msg", "게시글이 수정되었습니다.");
+	
+	            } else {
+	
+	                if (!imageErrorMessage.isEmpty()) {
+	
+	                    ra.addFlashAttribute(
+	                            "msg",
+	                            "게시글은 수정되었지만 이미지 처리에 실패했습니다. 사유: "
+	                            + imageErrorMessage);
+	
+	                } else {
+	                    ra.addFlashAttribute(
+	                            "msg",
+	                            "게시글은 수정되었지만 이미지 삭제에 실패했습니다.");
+	                }
+	            }
+	
+	        } else {
+	            ra.addFlashAttribute("msg", "게시글 수정에 실패했습니다.");
+	        }
+	
+	        return "redirect:/community/detail?boardNo=" + board.getBoardNo();
+	    }
+    
+    @PostMapping("/delete")
+    public String deleteBoard(@RequestParam("boardNo") int boardNo,
+            @SessionAttribute(value = "loginUser", required = false) Member loginUser, RedirectAttributes ra) {
+        if (loginUser == null) {
+            return "redirect:/member/login";
+        }
+        int result = cService.deleteBoard(boardNo, loginUser.getMemberNo());
+    	
+    	if(result > 0) {
+    		ra.addFlashAttribute("msg", "게시글이 삭제되었습니다.");
+    		return "redirect:/community/list";
+    	} else {
+    		ra.addFlashAttribute("msg", "게시글 삭제에 실패했습니다.");
+    		return "redirect:/community/detail?boardNo=" + boardNo;
+    	}
+    }
+}

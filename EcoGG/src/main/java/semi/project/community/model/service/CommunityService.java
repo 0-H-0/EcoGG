@@ -1,0 +1,102 @@
+package semi.project.community.model.service;
+
+import java.util.ArrayList;
+
+import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
+import semi.project.community.model.mapper.CommunityMapper;
+import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.BoardImage;
+import semi.project.community.model.vo.CommunityCategory;
+import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+
+
+@Service
+@RequiredArgsConstructor
+public class CommunityService {
+
+    private final CommunityMapper mapper;
+
+    // 카테고리 목록 조회
+    public ArrayList<CommunityCategory> selectCategoryList() {
+        return mapper.selectCategoryList();
+
+    }
+
+    // 게시글 목록 조회
+    public ArrayList<Board> selectBoardList(Integer categoryNo, int page) {
+    	int pageSize = 10;
+    	
+    	int startRow = (page - 1) * pageSize + 1;
+    	int endRow = page * pageSize;
+        return mapper.selectBoardList(categoryNo, startRow, endRow);
+
+    }
+
+	public Board selectBoardDetail(int boardNo) {
+		return mapper.selectBoardDetail(boardNo);
+	}
+	
+	public int insertBoard(Board board) {
+		return mapper.insertBoard(board);
+	}
+	
+	public int insertBoardImage(BoardImage boardImage) {
+		return mapper.insertBoardImage(boardImage);
+	}
+	
+	public ArrayList<BoardImage> selectBoardImageList(int boardNo){
+		return mapper.selectBoardImageList(boardNo);
+	}
+
+	public int updateBoard(Board board) {
+		return mapper.updateBoard(board);
+	}
+	
+	public BoardImage selectBoardImage(int imageNo, int boardNo) {
+		return mapper.selectBoardImage(imageNo, boardNo);
+	}
+	
+	public int deleteBoardImage(int imageNo, int boardNo) {
+		return mapper.deleteBoardImage(imageNo, boardNo);
+	}
+	
+	public int deleteBoard(int boardNo, int memberNo) {
+		return mapper.deleteBoard(boardNo, memberNo);
+	}
+	
+	public int selectBoardCount(Integer categoryNo) {
+		return mapper.selectBoardCount(categoryNo);
+	}
+	
+    @Transactional(rollbackFor = Exception.class)
+    public int insertBoardAndImages(Board board, List<BoardImage> imageList) {
+
+        // 게시글 등록
+        int result = mapper.insertBoard(board);
+
+        if (result <= 0) {
+            throw new RuntimeException("게시글 등록 실패");
+        }
+
+        // 이미지 정보 등록
+        if (imageList != null) {
+
+            for (BoardImage image : imageList) {
+
+                image.setBoardNo(board.getBoardNo());
+                
+                int imageResult = mapper.insertBoardImage(image);
+
+                if (imageResult <= 0) {
+                    throw new RuntimeException("이미지 정보 등록 실패");
+                }
+            }
+        }
+
+        return board.getBoardNo();
+    }
+
+}

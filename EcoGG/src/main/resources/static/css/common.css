@@ -1,0 +1,22 @@
+
+/* ==============================
+   EcoGG 공통 디자인
+============================== */
+
+:root {
+    --eco-blue: #1469c3;
+    --eco-navy: #17233d;
+    --eco-cream: #fffdfb;
+    --eco-light-blue: #eaf5ff;
+    --eco-orange: #fff7eb;
+    --eco-text: #35445c;
+    --eco-muted: #8793a5;
+    --eco-border: #e8edf3;
+}
+
+/* 기본 설정 */
+body {
+    background-color: var(--eco-cream);
+    color: var(--eco-navy);
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}

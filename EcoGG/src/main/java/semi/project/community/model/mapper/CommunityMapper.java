@@ -1,0 +1,38 @@
+package semi.project.community.model.mapper;
+
+import java.util.ArrayList;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.BoardImage;
+import semi.project.community.model.vo.CommunityCategory;
+
+@Mapper
+public interface CommunityMapper {
+	
+    ArrayList<CommunityCategory> selectCategoryList();   
+
+    ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo);
+
+	Board selectBoardDetail(@Param("boardNo") int boardNo);    
+	
+	int insertBoard(Board board);
+	
+	int insertBoardImage(BoardImage boardImage);
+	
+	ArrayList<BoardImage> selectBoardImageList(@Param("boardNo") int boardNo);
+
+	int updateBoard(Board board);
+	
+	BoardImage selectBoardImage(@Param("imageNo") int imageNo, @Param("boardNo") int boardNo);
+	
+	int deleteBoardImage(@Param("imageNo") int imageNo, @Param("boardNo") int boardNo);
+	
+	int deleteBoard(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
+
+	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow, @Param("endRow") int endRow);
+	
+	int selectBoardCount(@Param("categoryNo") Integer categoryNo);
+}

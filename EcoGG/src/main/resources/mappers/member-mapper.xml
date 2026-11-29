@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-
 <mapper namespace="semi.project.member.model.mapper.MemberMapper">
-	<select id="login" resultType="Member">select * from member where member_id = #{memberId} and member_status in ('ACTIVE', 'SUSPENDED')</select>
-	<select id="checkValue" resultType="_int">select count(*) from member where ${column} = #{value}</select>
-	<insert id="insertMember">insert into member values (seq_member.nextval, #{memberName}, #{memberNickName}, #{memberId}, #{memberPwd}, #{memberEmail}, default, default, default, default)</insert> 
+	<!-- ACTIVE 및 SUSPENDED 상태의 회원 로그인 정보 조회 -->
+	<select id="login" resultType="Member">
+		select * 
+		from member 
+		where member_id = #{memberId} and member_status in ('ACTIVE', 'SUSPENDED')
+	</select>
+	
+	<!-- 아이디 및 닉네임 중복 확인 -->
+	<select id="checkValue" resultType="_int">
+		select count(*) 
+		from member 
+		where ${column} = #{value}
+	</select>
+	
+	<!-- 신규 회원 정보 삽입 -->
+	<insert id="insertMember">
+		insert into member 
+		values (seq_member.nextval, #{memberName}, #{memberNickName}, #{memberId}, #{memberPwd}, #{memberEmail}, default, default, default, default)
+	</insert>
+	
+	<select id="selectMemberCount" resultType="_int">
+		select count(*)
+		from member
+	</select>
 </mapper>

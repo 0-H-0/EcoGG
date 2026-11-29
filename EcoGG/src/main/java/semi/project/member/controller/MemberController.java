@@ -56,7 +56,7 @@ public class MemberController {
 				} else
 					return "redirect:/home";
 			} else {
-				return "views/member/login";
+				return "views/member/suspended";
 			}
 		} else {
 			// 로그인 실패 메시지 전달 및 로그인 페이지 반환

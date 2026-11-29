@@ -1,0 +1,7 @@
+main {width: 90%; max-width: 650px;}
+main img {width: 300px; height: auto; margin-bottom: -25px;}
+main h1 {font-size: 30px; color: #14213d;}
+main th {width: 35%;}
+main th, main td {padding: 15px 20px !important;}
+.inquiry-link {font-size: 14px; color: #6c757d;}
+.inquiry-link:hover {color: #14213d;}

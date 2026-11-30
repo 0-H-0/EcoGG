@@ -7,7 +7,9 @@
           rel="stylesheet">
 </head>
 <body>
-
+	
+	<div th:replace="~{views/common/navbar :: navbar}"></div>
+	
     <div class="container mt-5 mb-5">
 
         <h2>실천활동</h2>
@@ -75,13 +77,14 @@
 
                 <label class="form-label">실천활동 종류</label>
 
-                <select name="activityNo" class="form-select" required>
+                <select name="activityNo" id="activityNo" class="form-select" required>
 
                     <option value="">실천활동을 선택하세요.</option>
 
                     <option th:each="a : ${list}"
                             th:value="${a.activityNo}"
-                            th:text="${a.activityCategory}">
+                            th:text="${a.activityCategory}"
+                            th:data-unit="${a.activityUnit}">
                     </option>
 
                 </select>
@@ -93,12 +96,14 @@
                 <label class="form-label">실천 수량</label>
 
                 <input type="number"
+				 	   id="practiceCount"
                        name="practiceCount"
                        class="form-control"
-                       min="0.01"
-                       step="any"
+                       min="1"
+                       step="1"
                        required>
 
+					<small id="unitGuide" class="text-muted"></small>
             </div>
 
             <button type="submit" class="btn btn-success">
@@ -182,6 +187,41 @@
         </table>
 
     </div>
+	<script>
+    	document.getElementById('activityNo').addEventListener('change', (e) => {
 
+        	const unit = e.target.options[e.target.selectedIndex].dataset.unit;
+        	const practiceCount = document.getElementById('practiceCount');
+        	const unitGuide = document.getElementById('unitGuide');
+
+        	// 실천활동 종류 변경 시 기존 수량 초기화
+        	practiceCount.value = '';
+
+        	// 소수점 입력이 가능한 실천활동
+        	if (unit == 'km' || unit == 'kWh' || unit == 'm³' || unit == 'kg') {
+
+            	practiceCount.min = '0.01';
+            	practiceCount.step = '0.01';
+
+            	unitGuide.innerText = '단위 : ' + unit + ' (소수점 입력 가능)';
+
+        	} else if (e.target.value == '') {
+
+            	practiceCount.min = '1';
+            	practiceCount.step = '1';
+
+            	unitGuide.innerText = '';
+
+        	} else {
+
+            	// 정수만 입력 가능한 실천활동
+            	practiceCount.min = '1';
+            	practiceCount.step = '1';
+
+            	unitGuide.innerText = '단위 : ' + unit + ' (정수만 입력 가능)';
+        	}
+
+    	});
+	</script>
 </body>
 </html>

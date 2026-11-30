@@ -1,0 +1,96 @@
+package semi.project.practice.model.service;
+
+import java.util.ArrayList;
+
+import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
+import semi.project.practice.model.mapper.PracticeMapper;
+import semi.project.practice.model.vo.Activity;
+import semi.project.practice.model.vo.Practice;
+
+@Service
+@RequiredArgsConstructor
+public class PracticeService {
+
+    private final PracticeMapper mapper;
+
+    // 전체 실천활동 목록 조회
+    public ArrayList<Activity> selectActivity() {
+        return mapper.selectActivityList();
+    }
+
+    // 특정 실천활동 조회
+    public Activity selectActivityOne(int activityNo) {
+        return mapper.selectActivityOne(activityNo);
+    }
+
+    // 이번 달 적립 포인트 조회
+    public int selectMonthlyPoint(int memberNo) {
+        return mapper.selectMonthlyPoint(memberNo);
+    }
+
+    // 실천활동 기록 등록
+    public int insertPractice(Practice p) {
+
+        // 실천 수량 검증
+        if (!Double.isFinite(p.getPracticeCount())
+                || p.getPracticeCount() <= 0) {
+            return 0;
+        }
+
+        // 선택한 실천활동의 기준 정보 조회
+        Activity a = mapper.selectActivityOne(p.getActivityNo());
+
+        // 존재하지 않는 실천활동인지 확인
+        if (a == null) {
+            return 0;
+        }
+
+        // 적립 포인트 계산
+        int point = (int)(a.getActivityPoint() * p.getPracticeCount());
+
+        // 이번 달 적립 포인트 조회
+        int monthlyPoint = mapper.selectMonthlyPoint(p.getMemberNo());
+
+        // 남은 적립 가능 포인트 계산
+        int remainingPoint = 7000 - monthlyPoint;
+
+        // 남은 적립 가능 포인트가 음수일 경우(7000p를 초과했을때 음수로 변환될 가능성이 있기 때문에 입력)
+        if (remainingPoint < 0) {
+            remainingPoint = 0;
+        }
+
+        // 월간 적립 한도 적용(새롭게 발생한 포인트가 남은 적립 가능 포인트보다 많으면 포인트 지급)
+        if (point > remainingPoint) {
+            point = remainingPoint;
+        }
+
+        // 최종 적립 포인트 저장
+        p.setPracticePoint(point);
+
+        // 실천활동 기록 등록
+        return mapper.insertPractice(p);
+    }
+    
+    // 개인별 실천활동 기록 조회
+    public ArrayList<Practice> selectPracticeList(int memberNo) {
+    	return mapper.selectPracticeList(memberNo);
+    }
+    
+    // 총 실천기록 수 조회
+    public int selectTotalPracticeCount(int memberNo) {
+    	return mapper.selectTotalPracticeCount(memberNo);
+    }
+    	
+    // 이번 달 실천기록 수 조회
+    public int selectMonthlyPracticeCount(int memberNo) {
+    	return mapper.selectMonthlyPracticeCount(memberNo);
+    }
+    
+    //총 적립 포인트 조회
+    public int selectTotalPoint(int memberNo) {
+    	return mapper.selectTotalPoint(memberNo);
+    }
+
+}

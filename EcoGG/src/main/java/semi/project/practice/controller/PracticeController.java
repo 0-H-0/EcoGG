@@ -1,0 +1,100 @@
+package semi.project.practice.controller;
+
+import java.util.ArrayList;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+import semi.project.member.model.vo.Member;
+import semi.project.practice.model.service.PracticeService;
+import semi.project.practice.model.vo.Activity;
+import semi.project.practice.model.vo.Practice;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/data")
+public class PracticeController {
+
+    private final PracticeService pService;
+
+
+ // 실천활동 페이지 조회
+ @GetMapping
+ public String selectActivityList(Model model, HttpSession session) {
+
+     // 로그인 회원 정보 가져오기
+     Member loginUser = (Member) session.getAttribute("loginUser");
+
+     // 로그인 여부 확인
+     if (loginUser == null) {
+         return "redirect:/member/login";
+     }
+
+     // 로그인 회원 번호 가져오기
+     int memberNo = loginUser.getMemberNo();
+
+     // 전체 실천활동 목록 조회
+     ArrayList<Activity> list = pService.selectActivity();
+
+     model.addAttribute("list", list);
+
+     // 개인별 실천활동 기록 조회
+     model.addAttribute("practiceList",
+             pService.selectPracticeList(memberNo));
+
+     // 총 실천기록 수
+     model.addAttribute("totalPracticeCount",
+             pService.selectTotalPracticeCount(memberNo));
+
+     // 이번 달 실천기록 수
+     model.addAttribute("monthlyPracticeCount",
+             pService.selectMonthlyPracticeCount(memberNo));
+
+     // 총 적립 포인트
+     model.addAttribute("totalPoint",
+             pService.selectTotalPoint(memberNo));
+
+     // 이번 달 적립 포인트
+     model.addAttribute("monthlyPoint",
+             pService.selectMonthlyPoint(memberNo));
+
+     return "views/practice/practice";
+ }
+
+
+
+ // 실천활동 기록 등록
+ @PostMapping("/insert")
+ public String insertPractice(
+         @RequestParam("activityNo") int activityNo,
+         @RequestParam("practiceCount") double practiceCount,
+         HttpSession session) {
+
+     // 로그인 회원 정보 가져오기
+     Member loginUser = (Member) session.getAttribute("loginUser");
+
+     // 로그인 여부 확인
+     if (loginUser == null) {
+         return "redirect:/member/login";
+     }
+
+     // 실천활동 기록 객체 생성
+     Practice p = new Practice();
+
+     p.setActivityNo(activityNo);
+     p.setPracticeCount(practiceCount);
+     p.setMemberNo(loginUser.getMemberNo());
+
+     // 실천활동 기록 등록
+     pService.insertPractice(p);
+
+     return "redirect:/data";
+ }
+
+}

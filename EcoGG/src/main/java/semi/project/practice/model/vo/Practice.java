@@ -1,0 +1,29 @@
+package semi.project.practice.model.vo;
+
+import java.sql.Date;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+public class Practice {
+
+	private int practiceNo;
+	private	int activityNo;
+	private	int memberNo;
+	private	double practiceCount; //1.5km, 2.5kg 처럼 소수점 단위를 사용할지 몰라서 double 이용.
+	private	Date practiceDate;
+	private	int practicePoint;
+	private String practiceStatus;
+	
+	//ACTIVITY 테이블 JOIN 조회용
+	private String activityCategory;
+	private String activityUnit;
+}

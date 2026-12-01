@@ -90,15 +90,16 @@ public class MemberController {
 	 * @throws MemberException 회원 등록에 실패한 경우
 	 */
 	@PostMapping("/enroll")
-	public String insertMember (@ModelAttribute Member member, @RequestParam("emailId") String emailId, @RequestParam("emailDomain") String emailDomain, HttpSession session) {
+	public String insertMember (@ModelAttribute Member member, @RequestParam("emailId") String emailId, @RequestParam("emailDomain") String emailDomain, @RequestParam(value="agreeTerms", defaultValue="false") boolean agreeTerms, @RequestParam(value="agreePrivacy", defaultValue="false") boolean agreePrivacy, HttpSession session) {
 		// 회원가입 입력값 유효성 검사
-		if(member.getMemberId() == null || member.getMemberId().isBlank() || member.getMemberId().trim().length() < 2) return "redirect:/member/enroll";
-		if(member.getMemberPwd() == null || member.getMemberPwd().isBlank()) return "redirect:/member/enroll";
-		if(!member.getMemberPwd().matches(".*[a-zA-Z].*") || !member.getMemberPwd().matches(".*[0-9].*") || !member.getMemberPwd().matches(".*[!?@#$%&*].*") || !member.getMemberPwd().matches("^[a-zA-Z0-9!?@#$%&*]{8,16}$")) return "redirect:/member/enroll";
-		if(member.getMemberName() == null || member.getMemberName().isBlank()) return "redirect:/member/enroll";
-		if(member.getMemberNickName() == null || member.getMemberNickName().isBlank() || member.getMemberNickName().trim().length() < 2) return "redirect:/member/enroll";
-		if(emailId == null || emailId.trim().isBlank()) return "redirect:/member/enroll";
-		if(!emailDomain.equals("naver.com") && !emailDomain.equals("gmail.com") && !emailDomain.equals("hanmail.net") && !emailDomain.equals("nate.com")) return "redirect:/member/enroll";
+		if(member.getMemberId() == null || member.getMemberId().isBlank() || member.getMemberId().trim().length() < 2) throw new MemberException("아이디는 2자 이상 입력해 주세요", "ENROLL");
+		if(member.getMemberPwd() == null || member.getMemberPwd().isBlank()) throw new MemberException("비밀번호를 입력해주세요", "ENROLL");
+		if(!member.getMemberPwd().matches(".*[a-zA-Z].*") || !member.getMemberPwd().matches(".*[0-9].*") || !member.getMemberPwd().matches(".*[!?@#$%&*].*") || !member.getMemberPwd().matches("^[a-zA-Z0-9!?@#$%&*]{8,16}$")) throw new MemberException("비밀번호는 영문, 숫자, 특수문자를 포함하여 8~16자로 입력해 주세요.");
+		if(member.getMemberName() == null || member.getMemberName().isBlank()) throw new MemberException("이름을 입력해주세요", "ENROLL");
+		if(member.getMemberNickName() == null || member.getMemberNickName().isBlank() || member.getMemberNickName().trim().length() < 2) throw new MemberException("닉네임은 2자 이상 입력해 주세요", "ENROLL");
+		if(emailId == null || emailId.trim().isBlank()) throw new MemberException("이메일 주소를 입력해주세요", "ENROLL");
+		if(!emailDomain.equals("naver.com") && !emailDomain.equals("gmail.com") && !emailDomain.equals("hanmail.net") && !emailDomain.equals("nate.com")) throw new MemberException("지원하지 않는 도메인 입니다.", "ENROLL");
+		if(!agreeTerms || !agreePrivacy) throw new MemberException("모든 필수 약관에 동의해 주세요", "ENROLL");
 		
 		// 이메일 주소 생성
 		member.setMemberEmail(emailId + "@" + emailDomain);
@@ -159,6 +160,12 @@ public class MemberController {
 		model.addAttribute("errorType", e.getType());
 		model.addAttribute("errorMsg", e.getMessage());
 		return "views/member/error";
+	}
+	
+	// 아이디 비밀번호 찾기 페이지 이동
+	@GetMapping("find")
+	public String findAccountView() {
+		return "views/member/findAccount";
 	}
 	
 }

@@ -94,16 +94,29 @@
             <div class="mb-3">
 
                 <label class="form-label">실천 수량</label>
+                
+                <div style="position: relative;">
 
-                <input type="number"
-				 	   id="practiceCount"
-                       name="practiceCount"
-                       class="form-control"
-                       min="1"
-                       step="1"
-                       required>
+                	<input type="number"
+				 	  	 id="practiceCount"
+                       	name="practiceCount"
+                       	class="form-control"
+                       	style="padding-right: 100px;"
+                       	min="1"
+                       	step="1"
+                       	required>
+                       	
+					<span id="unitGuide"
+						  class="text-muted"
+						  style="position: absolute;
+						  		 right: 35px;
+						  		 top: 50%;
+						  		 transform: translateY(-50%);
+						  		 pointer-events: none;">
+					</span>
+				
+				</div>
 
-					<small id="unitGuide" class="text-muted"></small>
             </div>
 
             <button type="submit" class="btn btn-success">
@@ -203,7 +216,7 @@
             	practiceCount.min = '0.01';
             	practiceCount.step = '0.01';
 
-            	unitGuide.innerText = '단위 : ' + unit + ' (소수점 입력 가능)';
+            	unitGuide.innerText = unit;
 
         	} else if (e.target.value == '') {
 
@@ -218,7 +231,7 @@
             	practiceCount.min = '1';
             	practiceCount.step = '1';
 
-            	unitGuide.innerText = '단위 : ' + unit + ' (정수만 입력 가능)';
+            	unitGuide.innerText = unit;
         	}
 
     	});

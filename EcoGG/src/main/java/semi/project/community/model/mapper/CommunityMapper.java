@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
 import semi.project.community.model.vo.CommunityCategory;
+import semi.project.community.model.vo.Reply;
 
 @Mapper
 public interface CommunityMapper {
@@ -32,7 +33,14 @@ public interface CommunityMapper {
 	
 	int deleteBoard(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
 
-	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow, @Param("endRow") int endRow);
+	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow, @Param("endRow") int endRow,
+					@Param("condition")	String condition, @Param("keyword") String keyword);
 	
-	int selectBoardCount(@Param("categoryNo") Integer categoryNo);
+	int selectBoardCount(@Param("categoryNo") Integer categoryNo, @Param("condition") String condition, @Param("keyword") String keyword);
+	
+	int updateBoardCount(@Param("boardNo") int boardNo);
+	
+	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo);
+	
+	int insertReply(Reply reply);
 }

@@ -1,16 +1,18 @@
 package semi.project.community.model.service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.community.model.mapper.CommunityMapper;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
 import semi.project.community.model.vo.CommunityCategory;
-import java.util.List;
-import org.springframework.transaction.annotation.Transactional;
+import semi.project.community.model.vo.Reply;
+import semi.project.member.model.vo.Member;
 
 
 @Service
@@ -26,17 +28,27 @@ public class CommunityService {
     }
 
     // 게시글 목록 조회
-    public ArrayList<Board> selectBoardList(Integer categoryNo, int page) {
+    public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword) {
     	int pageSize = 10;
     	
     	int startRow = (page - 1) * pageSize + 1;
     	int endRow = page * pageSize;
-        return mapper.selectBoardList(categoryNo, startRow, endRow);
-
+        return mapper.selectBoardList(categoryNo, startRow, endRow, condition, keyword);
     }
 
 	public Board selectBoardDetail(int boardNo) {
 		return mapper.selectBoardDetail(boardNo);
+	}
+	
+	public int updateBoardCount(Board board, Member loginUser) {
+		if(board == null) {
+			return 0;
+		}
+		
+		if(loginUser != null && board.getMemberNo() == loginUser.getMemberNo()) {
+			return 0;
+		}
+		return mapper.updateBoardCount(board.getBoardNo());
 	}
 	
 	public int insertBoard(Board board) {
@@ -67,9 +79,18 @@ public class CommunityService {
 		return mapper.deleteBoard(boardNo, memberNo);
 	}
 	
-	public int selectBoardCount(Integer categoryNo) {
-		return mapper.selectBoardCount(categoryNo);
+	public int selectBoardCount(Integer categoryNo, String condition, String keyword) {
+		return mapper.selectBoardCount(categoryNo, condition, keyword);
 	}
+	
+	public ArrayList<Reply> selectReplyList(int boardNo){
+		return mapper.selectReplyList(boardNo);
+	}
+	
+	public int insertReply(Reply reply) {
+		return mapper.insertReply(reply);
+	}
+	
 	
     @Transactional(rollbackFor = Exception.class)
     public int insertBoardAndImages(Board board, List<BoardImage> imageList) {
@@ -95,8 +116,6 @@ public class CommunityService {
                 }
             }
         }
-
         return board.getBoardNo();
     }
-
 }

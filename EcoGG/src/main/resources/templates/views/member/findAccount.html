@@ -68,10 +68,20 @@
 				<button type="submit" class="find-submit-btn">비밀번호 찾기</button>
 			</form>
 			
-			<div class="find-result" id="findResult">
-				<div class="result-header">
-					<h3 class="find-result-title"></h3>
+			<div class="find-result" id="findIdResult">
+				<div class="find-result-header">
+					<h3 class="find-result-title">아이디 찾기 완료</h3>
+					<p class="find-result-desc">회원님의 아이디를 찾았습니다.</p>
 				</div>
+				<div class="find-result-box">
+					<p class="find-result-label">가입하신 아이디</p>
+					<strong class="find-result-id" id="foundMemberId">ecogg123</strong>
+				</div>
+				<div class="find-result-actions">
+					<button type="button" class="find-result-pwd-btn" id="goFindPwd">비밀번호 찾기</button>
+					<a class="find-result-login-btn" href="/member/login">로그인하기</a>
+				</div>
+				<a class="find-back-link" href="/home">홈으로 가기</a>
 			</div>
 			
 		</div>
@@ -83,5 +93,66 @@
 	</div>
 	
 </main>
+
+<script>
+	const findIdTab = document.querySelector('#findIdTab');
+	const findPwdTab = document.querySelector('#findPwdTab');
+	const findIdForm = document.querySelector('#findIdForm');
+	const findPwdForm = document.querySelector('#findPwdForm');
+	const findIdResult = document.querySelector('#findIdResult');
+	const tabIndicator = document.querySelector('.tab-indicator');
+	let isAnimating = false;
+	
+	findIdTab.addEventListener('click', () => {
+		if(findIdTab.classList.contains('active') || isAnimating) return; 
+		isAnimating = true;
+		findPwdForm.style.opacity = '0';
+		findPwdForm.style.transform = 'translateX(24px)';
+		setTimeout(()=>{
+			findPwdForm.style.display = 'none';
+			findPwdForm.reset();
+			findIdForm.style.transition = 'none';
+			findIdForm.style.opacity = '0';
+			findIdForm.style.transform = 'translateX(-24px)';
+			findIdForm.style.display = 'block';
+			void findIdForm.offsetWidth;
+			findIdForm.style.transition = '';
+			findIdForm.style.opacity = '1';
+			findIdForm.style.transform = 'translateX(0)';
+			setTimeout(()=>{
+				isAnimating = false;
+			}, 150);
+		}, 150);
+		findIdResult.style.display = 'none';
+		findIdTab.classList.add('active');
+		findPwdTab.classList.remove('active');
+		tabIndicator.style.transform = 'translateX(0)';
+	});
+	findPwdTab.addEventListener('click', () => {
+		if(findPwdTab.classList.contains('active') || isAnimating) return;
+		isAnimating = true;
+		findIdForm.style.opacity = '0'; 
+		findIdForm.style.transform = 'translateX(-24px)';
+		setTimeout(()=> {
+			findIdForm.style.display = 'none';
+			findIdForm.reset();
+			findPwdForm.style.transition = 'none';
+			findPwdForm.style.opacity = '0';
+			findPwdForm.style.transform = 'translateX(24px)';
+			findPwdForm.style.display = 'block';
+			void findPwdForm.offsetWidth;
+			findPwdForm.style.transition = '';
+			findPwdForm.style.opacity = '1';
+			findPwdForm.style.transform = 'translateX(0)';
+			setTimeout(()=>{
+				isAnimating = false;
+			}, 150);
+		}, 150);
+		findIdResult.style.display = 'none';
+		findPwdTab.classList.add('active');
+		findIdTab.classList.remove('active');
+		tabIndicator.style.transform = 'translateX(100%)';
+	});
+</script>
 </body>
 </html>

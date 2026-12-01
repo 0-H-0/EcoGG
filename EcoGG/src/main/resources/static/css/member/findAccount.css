@@ -1,6 +1,6 @@
 body.find-account-page {min-height: 100vh; background-color: #fff; background-image: linear-gradient(#eeeeee 1px, transparent 1px), linear-gradient(90deg, #eeeeee 1px, transparent 1px); background-size: 36px 36px;}
 .find-account-container{display: flex; justify-content: center; padding: 60px 20px;}
-.find-account-card {min-height: 400px; width: 100%; max-width: 520px; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08); box-sizing: border-box;}
+.find-account-card {min-height: 400px; width: 100%; max-width: 680px; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08); box-sizing: border-box;}
 
 .find-account-header {text-align: center; padding-bottom: 30px;}
 .find-account-logo {width: 120px; padding-bottom: 15px;}
@@ -30,3 +30,21 @@ body.find-account-page {min-height: 100vh; background-color: #fff; background-im
 .find-footer-divider {width: 1px; height: 12px; background-color: #ddd;}
 
 #findPwdForm {display: none;}
+
+.find-result {text-align: center;}
+.find-result-header {margin-bottom: 24px;}
+.find-result-title {font-size: 24px; font-weight: 700; color: #111c34; margin-bottom: 8px;}
+.find-result-desc {font-size: 14px; color: #777;}
+.find-result-box {background: #eaf5ff; border-radius: 12px; padding: 24px; margin-bottom: 24px;}
+.find-result-label {font-size: 14px; color: #777; margin-bottom: 8px;}
+.find-result-id {font-size: 28px; font-weight: 700; color: #1261bd;}
+.find-result-actions {display: flex; gap: 10px; margin-bottom: 24px;}
+.find-result-pwd-btn {flex: 1; height: 48px; background: #fff; color: #1261bd; border: 1px solid #1261bd; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; box-sizing: border-box; padding: 0;}
+.find-result-login-btn {flex: 1; height: 48px; background: #1261bd; color: #fff; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; display: flex; justify-content: center; align-items: center; transition: background-color 0.2s ease, color 0.2s ease; box-sizing: border-box; padding: 0; border: 1px solid #1261bd;}
+.find-result-pwd-btn:hover {background: #1261bd; color: #fff; }
+.find-result-login-btn:hover {background: #0e4f9c;}
+
+#findIdResult {display: none;}
+
+.find-form-wrapper {position: relative; overflow: hidden;}
+.find-form {opacity: 1; transition: opacity 0.15s ease, transform 0.15s ease;}

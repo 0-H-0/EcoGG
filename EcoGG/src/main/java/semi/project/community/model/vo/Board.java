@@ -35,4 +35,5 @@ public class Board {
 
     private int replyCount; // 댓글 및 좋아요 수
     private int likeCount;
+    private int attachmentCount;
 }

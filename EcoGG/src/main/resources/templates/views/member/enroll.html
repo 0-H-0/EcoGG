@@ -6,7 +6,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-OERcA2EqjJCMA+/3y+gxIOqMEjwtxJY7qPCqsdltbNJuaOe923+mo//f6V8Qbsw3" crossorigin="anonymous"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
-<link rel="stylesheet" th:href="@{/css/enroll.css}">
+<link rel="stylesheet" th:href="@{/css/member/enroll.css}">
 </head>
 <body class="signup-page">
     <div th:replace="~{views/common/navbar :: navbar}"></div>
@@ -100,7 +100,22 @@
 		                    </div>
 		                </div>
 		            </div>
-		
+		            
+		            <!-- 약관 동의 창 -->
+					<div class="terms-box">
+						<div class="terms-all">
+							<label><input type="checkbox" id="agreeAll"> 전체 약관에 동의합니다.</label>
+						</div>
+						<div class="terms-row">
+							<label><input type="checkbox" id="agreeTerms" name="agreeTerms" value="true" required><small class="terms-required">(필수)</small> 서비스 이용 약관 동의</label>
+							<button type="button" class="terms-btn" data-bs-toggle="modal" data-bs-target="#termsModal">내용 보기</button>
+						</div>
+						<div class="terms-row">
+							<label><input type="checkbox" id="agreePrivacy" name="agreePrivacy" value="true" required><small class="terms-required">(필수)</small> 개인정보 수집 및 이용 동의</label>
+							<button type="button" class="terms-btn" data-bs-toggle="modal" data-bs-target="#privacyModal">내용 보기</button>
+						</div>
+					</div>
+					
 		            <!-- 회원가입 버튼 -->
 		            <button type="submit" class="btn signup-btn w-100 py-3 mt-4">SIGN UP</button>
 		        </form>
@@ -108,6 +123,146 @@
 	    </main>
 	<div>
 		<footer class="my-5 pt-5 text-muted text-center text-small"></footer>
+	</div>
+	
+	<div class="modal fade" id="termsModal" tabindex="-1">
+		<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">서비스 이용 약관</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+				</div>
+				<div class="modal-body">
+					<div class="modal-body terms-content">
+						<section>
+							<h6>제1조 (목적)</h6>
+							<p>본 약관은 EcoGG에서 제공하는 서비스의 이용 조건 및 절차, 회원과 운영자의 권리와 의무에 관한 사항을 규정하는 것을 목적으로 합니다.</p>
+						</section>
+						<section>
+							<h6>제2조 (서비스 제공)</h6>
+							<p>EcoGG는 다음과 같은 서비스를 제공합니다.</p>
+							<ul>
+								<li>탄소중립 실천활동 기록 및 관리</li>
+								<li>실천활동에 따른 포인트 계산 및 데이터 시각화</li>
+								<li>탄소중립 관련 정보 제공</li>
+								<li>친환경 제품 정보 제공</li>
+								<li>회원 간 정보 공유 및 커뮤니티 서비스</li>
+								<li>기타 EcoGG에서 제공하는 서비스</li>
+							</ul>
+						</section>
+						<section>
+							<h6>제3조 (회원가입)</h6>
+							<p>이용자는 본 약관과 개인정보 수집 및 이용에 동의하고, 회원가입에 필요한 정보를 입력하여 회원으로 가입할 수 있습니다.</p>
+							<p>회원은 정확한 정보를 제공해야 하며, 타인의 정보를 무단으로 사용해서는 안 됩니다.</p>
+						</section>
+						<section>
+							<h6>제4조 (회원의 의무)</h6>
+							<p>회원은 다음과 같은 행위를 해서는 안 됩니다.</p>
+							<ul>
+								<li>타인의 개인정보 또는 계정을 도용하는 행위</li>
+								<li>허위 정보를 등록하는 행위</li>
+								<li>욕설, 비방, 혐오 표현 등 다른 회원에게 피해를 주는 행위</li>
+								<li>광고 및 스팸성 게시물을 반복적으로 등록하는 행위</li>
+								<li>서비스의 정상적인 운영을 방해하는 행위</li>
+								<li>관련 법령 및 본 약관을 위반하는 행위</li>
+							</ul>
+						</section>
+						<section>
+							<h6>제5조 (서비스 이용 제한)</h6>
+							<p>회원이 본 약관을 위반하거나 서비스 운영에 피해를 주는 경우, 운영자는 위반 내용과 정도에 따라 게시물 삭제, 일정 기간 이용 정지 또는 영구 이용 제한 등의 조치를 취할 수 있습니다.</p>
+							<p>회원은 이용 제한 조치에 대하여 문의를 통해 이의를 제기할 수 있습니다.</p>
+						</section>
+						<section>
+							<h6>제6조 (게시물의 관리)</h6>
+							<p>회원이 작성한 게시물에 대한 권리와 책임은 해당 회원에게 있습니다.</p>
+							<p>운영자는 관련 법령이나 이용약관을 위반하는 게시물에 대하여 삭제 또는 이용 제한 등의 조치를 취할 수 있습니다.</p>
+						</section>
+						<section>
+							<h6>제7조 (포인트 및 제공 정보)</h6>
+							<p>EcoGG는 탄소중립 실천활동에 대한 관심과 자발적인 참여를 촉진하는 것을 목적으로 합니다.</p>
+							<p>서비스에서 제공하는 포인트 계산 결과 및 통계는 실천활동에 대한 참고 자료이며, 정부에서 운영하는 공식 탄소중립포인트와 별개입니다.</p>
+							<p>EcoGG에서 계산된 포인트는 실제 현금 지급, 환급 또는 상품 교환의 대상이 아닙니다.</p>
+						</section>
+						<section>
+							<h6>제8조 (회원탈퇴)</h6>
+							<p>회원은 회원탈퇴 기능을 통해 서비스 이용을 종료할 수 있습니다. 탈퇴한 회원의 개인정보는 관련 법령 및 개인정보 처리 정책에 따라 처리됩니다.</p>
+						</section>
+						<section>
+							<h6>제9조 (서비스 변경 및 중단)</h6>
+							<p>운영자는 시스템 점검, 유지보수 및 기타 운영상의 사유로 서비스의 일부 또는 전부를 변경하거나 일시적으로 중단할 수 있습니다.</p>
+						</section>
+						<section>
+							<h6>제10조 (약관의 변경)</h6>
+							<p>본 약관은 서비스 운영상의 필요에 따라 변경될 수 있으며, 변경 사항은 서비스 내 공지사항 등을 통해 안내합니다.</p>
+						</section>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="privacyModal" tabindex="-1">
+		<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">개인정보 수집 및 이용 동의</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+				</div>
+				<div class="modal-body">
+					<div class="modal-body terms-content">
+						<p>EcoGG는 원활한 서비스 제공과 회원관리를 위하여 다음과 같이 개인정보를 수집하고 이용합니다.</p>
+						<section>
+							<h6>1. 개인정보 수집 및 이용 목적</h6>
+							<ul>
+								<li>회원가입 및 회원 식별</li>
+								<li>로그인 및 계정 관리</li>
+								<li>이메일 인증</li>
+								<li>아이디 및 비밀번호 찾기</li>
+								<li>실천활동 기록 및 개인별 통계 제공</li>
+								<li>커뮤니티 서비스 제공</li>
+								<li>부정 이용 방지 및 이용 제한 관리</li>
+								<li>회원 문의 및 불편 사항 처리</li>
+							</ul>
+						</section>
+						<section>
+							<h6>2. 수집하는 개인정보 항목</h6>
+							<ul>
+								<li>이름</li>
+								<li>아이디</li>
+								<li>비밀번호</li>
+								<li>닉네임</li>
+								<li>이메일 주소</li>
+							</ul>
+							<p>서비스 이용 과정에서 가입일, 실천활동 기록, 게시글 및 댓글, 서비스 이용 제한 이력 등이 생성될 수 있습니다.</p>
+						</section>
+						<section>
+							<h6>3. 개인정보 보유 및 이용 기간</h6>
+							<p>수집된 개인정보는 원칙적으로 회원탈퇴 시까지 보유 및 이용합니다.</p>
+							<p>회원탈퇴 시 계정은 비활성화되며, 개인정보는 지체 없이 파기합니다. 다만, 정당한 보유 근거가 있는 정보는 필요한 기간 동안 보관한 후 파기합니다.</p>
+							<p>서비스 이용 제한 회원의 정보는 부정 이용 및 재가입을 통한 제재 회피 방지를 위하여 정당한 보유 근거와 필요한 범위 내에서 보관할 수 있습니다.</p>
+						</section>
+						<section>
+							<h6>4. 개인정보의 보호</h6>
+							<p>EcoGG는 회원의 개인정보를 안전하게 관리하기 위해 노력하며, 비밀번호는 일방향 해시 방식으로 저장합니다.</p>
+						</section>
+						<section>
+							<h6>5. 개인정보의 제3자 제공</h6>
+							<p>EcoGG는 회원의 동의 없이 개인정보를 제3자에게 제공하지 않습니다. 다만, 관련 법령에 따라 제공이 요구되는 경우는 예외로 합니다.</p>
+						</section>
+						<section>
+							<h6>6. 동의 거부 권리 및 불이익</h6>
+							<p>이용자는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가 있습니다.</p>
+							<p>다만, 해당 개인정보는 회원가입 및 회원 대상 서비스 제공에 필요한 필수 정보이므로, 동의를 거부할 경우 회원가입이 제한됩니다.</p>
+						</section>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+				</div>
+			</div>
+		</div>
 	</div>
 	
 	<script>
@@ -333,6 +488,24 @@
 			}
 			document.querySelector('#emailId').addEventListener('input', resetEmailCheck);
 			document.querySelector('select[name=emailDomain]').addEventListener('change', resetEmailCheck);
+			
+			
+			const agreeAll = document.querySelector('#agreeAll')
+			const agreeTerms = document.querySelector('#agreeTerms')
+			const agreePrivacy = document.querySelector('#agreePrivacy')
+			
+			const checkEvent = () => {
+				agreeAll.checked = agreeTerms.checked && agreePrivacy.checked
+			} 
+			
+			agreeAll.addEventListener('change', e => {
+				agreeTerms.checked= e.target.checked;
+				agreePrivacy.checked= e.target.checked;
+				
+			})
+			agreeTerms.addEventListener('change', checkEvent)
+			agreePrivacy.addEventListener('change', checkEvent)
+			
 			
 			
 			document.getElementById('enrollForm').addEventListener('submit', e => {

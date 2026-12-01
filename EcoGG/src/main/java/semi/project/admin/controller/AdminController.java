@@ -21,5 +21,9 @@ public class AdminController {
 		model.addAttribute("memberCount", memberCount);
 		return "views/admin/admin";
 	}
-
+	
+	@GetMapping("/member-management")
+	public String memberManagement() {
+		return "views/admin/member-management";
+	}
 }

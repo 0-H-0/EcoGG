@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <aside class="sidebar" th:fragment="sidebar(activeMenu)">
+
+        <div class="logo">
+            <div class="leaf">🌿</div>
+            <h2>탄소중립 플랫폼</h2>
+            <p>관리자 페이지</p>
+        </div>
+
+        <ul class="menu">
+
+            <li th:classappend="${activeMenu == 'home' ? 'active' : ''}">
+                <a th:href="@{/admin/home}">
+                    <span>🏠</span>
+                    <span class="menu-name">대시보드</span>
+                </a>
+            </li>
+
+            <li th:classappend="${activeMenu == 'member' ? 'active' : ''}">
+                <a th:href="@{/admin/member-management}">
+                    <span>👤</span>
+                    <span class="menu-name">회원 관리</span>
+                </a>
+            </li>
+
+            <li th:classappend="${activeMenu == 'board' ? 'active' : ''}">
+                <a th:href="@{/admin/board-management}">
+                    <span>📄</span>
+                    <span class="menu-name">게시글 관리</span>
+                </a>
+            </li>
+
+            <li th:classappend="${activeMenu == 'reply' ? 'active' : ''}">
+                <a th:href="@{/admin/reply-management}">
+                    <span>💬</span>
+                    <span class="menu-name">댓글 관리</span>
+                </a>
+            </li>
+
+            <li th:classappend="${activeMenu == 'report' ? 'active' : ''}">
+                <a th:href="@{/admin/report-management}">
+                    <span>⚠️</span>
+                    <span class="menu-name">신고 관리</span>
+                </a>
+            </li>
+
+            <li th:classappend="${activeMenu == 'statistics' ? 'active' : ''}">
+                <a th:href="@{/admin/statistics}">
+                    <span>📊</span>
+                    <span class="menu-name">통계 분석</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <div class="earth">
+            <div class="planet">🌎</div>
+            <p>
+                지구를 위한<br>
+                작은 실천, 함께해요!
+            </p>
+        </div>
+
+    </aside>
+
+</body>
+</html>

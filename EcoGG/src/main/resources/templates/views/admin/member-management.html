@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/admin-common.css}"/>
+    <title>탄소중립 플랫폼 - 회원 관리</title>
+
+    <style>
+        /* =========================
+           1. 기본 설정
+        ========================= */
+     
+
+      
+        button, input, select {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+
+        /* =========================
+           3. 메인 화면
+        ========================= */
+       
+        .page-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    margin-bottom: 25px;
+		}
+		
+		.page-header h1 {
+		    font-size: 29px;
+		    margin-bottom: 12px;
+		}
+		
+		.page-header p {
+		    color: #667085;
+		    font-size: 15px;
+		}
+
+        /* =========================
+           4. 회원 통계 카드
+        ========================= */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-height: 125px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+        }
+
+        .icon-green {
+            background: #e0f4e9;
+        }
+
+        .icon-blue {
+            background: #e3efff;
+        }
+
+        .icon-mint {
+            background: #dcf5e8;
+        }
+
+        .icon-orange {
+            background: #fff0dc;
+        }
+
+        .card-info p {
+            color: #7b8490;
+            margin-bottom: 8px;
+        }
+
+        .card-info h2 {
+            font-size: 30px;
+        }
+
+        /* =========================
+           5. 회원 목록 영역
+        ========================= */
+        .member-section {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .section-title h2 {
+            font-size: 21px;
+        }
+
+        .total-count {
+            font-size: 14px;
+            color: #7b8490;
+        }
+
+        /* =========================
+           6. 검색 영역
+        ========================= */
+        .search-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        .search-input {
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #dce3e8;
+            border-radius: 7px;
+            background: white;
+            outline: none;
+            color: #243340;
+        }
+
+        .search-input {
+            width: 300px;
+            max-width: 100%;
+        }
+
+        select:focus,
+        .search-input:focus {
+            border-color: #2ca77e;
+        }
+
+        .search-btn {
+            height: 42px;
+            padding: 0 25px;
+            background: #2ca77e;
+            border: none;
+            border-radius: 7px;
+            color: white;
+        }
+
+        .search-btn:hover {
+            background: #21896a;
+        }
+
+        .reset-btn {
+            height: 42px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 7px;
+            background: #edf1f5;
+            color: #53616a;
+        }
+
+        /* =========================
+           7. 회원 테이블
+        ========================= */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        thead {
+            background: #f1f4f7;
+        }
+
+        th {
+            padding: 17px 10px;
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 10px;
+            border-bottom: 1px solid #edf0f2;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fcfa;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2ca77e;
+            cursor: pointer;
+        }
+
+        /* 회원 프로필 */
+        .member-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .profile {
+            width: 40px;
+            height: 40px;
+            background: #e0f4e9;
+            color: #227f65;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .member-name {
+            font-weight: bold;
+        }
+
+        /* =========================
+           8. 회원 등급 및 상태
+        ========================= */
+        .grade {
+            display: inline-block;
+            min-width: 65px;
+            padding: 5px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .vip {
+            background: #fff0c4;
+            color: #ad720e;
+        }
+
+        .normal {
+            background: #e9eff4;
+            color: #64748b;
+        }
+
+        .status {
+            display: inline-block;
+            min-width: 65px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-active {
+            background: #dcf5e6;
+            color: #20966a;
+        }
+
+        .status-stop {
+            background: #ffe2e6;
+            color: #d64d61;
+        }
+
+        /* =========================
+           9. 회원 관리 버튼
+        ========================= */
+        .manage-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 7px 20px;
+            background: #2ca77e;
+            color: white;
+        }
+
+        .manage-btn:hover {
+            background: #21896a;
+        }
+
+        .release-btn {
+            background: #64748b;
+        }
+
+        .release-btn:hover {
+            background: #475569;
+        }
+
+        .empty {
+            padding: 45px;
+            color: #7b8490;
+        }
+
+        /* =========================
+           10. 페이지네이션
+        ========================= */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            margin-top: 25px;
+        }
+
+        .pagination button {
+            min-width: 35px;
+            height: 35px;
+            padding: 0 8px;
+            background: white;
+            border: 1px solid #dce3e8;
+            border-radius: 7px;
+            color: #243340;
+        }
+
+        .pagination button.active,
+        .pagination button:hover:not(:disabled) {
+            background: #2ca77e;
+            border-color: #2ca77e;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* =========================
+           11. 반응형 화면
+        ========================= */
+        @media (max-width: 1200px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .member-section {
+                padding: 15px;
+            }
+            
+            .page-header {
+            	display: block;
+            }
+            
+            .date {
+		        display: inline-block;
+		        margin-top: 15px;
+		    }
+        }
+    </style>
+</head>
+
+<body>
+
+ <div th:replace="~{views/common/adminbar :: sidebar('member')}"></div>
+
+    <!-- 메인 화면 -->
+    <main class="main">
+
+        <!-- 상단 관리자 영역 -->
+       <header class="topbar">
+         <a th:href="@{/home}" class="home-btn">
+        	홈으로
+        </a>
+
+        <div class="right">
+            <span class="admin">[[${session.loginUser.memberNickName}]]님</span>
+            <span class="text-secondary d-none d-lg-inline">│</span>
+            <a class="login-label fw-bold text-nowrap text-decoration-none" th:href="@{/member/logout}">로그아웃</a>
+        </div>
+      </header>
+
+       <!-- 페이지 제목 -->
+		<div class="page-header">
+		
+		    <div>
+		        <h1>회원 관리</h1>
+		        <p>사이트 회원 정보를 조회하고 관리할 수 있습니다.</p>
+		    </div>
+		
+		    <div class="date" id="today"></div>
+		
+		</div>
+
+        <!-- 회원 통계 카드 -->
+        <div class="summary">
+
+            <div class="summary-card">
+                <div class="card-icon icon-green">👥</div>
+                <div class="card-info">
+                    <p>전체 회원</p>
+                    <h2 id="totalMembers">0명</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon icon-blue">📄</div>
+                <div class="card-info">
+                    <p>오늘 가입 회원</p>
+                    <h2 id="todayMembers">0명</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon icon-mint">💬</div>
+                <div class="card-info">
+                    <p>활동 회원</p>
+                    <h2 id="activeMembers">0명</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon icon-orange">🚫</div>
+                <div class="card-info">
+                    <p>정지 회원</p>
+                    <h2 id="stopMembers">0명</h2>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 회원 목록 -->
+        <section class="member-section">
+
+            <div class="section-title">
+                <h2>👥 회원 목록</h2>
+                <span class="total-count" id="listCount">
+                    (TOTAL 0)
+                </span>
+            </div>
+
+            <!-- 검색 영역 -->
+            <div class="search-area">
+
+                <div class="search-left">
+
+                    <select id="searchType">
+                        <option value="all">전체 검색</option>
+                        <option value="name">이름</option>
+                        <option value="id">아이디</option>
+                        <option value="email">이메일</option>
+                    </select>
+
+                    <input type="text"
+                           id="keyword"
+                           class="search-input"
+                           placeholder="검색어를 입력하세요...">
+
+                    <button class="search-btn"
+                            onclick="searchMembers()">
+                        🔍 검색
+                    </button>
+
+                    <button class="reset-btn"
+                            onclick="resetSearch()">
+                        초기화
+                    </button>
+
+                </div>
+
+                <select id="statusFilter"
+                        onchange="searchMembers()">
+
+                    <option value="all">전체 상태</option>
+                    <option value="active">정상 회원</option>
+                    <option value="stop">정지 회원</option>
+
+                </select>
+
+            </div>
+
+            <!-- 회원 테이블 -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox"
+                                       id="checkAll"
+                                       onchange="selectAll(this)">
+                            </th>
+                            <th>회원 정보</th>
+                            <th>아이디</th>
+                            <th>이메일</th>
+                            <th>등급</th>
+                            <th>가입일</th>
+                            <th>상태</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="memberTable">
+                        <!-- JavaScript로 회원 목록 출력 -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- 페이지 번호 -->
+            <div class="pagination" id="pagination"></div>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        // 1. 예시 회원 데이터
+        const members = [
+            {
+                no: 1,
+                name: '홍길동',
+                id: 'hong123',
+                email: 'hong@test.com',
+                grade: 'VIP',
+                date: '2026-01-15',
+                status: 'active'
+            },
+            {
+                no: 2,
+                name: '김철수',
+                id: 'kim456',
+                email: 'kim@test.com',
+                grade: '일반',
+                date: '2026-02-20',
+                status: 'active'
+            },
+            {
+                no: 3,
+                name: '이영희',
+                id: 'lee789',
+                email: 'lee@test.com',
+                grade: '일반',
+                date: '2026-03-10',
+                status: 'stop'
+            },
+            {
+                no: 4,
+                name: '박민수',
+                id: 'park321',
+                email: 'park@test.com',
+                grade: 'VIP',
+                date: '2026-04-05',
+                status: 'active'
+            },
+            {
+                no: 5,
+                name: '최유진',
+                id: 'choi555',
+                email: 'choi@test.com',
+                grade: '일반',
+                date: '2026-05-12',
+                status: 'active'
+            },
+            {
+                no: 6,
+                name: '김지은',
+                id: 'green123',
+                email: 'green@test.com',
+                grade: '일반',
+                date: '2026-11-26',
+                status: 'active'
+            }
+        ];
+
+        let currentPage = 1;
+        const pageSize = 5;
+        let filteredMembers = [...members];
+
+
+        // 2. 회원 통계 조회
+        function updateSummary() {
+
+            const now = new Date();
+
+            const today =
+                now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+
+            const total = members.length;
+
+            const todayCount = members.filter(
+                member => member.date === today
+            ).length;
+
+            const activeCount = members.filter(
+                member => member.status === 'active'
+            ).length;
+
+            const stopCount = members.filter(
+                member => member.status === 'stop'
+            ).length;
+
+            document.getElementById('totalMembers')
+                .textContent = total + '명';
+
+            document.getElementById('todayMembers')
+                .textContent = todayCount + '명';
+
+            document.getElementById('activeMembers')
+                .textContent = activeCount + '명';
+
+            document.getElementById('stopMembers')
+                .textContent = stopCount + '명';
+        }
+
+
+        // 3. 회원 목록 출력
+        function renderMembers() {
+
+            const table = document.getElementById('memberTable');
+
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+
+            const pageMembers = filteredMembers.slice(start, end);
+
+            table.innerHTML = '';
+
+            document.getElementById('checkAll').checked = false;
+
+            document.getElementById('listCount')
+                .textContent = '(TOTAL ' + filteredMembers.length + ')';
+
+            if (pageMembers.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty">
+                            조회된 회원이 없습니다.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+            pageMembers.forEach(member => {
+
+                const isActive = member.status === 'active';
+
+                const gradeClass =
+                    member.grade === 'VIP' ? 'vip' : 'normal';
+
+                table.innerHTML += `
+                    <tr>
+
+                        <td>
+                            <input type="checkbox"
+                                   class="member-check">
+                        </td>
+
+                        <td>
+                            <div class="member-profile">
+                                <div class="profile">
+                                    ${member.name.charAt(0)}
+                                </div>
+
+                                <span class="member-name">
+                                    ${member.name}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>${member.id}</td>
+
+                        <td>${member.email}</td>
+
+                        <td>
+                            <span class="grade ${gradeClass}">
+                                ${member.grade}
+                            </span>
+                        </td>
+
+                        <td>${member.date}</td>
+
+                        <td>
+                            <span class="status
+                                ${isActive ? 'status-active' : 'status-stop'}">
+
+                                ${isActive ? '정상' : '정지'}
+
+                            </span>
+                        </td>
+
+                        <td>
+                            <button
+                                class="manage-btn
+                                ${isActive ? '' : 'release-btn'}"
+                                onclick="changeStatus(${member.no})">
+
+                                ${isActive ? '정지' : '해제'}
+
+                            </button>
+                        </td>
+
+                    </tr>
+                `;
+
+            });
+
+            renderPagination();
+        }
+
+
+        // 4. 회원 검색 기능
+        function searchMembers() {
+
+            const type =
+                document.getElementById('searchType').value;
+
+            const keyword =
+                document.getElementById('keyword')
+                    .value.trim().toLowerCase();
+
+            const status =
+                document.getElementById('statusFilter').value;
+
+            filteredMembers = members.filter(member => {
+
+                let keywordMatch;
+
+                if (type === 'all') {
+
+                    keywordMatch =
+                        member.name.toLowerCase().includes(keyword) ||
+                        member.id.toLowerCase().includes(keyword) ||
+                        member.email.toLowerCase().includes(keyword);
+
+                } else {
+
+                    keywordMatch = member[type]
+                        .toLowerCase().includes(keyword);
+
+                }
+
+                const statusMatch =
+                    status === 'all' || member.status === status;
+
+                return keywordMatch && statusMatch;
+
+            });
+
+            currentPage = 1;
+
+            renderMembers();
+        }
+
+
+        // 5. 검색 초기화
+        function resetSearch() {
+
+            document.getElementById('keyword').value = '';
+
+            document.getElementById('searchType').value = 'all';
+
+            document.getElementById('statusFilter').value = 'all';
+
+            searchMembers();
+        }
+
+
+        // 6. 회원 정지 및 해제
+        function changeStatus(memberNo) {
+
+            const member = members.find(
+                member => member.no === memberNo
+            );
+
+            if (!member) {
+                return;
+            }
+
+            const action =
+                member.status === 'active' ? '정지' : '해제';
+
+            const result = confirm(
+                member.name + ' 회원을 ' + action + '하시겠습니까?'
+            );
+
+            if (result) {
+
+                member.status =
+                    member.status === 'active' ? 'stop' : 'active';
+
+                updateSummary();
+
+                searchMembers();
+
+            }
+        }
+
+
+        // 7. 전체 체크박스 선택
+        function selectAll(checkbox) {
+
+            const checkboxes =
+                document.querySelectorAll('.member-check');
+
+            checkboxes.forEach(item => {
+
+                item.checked = checkbox.checked;
+
+            });
+        }
+
+
+        // 8. 페이지네이션
+        function renderPagination() {
+
+            const pagination =
+                document.getElementById('pagination');
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(filteredMembers.length / pageSize)
+            );
+
+            pagination.innerHTML = `
+                <button onclick="movePage(${currentPage - 1})"
+                    ${currentPage === 1 ? 'disabled' : ''}>
+                    ❮
+                </button>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+
+                pagination.innerHTML += `
+                    <button
+                        class="${currentPage === i ? 'active' : ''}"
+                        onclick="movePage(${i})">
+                        ${i}
+                    </button>
+                `;
+
+            }
+
+            pagination.innerHTML += `
+                <button onclick="movePage(${currentPage + 1})"
+                    ${currentPage === totalPages ? 'disabled' : ''}>
+                    ❯
+                </button>
+            `;
+        }
+
+
+        // 9. 페이지 이동
+        function movePage(page) {
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(filteredMembers.length / pageSize)
+            );
+
+            if (page < 1 || page > totalPages) {
+                return;
+            }
+
+            currentPage = page;
+
+            renderMembers();
+        }
+
+
+        // 10. 엔터키 검색
+        document.getElementById('keyword')
+            .addEventListener('keydown', function(event) {
+
+                if (event.key === 'Enter') {
+
+                    searchMembers();
+
+                }
+
+            });
+
+
+        // 11. 개별 체크박스 변경
+        document.getElementById('memberTable')
+            .addEventListener('change', function(event) {
+
+                if (event.target.matches('.member-check')) {
+
+                    const all =
+                        document.querySelectorAll('.member-check');
+
+                    const checked =
+                        document.querySelectorAll('.member-check:checked');
+
+                    document.getElementById('checkAll').checked =
+                        all.length > 0 && all.length === checked.length;
+                }
+
+            });
+
+
+        // 12. 페이지 최초 실행
+        updateSummary();
+        renderMembers();
+        
+        // 13. 날짜
+        const today = new Date();
+
+		document.getElementById('today').innerText =
+		    '📅 ' + today.getFullYear() + '년 ' +
+		    (today.getMonth() + 1) + '월 ' +
+		    today.getDate() + '일';
+
+    </script>
+
+</body>
+</html>

@@ -4,118 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+<link rel="stylesheet" th:href="@{/css/admin-common.css}"/>
 <title>탄소중립 관리자 페이지</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Noto Sans KR', sans-serif;
-    background: #f4f7fc;
-    color: #263445;
-}
-
-/* 사이드바 */
-.sidebar {
-    position: fixed;
-    width: 240px;
-    height: 100vh;
-    background: linear-gradient(180deg, #23866b, #176d59);
-    color: white;
-    padding: 30px 15px;
-}
-
-.logo {
-    text-align: center;
-    margin-bottom: 45px;
-}
-
-.logo .leaf {
-    font-size: 45px;
-}
-
-.logo h2 {
-    font-size: 21px;
-    margin-top: 10px;
-}
-
-.logo p {
-    margin-top: 8px;
-    font-size: 14px;
-    opacity: .8;
-}
-
-.menu {
-    list-style: none;
-}
-
-.menu li {
-    padding: 16px 18px;
-    margin-bottom: 8px;
-    border-radius: 30px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: .2s;
-}
-
-.menu li:hover,
-.menu li.active {
-    background: #45b77c;
-}
-
-.menu li span {
-    margin-right: 18px;
-    font-size: 20px;
-}
-
-.earth {
-    position: absolute;
-    bottom: 50px;
-    width: 100%;
-    left: 0;
-    text-align: center;
-}
-
-.earth .planet {
-    font-size: 95px;
-}
-
-.earth p {
-    margin-top: 15px;
-    line-height: 1.7;
-    font-size: 15px;
-}
-
-/* 메인 영역 */
-.main {
-    margin-left: 240px;
-    padding: 25px;
-}
-
-/* 상단바 */
-.topbar {
-    height: 55px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 35px;
-}
-
-.topbar .right {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-}
-
-.admin {
-    font-weight: bold;
-}
 
 /* 인사말 */
 .welcome {
@@ -242,31 +136,6 @@ td {
 }
 
 @media(max-width: 700px) {
-    .sidebar {
-        width: 75px;
-        padding: 20px 8px;
-    }
-
-    .logo h2,
-    .logo p,
-    .menu li .menu-name,
-    .earth {
-        display: none;
-    }
-
-    .menu li {
-        text-align: center;
-        padding: 15px 5px;
-    }
-
-    .menu li span {
-        margin: 0;
-    }
-
-    .main {
-        margin-left: 75px;
-        padding: 15px;
-    }
 
     .welcome {
         display: block;
@@ -287,67 +156,28 @@ td {
 <body>
 
 <!-- 사이드바 -->
-<aside class="sidebar">
-
-    <div class="logo">
-        <div class="leaf">🌿</div>
-        <h2>탄소중립 플랫폼</h2>
-        <p>관리자 페이지</p>
-    </div>
-
-    <ul class="menu">
-        <li class="active">
-            <span>🏠</span><span class="menu-name">대시보드</span>
-        </li>
-
-        <li>
-            <span>👤</span><span class="menu-name">회원 관리</span>
-        </li>
-
-        <li>
-            <span>📄</span><span class="menu-name">게시글 관리</span>
-        </li>
-
-        <li>
-            <span>💬</span><span class="menu-name">댓글 관리</span>
-        </li>
-
-        <li>
-            <span>⚠️</span><span class="menu-name">신고 관리</span>
-        </li>
-
-        <li>
-            <span>📊</span><span class="menu-name">통계 분석</span>
-        </li>
-    </ul>
-
-    <div class="earth">
-        <div class="planet">🌎</div>
-        <p>
-            지구를 위한<br>
-            작은 실천, 함께해요!
-        </p>
-    </div>
-
-</aside>
+<div th:replace="~{views/common/adminbar :: sidebar('home')}"></div>
 
 <!-- 메인 -->
 <main class="main">
 
     <!-- 상단바 -->
     <header class="topbar">
-        <div>☰</div>
+        <a th:href="@{/home}" class="home-btn">
+        	홈으로
+        </a>
 
         <div class="right">
-            <span>🔔</span>
-            <span class="admin">👤 관리자님 ▼</span>
+            <span class="admin">[[${session.loginUser.memberNickName}]]님 </span>
+            <span class="text-secondary d-none d-lg-inline">│</span>
+          	<a class="login-label fw-bold text-nowrap text-decoration-none" th:href="@{/member/logout}">로그아웃</a>
         </div>
     </header>
 
     <!-- 인사말 -->
     <section class="welcome">
         <div>
-            <h1>안녕하세요, 관리자님! 🌱</h1>
+            <h1>안녕하세요, [[${session.loginUser.memberNickName}]]님! 🌱</h1>
             <p>오늘도 탄소중립 플랫폼과 함께해 주셔서 감사합니다.</p>
         </div>
 
@@ -365,7 +195,7 @@ td {
 
         <div class="stat-card">
             <div class="stat-title">📄 전체 게시글 수</div>
-            <div class="stat-number">28,750개</div>
+            <div class="stat-number">[[${boardCount}]]개</div>
             <div class="stat-change">▲ +8%</div>
         </div>
 

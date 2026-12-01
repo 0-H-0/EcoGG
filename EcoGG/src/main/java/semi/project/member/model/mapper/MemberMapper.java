@@ -21,4 +21,9 @@ public interface MemberMapper {
 	// 관리자 페이지 전채 조회수 조회에요 뿌릿!
 	int selectMemberCount();
 
+	// 아이디 찾기를 위한 회원 정보 일치 여부 확인
+	int checkMemberInfo(Member member);
+	
+	// 아이디 찾기 인증 완료 후 회원 아이디 조회
+	String findMemberId (Member member);
 }

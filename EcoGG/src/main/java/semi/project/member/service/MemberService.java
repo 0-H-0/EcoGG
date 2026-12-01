@@ -33,5 +33,14 @@ public class MemberService {
 	public int selectMemberCount() {
 		return mapper.selectMemberCount();
 	}
-
+	
+	// 아이디 찾기를 위한 회원 정보 일치 여부 확인
+	public int checkMemberInfo(Member member) {
+		return mapper.checkMemberInfo(member);
+	}
+	
+	// 아이디 찾기 인증 완료 후 회원 아이디 조회
+	public String findMemberId(Member member) {
+		return mapper.findMemberId(member);
+	}
 }

@@ -1,0 +1,104 @@
+/* 격자 배경 */
+body.signup-page {min-height: 100vh; background-color: #fff; background-image: linear-gradient(#eeeeee 1px, transparent 1px), linear-gradient(90deg, #eeeeee 1px, transparent 1px); background-size: 36px 36px;}
+
+/* 회원가입 영역 */
+.container.signup-container {max-width: 800px; color: #111c34;}
+
+/* 회원가입 카드 */
+.signup-card {background-color: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);}
+
+/* 회원가입 제목 */
+.signup-title {font-size: 40px; font-weight: 800; color: #111c34;}
+
+/* 입력 항목명 */
+.signup-card .col-form-label {font-size: 15px; font-weight: 600;}
+
+/* 입력창 */
+.signup-card .form-control, .signup-card .form-select {min-height: 44px; background-color: #f5f5f5; border: none; border-radius: 8px; font-size: 14px;}
+
+/* 이메일 @ */
+.signup-card .input-group-text {background-color: transparent; border: none;}
+
+/* 입력창 선택 */
+.signup-card .form-control:focus, .signup-card .form-select:focus {background-color: #f5f5f5; box-shadow: 0 0 0 2px #1261bd30;}
+
+/* 입력 안내 문구 */
+.signup-card small {display: block; margin-top: 5px; font-size: 12px; color: #888;}
+
+/* 입력창과 버튼 사이 간격 */
+.signup-card .input-group {gap: 10px;}
+.signup-card .input-group > * {border-radius: 8px !important; margin-left: 0 !important;}
+
+/* 중복 확인 및 이메일 인증 버튼 */
+.signup-card .btn.check-btn {background-color: #eaf5ff; color: #1261bd; font-size: 13px; font-weight: 700; white-space: nowrap;}
+.signup-card .btn.check-btn:hover {background-color: #1261bd; color: #fff;}
+
+/* 약관 동의 영역 */
+.terms-box {border: 1px solid #ddd; border-radius: 10px; padding: 20px; margin-top: 24px;}
+
+/* 전체 약관 동의 */
+.terms-all {font-size: 15px; font-weight: 700; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #e5e5e5;}
+
+/* 개별 약관 동의 */
+.terms-row {display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 14px;}
+
+/* 체크박스와 약관 문구 정렬 */
+.terms-box label {display: flex; align-items: center; gap: 6px; cursor: pointer;}
+
+/* 필수 안내 문구 */
+.signup-card .terms-required {display: inline; margin: 0; color: #1261bd; font-size: 12px; font-weight: 600;}
+
+/* 내용 보기 버튼 */
+.terms-btn {background: none; border: none; color: #888; font-size: 12px; text-decoration: underline; white-space: nowrap; cursor: pointer;}
+
+/* 내용 보기 버튼 hover */
+.terms-btn:hover {color: #1261bd;}
+
+/* 원형 체크박스 */
+.terms-box input[type="checkbox"] {appearance: none; width: 18px; height: 18px; flex-shrink: 0; border: 1px solid #bbb; border-radius: 50%; cursor: pointer; margin: 0 3px 0 0;}
+
+/* 체크박스 선택 */
+.terms-box input[type="checkbox"]:checked {background-color: #1261bd; border-color: #1261bd;}
+
+/* 체크 표시 */
+.terms-box input[type="checkbox"]:checked::after {content: '✓'; display: block; color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 16px;}
+
+/* 체크박스 포커스 */
+.terms-box input[type="checkbox"]:focus-visible {outline: 2px solid #1261bd; outline-offset: 3px;}
+
+/* 약관 모달창 */
+#termsModal .modal-content, #privacyModal .modal-content {border: none; border-radius: 16px;}
+
+/* 약관 모달 제목 */
+#termsModal .modal-title, #privacyModal .modal-title {font-size: 20px; font-weight: 800; color: #111c34;}
+
+/* 약관 모달 내부 여백 */
+#termsModal .modal-header, #privacyModal .modal-header {padding: 20px 24px;}
+
+/* 약관 내용 */
+.terms-content {padding: 24px; font-size: 14px; line-height: 1.8; color: #555;}
+
+/* 약관 항목별 간격 */
+.terms-content section {margin-bottom: 24px;}
+
+/* 마지막 약관 항목 */
+.terms-content section:last-child {margin-bottom: 0;}
+
+/* 약관 소제목 */
+.terms-content h6 {font-size: 15px; font-weight: 700; color: #111c34; margin-bottom: 10px;}
+
+/* 약관 본문 */
+.terms-content p {margin-bottom: 8px;}
+
+/* 약관 목록 */
+.terms-content ul {padding-left: 20px; margin-bottom: 10px;}
+
+/* 약관 하단 확인 버튼 */
+#termsModal .btn-primary, #privacyModal .btn-primary {background-color: #1261bd; border: none; border-radius: 8px; min-width: 80px; font-weight: 600;}
+
+/* 확인 버튼 hover */
+#termsModal .btn-primary:hover, #privacyModal .btn-primary:hover {background-color: #104e98;}
+
+/* 회원가입 버튼 */
+.signup-card .btn.signup-btn {background-color: #1261bd; color: #fff; border-radius: 10px; font-size: 17px; font-weight: 700;}
+.signup-card .btn.signup-btn:hover {background-color: #104e98; color: #fff;}

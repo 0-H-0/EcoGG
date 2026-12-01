@@ -40,6 +40,21 @@
         <if test="categoryNo != null">
             AND B.CATEGORY_NO = #{categoryNo}
         </if>
+        <if test="keyword != null and keyword != ''">
+        	<if test="condition == 'title'">
+        		AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+        	</if>
+        	<if test="condition == 'content'">
+        		AND B.BOARD_CONTENT LIKE '%' || #{keyword} || '%' 
+        	</if>
+        	<if test="condition == 'writer'">
+        		AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%'
+        	</if>
+        	<if test="condition == 'titleContent'">
+        		AND (B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+        		OR B.BOARD_CONTENT LIKE '%' || #{keyword} || '%')
+        	</if>
+        </if>
         ORDER BY B.BOARD_NO DESC
         ) A
         WHERE ROWNUM &lt;= #{endRow}
@@ -49,11 +64,28 @@
     
     <select id="selectBoardCount" resultType="int">
     	SELECT COUNT(*)
-    	FROM BOARD
+    	FROM BOARD B
+    	JOIN MEMBER M
+    	ON B.MEMBER_NO = M.MEMBER_NO
     	WHERE BOARD_STATUS = 'Y'
     	<if test="categoryNo != null">
     		AND CATEGORY_NO = #{categoryNo}
     	</if>
+    	<if test="keyword != null and keyword != ''">
+        	<if test="condition == 'title'">
+        		AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+        	</if>
+        	<if test="condition == 'content'">
+        		AND B.BOARD_CONTENT LIKE '%' || #{keyword} || '%' 
+        	</if>
+        	<if test="condition == 'writer'">
+        		AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%'
+        	</if>
+        	<if test="condition == 'titleContent'">
+        		AND (B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+        		OR B.BOARD_CONTENT LIKE '%' || #{keyword} || '%')
+        	</if>
+        </if>
     </select>
     
     <!-- 게시글 상세보기(게시글) -->
@@ -128,6 +160,13 @@
     	SET BOARD_STATUS = 'N'
     	WHERE BOARD_NO = #{boardNo}
     	AND MEMBER_NO = #{memberNo}
+    	AND BOARD_STATUS = 'Y'
+    </update>
+    
+    <update id="updateBoardCount">
+    	UPDATE BOARD
+    	SET BOARD_COUNT = BOARD_COUNT + 1
+    	WHERE BOARD_NO = #{boardNo}
     	AND BOARD_STATUS = 'Y'
     </update>
     

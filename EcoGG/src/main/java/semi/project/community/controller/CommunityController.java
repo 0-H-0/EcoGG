@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.community.model.service.CommunityService;
 import semi.project.community.model.vo.Board;
@@ -154,6 +155,8 @@ public class CommunityController {
 	 public String selectBoardList(
 	         @RequestParam(value = "categoryNo", required = false) Integer categoryNo,
 	         @RequestParam(value = "page", defaultValue = "1") int page,
+	         @RequestParam(value = "condition", required = false) String condition,
+	         @RequestParam(value = "keyword", required = false) String keyword,
 	         Model model) {
 	
 	     if (page < 1) {
@@ -164,7 +167,7 @@ public class CommunityController {
 	             cService.selectCategoryList();
 	
 	     int boardCount =
-	             cService.selectBoardCount(categoryNo);
+	             cService.selectBoardCount(categoryNo, condition, keyword);
 	
 	     int pageSize = 10;
 	     
@@ -187,8 +190,8 @@ public class CommunityController {
 	             Math.min(startPage + pageLimit - 1, maxPage);
 	
 	     ArrayList<Board> list =
-	             cService.selectBoardList(categoryNo, page);
-	
+	             cService.selectBoardList(categoryNo, page, condition, keyword);
+	     
 	     model.addAttribute("maxPage", maxPage);
 	     model.addAttribute("boardCount", boardCount);
 	     model.addAttribute("startPage", startPage);
@@ -197,6 +200,8 @@ public class CommunityController {
 	     model.addAttribute("list", list);
 	     model.addAttribute("categoryNo", categoryNo);
 	     model.addAttribute("page", page);
+	     model.addAttribute("condition", condition);
+	     model.addAttribute("keyword", keyword);
 	
 	     return "views/community/list";
 	 }
@@ -206,6 +211,8 @@ public class CommunityController {
     @GetMapping("/detail")
     public String selectBoardDetail(
             @RequestParam("boardNo") int boardNo,
+            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
+            HttpSession session,
             Model model, RedirectAttributes ra) {
     	
         Board board = cService.selectBoardDetail(boardNo);
@@ -213,6 +220,17 @@ public class CommunityController {
         if(board == null) {
         	ra.addFlashAttribute("msg", "삭제되었거나 존재하지 않는 게시글입니다.");
         	return "redirect:/community/list";
+        }
+        
+        String viewKey = "viewedBoard_" + boardNo;
+        
+        
+        if(session.getAttribute(viewKey) == null) {                  // 처음 조회하는 게시글인 경우
+        	int result = cService.updateBoardCount(board, loginUser);
+        	if(result > 0) {
+        		session.setAttribute(viewKey, true);
+        		board.setBoardCount(board.getBoardCount() + 1);
+        	}
         }
         model.addAttribute("board", board);
         

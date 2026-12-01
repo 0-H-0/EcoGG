@@ -32,7 +32,10 @@ public interface CommunityMapper {
 	
 	int deleteBoard(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
 
-	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow, @Param("endRow") int endRow);
+	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow, @Param("endRow") int endRow,
+					@Param("condition")	String condition, @Param("keyword") String keyword);
 	
-	int selectBoardCount(@Param("categoryNo") Integer categoryNo);
+	int selectBoardCount(@Param("categoryNo") Integer categoryNo, @Param("condition") String condition, @Param("keyword") String keyword);
+	
+	int updateBoardCount(@Param("boardNo") int boardNo);
 }

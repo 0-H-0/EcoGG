@@ -52,7 +52,19 @@
             <form th:action="@{/community/update}"
                   method="post"
                   enctype="multipart/form-data">
-                  <input type="hidden" name="boardNo" th:value="${board.boardNo}">
+                  <input type="hidden" name="boardNo" 
+                  		   th:value="${board.boardNo}">
+				  <input type="hidden" name="page"
+					       th:value="${search.page}">
+					
+				  <input type="hidden" name="listCategoryNo"
+					       th:value="${search.listCategoryNo}">
+					
+				  <input type="hidden" name="condition"
+				   	       th:value="${search.condition}">
+					
+				  <input type="hidden" name="keyword"
+				       th:value="${search.keyword}">
 
                 <!-- 카테고리 -->
                 <div class="form-group">
@@ -165,7 +177,13 @@
 
                 <!-- 버튼 -->
                 <div class="form-buttons">
-                    <a th:href="@{/community/detail(boardNo=${board.boardNo})}" class="btn-cancel">
+                    <a th:href="@{/community/detail(
+						    boardNo=${board.boardNo},
+						    page=${search.page},
+						    listCategoryNo=${search.listCategoryNo},
+						    condition=${search.condition},
+						    keyword=${search.keyword})}" 
+						    class="btn-cancel">
                         취소
                     </a>
 

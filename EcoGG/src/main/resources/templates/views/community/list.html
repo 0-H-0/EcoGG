@@ -140,11 +140,16 @@
                                 자유게시판
                             </span>
 
-                            <a class="board-title"
-                               th:href="@{/community/detail(boardNo=${board.boardNo})}"
-                               th:text="${board.boardTitle}">
-                                게시글 제목
-                            </a>
+                             <a class="board-title"
+								    th:href="@{/community/detail(
+								        boardNo=${board.boardNo},
+								        page=${page},
+								        listCategoryNo=${categoryNo},
+								        condition=${condition},
+								        keyword=${keyword})}"
+								    th:text="${board.boardTitle}">
+								     게시글 제목
+							 </a>
 
                             <small class="reply-count"
                                    th:if="${board.replyCount > 0}"

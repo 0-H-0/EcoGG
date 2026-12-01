@@ -139,9 +139,14 @@
                     
                     <!-- 게시글 수정 -->
                     <div class="text-end mt-4" th:if="${session.loginUser != null and session.loginUser.memberNo == board.memberNo}">
-                    	<a th:href="@{/community/update(boardNo=${board.boardNo})}"
+                    	<a th:href="@{/community/update(
+							    boardNo=${board.boardNo},
+							    page=${search.page},
+							    listCategoryNo=${search.listCategoryNo},
+							    condition=${search.condition},
+							    keyword=${search.keyword})}"
                     		class="btn btn-primary">
-                    		게시글 수정	
+                    		게시글 수정
                     	</a>
                     </div>
                     
@@ -149,19 +154,97 @@
                     	  onsubmit="return confirm('정말 삭제하시겠습니까? 삭제한 게시글은 복구할 수 없습니다.');">
                     	
                     	<input type="hidden" name="boardNo" th:value="${board.boardNo}">
-                    	
                     	<button type="submit" class="btn btn-danger">삭제</button>
                     </form>
                     
-                    <!-- 목록으로 돌아가기 -->
-                    <div class="text-start mt-3">
-                    	<button type="button"
-                    			class="btn btn-outline-primary"
-                    			onclick="history.back()">
-                    			목록으로
-                    	</button>
-                    </div>
-                    
+                    <!-- 댓글 등록 -->
+					<div class="mt-4">
+					    <form th:if="${session.loginUser != null}"
+					          th:action="@{/community/reply/insert}"
+					          method="post">
+					
+					        <input type="hidden" name="boardNo"
+					               th:value="${board.boardNo}">
+					               
+							<input type="hidden" name="page"
+							       th:value="${search.page}">
+							
+							<input type="hidden" name="listCategoryNo"
+							       th:value="${search.listCategoryNo}">
+							
+							<input type="hidden" name="condition"
+							       th:value="${search.condition}">
+							
+							<input type="hidden" name="keyword"
+							       th:value="${search.keyword}">
+					
+					        <textarea name="replyContent"
+					                  class="form-control"
+					                  rows="3"
+					                  placeholder="댓글을 입력해주세요."
+					                  required></textarea>
+					
+					        <div class="text-end mt-2">
+					            <button type="submit" class="btn btn-success">
+					                댓글 등록
+					            </button>
+					        </div>
+					    </form>
+					    <div th:if="${session.loginUser == null}"
+					         class="text-muted text-center py-3">
+					        로그인 후 댓글을 작성할 수 있습니다.
+					    </div>
+					</div>
+                    <!-- 댓글 목록 -->
+					<div class="mt-4">
+					    <h3 class="content-title">
+					        댓글 (<span th:text="${#lists.size(replyList)}">0</span>)
+					    </h3>
+					
+					    <!-- 등록된 댓글이 없는 경우 -->
+					    <div th:if="${#lists.isEmpty(replyList)}"
+					         class="text-muted text-center py-3">
+					        등록된 댓글이 없습니다.
+					    </div>
+					
+					    <!-- 댓글이 있는 경우 -->
+					    <div th:each="reply : ${replyList}"
+					         class="border-bottom py-3">
+					
+					        <div class="d-flex justify-content-between">
+					
+					            <!-- 댓글 작성자 -->
+					            <strong th:text="${reply.memberNickname}">
+					                작성자
+					            </strong>
+					
+					            <!-- 댓글 작성일 -->
+					            <span class="text-muted"
+					                  th:text="${#dates.format(reply.createDate, 'yyyy-MM-dd')}">
+					                작성일
+					            </span>
+					
+					        </div>
+					
+					        <!-- 댓글 내용 -->
+					        <div class="mt-2"
+					             style="white-space: pre-wrap;"
+					             th:text="${reply.replyContent}">
+					            댓글 내용
+					        </div>
+					    </div>
+					</div>
+					   <!-- 목록으로 돌아가기 -->
+					<div class="text-start mt-3">
+					    <a th:href="@{/community/list(
+					        page=${search.page},
+					        categoryNo=${search.listCategoryNo},
+					        condition=${search.condition},
+					        keyword=${search.keyword})}"
+					       class="btn btn-outline-primary">
+					        목록으로
+					    </a>
+					</div>
                 </div>
             </div>
             <div class="bottom-decoration">

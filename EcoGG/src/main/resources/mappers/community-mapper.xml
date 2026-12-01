@@ -170,4 +170,28 @@
     	AND BOARD_STATUS = 'Y'
     </update>
     
+    <select id="selectReplyList" resultType="Reply">
+    	SELECT R.*, M.MEMBER_NICKNAME
+    	FROM REPLY R
+    	JOIN MEMBER M
+    		ON R.MEMBER_NO = M.MEMBER_NO
+    	WHERE R.BOARD_NO = #{boardNo}
+    	AND R.REPLY_STATUS = 'Y'
+    	ORDER BY R.REPLY_NO ASC
+	</select>
+	
+	<insert id="insertReply">
+		INSERT INTO REPLY
+		(REPLY_NO, MEMBER_NO, BOARD_NO, REPLY_CONTENT, CREATE_DATE, REPLY_STATUS)
+		SELECT 
+			SEQ_REPLY.NEXTVAL,
+			#{memberNo},
+			#{boardNo},
+			#{replyContent},
+			SYSDATE,
+			'Y'
+		FROM BOARD
+		WHERE BOARD_NO = #{boardNo}
+		AND BOARD_STATUS = 'Y'
+	</insert>
 </mapper>

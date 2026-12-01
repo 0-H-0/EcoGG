@@ -11,6 +11,7 @@ import semi.project.community.model.mapper.CommunityMapper;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
 import semi.project.community.model.vo.CommunityCategory;
+import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
 
 
@@ -82,6 +83,15 @@ public class CommunityService {
 		return mapper.selectBoardCount(categoryNo, condition, keyword);
 	}
 	
+	public ArrayList<Reply> selectReplyList(int boardNo){
+		return mapper.selectReplyList(boardNo);
+	}
+	
+	public int insertReply(Reply reply) {
+		return mapper.insertReply(reply);
+	}
+	
+	
     @Transactional(rollbackFor = Exception.class)
     public int insertBoardAndImages(Board board, List<BoardImage> imageList) {
 
@@ -106,9 +116,6 @@ public class CommunityService {
                 }
             }
         }
-
         return board.getBoardNo();
     }
-    
-
 }

@@ -51,9 +51,18 @@ public class MemberController {
 				// 로그인 회원 정보 세션에 저장
 				session.setAttribute("loginUser", loginUser);
 				
+				//로그인 이전 접근 경로 확인
+				String beforeLoginURL =
+						(String)session.getAttribute("beforeLoginURL");
+				
+				//사용한 접근 경로 세션에서 삭제
+				session.removeAttribute("beforeLoginURL");
+				
 				if(loginUser.getSeparateMem().equals("Y")) {
 					return "redirect:/admin/home";
-				} else
+				} else if("/data".equals(beforeLoginURL)) {
+					return "redirect:/data";
+				} else 
 					return "redirect:/home";
 			} else {
 				return "views/member/suspended";

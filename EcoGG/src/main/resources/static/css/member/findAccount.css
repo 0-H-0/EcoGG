@@ -1,3 +1,5 @@
+html {overflow-y: scroll;}
+
 body.find-account-page {min-height: 100vh; background-color: #fff; background-image: linear-gradient(#eeeeee 1px, transparent 1px), linear-gradient(90deg, #eeeeee 1px, transparent 1px); background-size: 36px 36px;}
 .find-account-container{display: flex; justify-content: center; padding: 60px 20px;}
 .find-account-card {min-height: 400px; width: 100%; max-width: 680px; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08); box-sizing: border-box;}

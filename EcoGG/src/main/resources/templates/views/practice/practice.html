@@ -84,7 +84,8 @@
                     <option th:each="a : ${list}"
                             th:value="${a.activityNo}"
                             th:text="${a.activityCategory}"
-                            th:data-unit="${a.activityUnit}">
+                            th:data-unit="${a.activityUnit}"
+                            th:data-point="${a.activityPoint}">
                     </option>
 
                 </select>
@@ -117,6 +118,19 @@
 				
 				</div>
 
+            </div>
+            
+            <!-- 예상 적립 포인트 -->
+            <div class="mb-3">
+            
+            	<label class="form-label">예상 적립 포인트</label>
+            	
+            	<div class="form-control bg-light"
+            		 id="expectedPoint"
+            		 th:data-monthly-point="${monthlyPoint}">
+            		0p
+            	</div>
+            	
             </div>
 
             <button type="submit" class="btn btn-success">
@@ -206,9 +220,13 @@
         	const unit = e.target.options[e.target.selectedIndex].dataset.unit;
         	const practiceCount = document.getElementById('practiceCount');
         	const unitGuide = document.getElementById('unitGuide');
+        	const expectedPoint = document.getElementById('expectedPoint');
 
         	// 실천활동 종류 변경 시 기존 수량 초기화
         	practiceCount.value = '';
+        	
+        	// 예상 포인트 초기화
+        	expectedPoint.innerText = '0P';
 
         	// 소수점 입력이 가능한 실천활동
         	if (unit == 'km' || unit == 'kWh' || unit == 'm³' || unit == 'kg') {
@@ -234,6 +252,46 @@
             	unitGuide.innerText = unit;
         	}
 
+    	});
+    	
+    	// 실천 수량 입력 시 예상 포인트 계산
+    	document.getElementById('practiceCount').addEventListener('input', (e) => {
+    		
+    		const activityNo = document.getElementById('activityNo');
+    		const expectedPoint = document.getElementById('expectedPoint');
+    		
+    		// 선택한 실천활동의 기준 포인트
+    		const activityPoint = Number(activityNo.options[activityNo.selectedIndex].dataset.point);
+    		
+    		// 입력한 실천 수량
+    		const practiceCount = Number(e.target.value);
+    		
+    		// 이번 달 적립 포인트
+    		const monthlyPoint = Number(expectedPoint.dataset.monthlyPoint);
+    		
+    		// 실천 활동 및 수량 확인
+    		if (activityNo.value == '' || practiceCount <= 0 || !e.target.validity.valid){
+    			expectedPoint.innerText = '0P';
+    			return;
+    		}
+    		
+    		// 예상 적립 포인트 계산
+    		let point = Math.floor(activityPoint * practiceCount);
+    		
+    		// 남은 월간 적립 가능 포인트 계산
+    		let remainingPoint = 7000 - monthlyPoint;
+    		
+    		if (remainingPoint < 0) {
+    			remainingPoint = 0;
+    		}
+    		
+    		if (point > remainingPoint) {
+    			point = remainingPoint;
+    		}
+    		
+    		// 예상 적립 포인트 표시
+    		expectedPoint.innerText = point.toLocaleString() + 'P';
+    		
     	});
 	</script>
 </body>

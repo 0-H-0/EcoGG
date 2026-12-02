@@ -11,30 +11,35 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+	.mypage-container,
+	.mypage-container * {
+	    margin: 0;
+	    padding: 0;
+	    box-sizing: border-box;
+	}
+	
+	.mypage-container a {
+	    text-decoration: none;
+	    color: inherit;
+	}
+	
+	.mypage-container button {
+	    cursor: pointer;
+	    font-family: inherit;
+	}
 
-body {
-    font-family: 'Noto Sans KR', sans-serif;
-    color: #252d3d;
-    background: #fff;
-}
+	body {
+	    font-family: 'Noto Sans KR', sans-serif;
+	    color: #252d3d;
+	    background: #fff;
+	}
 
-a {
-    text-decoration: none;
-    color: inherit;
-}
-
-button {
-    cursor: pointer;
-    font-family: inherit;
-}
 
 /* 전체 컨텐츠 */
-.container {
+.mypage-container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
     padding: 15px 2.5%;
 }
 
@@ -156,14 +161,16 @@ button {
 }
 
 /* 통계 카드 */
-.stats {
+.mypage-container .stats {
+    background: transparent; /* 추가 */
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 13px;
     margin-bottom: 13px;
 }
 
-.stat-card {
+.mypage-container .stat-card {
+    background: #ffffff; /* 추가 */
     border: 1px solid #dce3ed;
     border-radius: 16px;
     height: 77px;
@@ -381,6 +388,28 @@ button {
 }
 
 @media(max-width: 700px) {
+	    
+	    .banner {
+	    min-height: 130px;
+	    padding: 15px;
+	}
+	
+	.banner h1 {
+	    font-size: 17px;
+	}
+	
+	.banner-character {
+	    width: 80px;
+	    height: 90px;
+	}
+	
+	.banner p {
+	    font-size: 12px;
+	}
+	
+	.banner-label {
+	    font-size: 10px;
+	}
     
     .sidebar {
         padding: 8px;
@@ -404,14 +433,6 @@ button {
         grid-template-columns: 1fr;
     }
 
-    .banner h1 {
-        font-size: 17px;
-    }
-
-    .banner-character {
-        font-size: 38px;
-    }
-
     .donut-layout {
         grid-template-columns: 1fr 1fr;
     }
@@ -428,7 +449,7 @@ button {
 <!-- 상단 네비게이션 -->
 <div th:replace="~{views/common/navbar :: navbar}"></div>
 
-<div class="container">
+<div class="mypage-container">
 
     <!-- 브레드크럼 -->
     <div class="breadcrumb">
@@ -474,19 +495,19 @@ button {
 			
 			        <h1>
 			            [[${session.loginUser.memberNickName}]]님,<br>
-			            작은 실천이 지구의
-			            <span>변화</span>를 만듭니다.
+			            나의 친환경
+			            <span>발자국.</span>
 			        </h1>
 			
 			        <p>
-			            오늘도 EcoGG와 함께 친환경 실천을 이어가요.
+			            하루하루 쌓아가는 나만의 친환경 이야기.
 			        </p>
 			
 			    </div>
 			
 			    <img class="banner-character"
-			         th:src="@{/images/eco-earth.png}"
-			         alt="EcoGG 송아지">
+			         th:src="@{/images/eco-mypage-cow.png}"
+			         alt="마이페이지 캐릭터">
 			
 			</section>
 

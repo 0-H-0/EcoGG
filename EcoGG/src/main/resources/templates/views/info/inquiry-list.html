@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1:1 문의 목록 | EcoGG</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/info-board.css}">
+</head>
+<body>
+<div th:replace="~{views/common/navbar :: navbar}"></div>
+
+<main class="info-wrap container">
+    <section class="info-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">PRIVATE / 1:1 INQUIRY</p>
+                <h1 th:text="${admin ? '전체 1:1 문의' : '내 문의 내역'}">문의 목록</h1>
+                <p>문의 내용은 작성자와 관리자만 확인할 수 있습니다.</p>
+            </div>
+            <a th:if="${not admin}"
+               class="write-btn"
+               th:href="@{/info/inquiry/write}">새 문의 작성</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table info-table">
+                <thead>
+                <tr>
+                    <th>상태</th>
+                    <th class="text-start">문의 제목</th>
+                    <th th:if="${admin}">작성자</th>
+                    <th>최근 수정</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(inquiries)}">
+                    <td th:colspan="${admin ? 4 : 3}" class="empty-row">
+                        등록된 문의가 없습니다.
+                    </td>
+                </tr>
+                <tr th:each="item : ${inquiries}">
+                    <td th:text="${item.status}">답변대기</td>
+                    <td class="text-start title-cell">
+                        <a th:href="@{/info/inquiry/{id}(id=${item.inquiryId})}"
+                           th:text="${item.title}">문의 제목</a>
+                    </td>
+                    <td th:if="${admin}" th:text="${item.memberNickname}">작성자</td>
+                    <td th:text="${#temporals.format(item.updatedAt, 'yyyy-MM-dd HH:mm')}">
+                        날짜
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="detail-actions">
+            <a class="back-btn" th:href="@{/info/inquiry}">문의 안내로</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

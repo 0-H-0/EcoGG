@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1:1 문의 내용 | EcoGG</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/info-board.css}">
+</head>
+<body>
+<div th:replace="~{views/common/navbar :: navbar}"></div>
+
+<main class="info-wrap container">
+    <article class="info-panel">
+        <p class="eyebrow">PRIVATE / 1:1 INQUIRY</p>
+        <span class="type-pill" th:text="${inquiry.status}">답변대기</span>
+        <h1 class="detail-title" th:text="${inquiry.title}">문의 제목</h1>
+        <p class="inquiry-private-note">
+            이 대화는 작성자와 관리자만 확인할 수 있습니다.
+        </p>
+
+        <section class="inquiry-messages">
+            <article class="inquiry-message"
+                     th:each="message : ${inquiry.messages}"
+                     th:classappend="${message.admin} ? ' admin-message'">
+                <div class="inquiry-message-heading">
+                    <strong th:text="${message.admin ? '관리자' : message.senderNickname}">
+                        작성자
+                    </strong>
+                    <time th:text="${#temporals.format(message.createdAt, 'yyyy-MM-dd HH:mm')}">
+                        날짜
+                    </time>
+                </div>
+                <p th:text="${message.content}">문의 내용</p>
+            </article>
+        </section>
+
+        <form th:action="@{/info/inquiry/{id}/message(id=${inquiry.inquiryId})}"
+              method="post"
+              class="inquiry-reply-form">
+            <label for="content" class="form-label"
+                   th:text="${admin ? '답변 작성' : '추가 문의 작성'}">
+                메시지 작성
+            </label>
+            <textarea id="content"
+                      name="content"
+                      class="form-control"
+                      maxlength="5000"
+                      required></textarea>
+            <button class="write-btn mt-3" type="submit">메시지 보내기</button>
+        </form>
+
+        <div class="detail-actions">
+            <a class="back-btn" th:href="${returnPath}">목록으로</a>
+        </div>
+    </article>
+</main>
+</body>
+</html>

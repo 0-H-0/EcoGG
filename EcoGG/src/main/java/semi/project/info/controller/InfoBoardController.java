@@ -66,6 +66,10 @@ public class InfoBoardController {
 
         return showList("실천가이드게시판", "/info/guide", page, model);
     }
+    @GetMapping("/inquiry")
+    public String inquiryPage() {
+        return "views/info/inquiry";
+    }
 
     private String showList(
             String type,

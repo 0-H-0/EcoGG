@@ -26,7 +26,7 @@
         <div class="detail-meta">
             <span th:text="${board.memberNickname}">관리자</span>
             <span th:text="${#dates.format(board.createDate, 'yyyy-MM-dd HH:mm')}">날짜</span>
-            <span>조회 <b th:text="${board.boardCount + 1}">0</b></span>
+            <span>조회 <b th:text="${board.boardCount}">0</b></span>
         </div>
 
         <div class="detail-content" th:text="${board.boardContent}">내용</div>

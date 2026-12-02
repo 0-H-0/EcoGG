@@ -12,3 +12,23 @@
     border-radius: 8px;
     object-fit: contain;
 }
+.title-open-form {
+    display: inline;
+    margin: 0;
+}
+
+.title-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #17233d;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.title-open:hover {
+    color: #1469c3;
+}

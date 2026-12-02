@@ -2,10 +2,13 @@ package semi.project.info.controller;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -105,6 +108,7 @@ public class InfoBoardController {
         }
 
         service.increaseViewCount(boardNo);
+        board.setBoardCount(board.getBoardCount() + 1);
 
         Member loginUser = (Member) session.getAttribute("loginUser");
         boolean liked = loginUser != null
@@ -354,7 +358,38 @@ public class InfoBoardController {
 
         return "redirect:/info/detail?boardNo=" + boardNo;
     }
+    
+    @GetMapping("/images/{imageNo}")
+    public ResponseEntity<Resource> viewImage(
+            @PathVariable(name = "imageNo") int imageNo) {
 
+        BoardImage image = service.attachment(imageNo);
+
+        if (image == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        File file = new File(image.getImagePath(), image.getImageRename());
+        FileSystemResource resource = new FileSystemResource(file);
+
+        if (!resource.exists() || !resource.isFile()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        String contentType =
+                URLConnection.guessContentTypeFromName(image.getImageOrigin());
+
+        if (contentType == null || !contentType.startsWith("image/")) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + image.getImageRename() + "\"")
+                .body(resource);
+    }
     @GetMapping("/files/{imageNo}")
     public ResponseEntity<Resource> download(
             @PathVariable(name = "imageNo") int imageNo) {
@@ -376,8 +411,13 @@ public class InfoBoardController {
                 .encode(image.getImageOrigin(), StandardCharsets.UTF_8)
                 .replace("+", "%20");
 
+        String contentType = URLConnection.guessContentTypeFromName(image.getImageOrigin());
+        if (contentType == null) {
+            contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        }
+
         return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentType(MediaType.parseMediaType(contentType))
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename*=UTF-8''" + filename)

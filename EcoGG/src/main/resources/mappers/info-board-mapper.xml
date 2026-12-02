@@ -58,7 +58,7 @@
         JOIN COMMUNITY_CATEGORY C ON C.CATEGORY_NO = B.CATEGORY_NO
         WHERE B.BOARD_NO = #{boardNo}
           AND B.BOARD_STATUS = 'Y'
-          AND C.CATEGORY_NAME IN ('공지사항', '실천 가이드')
+          AND C.CATEGORY_NAME IN ('공지사항게시판', '실천가이드게시판')
     </select>
 
     <select id="findCategoryNo" resultType="int">
@@ -88,7 +88,7 @@
           AND CATEGORY_NO IN (
               SELECT CATEGORY_NO
               FROM COMMUNITY_CATEGORY
-              WHERE CATEGORY_NAME IN ('공지사항', '실천 가이드')
+              WHERE CATEGORY_NAME IN ('공지사항게시판', '실천가이드게시판')
           )
     </update>
 
@@ -100,7 +100,7 @@
           AND CATEGORY_NO IN (
               SELECT CATEGORY_NO
               FROM COMMUNITY_CATEGORY
-              WHERE CATEGORY_NAME IN ('공지사항', '실천 가이드')
+              WHERE CATEGORY_NAME IN ('공지사항게시판', '실천가이드게시판')
           )
     </update>
 
@@ -118,7 +118,7 @@
         JOIN COMMUNITY_CATEGORY C ON C.CATEGORY_NO = B.CATEGORY_NO
         WHERE I.BOARD_NO = #{boardNo}
           AND B.BOARD_STATUS = 'Y'
-          AND C.CATEGORY_NAME IN ('공지사항', '실천 가이드')
+          AND C.CATEGORY_NAME IN ('공지사항게시판', '실천가이드게시판')
         ORDER BY I.IMAGE_NO
     </select>
 
@@ -129,7 +129,7 @@
         JOIN COMMUNITY_CATEGORY C ON C.CATEGORY_NO = B.CATEGORY_NO
         WHERE I.IMAGE_NO = #{imageNo}
           AND B.BOARD_STATUS = 'Y'
-          AND C.CATEGORY_NAME IN ('공지사항', '실천 가이드')
+          AND C.CATEGORY_NAME IN ('공지사항게시판', '실천가이드게시판')
     </select>
 
     <insert id="insertAttachment">

@@ -46,6 +46,31 @@ public class PracticeService {
         if (a == null) {
             return 0;
         }
+        
+        // 실천활동 단위 가져오기
+        String unit = a.getActivityUnit();
+        
+        // 정수만 입력 가능한 실천활동의 수량 검증
+        if (!"km".equals(unit) && !"kWh".equals(unit)
+        		&& !"m³".equals(unit) && !"kg".equals(unit)) {
+        	
+        	if (p.getPracticeCount() % 1 != 0) {
+        		return 0;
+        	}
+        	
+        } else {
+        	
+        	// 소수점 입력이 가능한 실천활동의 수량 검증
+        	if (p.getPracticeCount() < 0.01) {
+        		return 0;
+        	}
+        	
+        	// 소수점 둘째 자리까지 입력 가능
+        	if (Math.abs(p.getPracticeCount() * 100
+        			- Math.round(p.getPracticeCount() * 100)) > 0.000001) {
+        		return 0;
+        	}
+        }
 
         // 적립 포인트 계산
         int point = (int)(a.getActivityPoint() * p.getPracticeCount());

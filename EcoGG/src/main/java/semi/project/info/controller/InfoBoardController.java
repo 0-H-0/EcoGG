@@ -107,19 +107,8 @@ public class InfoBoardController {
             return "redirect:/info";
         }
 
-        @SuppressWarnings("unchecked")
-        Set<Integer> viewedBoards =
-                (Set<Integer>) session.getAttribute("viewedInfoBoards");
-
-        if (viewedBoards == null) {
-            viewedBoards = new HashSet<>();
-            session.setAttribute("viewedInfoBoards", viewedBoards);
-        }
-
-        if (viewedBoards.add(boardNo)) {
-            service.increaseViewCount(boardNo);
-            board.setBoardCount(board.getBoardCount() + 1);
-        }
+        service.increaseViewCount(boardNo);
+        board.setBoardCount(board.getBoardCount() + 1);
 
         Member loginUser = (Member) session.getAttribute("loginUser");
         boolean liked = loginUser != null

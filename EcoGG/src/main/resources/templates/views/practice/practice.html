@@ -70,7 +70,19 @@
 
         <!-- 실천활동 등록 -->
         <h4>실천활동 등록</h4>
-
+		
+		<!-- 실천활동 등록 성공 안내 -->
+		<div th:if="${successMessage != null}"
+			 th:text="${successMessage}"
+			 class="alert alert-success">
+		</div>
+		
+		<!-- 실천활동 등록 실패 안내 -->
+		<div th:if="${errorMessage != null}"
+			 th:text="${errorMessage}"
+			 class="alert alert-danger">
+		</div>
+		
         <form th:action="@{/data/insert}" method="post">
 
             <div class="mb-3">

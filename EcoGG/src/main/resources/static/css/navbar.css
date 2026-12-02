@@ -5,8 +5,37 @@
 .navbar-brand .brand-logo { width: 120px; height: auto; }
 .brand-word { color: #172033; font-size: 27px; font-weight: 900; letter-spacing: -1.8px; }
 .brand-word span { color: #1768c2; }
-.site-nav .nav-link { color: #182139; font-size: 15px; padding: 10px 13px !important; }
-.site-nav .nav-link:hover { color: var(--blue); }
+.site-nav .nav-link {
+    color: #334155;
+    font-family: 'Pretendard', 'Noto Sans KR',
+                 'Malgun Gothic', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+    line-height: 1.5;
+    padding: 10px 13px !important;
+    transition: color 0.2s ease;
+    position: relative;
+}
+.site-nav .nav-link:hover,
+.site-nav .nav-link.active{ color: var(--blue); }
+.site-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 13px;
+    right: 13px;
+    height: 2px;
+    background: #1261bd;
+    border-radius: 3px;
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+}
+.site-nav .nav-link:hover::after, 
+.site-nav .nav-link.active::after { transform: scaleX(1); }
+    
+
 .btn-join, .btn-primary-eco { --bs-btn-bg: #0754ae; --bs-btn-color: #fff; --bs-btn-hover-bg: #003e86; --bs-btn-hover-color: #fff; --bs-btn-border-color: transparent; --bs-btn-hover-border-color: transparent; }
 .btn-join { padding: 9px 20px; }
 .login-label { color: #152039; }

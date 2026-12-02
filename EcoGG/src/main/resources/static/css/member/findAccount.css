@@ -54,3 +54,16 @@ body.find-account-page {min-height: 100vh; background-color: #fff; background-im
 .find-code-wrapper {flex: 1; position: relative;}
 .find-timer {position: absolute; color: red; font-size: 14px; right: 12px; top: 50%; transform: translateY(-50%);}
 .find-code-wrapper .find-input {padding-right: 80px;}
+
+.reset-pwd-row {display: flex; gap: 12px; margin-bottom: 20px;}
+.reset-pwd-label {width: 120px; flex-shrink: 0; font-size: 14px; font-weight: 600; padding-top: 12px;}
+.reset-pwd-input-group {display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0;}
+.reset-pwd-guide {font-size: 12px; color: #888; text-align: left; line-height: 1.5;}
+.reset-pwd-message {font-size: 12px; font-weight: 500; text-align: left; line-height: 1.5;}
+.reset-pwd-form {display: none; width: 100%; padding-top: 20px; opacity: 1; transition: opacity 0.15s ease, transform 0.15s ease;}
+#resetPwdForm .find-result-header {text-align: center;}
+#resetPwdForm .find-back-link {display: block; text-align: center; margin-top: 20px;}
+
+.find-success-icon {width: 32px; height: 32px; border: 2px solid #1261bd; border-radius: 50%; margin: 0 auto 12px; position: relative;}
+.find-success-icon::after {content: ""; width: 8px; height: 14px; position: absolute; border-right: 2px solid #1261bd; border-bottom: 2px solid #1261bd; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg);}
+#findPwdResult {display: none;}

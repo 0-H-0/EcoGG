@@ -75,6 +75,7 @@
 			</form>
 			
 			<div class="find-result" id="findIdResult">
+				<div class="find-success-icon"></div>
 				<div class="find-result-header">
 					<h3 class="find-result-title">아이디 찾기 완료</h3>
 					<p class="find-result-desc">회원님의 아이디를 찾았습니다.</p>
@@ -89,6 +90,44 @@
 				</div>
 				<a class="find-back-link" href="/home">홈으로 가기</a>
 			</div>
+			
+			<form class="reset-pwd-form" id="resetPwdForm">
+			    <div class="find-result-header">
+			        <h3 class="find-result-title">비밀번호 재설정</h3>
+			        <p class="find-result-desc">새로운 비밀번호를 설정해 주세요.</p>
+			    </div>
+			    <div class="reset-pwd-row">
+			        <label class="reset-pwd-label" for="newMemberPwd">새 비밀번호</label>
+			        <div class="reset-pwd-input-group">
+			            <input type="password" class="find-input" id="newMemberPwd" name="memberPwd" placeholder="새 비밀번호 입력" autocomplete="new-password" required>
+			            <small class="reset-pwd-guide">영문, 숫자, 특수문자 포함 8~16자리</small>
+			            <small class="reset-pwd-message" id="newPwdMessage"></small>
+			        </div>
+			    </div>
+			    <div class="reset-pwd-row">
+			        <label class="reset-pwd-label" for="confirmNewMemberPwd">새 비밀번호 확인</label>
+			        <div class="reset-pwd-input-group">
+			            <input type="password" class="find-input" id="confirmNewMemberPwd" placeholder="새 비밀번호 재입력" autocomplete="new-password" required>
+			            <small class="reset-pwd-message" id="confirmPwdMessage"></small>
+			        </div>
+			    </div>
+			    <button type="submit" class="find-submit-btn" id="resetPwdBtn">비밀번호 변경</button>
+			    <a class="find-back-link" href="/home">홈으로 가기</a>
+			</form>
+			
+			<div class="find-result" id="findPwdResult">
+				<div class="find-success-icon"></div>
+				<div class="find-result-header">
+					<h3 class="find-result-title">비밀번호 변경 완료</h3>
+					<p class="find-result-desc">비밀번호가 성공적으로 변경되었습니다.</p>
+					<p class="find-result-desc">새로운 비밀번호로 로그인해 주세요.</p>
+				</div>
+				<div class="find-result-actions">
+					<a href="/member/login" class="find-result-login-btn">로그인하기</a>
+				</div>
+				<a class="find-back-link" href="/home">홈으로 가기</a>
+			</div>
+			
 			
 		</div>
 		<div class="find-account-footer">
@@ -108,29 +147,34 @@
 	const findIdResult = document.querySelector('#findIdResult');
 	const tabIndicator = document.querySelector('.tab-indicator');
 	let isAnimating = false;
+	let activeScreen = findIdForm;
+	
+	const changeScreen = (currentScreen, nextScreen, direction) => {
+		if(isAnimating) return;
+		isAnimating = true;
+		currentScreen.style.opacity = '0';
+		currentScreen.style.transform = `translateX(${24*direction}px)`;
+		setTimeout(()=>{
+			currentScreen.style.display = 'none';
+			nextScreen.style.transition = 'none';
+			nextScreen.style.opacity = '0';
+			nextScreen.style.transform = `translateX(${-24 * direction}px)`;
+			nextScreen.style.display = 'block';
+			void nextScreen.offsetWidth;
+			nextScreen.style.transition = '';
+			nextScreen.style.opacity = '1';
+			nextScreen.style.transform = 'translateX(0)';
+			setTimeout(()=>{
+				activeScreen = nextScreen;
+				isAnimating = false;
+			}, 150)
+		}, 150)
+	}
 	
 	findIdTab.addEventListener('click', () => {
 		if(findIdTab.classList.contains('active') || isAnimating) return; 
-		isAnimating = true;
-		findPwdForm.style.opacity = '0';
-		findPwdForm.style.transform = 'translateX(24px)';
-		setTimeout(()=>{
-			findPwdForm.style.display = 'none';
-			findPwdForm.reset();
-// 			resetFindIdVerification();
-			findIdForm.style.transition = 'none';
-			findIdForm.style.opacity = '0';
-			findIdForm.style.transform = 'translateX(-24px)';
-			findIdForm.style.display = 'block';
-			void findIdForm.offsetWidth;
-			findIdForm.style.transition = '';
-			findIdForm.style.opacity = '1';
-			findIdForm.style.transform = 'translateX(0)';
-			setTimeout(()=>{
-				isAnimating = false;
-			}, 150);
-		}, 150);
-		findIdResult.style.display = 'none';
+		changeScreen(activeScreen, findIdForm, 1);
+		findPwdForm.reset();
 		document.querySelector('.find-account-footer').style.display = '';
 		findIdTab.classList.add('active');
 		findPwdTab.classList.remove('active');
@@ -138,26 +182,8 @@
 	});
 	findPwdTab.addEventListener('click', () => {
 		if(findPwdTab.classList.contains('active') || isAnimating) return;
-		isAnimating = true;
-		findIdForm.style.opacity = '0'; 
-		findIdForm.style.transform = 'translateX(-24px)';
-		setTimeout(()=> {
-			findIdForm.style.display = 'none';
-			findIdForm.reset();
-			resetFindIdVerification();
-			findPwdForm.style.transition = 'none';
-			findPwdForm.style.opacity = '0';
-			findPwdForm.style.transform = 'translateX(24px)';
-			findPwdForm.style.display = 'block';
-			void findPwdForm.offsetWidth;
-			findPwdForm.style.transition = '';
-			findPwdForm.style.opacity = '1';
-			findPwdForm.style.transform = 'translateX(0)';
-			setTimeout(()=>{
-				isAnimating = false;
-			}, 150);
-		}, 150);
-		findIdResult.style.display = 'none';
+		changeScreen(activeScreen, findPwdForm, -1);
+		findIdForm.reset();
 		document.querySelector('.find-account-footer').style.display = '';
 		findPwdTab.classList.add('active');
 		findIdTab.classList.remove('active');

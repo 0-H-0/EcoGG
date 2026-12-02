@@ -128,7 +128,7 @@
 				
 				    <div th:each="image : ${imageList}">
 				
-				        <img th:src="@{/community/images/{fileName}(fileName=${image.imageRename})}"
+				        <img th:src="${image.imageUrl}"
 				             alt="기존 첨부 이미지"
 				             style="width:150px; margin:5px;">
 				

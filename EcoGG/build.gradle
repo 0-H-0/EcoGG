@@ -37,6 +37,11 @@ dependencies {
 	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0'
 	// Source: https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-mail
 	implementation("org.springframework.boot:spring-boot-starter-mail:4.2.0")
+	
+	// AWS S3 이미지 저장 및 인증
+	implementation platform('software.amazon.awssdk:bom:2.59.15')
+	implementation 'software.amazon.awssdk:s3'
+	implementation 'software.amazon.awssdk:signin'
 }
 
 tasks.named('test') {

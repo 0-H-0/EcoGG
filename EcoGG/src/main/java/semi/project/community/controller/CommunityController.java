@@ -1,12 +1,9 @@
 package semi.project.community.controller;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.S3Service;
 import semi.project.community.model.service.CommunityService;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
@@ -32,9 +30,8 @@ import semi.project.member.model.vo.Member;
 @RequiredArgsConstructor
 @RequestMapping("/community")
 public class CommunityController {
-	@Value("${image.upload.path}")
-	private String imageUploadPath;
     private final CommunityService cService;
+    private final S3Service s3Service;
     
  // 이미지 파일 저장 후 이미지 정보 반환
     private BoardImage saveImageFile(MultipartFile image) {
@@ -77,80 +74,90 @@ public class CommunityController {
             throw new RuntimeException("지원하지 않는 이미지 확장자입니다.");
         }
 
-        File folder = new File(imageUploadPath);
-
-        if (!folder.exists() && !folder.mkdirs()) {
-            throw new RuntimeException("이미지 폴더 생성 실패");
-        }
-
         String rename = UUID.randomUUID().toString() + extension;
 
-        File saveFile = new File(folder, rename);
+        // AWS S3에 저장할 객체 Key 생성
+        String key = "community/" + rename;
 
-        try {
+        // AWS S3에 이미지 업로드
+        s3Service.uploadImage(key, image);
 
-            image.transferTo(saveFile);
+        // DB에 저장할 이미지 정보
+        BoardImage boardImage = new BoardImage();
 
-            BoardImage boardImage = new BoardImage();
+        boardImage.setImageOrigin(originName);
+        boardImage.setImageRename(rename);
+        boardImage.setImagePath("s3");
 
-            boardImage.setImageOrigin(originName);
-            boardImage.setImageRename(rename);
-            boardImage.setImagePath(imageUploadPath);
-
-            return boardImage;
-
-        } catch (IllegalStateException | IOException e) {
-
-            e.printStackTrace();
-
-            if (saveFile.exists()) {
-                saveFile.delete();
-            }
-
-            throw new RuntimeException("이미지 파일 저장 실패", e);
-        }
+        return boardImage;
     }
     
-	    private boolean saveImage(
-	            MultipartFile image,
-	            int boardNo,
-	            StringBuilder errorMessage) {
-	
+    	private boolean saveImage(
+            MultipartFile image,
+            int boardNo,
+            StringBuilder errorMessage) {
+
 	        if (image == null || image.isEmpty()) {
 	            return true;
 	        }
 	
+	        BoardImage boardImage = null;
+	
 	        try {
-	            BoardImage boardImage = saveImageFile(image);
+	            // S3에 이미지 저장
+	            boardImage = saveImageFile(image);
 	
 	            boardImage.setBoardNo(boardNo);
 	
+	            // DB에 이미지 정보 등록
 	            int result = cService.insertBoardImage(boardImage);
 	
 	            if (result > 0) {
 	                return true;
 	            }
 	
-	            File saveFile = new File(
-	                    boardImage.getImagePath(),
-	                    boardImage.getImageRename());
-	
-	            if (saveFile.exists()) {
-	                saveFile.delete();
-	            }
-	
-	            errorMessage.append("이미지 정보 등록 실패");
-	
-	            return false;
+	            throw new RuntimeException("이미지 정보 등록 실패");
 	
 	        } catch (RuntimeException e) {
+	
 	            e.printStackTrace();
 	
-	            errorMessage.append(e.getMessage());
+	            // DB 등록 실패 시 S3에 저장된 이미지 삭제
+	            if (boardImage != null) {
+	                try {
+	                    s3Service.deleteImage(
+	                            "community/" + boardImage.getImageRename());
+	                } catch (RuntimeException deleteError) {
+	                    deleteError.printStackTrace();
+	                }
+	            }
+	
+	            errorMessage.append("이미지 등록에 실패했습니다.");
 	
 	            return false;
 	        }
-	    }
+    	}
+    	
+    	// S3 이미지 목록 조회 및 URL 생성
+    	private ArrayList<BoardImage> selectImagesWithUrl(int boardNo) {
+
+    	    ArrayList<BoardImage> imageList =
+    	            cService.selectBoardImageList(boardNo);
+
+    	    // 기존 로컬 이미지 제외
+    	    imageList.removeIf(image -> !"s3".equals(image.getImagePath()));
+
+    	    for (BoardImage image : imageList) {
+
+    	        String key = "community/" + image.getImageRename();
+
+    	        String imageUrl = s3Service.getImageUrl(key);
+
+    	        image.setImageUrl(imageUrl);
+    	    }
+
+    	    return imageList;
+    	}
 
 	 // 커뮤니티 게시글 목록
 	 @GetMapping({"", "/list"})
@@ -237,8 +244,7 @@ public class CommunityController {
         }
         model.addAttribute("board", board);
         
-        ArrayList<BoardImage> imageList =
-                cService.selectBoardImageList(boardNo);
+        ArrayList<BoardImage> imageList = selectImagesWithUrl(boardNo);
 
         model.addAttribute("imageList", imageList);
         
@@ -282,9 +288,6 @@ public class CommunityController {
 	        // 저장된 이미지 정보 목록
 	        List<BoardImage> imageList = new ArrayList<>();
 	
-	        // 실제 저장된 이미지 파일 목록
-	        List<File> savedFiles = new ArrayList<>();
-	
 	        try {
 	
 	            // 이미지 파일 저장
@@ -299,10 +302,6 @@ public class CommunityController {
 	                    BoardImage boardImage = saveImageFile(image);
 	
 	                    imageList.add(boardImage);
-	
-	                    savedFiles.add(new File(
-	                            boardImage.getImagePath(),
-	                            boardImage.getImageRename()));
 	                }
 	            }
 	
@@ -320,13 +319,14 @@ public class CommunityController {
 	
 	        } catch (RuntimeException e) {
 	
-	            // DB 등록 실패 또는 이미지 저장 실패 시
 	            // 이미 저장된 실제 이미지 파일 삭제
-	            for (File file : savedFiles) {
-	
-	                if (file.exists()) {
-	                    file.delete();
-	                }
+	            for (BoardImage boardImage : imageList) {
+	            	
+	            	try {
+	            		s3Service.deleteImage("community/" + boardImage.getImageRename());
+	            	} catch(RuntimeException deleteError) {
+	            		deleteError.printStackTrace();
+	            	}
 	            }
 	
 	            e.printStackTrace();
@@ -337,39 +337,42 @@ public class CommunityController {
 	        }
 	    }
 
-    // 게시글 수정 페이지
-    @GetMapping("/update")
-    public String updateBoardForm(
-            @RequestParam("boardNo") int boardNo,
-            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
-            BoardSearch search,
-            Model model, RedirectAttributes ra) {
-        if (loginUser == null) {
-            return "redirect:/member/login";
-        }
+	 // 게시글 수정 페이지
+	    @GetMapping("/update")
+	    public String updateBoardForm(
+	            @RequestParam("boardNo") int boardNo,
+	            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
+	            BoardSearch search,
+	            Model model, RedirectAttributes ra) {
 
-        Board board = cService.selectBoardDetail(boardNo);
-        if (board == null || board.getMemberNo() != loginUser.getMemberNo()) {
-            ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
-            return "redirect:/community/list";
-        }
-        model.addAttribute("board", board);
+	        if (loginUser == null) {
+	            return "redirect:/member/login";
+	        }
 
-        ArrayList<CommunityCategory> categoryList =
-                cService.selectCategoryList();
+	        Board board = cService.selectBoardDetail(boardNo);
 
-        model.addAttribute("categoryList", categoryList);
+	        if (board == null || board.getMemberNo() != loginUser.getMemberNo()) {
+	            ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
+	            return "redirect:/community/list";
+	        }
 
-        ArrayList<BoardImage> imageList =
-                cService.selectBoardImageList(boardNo);
+	        model.addAttribute("board", board);
 
-        model.addAttribute("imageList", imageList);
-        model.addAttribute("search", search);
-        return "views/community/update";
-    }
+	        ArrayList<CommunityCategory> categoryList =
+	                cService.selectCategoryList();
+
+	        model.addAttribute("categoryList", categoryList);
+
+	        ArrayList<BoardImage> imageList = selectImagesWithUrl(boardNo);
+
+	        model.addAttribute("imageList", imageList);
+	        model.addAttribute("search", search);
+
+	        return "views/community/update";
+	    }
 
 	 // 게시글 수정 기능
-	    @PostMapping("/update")	
+	    @PostMapping("/update")
 	    public String updateBoard(
 	            Board board,
 	            BoardSearch search,
@@ -377,101 +380,111 @@ public class CommunityController {
 	            @RequestParam(value = "images", required = false) List<MultipartFile> images,
 	            @SessionAttribute(value = "loginUser", required = false) Member loginUser,
 	            RedirectAttributes ra) {
-	
+
 	        if (loginUser == null) {
 	            return "redirect:/member/login";
 	        }
-	
+
 	        board.setMemberNo(loginUser.getMemberNo());
-	
+
 	        int result = cService.updateBoard(board);
-	
+
 	        boolean imageSuccess = true;
-	
+
 	        if (result > 0) {
-	
+
 	            // 기존 이미지 삭제
 	            if (deleteImageNo != null) {
+
 	                for (int imageNo : deleteImageNo) {
-	
+
 	                    BoardImage image =
 	                            cService.selectBoardImage(imageNo, board.getBoardNo());
-	
+
 	                    if (image != null) {
-	
+
+	                        // DB 이미지 정보 삭제
 	                        int deleteResult =
 	                                cService.deleteBoardImage(imageNo, board.getBoardNo());
-	
+
 	                        if (deleteResult > 0) {
-	
-	                            File file = new File(
-	                                    image.getImagePath(),
-	                                    image.getImageRename());
-	
-	                            if (file.exists()) {
-	                                boolean deleted = file.delete();
-	
-	                                if (!deleted) {
-	                                    imageSuccess = false;
-	                                }
+
+	                            try {
+
+	                                // S3에 저장된 실제 이미지 삭제
+	                                s3Service.deleteImage(
+	                                        "community/" + image.getImageRename());
+
+	                            } catch (RuntimeException e) {
+
+	                                e.printStackTrace();
+	                                imageSuccess = false;
+
 	                            }
-	
+
 	                        } else {
 	                            imageSuccess = false;
 	                        }
-	
+
 	                    } else {
 	                        imageSuccess = false;
 	                    }
 	                }
 	            }
-	
+
 	            // 새 이미지 등록
 	            String imageErrorMessage = "";
-	
+
 	            if (images != null) {
+
 	                for (MultipartFile image : images) {
-	
+
 	                    StringBuilder errorMessage = new StringBuilder();
-	
+
 	                    boolean resultImage = saveImage(
 	                            image,
 	                            board.getBoardNo(),
 	                            errorMessage);
-	
+
 	                    if (!resultImage) {
+
 	                        imageSuccess = false;
-	
+
 	                        if (imageErrorMessage.isEmpty()) {
 	                            imageErrorMessage = errorMessage.toString();
 	                        }
 	                    }
 	                }
 	            }
-	
+
+	            // 게시글 및 이미지 수정 결과
 	            if (imageSuccess) {
-	
+
 	                ra.addFlashAttribute("msg", "게시글이 수정되었습니다.");
-	
+
 	            } else {
-	
+
 	                if (!imageErrorMessage.isEmpty()) {
-	
+
 	                    ra.addFlashAttribute(
 	                            "msg",
 	                            "게시글은 수정되었지만 이미지 처리에 실패했습니다. 사유: "
 	                            + imageErrorMessage);
-	
+
 	                } else {
+
 	                    ra.addFlashAttribute(
 	                            "msg",
 	                            "게시글은 수정되었지만 이미지 삭제에 실패했습니다.");
 	                }
 	            }
-	
+
 	        } else {
+
 	            ra.addFlashAttribute("msg", "게시글 수정에 실패했습니다.");
 	        }
+
+	        // 기존 목록 정보 유지
 	        ra.addAttribute("boardNo", board.getBoardNo());
 	        ra.addAttribute("page", search.getPage());
 	        ra.addAttribute("listCategoryNo", search.getListCategoryNo());

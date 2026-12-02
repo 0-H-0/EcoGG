@@ -3,13 +3,14 @@
 <body>
 
     <aside class="sidebar" th:fragment="sidebar(activeMenu)">
-
-        <div class="logo">
-            <div class="leaf">🌿</div>
-            <h2>탄소중립 플랫폼</h2>
-            <p>관리자 페이지</p>
-        </div>
-
+		
+		<a th:href="@{/admin/home}" class="admin-logo-link">
+	        <div class="logo">
+	            <div class="leaf">🌿</div>
+	            <h2>탄소중립 플랫폼</h2>
+	            <p>관리자 페이지</p>
+	        </div>
+		</a>
         <ul class="menu">
 
             <li th:classappend="${activeMenu == 'home' ? 'active' : ''}">

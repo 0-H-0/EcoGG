@@ -123,6 +123,12 @@ td {
     font-size: 12px;
 }
 
+.admin-logo-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
 /* 반응형 */
 @media(max-width: 1100px) {
     .stats {
@@ -196,13 +202,13 @@ td {
         <div class="stat-card">
             <div class="stat-title">📄 전체 게시글 수</div>
             <div class="stat-number">[[${boardCount}]]개</div>
-            <div class="stat-change">▲ +8%</div>
+            <div class="stat-change"></div>
         </div>
 
         <div class="stat-card">
             <div class="stat-title">💬 전체 댓글 수</div>
-            <div class="stat-number">74,320개</div>
-            <div class="stat-change">▲ +10%</div>
+            <div class="stat-number">[[${replyCount}]]개</div>
+            <div class="stat-change"></div>
         </div>
 
         <div class="stat-card">

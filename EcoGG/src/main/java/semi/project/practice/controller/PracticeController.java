@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -75,7 +76,8 @@ public class PracticeController {
  public String insertPractice(
          @RequestParam("activityNo") int activityNo,
          @RequestParam("practiceCount") double practiceCount,
-         HttpSession session) {
+         HttpSession session,
+ 		 RedirectAttributes ra) {
 
      // 로그인 회원 정보 가져오기
      Member loginUser = (Member) session.getAttribute("loginUser");
@@ -93,8 +95,16 @@ public class PracticeController {
      p.setMemberNo(loginUser.getMemberNo());
 
      // 실천활동 기록 등록
-     pService.insertPractice(p);
-
+     int result = pService.insertPractice(p);
+     
+     // 실천활동 등록 결과 확인
+     if (result > 0) {
+    	 ra.addFlashAttribute("successMessage",
+    			 "실천활동이 정상적으로 등록되었습니다.");
+     } else {
+    	 ra.addFlashAttribute("errorMessage",
+    			 "실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
+     }
      return "redirect:/data";
  }
 

@@ -62,6 +62,8 @@ public class MemberController {
 					return "redirect:/admin/home";
 				} else if("/data".equals(beforeLoginURL)) {
 					return "redirect:/data";
+				} else if("/member/mypage".equals(beforeLoginURL)) {
+					return "redirect:/member/mypage";
 				} else 
 					return "redirect:/home";
 			} else {
@@ -136,8 +138,15 @@ public class MemberController {
 		}
 	}
 	
+	// 마이페이지 이동
 	@GetMapping("/mypage")
-	public String mypage() {
+	public String mypage(HttpSession session) {
+		
+		if(session.getAttribute("loginUser") == null) {
+			session.setAttribute("beforeLoginURL", "/member/mypage");
+			
+			return "redirect:/member/login";
+		}
 		return "views/member/mypage";
 	}
 	

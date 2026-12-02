@@ -18,9 +18,6 @@ public interface MemberMapper {
 	// 신규 회원 정보 삽입
 	int insertMember(Member member);
 	
-	// 관리자 페이지 전채 조회수 조회에요 뿌릿!
-	int selectMemberCount();
-
 	// 아이디 찾기를 위한 회원 정보 일치 여부 확인
 	int checkMemberInfo(Member member);
 	

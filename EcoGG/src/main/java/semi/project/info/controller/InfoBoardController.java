@@ -55,7 +55,10 @@ public class InfoBoardController {
 
         return showList("공지사항게시판", "/info/notice", page, model);
     }
-
+    @GetMapping("/policy")
+    public String policyPage() {
+        return "views/info/policy";
+    }
     @GetMapping("/guide")
     public String guideList(
             @RequestParam(name = "page", defaultValue = "1") int page,
@@ -91,8 +94,23 @@ public class InfoBoardController {
         model.addAttribute("endPage", endPage);
 
         return "views/info/list";
+        
     }
+    @PostMapping("/detail")
+    public String openDetail(
+            @RequestParam(name = "boardNo") int boardNo,
+            RedirectAttributes ra) {
 
+        Board board = service.findById(boardNo);
+
+        if (board == null) {
+            ra.addFlashAttribute("msg", "게시글이 없거나 삭제되었습니다.");
+            return "redirect:/info";
+        }
+
+        service.increaseViewCount(boardNo);
+        return "redirect:/info/detail?boardNo=" + boardNo;
+    }
     @GetMapping("/detail")
     public String detail(
             @RequestParam(name = "boardNo") int boardNo,
@@ -106,9 +124,6 @@ public class InfoBoardController {
             ra.addFlashAttribute("msg", "게시글이 없거나 삭제되었습니다.");
             return "redirect:/info";
         }
-
-        service.increaseViewCount(boardNo);
-        board.setBoardCount(board.getBoardCount() + 1);
 
         Member loginUser = (Member) session.getAttribute("loginUser");
         boolean liked = loginUser != null

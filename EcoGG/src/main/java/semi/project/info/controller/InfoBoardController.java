@@ -6,7 +6,9 @@ import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -105,7 +107,19 @@ public class InfoBoardController {
             return "redirect:/info";
         }
 
-        service.increaseViewCount(boardNo);
+        @SuppressWarnings("unchecked")
+        Set<Integer> viewedBoards =
+                (Set<Integer>) session.getAttribute("viewedInfoBoards");
+
+        if (viewedBoards == null) {
+            viewedBoards = new HashSet<>();
+            session.setAttribute("viewedInfoBoards", viewedBoards);
+        }
+
+        if (viewedBoards.add(boardNo)) {
+            service.increaseViewCount(boardNo);
+            board.setBoardCount(board.getBoardCount() + 1);
+        }
 
         Member loginUser = (Member) session.getAttribute("loginUser");
         boolean liked = loginUser != null

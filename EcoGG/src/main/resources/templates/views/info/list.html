@@ -66,8 +66,11 @@
                 <tr th:each="item, stat : ${list}">
                     <td th:text="${boardCount - ((page - 1) * 10) - stat.index}">1</td>
                     <td class="text-start title-cell">
-                        <a th:href="@{/info/detail(boardNo=${item.boardNo})}"
-                           th:text="${item.boardTitle}">게시글 제목</a>
+                        <form th:action="@{/info/detail}" method="post" class="title-open-form">
+						    <input type="hidden" name="boardNo" th:value="${item.boardNo}">
+						    <button type="submit" class="title-open"
+						            th:text="${item.boardTitle}">게시글 제목</button>
+						</form>
                         <span class="file-mark"
                               th:if="${item.attachmentCount > 0}">📎</span>
                     </td>

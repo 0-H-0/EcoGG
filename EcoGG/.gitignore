@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### 로그 파일 Git 관리 제외 ###
+/logs/

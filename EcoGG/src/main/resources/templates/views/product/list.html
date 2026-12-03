@@ -8,192 +8,80 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/info-board.css}">
 
     <style>
-        body {
-            background: #f7f9f7;
-            color: #26352b;
-        }
-
-        .product-page {
-            min-height: 70vh;
-            padding: 56px 0 80px;
-        }
-
-        .product-heading {
-            margin-bottom: 28px;
-        }
-
-        .product-heading .eyebrow {
-            color: #4e8a60;
-            font-size: 0.85rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-        }
-
-        .product-heading h1 {
-            margin: 8px 0;
-            font-size: clamp(2rem, 4vw, 2.7rem);
-            font-weight: 800;
-        }
-
-        .product-heading p {
-            color: #6c786f;
-        }
-
-        .search-panel {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 24px;
-            padding: 18px;
-            border: 1px solid #e4eae4;
-            border-radius: 14px;
-            background: #fff;
-        }
-
-        .search-panel select {
-            max-width: 200px;
-        }
-
-        .product-card {
-            height: 100%;
-            padding: 22px;
-            border: 1px solid #e4eae4;
-            border-radius: 16px;
-            background: #fff;
-            box-shadow: 0 10px 30px rgba(30, 60, 40, 0.05);
-        }
-
-        .product-category {
-            display: inline-block;
-            margin-bottom: 12px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: #eaf4ec;
-            color: #327344;
-            font-size: 0.82rem;
-            font-weight: 700;
-        }
-
-        .product-card h2 {
-            font-size: 1.2rem;
-            font-weight: 800;
-        }
-
-        .product-card p {
-            margin: 0;
-            color: #6c786f;
-            line-height: 1.7;
-        }
-
-        .empty-message {
-            padding: 48px 16px;
-            border: 1px solid #e4eae4;
-            border-radius: 16px;
-            background: #fff;
-            color: #6c786f;
-            text-align: center;
-        }
-    </style>
+body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:70vh}.product-hero{display:flex;align-items:center;justify-content:space-between;min-height:270px;margin-bottom:30px;padding:38px 48px;border-radius:26px;background:linear-gradient(110deg,#eaf5ff 0%,#f4f8f6 55%,#fff6e9 100%);animation:infoFadeUp .7s ease both}.product-hero h1{margin:8px 0 16px;font-size:clamp(2rem,4vw,2.8rem);font-weight:850;line-height:1.2}.product-hero h1 span{color:#1769c2}.product-hero-copy>p:last-child{color:#62758e;line-height:1.8}.product-hero img{width:210px;max-height:220px;object-fit:contain;filter:drop-shadow(0 12px 15px #8298ad33);animation:infoCowFloat 3s ease-in-out infinite}.info-section-tabs{display:flex;animation:infoFadeUp .7s ease .08s both;gap:34px;align-items:center;margin:0 0 22px;padding:0 18px 14px;border-bottom:1px solid #e2e9f2}.info-section-tabs a{color:#53627a;text-decoration:none;font-weight:600}.info-section-tabs a.active{color:#1769c2}.product-heading{margin-bottom:28px;animation:infoFadeUp .7s ease both}.product-heading .eyebrow{color:#1769c2;font-size:.82rem;font-weight:700;letter-spacing:.12em}.product-heading h1{margin:8px 0;font-size:2.35rem;font-weight:800}.product-heading p{color:#78869b}.product-panel{animation:infoFadeUp .7s ease .15s both;padding:30px 36px;border:1px solid #e3eaf3;border-radius:22px;background:#fff;box-shadow:0 12px 38px rgba(24,48,80,.06)}.category-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}.category-tabs a{padding:9px 18px;border:1px solid #dce6f2;border-radius:999px;color:#63728a;text-decoration:none;font-size:.9rem}.category-tabs a.active,.product-write{background:#1769c2;color:white!important;border-color:#1769c2}.panel-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.panel-heading .eyebrow{color:#1769c2;font-size:.75rem;font-weight:700;letter-spacing:.14em}.panel-heading h2{margin:5px 0;font-size:1.55rem;font-weight:800}.product-count{color:#8492a6}.product-write{padding:12px 22px;border-radius:11px;text-decoration:none;font-weight:700}.product-search{display:grid;grid-template-columns:140px 1fr auto;gap:9px;margin-bottom:16px}.product-table{width:100%;border-collapse:collapse}.product-table th{padding:14px 12px;background:#f5f8fb;color:#718099;font-size:.84rem;font-weight:600;border-bottom:1px solid #dfe7f0}.product-table td{padding:18px 12px;border-bottom:1px solid #e7edf4;text-align:center}.product-table td.name{text-align:left;font-weight:700}.product-table td.detail{text-align:left;color:#697990;max-width:460px}.product-pagination{display:flex;justify-content:center;gap:8px;margin-top:28px}.product-pagination a{min-width:40px;padding:9px 12px;border:1px solid #dce6f2;border-radius:12px;text-align:center;color:#53627a;text-decoration:none}.product-pagination a.active{background:#1769c2;color:#fff;border-color:#1769c2}.empty-message{padding:48px;text-align:center;color:#78869b}@media(max-width:700px){.product-hero{min-height:230px;padding:28px 24px}.product-hero img{width:115px;opacity:.75}}@media(prefers-reduced-motion:reduce){.product-hero img{animation:none}.product-heading,.product-panel,.info-section-tabs{animation:none}}@media(max-width:700px){.product-panel{animation:infoFadeUp .7s ease .15s both;padding:20px 14px}.product-search{grid-template-columns:1fr}.product-table{min-width:680px}.table-scroll{overflow-x:auto}.panel-heading{align-items:start}}
+</style>
 </head>
 
 <body>
 <div th:replace="~{views/common/navbar :: navbar}"></div>
 
-<main class="product-page">
-    <div class="container">
-        <header class="product-heading">
-            <div class="eyebrow">EcoGG / GREEN PRODUCTS</div>
-            <h1>친환경 제품</h1>
-            <p>카테고리나 검색어로 제품 정보를 찾아보세요.</p>
-        </header>
+<main class="product-page container">
+    <section class="product-hero">
+        <div class="product-hero-copy">
+            <p class="eyebrow">EcoGG / GREEN CHOICES</p>
+            <h1>더 나은 선택이<br><span>초록빛 내일을 만들어요</span></h1>
+            <p>일상에서 쓰기 좋은 친환경 제품을 살펴보고<br>작은 실천을 오늘부터 시작해 보세요.</p>
+        </div>
+        <img src="/images/eco-earth.png" alt="지구를 안고 있는 EcoGG 송아지">
+    </section>
+    <section class="product-panel">
+        <nav class="category-tabs" aria-label="제품 카테고리">
+            <a th:href="@{/product/list(category='all', keyword=${keyword})}"
+               th:classappend="${selectedCategory == 'all'} ? 'active'">전체</a>
+            <a th:each="category : ${categories}"
+               th:href="@{/product/list(category=${category}, keyword=${keyword})}"
+               th:text="${category}"
+               th:classappend="${selectedCategory == category} ? 'active'">카테고리</a>
+        </nav>
 
-        <form class="search-panel" method="get" th:action="@{/product/list}">
-            <select class="form-select" name="category" aria-label="제품 카테고리">
-                <option value="all"
-                        th:selected="${selectedCategory == 'all'}">
-                    전체 카테고리
-                </option>
-                <option th:each="category : ${categories}"
-                        th:value="${category}"
-                        th:text="${category}"
-                        th:selected="${selectedCategory == category}">
-                    카테고리
-                </option>
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">GREEN PRODUCT BOARD</p>
+                <h2>친환경 제품 목록</h2>
+                <span class="product-count">등록된 제품 <strong th:text="${productCount}">0</strong>개</span>
+            </div>
+        </div>
+
+        <form class="product-search" method="get" th:action="@{/product/list}">
+            <input type="hidden" name="category" th:value="${selectedCategory}">
+            <select class="form-select" name="searchType" aria-label="검색 항목">
+                <option value="all" th:selected="${searchType == 'all'}">제품명/설명</option>
+                <option value="name" th:selected="${searchType == 'name'}">제품명</option>
+                <option value="detail" th:selected="${searchType == 'detail'}">설명</option>
             </select>
-
-            <input class="form-control flex-grow-1"
-                   type="search"
-                   name="keyword"
-                   placeholder="제품명이나 설명 검색"
-                   th:value="${keyword}"
-                   aria-label="검색어">
-
-            <button class="btn btn-success" type="submit">검색</button>
-            <a class="btn btn-outline-secondary" th:href="@{/product/list}">초기화</a>
+            <input class="form-control" type="search" name="keyword"
+                   placeholder="검색어를 입력하세요." th:value="${keyword}" aria-label="검색어">
+            <button class="btn btn-outline-primary" type="submit">검색</button>
         </form>
 
-        <section class="row g-3" aria-label="친환경 제품 목록">
-            <div class="col-md-6 col-lg-4" th:each="product : ${products}">
-                <article class="product-card">
-                    <span class="product-category"
-                          th:text="${product.productNo}">생활용품</span>
-                    <h2 th:text="${product.productName}">제품명</h2>
-                    <p th:text="${product.productDetail}">제품 설명</p>
-                </article>
-            </div>
-        </section>
-					<nav class="mt-4"
-			     aria-label="제품 목록 페이지"
-			     th:if="${totalPages > 1}">
-			    <ul class="pagination justify-content-center">
-			        <li class="page-item" th:if="${currentPage > 1}">
-			            <a class="page-link"
-			               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=1)}"
-			               aria-label="첫 페이지">«</a>
-			        </li>
-			
-			        <li class="page-item" th:classappend="${currentPage == 1} ? ' disabled'">
-			            <span class="page-link" th:if="${currentPage == 1}">이전</span>
-			            <a class="page-link"
-			               th:unless="${currentPage == 1}"
-			               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=${currentPage - 1})}">
-			                이전
-			            </a>
-			        </li>
-			
-			        <li class="page-item"
-			            th:each="pageNumber : ${pageNumbers}"
-			            th:classappend="${currentPage == pageNumber} ? ' active'">
-			            <a class="page-link"
-			               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=${pageNumber})}"
-			               th:text="${pageNumber}">
-			                1
-			            </a>
-			        </li>
-			
-			        <li class="page-item"
-			            th:classappend="${currentPage == totalPages} ? ' disabled'">
-			            <span class="page-link" th:if="${currentPage == totalPages}">다음</span>
-			            <a class="page-link"
-			               th:unless="${currentPage == totalPages}"
-			               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=${currentPage + 1})}">
-			                다음
-			            </a>
-			        </li>
-		        <li class="page-item" th:if="${currentPage < totalPages}">
-		            <a class="page-link"
-		               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=${totalPages})}"
-		               aria-label="마지막 페이지">»</a>
-		        </li>
-			
-			    </ul>
-			</nav>
-        <div class="empty-message mt-3" th:if="${#lists.isEmpty(products)}">
-            조건에 맞는 제품이 없습니다. 카테고리나 검색어를 바꿔 보세요.
+        <div class="table-scroll">
+            <table class="product-table">
+                <thead><tr><th style="width:8%">번호</th><th style="width:17%">카테고리</th><th style="width:25%">제품명</th><th>설명</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(products)}"><td colspan="4">조건에 맞는 제품이 없습니다.</td></tr>
+                <tr th:each="product, stat : ${products}">
+                    <td th:text="${(currentPage - 1) * 9 + stat.count}">1</td>
+                    <td th:text="${product.categoryNo != null and product.categoryNo >= 1 and product.categoryNo <= #lists.size(categories) ? categories[product.categoryNo.intValue() - 1] : '기타'}">생활용품</td>
+                    <td class="name" th:text="${product.productName}">제품명</td>
+                    <td class="detail" th:text="${product.productDetail}">제품 설명</td>
+                </tr>
+                </tbody>
+            </table>
         </div>
-    </div>
+
+        <nav class="info-pagination product-pagination" aria-label="제품 목록 페이지" th:if="${totalPages > 0}">
+            <a th:if="${currentPage > 1}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=1)}" aria-label="첫 페이지">«</a>
+            <a th:if="${currentPage > 1}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${currentPage - 1})}">이전</a>
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${pageNumber})}"
+               th:text="${pageNumber}" th:classappend="${currentPage == pageNumber} ? 'active'">1</a>
+            <a th:if="${currentPage < totalPages}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${currentPage + 1})}">다음</a>
+            <a th:if="${currentPage < totalPages}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${totalPages})}" aria-label="다음 페이지">»</a>
+        </nav>
+    </section>
 </main>
 </body>
 </html>

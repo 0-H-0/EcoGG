@@ -26,16 +26,12 @@
 	         th:src="@{/images/eco-earth.png}"
 	         alt="지구를 안고 있는 EcoGG 송아지">
 	</header>
-	
 	<nav class="info-tabs" aria-label="정보 게시판">
-	    <a th:href="@{/info/notice}"
-	       th:classappend="${boardType == '공지사항게시판'} ? 'active'">공지사항</a>
-	    <a th:href="@{/info/guide}"
-	       th:classappend="${boardType == '실천가이드게시판'} ? 'active'">실천 가이드</a>
-	    <a th:href="@{/product}">친환경 제품</a>    
-	    <a th:href="@{/info/policy}">탄소중립 제도</a>
-	    <a th:href="@{/info/inquiry}">문의사항</a>
+	    <a th:href="@{/info/notice}" th:classappend="${boardType == '공지사항게시판'} ? 'active'">공지사항</a>
+	    <a th:href="@{/info/guide}" th:classappend="${boardType == '실천가이드게시판'} ? 'active'">실천 가이드</a>
+	    <a th:href="@{/info/policy}">탄소중립 제도</a><a th:href="@{/info/inquiry}">문의사항</a>
 	</nav>
+	
 
     <section class="info-panel">
         <div class="panel-heading">

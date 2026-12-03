@@ -22,7 +22,7 @@ public class AdminService {
 		return mapper.getBoardCount();
 	}
 	
-	// 리플 수 전체 조회
+	// 댓글 수 전체 조회
 	public int getReplyCount() {
 		return mapper.getReplyCount();
 	}

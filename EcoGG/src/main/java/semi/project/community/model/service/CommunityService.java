@@ -118,4 +118,25 @@ public class CommunityService {
         }
         return board.getBoardNo();
     }
+    
+    public int updateReply(Reply reply) {
+		Board board = mapper.selectBoardDetail(reply.getBoardNo());
+		
+		if(board == null) {
+			return 0;
+		}
+		
+		return mapper.updateReply(reply);
+    	
+    }
+    
+    public int deleteReply(int replyNo, int memberNo, int boardNo) {
+    	Board board = mapper.selectBoardDetail(boardNo);
+    	
+    	if(board == null) {
+    		return 0;
+    	}
+    	
+    	return mapper.deleteReply(replyNo, boardNo, memberNo);
+    }
 }

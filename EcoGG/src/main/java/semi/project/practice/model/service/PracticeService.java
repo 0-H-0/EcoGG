@@ -2,11 +2,14 @@ package semi.project.practice.model.service;
 
 import java.util.ArrayList;
 
+import org.apache.ibatis.session.RowBounds;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
+import semi.project.practice.common.Pagination;
 import semi.project.practice.model.mapper.PracticeMapper;
 import semi.project.practice.model.vo.Activity;
+import semi.project.practice.model.vo.PageInfo;
 import semi.project.practice.model.vo.Practice;
 
 @Service
@@ -99,8 +102,27 @@ public class PracticeService {
     }
     
     // 개인별 실천활동 기록 조회
-    public ArrayList<Practice> selectPracticeList(int memberNo) {
-    	return mapper.selectPracticeList(memberNo);
+    public ArrayList<Practice> selectPracticeList(int memberNo, PageInfo pi) {
+    	
+    	int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+    	
+    	RowBounds rowBounds = new RowBounds(offset, pi.getBoardLimit());
+    	
+    	return mapper.selectPracticeList(memberNo, rowBounds);
+    }
+    
+    // 실천기록 페이징 정보 계산
+    public PageInfo selectPageInfo(int memberNo, int currentPage) {
+    	
+    	int listCount = mapper.selectTotalPracticeCount(memberNo);
+    	
+    	int boardLimit = 10;
+    	
+    	int maxPage = Math.max(1, (int)Math.ceil((double)listCount / boardLimit));
+    	
+    	currentPage = Math.max(1, Math.min(currentPage, maxPage));
+    	
+    	return Pagination.getPageInfo(currentPage, listCount, boardLimit);
     }
     
     // 총 실천기록 수 조회

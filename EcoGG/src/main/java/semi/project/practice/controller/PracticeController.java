@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.model.service.PracticeService;
 import semi.project.practice.model.vo.Activity;
+import semi.project.practice.model.vo.PageInfo;
 import semi.project.practice.model.vo.Practice;
 
 @Controller
@@ -27,7 +28,7 @@ public class PracticeController {
 
  // 실천활동 페이지 조회
  @GetMapping
- public String selectActivityList(Model model, HttpSession session) {
+ public String selectActivityList(@RequestParam(value = "cp", defaultValue = "1") int cp, Model model, HttpSession session) {
 
      // 로그인 회원 정보 가져오기
      Member loginUser = (Member) session.getAttribute("loginUser");
@@ -45,14 +46,20 @@ public class PracticeController {
      ArrayList<Activity> list = pService.selectActivity();
 
      model.addAttribute("list", list);
+     
+     // 실천기록 페이징 정보 계산
+     PageInfo pi = pService.selectPageInfo(memberNo, cp);
 
-     // 개인별 실천활동 기록 조회
+     // 현재 페이지의 실천기록 조회
      model.addAttribute("practiceList",
-             pService.selectPracticeList(memberNo));
+             pService.selectPracticeList(memberNo, pi));
+     
+     // 페이징 정보 전달
+     model.addAttribute("pi", pi);
 
      // 총 실천기록 수
      model.addAttribute("totalPracticeCount",
-             pService.selectTotalPracticeCount(memberNo));
+             pi.getListCount());
 
      // 이번 달 실천기록 수
      model.addAttribute("monthlyPracticeCount",
@@ -79,33 +86,33 @@ public class PracticeController {
          HttpSession session,
  		 RedirectAttributes ra) {
 
-     // 로그인 회원 정보 가져오기
-     Member loginUser = (Member) session.getAttribute("loginUser");
+     		// 로그인 회원 정보 가져오기
+     		Member loginUser = (Member) session.getAttribute("loginUser");
 
-     // 로그인 여부 확인
-     if (loginUser == null) {
-         return "redirect:/member/login";
-     }
+     		// 로그인 여부 확인
+     		if (loginUser == null) {
+     			return "redirect:/member/login";
+     		}
 
-     // 실천활동 기록 객체 생성
-     Practice p = new Practice();
+     		// 실천활동 기록 객체 생성
+     		Practice p = new Practice();
 
-     p.setActivityNo(activityNo);
-     p.setPracticeCount(practiceCount);
-     p.setMemberNo(loginUser.getMemberNo());
+     		p.setActivityNo(activityNo);
+     		p.setPracticeCount(practiceCount);
+     		p.setMemberNo(loginUser.getMemberNo());
 
-     // 실천활동 기록 등록
-     int result = pService.insertPractice(p);
+     		// 실천활동 기록 등록
+     		int result = pService.insertPractice(p);
      
-     // 실천활동 등록 결과 확인
-     if (result > 0) {
-    	 ra.addFlashAttribute("successMessage",
-    			 "실천활동이 정상적으로 등록되었습니다.");
-     } else {
-    	 ra.addFlashAttribute("errorMessage",
-    			 "실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
-     }
-     return "redirect:/data";
- }
+     		// 실천활동 등록 결과 확인
+     		if (result > 0) {
+     			ra.addFlashAttribute("successMessage",
+     					"실천활동이 정상적으로 등록되었습니다.");
+     		} else {
+     			ra.addFlashAttribute("errorMessage",
+     					"실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
+     		}
+     		return "redirect:/data";
+ 		}
 
 }

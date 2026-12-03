@@ -192,7 +192,54 @@
 
             </tbody>
 
-        </table>
+                </table>
+
+        <!-- 실천기록 페이징 -->
+        <nav th:if="${pi.listCount > 0}">
+
+            <ul class="pagination justify-content-center">
+
+                <!-- 처음 페이지 -->
+                <li class="page-item"
+                    th:classappend="${pi.currentPage == 1} ? 'disabled' : ''">
+                    <a class="page-link"
+                       th:href="@{/data(cp=1)}">&laquo;</a>
+                </li>
+
+                <!-- 이전 페이지 -->
+                <li class="page-item"
+                    th:classappend="${pi.currentPage == 1} ? 'disabled' : ''">
+                    <a class="page-link"
+                       th:href="@{/data(cp=${pi.currentPage - 1})}">&lt;</a>
+                </li>
+
+                <!-- 페이지 번호 -->
+                <li class="page-item"
+                    th:each="page : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+                    th:classappend="${page == pi.currentPage} ? 'active' : ''">
+
+                    <a class="page-link"
+                       th:href="@{/data(cp=${page})}"
+                       th:text="${page}"></a>
+                </li>
+
+                <!-- 다음 페이지 -->
+                <li class="page-item"
+                    th:classappend="${pi.currentPage == pi.maxPage} ? 'disabled' : ''">
+                    <a class="page-link"
+                       th:href="@{/data(cp=${pi.currentPage + 1})}">&gt;</a>
+                </li>
+
+                <!-- 마지막 페이지 -->
+                <li class="page-item"
+                    th:classappend="${pi.currentPage == pi.maxPage} ? 'disabled' : ''">
+                    <a class="page-link"
+                       th:href="@{/data(cp=${pi.maxPage})}">&raquo;</a>
+                </li>
+
+            </ul>
+
+        </nav>
 
         <hr>
 

@@ -194,4 +194,23 @@
 		WHERE BOARD_NO = #{boardNo}
 		AND BOARD_STATUS = 'Y'
 	</insert>
+	
+	<update id="updateReply">
+		UPDATE REPLY
+		SET REPLY_CONTENT = #{replyContent},
+			UPDATE_DATE = SYSDATE
+		WHERE REPLY_NO = #{replyNo}
+		AND  MEMBER_NO = #{memberNo}
+		AND BOARD_NO = #{boardNo}
+		AND REPLY_STATUS = 'Y'
+	</update>
+	
+	<update id="deleteReply">
+		UPDATE REPLY
+		SET REPLY_STATUS = 'N'
+		WHERE REPLY_NO = #{replyNo}
+		AND  MEMBER_NO = #{memberNo}
+		AND BOARD_NO = #{boardNo}
+		AND REPLY_STATUS = 'Y'
+	</update>
 </mapper>

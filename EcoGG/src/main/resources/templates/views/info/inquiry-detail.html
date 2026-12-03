@@ -35,11 +35,22 @@
                     </time>
                 </div>
                 <p th:text="${message.content}">문의 내용</p>
+                <div class="inquiry-attachments" th:if="${message.attachments != null and not #lists.isEmpty(message.attachments)}">
+                    <strong>첨부파일</strong>
+                    <div class="inquiry-attachment" th:each="file : ${message.attachments}">
+                        <img th:if="${file.contentType != null and #strings.startsWith(file.contentType, 'image/')}"
+                             th:src="${file.previewUrl}" th:alt="${file.originalName}"
+                             class="inquiry-attachment-preview">
+                        <a th:href="${file.downloadUrl}" th:text="|📎 ${file.originalName}|"
+                           target="_blank" rel="noopener noreferrer">첨부파일 다운로드</a>
+                    </div>
+                </div>
             </article>
         </section>
 
         <form th:action="@{/info/inquiry/{id}/message(id=${inquiry.inquiryId})}"
               method="post"
+              enctype="multipart/form-data"
               class="inquiry-reply-form">
             <label for="content" class="form-label"
                    th:text="${admin ? '답변 작성' : '추가 문의 작성'}">
@@ -50,6 +61,8 @@
                       class="form-control"
                       maxlength="5000"
                       required></textarea>
+            <label class="form-label mt-3" for="attachments">첨부파일 (선택)</label>
+            <input id="attachments" name="attachments" type="file" class="form-control" multiple>
             <button class="write-btn mt-3" type="submit">메시지 보내기</button>
         </form>
 

@@ -528,6 +528,7 @@ public class CommunityController {
 				return "redirect:/community/detail";
 		}
 		reply.setMemberNo(loginUser.getMemberNo());
+		
 		int result = cService.insertReply(reply);
 		
 		if(result > 0) {
@@ -539,5 +540,61 @@ public class CommunityController {
 		return "redirect:/community/detail";
 	
     }
-    		
+    
+    @PostMapping("/reply/update")
+    public String updateReply(Reply reply, BoardSearch search, @SessionAttribute(value = "loginUser", required=false) Member loginUser, RedirectAttributes ra) {
+    	
+    	if(loginUser == null) {
+    		return "redirect:/member/login";
+    	}
+    	
+    	ra.addAttribute("boardNo", reply.getBoardNo());
+    	ra.addAttribute("page", search.getPage());
+	    ra.addAttribute("listCategoryNo", search.getListCategoryNo());
+	    ra.addAttribute("condition", search.getCondition());
+	    ra.addAttribute("keyword", search.getKeyword());
+    	
+		if(reply.getReplyContent() == null || reply.getReplyContent().trim().isEmpty()) {
+			ra.addFlashAttribute("msg", "댓글 내용을 입력해주세요.");
+				return "redirect:/community/detail";
+		}
+    	
+		reply.setMemberNo(loginUser.getMemberNo());
+				
+		int result = cService.updateReply(reply);
+		
+		if(result > 0) {
+			ra.addFlashAttribute("msg", "댓글이 수정되었습니다.");
+		} else {
+			ra.addFlashAttribute("msg", "댓글 수정에 실패했습니다.");
+		}
+    	return "redirect:/community/detail";
+    	
+    }
+    
+    @PostMapping("/reply/delete")
+    public String deleteReply(BoardSearch search, @RequestParam("replyNo") int replyNo, @RequestParam("boardNo") int boardNo, @SessionAttribute(value = "loginUser", required=false) Member loginUser, RedirectAttributes ra) {
+    	
+    	if(loginUser == null) {
+    		return "redirect:/member/login";
+    	}
+    	
+    	ra.addAttribute("boardNo", boardNo);
+    	ra.addAttribute("page", search.getPage());
+	    ra.addAttribute("listCategoryNo", search.getListCategoryNo());
+	    ra.addAttribute("condition", search.getCondition());
+	    ra.addAttribute("keyword", search.getKeyword());
+    	
+	    int result = cService.deleteReply(replyNo, loginUser.getMemberNo(), boardNo);
+    	
+    	if(result > 0) {
+    		ra.addFlashAttribute("msg", "댓글이 삭제되었습니다.");
+    	} else {
+    		ra.addFlashAttribute("msg", "댓글 삭제에 실패했습니다.");
+    	}
+	    
+    	return "redirect:/community/detail";
+    }
+    
+    
 }

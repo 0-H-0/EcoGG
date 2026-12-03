@@ -70,5 +70,58 @@
     	FROM PRACTICE
     	WHERE MEMBER_NO = #{memberNo}
     </select>
+    
+    <!-- 검색 조건에 해당하는 실천기록 수 조회 -->
+    <select id="selectSearchPracticeCount" resultType="int">
+    
+    	SELECT COUNT(*)
+    	FROM PRACTICE P
+    	WHERE P.MEMBER_NO = #{memberNo}
+    	
+    	<if test="practiceNo != null">
+    		AND P.PRACTICE_NO = #{practiceNo}
+    	</if>
+    	
+    	<if test="startDate != null and startDate != ''">
+    		AND P.PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
+    	</if>
+    	
+    	<if test="endDate != null and endDate != ''">
+    		AND P.PRACTICE_DATE &lt; TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1
+    	</if>
+    	
+    	<if test="activityNo != null">
+    		AND P.ACTIVITY_NO = #{activityNo}
+    	</if>
+    
+    </select>
+    
+    <!-- 검색 조건에 따른 개인별 실천활동 기록 조회 -->
+    <select id="selectSearchPracticeList" resultType="Practice">
+    	
+    	SELECT P.*, A.ACTIVITY_CATEGORY, A.ACTIVITY_UNIT
+    	FROM PRACTICE P
+    	JOIN ACTIVITY A ON P.ACTIVITY_NO = A.ACTIVITY_NO
+    	WHERE P.MEMBER_NO = #{memberNo}
+    	
+    	<if test="practiceNo != null">
+    		AND P.PRACTICE_NO = #{practiceNo}
+    	</if>
+    	
+    	<if test="startDate != null and startDate != ''">
+    		AND P.PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
+    	</if>
+    	
+    	<if test="endDate != null and endDate != ''">
+    		AND P.PRACTICE_DATE &lt; TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1
+    	</if>
+    	
+    	<if test="activityNo != null">
+    		AND P.ACTIVITY_NO = #{activityNo}
+    	</if>
+    	
+    	ORDER BY P.PRACTICE_DATE DESC, P.PRACTICE_NO DESC
+    	
+    </select>
 
 </mapper>

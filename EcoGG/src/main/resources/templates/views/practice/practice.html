@@ -20,7 +20,90 @@
 
         <!-- 개인별 실천활동 기록 -->
         <h4>나의 실천활동 기록</h4>
-
+		
+		<!-- 실천기록 검색 영역 -->
+		<form th:action="@{/data}" method="get"
+			  class="border rounded p-3 mb-3">
+		
+			<!-- 실천기록 번호 -->
+			<div class="mb-3">
+				<label class="form-label">실천기록 번호</label>
+				
+				<input type="number"
+					   name="practiceNo"
+					   class="form-control"
+					   th:value="${practiceNo}"
+					   min="1"
+					   step="1"
+					   placeholder="실천기록 번호를 입력하세요.">
+			</div>
+			
+			<!-- 날짜 검색 -->
+			<div class="row mb-3">
+				
+				<div class="col-md-6">
+					<label class="form-label">시작 날짜</label>
+					
+					<input type="date"
+						   name="startDate"
+						   id="startDate"
+						   class="form-control"
+						   th:value="${startDate}">
+				</div>
+				
+				<div class="col-md-6">
+					<label class="form-label">종료 날짜</label>
+					
+					<input type="date"
+						   name="endDate"
+						   id="endDate"
+						   class="form-control"
+						   th:value="${endDate}">
+				</div>
+				
+			</div>
+			
+			<!-- 실천활동 종류 -->
+			<div class="mb-3">
+				
+				<label class="form-label">실천활동 종류</label>
+				
+				<select name="activityNo" class="form-select">
+					
+					<option value="">전체 실천활동</option>
+					
+					<option th:each="a : ${list}"
+							th:value="${a.activityNo}"
+							th:text="${a.activityCategory}"
+							th:selected="${a.activityNo == activityNo}">
+					</option>
+					
+				</select>
+				
+			</div>
+			
+			<!-- 검색 및 초기화 버튼 -->
+			<div class="text-end">
+			
+				<a th:href="@{/data}"
+				   class="btn btn-outline-secondary">
+					초기화
+				</a>
+			
+				<button type="submit" class="btn btn-success">
+					검색
+				</button>
+			
+			</div>
+				  
+		</form>
+		
+		<!-- 검색 결과 건수 -->
+		<div class="mb-2">
+			검색 결과 :
+			<strong th:text="${searchCount + '건'}"></strong>
+		</div>
+		
         <table class="table table-bordered table-hover">
 
             <thead>
@@ -49,8 +132,10 @@
 
                 <tr th:if="${#lists.isEmpty(practiceList)}">
 
-                    <td colspan="6" class="text-center">
-                        등록된 실천활동 기록이 없습니다.
+                    <td colspan="6" class="text-center"
+                    	th:text="${totalPracticeCount == 0
+                    		? '등록된 실천활동 기록이 없습니다.'
+                    		: '검색 조건에 해당하는 실천활동 기록이 없습니다.'}">
                     </td>
 
                 </tr>
@@ -69,7 +154,11 @@
                     th:classappend="${pi.currentPage == 1} ? 'disabled' : ''">
 
                     <a class="page-link"
-                       th:href="@{/data(cp=1)}">&laquo;</a>
+                       th:href="@{/data(cp=1,
+                       	   practiceNo=${practiceNo},
+                       	   startDate=${startDate},
+                       	   endDate=${endDate},
+                       	   activityNo=${activityNo})}">&laquo;</a>
 
                 </li>
 
@@ -78,7 +167,11 @@
                     th:classappend="${pi.currentPage == 1} ? 'disabled' : ''">
 
                     <a class="page-link"
-                       th:href="@{/data(cp=${pi.currentPage - 1})}">&lt;</a>
+                       th:href="@{/data(cp=${pi.currentPage - 1},
+                       		practiceNo=${practiceNo},
+                       		startDate=${startDate},
+                       		endDate=${endDate},
+                       		activityNo=${activityNo})}">&lt;</a>
 
                 </li>
 
@@ -88,7 +181,11 @@
                     th:classappend="${page == pi.currentPage} ? 'active' : ''">
 
                     <a class="page-link"
-                       th:href="@{/data(cp=${page})}"
+                       th:href="@{/data(cp=${page},
+                       		practiceNo=${practiceNo},
+                       		startDate=${startDate},
+                       		endDate=${endDate},
+                       		activityNo=${activityNo})}"
                        th:text="${page}"></a>
 
                 </li>
@@ -98,7 +195,11 @@
                     th:classappend="${pi.currentPage == pi.maxPage} ? 'disabled' : ''">
 
                     <a class="page-link"
-                       th:href="@{/data(cp=${pi.currentPage + 1})}">&gt;</a>
+                       th:href="@{/data(cp=${pi.currentPage + 1},
+                       practiceNo=${practiceNo},
+                       startDate=${startDate},
+                       endDate=${endDate},
+                       activityNo=${activityNo})}">&gt;</a>
 
                 </li>
 
@@ -107,7 +208,11 @@
                     th:classappend="${pi.currentPage == pi.maxPage} ? 'disabled' : ''">
 
                     <a class="page-link"
-                       th:href="@{/data(cp=${pi.maxPage})}">&raquo;</a>
+                       th:href="@{/data(cp=${pi.maxPage},
+                       		practiceNo=${practiceNo},
+                       		startDate=${startDate},
+                       		endDate=${endDate},
+                       		activityNo=${activityNo})}">&raquo;</a>
 
                 </li>
 

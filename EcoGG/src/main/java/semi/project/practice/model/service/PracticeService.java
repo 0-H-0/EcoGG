@@ -139,5 +139,33 @@ public class PracticeService {
     public int selectTotalPoint(int memberNo) {
     	return mapper.selectTotalPoint(memberNo);
     }
+    
+    // 검색 조건에 다른 실천기록 페이징 정보 계산
+	public PageInfo selectSearchPageInfo(int memberNo, int cp, Integer practiceNo, String startDate, String endDate,
+			Integer activityNo) {
+		
+		// 검색 조건에 해당하는 실천기록 수 조회
+		int listCount = mapper.selectSearchPracticeCount(memberNo, practiceNo, startDate, endDate, activityNo);
+		
+		int boardLimit = 10;
+		
+		int maxPage = Math.max(1,
+				(int)Math.ceil((double)listCount / boardLimit));
+		
+		cp = Math.max(1, Math.min(cp, maxPage));
+		
+		return Pagination.getPageInfo(cp, listCount, boardLimit);
+	}
+	
+	// 검색 조건에 따른 개인별 실천활동 기록 조회
+	public ArrayList<Practice> selectSearchPracticeList(int memberNo, PageInfo pi, Integer practiceNo, String startDate,
+			String endDate, Integer activityNo) {
+		
+		int offset = (pi.getCurrentPage() -1) * pi.getBoardLimit();
+		
+		RowBounds rowBounds = new RowBounds(offset, pi.getBoardLimit());
+		
+		return mapper.selectSearchPracticeList(memberNo, practiceNo, startDate, endDate, activityNo, rowBounds);
+	}
 
 }

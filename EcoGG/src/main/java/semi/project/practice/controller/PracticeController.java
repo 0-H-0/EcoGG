@@ -28,7 +28,12 @@ public class PracticeController {
 
  // 실천활동 페이지 조회
  @GetMapping
- public String selectActivityList(@RequestParam(value = "cp", defaultValue = "1") int cp, Model model, HttpSession session) {
+ public String selectActivityList(@RequestParam(value = "cp", defaultValue = "1") int cp,
+		 @RequestParam(value = "practiceNo", required = false) Integer practiceNo,
+		 @RequestParam(value = "startDate", required = false) String startDate,
+		 @RequestParam(value = "endDate", required = false) String endDate,
+		 @RequestParam(value = "activityNo", required = false) Integer activityNo,
+		 Model model, HttpSession session) {
 
      // 로그인 회원 정보 가져오기
      Member loginUser = (Member) session.getAttribute("loginUser");
@@ -43,18 +48,20 @@ public class PracticeController {
      int memberNo = loginUser.getMemberNo();
 
      // 실천기록 페이징 정보 계산
-     PageInfo pi = pService.selectPageInfo(memberNo, cp);
+     PageInfo pi = pService.selectSearchPageInfo(
+    		 memberNo, cp, practiceNo, startDate, endDate, activityNo);
 
-     // 현재 페이지의 실천기록 조회
-     model.addAttribute("practiceList",
-             pService.selectPracticeList(memberNo, pi));
+     // 검색 조건에 따른 현재 페이지의 실천기록 조회
+     ArrayList<Practice> practiceList = pService.selectSearchPracticeList(
+    		 memberNo, pi, practiceNo, startDate, endDate, activityNo);
+     model.addAttribute("practiceList", practiceList);
      
      // 페이징 정보 전달
      model.addAttribute("pi", pi);
 
      // 총 실천기록 수
      model.addAttribute("totalPracticeCount",
-             pi.getListCount());
+             pService.selectTotalPracticeCount(memberNo));
 
      // 이번 달 실천기록 수
      model.addAttribute("monthlyPracticeCount",
@@ -67,6 +74,18 @@ public class PracticeController {
      // 이번 달 적립 포인트
      model.addAttribute("monthlyPoint",
              pService.selectMonthlyPoint(memberNo));
+     
+     // 검색용 전체 실천활동 목록 조회
+     model.addAttribute("list",pService.selectActivity());
+     
+     // 검색 조건 유지
+     model.addAttribute("practiceNo", practiceNo);
+     model.addAttribute("startDate", startDate);
+     model.addAttribute("endDate", endDate);
+     model.addAttribute("activityNo", activityNo);
+     
+     // 검색 결과 건수
+     model.addAttribute("searchCount", pi.getListCount());
      
      // 현재 선택된 화면
      model.addAttribute("activeTab", "list");

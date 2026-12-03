@@ -191,3 +191,66 @@
                 padding: 18px;
             }
         }
+        /* 좋아요 영역 */
+		.like-area {
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 8px;
+		    margin-top: 24px;
+		}
+		
+		/* 하트 버튼 */
+		.like-button {
+		    background: transparent;
+		    border: none;
+		    padding: 8px;
+		    cursor: pointer;
+		    transition: transform 0.2s ease;
+		}
+		
+		/* 마우스를 올렸을 때 */
+		.like-button:hover {
+		    transform: scale(1.12);
+		}
+		
+		/* 버튼을 누르는 순간 */
+		.like-button:active {
+		    transform: scale(0.9);
+		}
+		
+		/* 좋아요 개수 버튼 */
+		.like-count-button {
+		    background: transparent;
+		    border: none;
+		    color: #0f172a;
+		    font-size: 16px;
+		    font-weight: 700;
+		    cursor: pointer;
+		    padding: 4px;
+		}
+		
+		.like-count-button:hover {
+		    color: #333;
+		    text-decoration: underline;
+		}
+		
+		/* 좋아요 등록 시 애니메이션 */
+		.like-animation svg {
+		    animation: heartPop 0.4s ease-in-out;
+		}
+		
+		@keyframes heartPop {
+		    0% {
+		        transform: scale(1);
+		    }
+		    40% {
+		        transform: scale(1.45);
+		    }
+		    70% {
+		        transform: scale(0.9);
+		    }
+		    100% {
+		        transform: scale(1);
+		    }
+		}

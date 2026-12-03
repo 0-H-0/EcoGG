@@ -47,4 +47,15 @@ public interface CommunityMapper {
 	int updateReply(Reply reply);
 	
 	int deleteReply(@Param("replyNo") int replyNo, @Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
+	
+	int insertBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
+	
+	int deleteBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
+	
+	int selectBoardLikeCount(@Param("boardNo") int boardNo);
+	
+	int selectBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
+	
+	ArrayList<String> selectBoardLikeMember(@Param("boardNo") int boardNo);
+	
 }

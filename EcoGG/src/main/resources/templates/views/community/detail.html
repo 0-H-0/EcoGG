@@ -10,26 +10,22 @@
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/common.css}">
-	<link rel="stylesheet" th:href="@{/css/navbar.css}">
-	<link rel="stylesheet" th:href="@{/css/detail.css}">
-	
-    <!-- 공통 Navbar CSS -->
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
 
-    
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/detail.css}">
 </head>
 
 <body>
 
-<!-- msg전달 -->
+<!-- 메시지 전달 -->
 <script th:if="${msg}" th:inline="javascript">
-	const msg = /*[[${msg}]]*/ null;
-	if(msg != null){
-		alert(msg);
-	}
+    const msg = /*[[${msg}]]*/ null;
+
+    if (msg != null) {
+        alert(msg);
+    }
 </script>
-	
 
 <!-- 공통 Navbar -->
 <div th:replace="~{views/common/navbar :: navbar}"></div>
@@ -119,7 +115,7 @@
 
                     </div>
 
-                    <!-- 첨부 이미지 -->
+                    <!-- S3 첨부 이미지 -->
                     <div class="image-section"
                          th:if="${not #lists.isEmpty(imageList)}">
 
@@ -135,217 +131,364 @@
                                  alt="게시글 첨부 이미지">
 
                         </div>
+
                     </div>
-                    
-                    <!-- 게시글 수정 -->
-                    <div class="text-end mt-4" th:if="${session.loginUser != null and session.loginUser.memberNo == board.memberNo}">
-                    	<a th:href="@{/community/update(
-							    boardNo=${board.boardNo},
-							    page=${search.page},
-							    listCategoryNo=${search.listCategoryNo},
-							    condition=${search.condition},
-							    keyword=${search.keyword})}"
-                    		class="btn btn-primary">
-                    		게시글 수정
-                    	</a>
+
+                    <!-- 게시글 수정 및 삭제 -->
+                    <div class="d-flex justify-content-end gap-2 mt-4"
+                         th:if="${session.loginUser != null
+                         and session.loginUser.memberNo == board.memberNo}">
+
+                        <!-- 게시글 수정 -->
+                        <a th:href="@{/community/update(
+                            boardNo=${board.boardNo},
+                            page=${search.page},
+                            listCategoryNo=${search.listCategoryNo},
+                            condition=${search.condition},
+                            keyword=${search.keyword})}"
+                           class="btn btn-primary">
+                            게시글 수정
+                        </a>
+
+                        <!-- 게시글 삭제 -->
+                        <form th:action="@{/community/delete}"
+                              method="post"
+                              onsubmit="return confirm('정말 삭제하시겠습니까? 삭제한 게시글은 복구할 수 없습니다.');">
+
+                            <input type="hidden" name="boardNo"
+                                   th:value="${board.boardNo}">
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+                                삭제
+                            </button>
+
+                        </form>
+
                     </div>
-                    
-                    <form th:if="${session.loginUser != null and session.loginUser.memberNo == board.memberNo}" th:action="@{/community/delete}" method="post"
-                    	  onsubmit="return confirm('정말 삭제하시겠습니까? 삭제한 게시글은 복구할 수 없습니다.');">
-                    	
-                    	<input type="hidden" name="boardNo" th:value="${board.boardNo}">
-                    	<button type="submit" class="btn btn-danger">삭제</button>
-                    </form>
-                    
-                    <!-- 댓글 등록 -->
-					<div class="mt-4">
-					    <form th:if="${session.loginUser != null}"
-					          th:action="@{/community/reply/insert}"
-					          method="post">
-					
-					        <input type="hidden" name="boardNo"
-					               th:value="${board.boardNo}">
-					               
-							<input type="hidden" name="page"
-							       th:value="${search.page}">
+
+                    <!-- 댓글 영역 -->
+                    <div class="mt-4">
+
+                        <!-- 좋아요 및 댓글 제목 -->
+                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                            <!-- 게시글 좋아요 -->
+                            <div class="like-area mt-0">
+
+                                <form id="boardLikeForm"
+                                      th:action="@{/community/like}"
+                                      th:attr="data-login-url=@{/member/login}"
+                                      method="post">
+
+                                    <input type="hidden" name="boardNo"
+                                           th:value="${board.boardNo}">
+
+                                    <button type="submit"
+                                            class="like-button"
+                                            th:attr="aria-pressed=${like == 1}"
+                                            aria-label="좋아요 등록 및 취소">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="30"
+                                             height="30"
+                                             viewBox="0 0 24 24"
+                                             stroke-width="1.8"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true"
+                                             th:attr="fill=${like == 1 ? '#dc3545' : 'none'},
+                                                      stroke=${like == 1 ? '#dc3545' : '#858585'}">
+
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>
+                                        </svg>
+                                    </button>
+                                </form>
+
+                                <!-- 좋아요 개수 -->
+                                <button type="button"
+                                        class="like-count-button	"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#likeMemberModal">
+
+                                    <span id="likeCount" th:text="${likeCount}">0</span>개
+
+                                </button>
+
+                            </div>
 							
-							<input type="hidden" name="listCategoryNo"
-							       th:value="${search.listCategoryNo}">
+							<!-- 좋아요 회원 목록 팝업 -->
+							<div class="modal fade"
+							     id="likeMemberModal"
+							     tabindex="-1"
+							     aria-labelledby="likeMemberModalLabel"
+							     aria-hidden="true">
 							
-							<input type="hidden" name="condition"
-							       th:value="${search.condition}">
+							    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
 							
-							<input type="hidden" name="keyword"
-							       th:value="${search.keyword}">
-					
-					        <textarea name="replyContent"
-					                  class="form-control"
-					                  rows="3"
-					                  placeholder="댓글을 입력해주세요."
-					                  required></textarea>
-					
-					        <div class="text-end mt-2">
-					            <button type="submit" class="btn btn-success">
-					                댓글 등록
-					            </button>
-					        </div>
-					    </form>
-					    <div th:if="${session.loginUser == null}"
-					         class="text-muted text-center py-3">
-					        로그인 후 댓글을 작성할 수 있습니다.
-					    </div>
-					</div>
-                    <!-- 댓글 목록 -->
-					<div class="mt-4">
-					    <h3 class="content-title">
-					        댓글 (<span th:text="${#lists.size(replyList)}">0</span>)
-					    </h3>
-					
-					    <!-- 등록된 댓글이 없는 경우 -->
-					    <div th:if="${#lists.isEmpty(replyList)}"
-					         class="text-muted text-center py-3">
-					        등록된 댓글이 없습니다.
-					    </div>
-					
-					    <!-- 댓글이 있는 경우 -->
-					    <div th:each="reply : ${replyList}"
-					         class="border-bottom py-3">
-					
-					        <div class="d-flex justify-content-between">
-					
-					            <!-- 댓글 작성자 -->
-					            <strong th:text="${reply.memberNickname}">
-					                작성자
-					            </strong>
-					
-					            <!-- 댓글 작성일 -->
-					            <span class="text-muted"
-					                  th:text="${#dates.format(reply.createDate, 'yyyy-MM-dd')}">
-					                작성일
-					            </span>
-					
-					        </div>
-					
-					        <!-- 댓글 내용 -->
-					        <div class="mt-2"
-					             style="white-space: pre-wrap;"
-					             th:text="${reply.replyContent}">
-					            댓글 내용
-					        </div>
-					        
-							<div th:if="${session.loginUser != null
-							             and session.loginUser.memberNo == reply.memberNo}">
+							        <div class="modal-content">
 							
-							    <div class="d-flex justify-content-end gap-2 mt-2">
+							            <div class="modal-header">
 							
-							        <!-- 수정 버튼 -->
-							        <button type="button"
-							                class="btn btn-outline-primary btn-sm"
-							                th:attr="data-reply-no=${reply.replyNo}"
-							                onclick="toggleReplyEdit(this)">
-							            수정
-							        </button>
+							                <h5 class="modal-title" id="likeMemberModalLabel">
+							                    이 게시글을 좋아하는 회원
+							                </h5>
 							
-							        <!-- 삭제 폼 -->
-							        <form th:action="@{/community/reply/delete}"
-							              method="post"
-							              onsubmit="return confirm('댓글을 삭제하시겠습니까?');">
+							                <button type="button"
+							                        class="btn-close"
+							                        data-bs-dismiss="modal"
+							                        aria-label="닫기">
+							                </button>
 							
-							            <input type="hidden" name="replyNo"
-							                   th:value="${reply.replyNo}">
+							            </div>
 							
-							            <input type="hidden" name="boardNo"
-							                   th:value="${board.boardNo}">
+							            <div class="modal-body" id="likeMemberList">
 							
-							            <input type="hidden" name="page"
-							                   th:value="${search.page}">
+							                <!-- 좋아요 회원이 없는 경우 -->
+							                <div th:if="${#lists.isEmpty(likeMemberList)}"
+							                     class="text-center text-muted py-3">
 							
-							            <input type="hidden" name="listCategoryNo"
-							                   th:value="${search.listCategoryNo}">
+							                    아직 좋아요를 누른 회원이 없습니다.
 							
-							            <input type="hidden" name="condition"
-							                   th:value="${search.condition}">
+							                </div>
 							
-							            <input type="hidden" name="keyword"
-							                   th:value="${search.keyword}">
+							                <!-- 회원 닉네임 목록 -->
+							                <div th:each="nickname : ${likeMemberList}"
+							                     class="border-bottom py-3"
+							                     th:text="${nickname}">
 							
-							            <button type="submit"
-							                    class="btn btn-outline-danger btn-sm">
-							                삭제
-							            </button>
+							                    회원 닉네임
 							
-							        </form>
+							                </div>
 							
-							    </div>
-							
-							    <!-- 댓글 수정 폼 -->
-							    <form th:action="@{/community/reply/update}"
-							          method="post"
-							          th:id="|reply-edit-${reply.replyNo}|"
-							          class="d-none mt-3">
-							
-							        <input type="hidden" name="replyNo"
-							               th:value="${reply.replyNo}">
-							
-							        <input type="hidden" name="boardNo"
-							               th:value="${board.boardNo}">
-							
-							        <input type="hidden" name="page"
-							               th:value="${search.page}">
-							
-							        <input type="hidden" name="listCategoryNo"
-							               th:value="${search.listCategoryNo}">
-							
-							        <input type="hidden" name="condition"
-							               th:value="${search.condition}">
-							
-							        <input type="hidden" name="keyword"
-							               th:value="${search.keyword}">
-							
-							        <textarea name="replyContent"
-							                  class="form-control"
-							                  rows="3"
-							                  th:text="${reply.replyContent}"
-							                  required></textarea>
-							
-							        <div class="d-flex justify-content-end gap-2 mt-2">
-							
-							            <button type="submit" class="btn btn-primary btn-sm">
-							                수정 완료
-							            </button>
-							
-							            <button type="button"
-							                    class="btn btn-secondary btn-sm"
-							                    th:attr="data-reply-no=${reply.replyNo}"
-							                    onclick="toggleReplyEdit(this)">
-							                취소
-							            </button>
+							            </div>
 							
 							        </div>
 							
-							    </form>
+							    </div>
 							
 							</div>
-					    </div>
-					</div>
-					   <!-- 목록으로 돌아가기 -->
-					<div class="text-start mt-3">
-					    <a th:href="@{/community/list(
-					        page=${search.page},
-					        categoryNo=${search.listCategoryNo},
-					        condition=${search.condition},
-					        keyword=${search.keyword})}"
-					       class="btn btn-outline-primary">
-					        목록으로
-					    </a>
-					</div>
+							
+							
+							
+							
+                            <!-- 댓글 제목 -->
+                            <h3 class="content-title mb-0">
+                                댓글 (<span th:text="${#lists.size(replyList)}">0</span>)
+                            </h3>
+
+                        </div>
+
+                        <!-- 등록된 댓글이 없는 경우 -->
+                        <div th:if="${#lists.isEmpty(replyList)}"
+                             class="text-muted text-center py-3">
+
+                            등록된 댓글이 없습니다.
+
+                        </div>
+
+                        <!-- 댓글 목록 -->
+                        <div th:each="reply : ${replyList}"
+                             class="border-bottom py-3">
+
+                            <div class="d-flex justify-content-between">
+
+                                <!-- 댓글 작성자 -->
+                                <strong th:text="${reply.memberNickname}">
+                                    작성자
+                                </strong>
+
+                                <!-- 댓글 작성일 -->
+                                <span class="text-muted"
+                                      th:text="${#dates.format(reply.createDate, 'yyyy-MM-dd')}">
+                                    작성일
+                                </span>
+
+                            </div>
+
+                            <!-- 댓글 내용 -->
+                            <div class="mt-2"
+                                 style="white-space: pre-wrap;"
+                                 th:text="${reply.replyContent}">
+                                댓글 내용
+                            </div>
+
+                            <!-- 댓글 작성자 권한 확인 -->
+                            <div th:if="${session.loginUser != null
+                                 and session.loginUser.memberNo == reply.memberNo}">
+
+                                <div class="d-flex justify-content-end gap-2 mt-2">
+
+                                    <!-- 댓글 수정 버튼 -->
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm"
+                                            th:attr="data-reply-no=${reply.replyNo}"
+                                            onclick="toggleReplyEdit(this)">
+                                        수정
+                                    </button>
+
+                                    <!-- 댓글 삭제 폼 -->
+                                    <form th:action="@{/community/reply/delete}"
+                                          method="post"
+                                          onsubmit="return confirm('댓글을 삭제하시겠습니까?');">
+
+                                        <input type="hidden" name="replyNo"
+                                               th:value="${reply.replyNo}">
+
+                                        <input type="hidden" name="boardNo"
+                                               th:value="${board.boardNo}">
+
+                                        <input type="hidden" name="page"
+                                               th:value="${search.page}">
+
+                                        <input type="hidden" name="listCategoryNo"
+                                               th:value="${search.listCategoryNo}">
+
+                                        <input type="hidden" name="condition"
+                                               th:value="${search.condition}">
+
+                                        <input type="hidden" name="keyword"
+                                               th:value="${search.keyword}">
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm">
+                                            삭제
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                                <!-- 댓글 수정 폼 -->
+                                <form th:action="@{/community/reply/update}"
+                                      method="post"
+                                      th:id="|reply-edit-${reply.replyNo}|"
+                                      class="d-none mt-3">
+
+                                    <input type="hidden" name="replyNo"
+                                           th:value="${reply.replyNo}">
+
+                                    <input type="hidden" name="boardNo"
+                                           th:value="${board.boardNo}">
+
+                                    <input type="hidden" name="page"
+                                           th:value="${search.page}">
+
+                                    <input type="hidden" name="listCategoryNo"
+                                           th:value="${search.listCategoryNo}">
+
+                                    <input type="hidden" name="condition"
+                                           th:value="${search.condition}">
+
+                                    <input type="hidden" name="keyword"
+                                           th:value="${search.keyword}">
+
+                                    <textarea name="replyContent"
+                                              class="form-control"
+                                              rows="3"
+                                              th:text="${reply.replyContent}"
+                                              required></textarea>
+
+                                    <div class="d-flex justify-content-end gap-2 mt-2">
+
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm">
+                                            수정 완료
+                                        </button>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                th:attr="data-reply-no=${reply.replyNo}"
+                                                onclick="toggleReplyEdit(this)">
+                                            취소
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                        <!-- 댓글 등록 : 댓글 목록 아래에 배치 -->
+                        <div class="mt-4">
+
+                            <form th:if="${session.loginUser != null}"
+                                  th:action="@{/community/reply/insert}"
+                                  method="post">
+
+                                <input type="hidden" name="boardNo"
+                                       th:value="${board.boardNo}">
+
+                                <input type="hidden" name="page"
+                                       th:value="${search.page}">
+
+                                <input type="hidden" name="listCategoryNo"
+                                       th:value="${search.listCategoryNo}">
+
+                                <input type="hidden" name="condition"
+                                       th:value="${search.condition}">
+
+                                <input type="hidden" name="keyword"
+                                       th:value="${search.keyword}">
+
+                                <textarea name="replyContent"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="댓글을 입력해주세요."
+                                          required></textarea>
+
+                                <div class="text-end mt-2">
+
+                                    <button type="submit"
+                                            class="btn btn-success">
+                                        댓글 등록
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                            <!-- 비회원 안내 -->
+                            <div th:if="${session.loginUser == null}"
+                                 class="text-muted text-center py-3">
+
+                                로그인 후 댓글을 작성할 수 있습니다.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- 목록으로 돌아가기 -->
+                    <div class="text-start mt-3">
+
+                        <a th:href="@{/community/list(
+                            page=${search.page},
+                            categoryNo=${search.listCategoryNo},
+                            condition=${search.condition},
+                            keyword=${search.keyword})}"
+                           class="btn btn-outline-primary">
+
+                            목록으로
+
+                        </a>
+
+                    </div>
+
                 </div>
+
             </div>
+
             <div class="bottom-decoration">
                 ECOGG · CARBON NEUTRAL LIFE
             </div>
+
         </div>
+
     </section>
+
 </main>
 
 <!-- Footer -->
@@ -353,8 +496,11 @@
     EcoGG · 작은 실천이 만드는 지속 가능한 내일
 </footer>
 
+<!-- Bootstrap JavaScript -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
+
     // 댓글 수정창 열기 및 닫기
     function toggleReplyEdit(button) {
 
@@ -364,8 +510,154 @@
             'reply-edit-' + replyNo
         );
 
-        editForm.classList.toggle('d-none');
+        if (editForm != null) {
+            editForm.classList.toggle('d-none');
+        }
     }
+
+
+    // 좋아요 관련 요소 가져오기
+    const likeForm = document.getElementById('boardLikeForm');
+
+    const likeButton = likeForm.querySelector('.like-button');
+
+    const heart = likeButton.querySelector('svg');
+
+    const likeCount = document.getElementById('likeCount');
+
+    const likeMemberList = document.getElementById('likeMemberList');
+
+
+    // 좋아요 등록 및 취소 (AJAX)
+    likeForm.addEventListener('submit', async function (event) {
+
+        // 기존 form 제출 방지
+        event.preventDefault();
+
+        // 중복 클릭 방지
+        if (likeButton.disabled) {
+            return;
+        }
+
+        likeButton.disabled = true;
+
+        try {
+
+            // 서버에 좋아요 요청
+            const response = await fetch(likeForm.action, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                body: new URLSearchParams(new FormData(likeForm))
+            });
+
+            // 비회원 또는 로그인 세션 만료
+            if (response.status === 401 || response.redirected) {
+
+                if (confirm('로그인이 필요한 서비스입니다.\n로그인 페이지로 이동하시겠습니까?')){
+                	
+                	location.href = likeForm.dataset.loginUrl;
+                
+                }
+                
+                return;
+            }
+
+            // JSON 응답 가져오기
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok || !data || !data.success) {
+
+                alert(data?.message || '좋아요 처리에 실패했습니다.');
+
+                return;
+            }
+
+            // 하트 색상 변경
+            heart.setAttribute(
+                'fill',
+                data.liked ? '#dc3545' : 'none'
+            );
+
+            heart.setAttribute(
+                'stroke',
+                data.liked ? '#dc3545' : '#858585'
+            );
+
+            likeButton.setAttribute(
+                'aria-pressed',
+                String(data.liked)
+            );
+
+            // 좋아요 개수 변경
+            likeCount.textContent = data.likeCount;
+
+            // 닉네임 목록 갱신
+            updateLikeMemberList(data.likeMemberList);
+
+            // 기존 애니메이션 클래스 제거
+            likeButton.classList.remove('like-animation');
+
+            // 애니메이션 재실행을 위한 화면 갱신
+            void likeButton.offsetWidth;
+
+            // 좋아요 등록 시 애니메이션 실행
+            if (data.liked) {
+                likeButton.classList.add('like-animation');
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert('서버와 통신 중 오류가 발생했습니다.');
+
+        } finally {
+
+            // 좋아요 버튼 다시 활성화
+            likeButton.disabled = false;
+        }
+
+    });
+
+
+    // 좋아요 회원 목록 갱신
+    function updateLikeMemberList(members) {
+
+        likeMemberList.replaceChildren();
+
+        if (members.length === 0) {
+
+            const empty = document.createElement('div');
+
+            empty.className = 'text-center text-muted py-3';
+
+            empty.textContent =
+                '아직 좋아요를 누른 회원이 없습니다.';
+
+            likeMemberList.appendChild(empty);
+
+            return;
+        }
+
+        members.forEach(function (nickname) {
+
+            const member = document.createElement('div');
+
+            member.className = 'border-bottom py-3';
+
+            member.textContent = nickname;
+
+            likeMemberList.appendChild(member);
+
+        });
+
+    }
+
 </script>
+
 </body>
+
 </html>

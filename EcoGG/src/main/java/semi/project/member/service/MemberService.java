@@ -86,4 +86,8 @@ public class MemberService {
 			throw new MemberException("비밀번호 재설정 과정 중 오류가 발생했습니다.");
 		}
 	}
+	
+	public int checkValidResetToken(String tokenHash) {
+		return mapper.checkValidResetToken(tokenHash);
+	}
 }

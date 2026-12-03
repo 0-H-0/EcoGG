@@ -72,4 +72,12 @@
 		for update
 	</select>
 	
+	<select id="checkValidResetToken" resultType="int">
+		select count(*) from password_reset_token
+		where token_hash = #{tokenHash} 
+        and SYSDATE <![CDATA[<]]> EXPIRE_DATE
+        AND USED_DATE IS NULL
+        AND REVOKED_DATE IS NULL
+	</select>
+	
 </mapper>

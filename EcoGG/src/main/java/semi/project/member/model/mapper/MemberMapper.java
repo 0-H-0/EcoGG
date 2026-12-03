@@ -40,4 +40,6 @@ public interface MemberMapper {
 
 	// 동일 회원의 동시 토큰 발급 요청을 순차적으로 처리하기 위한 회원 행 잠금
 	Integer lockMember(int memberNo);
+	
+	int checkValidResetToken(String tokenHash);
 }

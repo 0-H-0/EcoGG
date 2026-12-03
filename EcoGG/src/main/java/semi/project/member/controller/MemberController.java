@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.util.TokenUtil;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.vo.Member;
 import semi.project.member.service.MemberService;
@@ -182,6 +183,10 @@ public class MemberController {
 	@GetMapping("/resetPwd")
 	public String resetPwd(@RequestParam(value="token", required=false) String token, Model model) {
 		if(token == null || !token.matches("^[A-Za-z0-9_-]{43}$")) throw new MemberException("유효하지 않은 비밀번호 재설정 링크입니다.");
-		return "";
+		String tokenHash = TokenUtil.hashToken(token);
+		int result = mService.checkValidResetToken(tokenHash);
+		if(result != 1) throw new MemberException("유효하지 않은 비밀번호 재설정 링크입니다.");
+		model.addAttribute("token", token);
+		return "views/member/resetPwd";
 	}
 }

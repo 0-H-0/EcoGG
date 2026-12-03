@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="referrer" content="no-referrer">
+	<link rel="stylesheet" th:href="@{/css/member/resetPwd.css}">
+	<title>EcoGG | 비밀번호 재설정</title>
+</head>
+<body class="reset-pwd-page">
+	<main class="reset-pwd-container">
+		<div class="reset-pwd-card">
+
+			<!-- 페이지 헤더 -->
+			<div class="reset-pwd-header">
+				<img class="reset-pwd-logo" th:src="@{/images/eco-logo-cow.png}" alt="EcoGG">
+				<h1 class="reset-pwd-title">비밀번호 재설정</h1>
+				<p class="reset-pwd-desc">새로운 비밀번호를 입력해 주세요.</p>
+			</div>
+
+			<!-- 비밀번호 재설정 폼 -->
+			<form id="resetPwdForm" class="reset-pwd-form" th:action="@{/member/resetPwd}" method="post">
+
+				<input type="hidden" name="token" th:value="${token}">
+
+				<div class="reset-pwd-input-group">
+					<label for="newMemberPwd">새 비밀번호</label>
+					<input type="password" id="newMemberPwd" name="memberPwd" class="reset-pwd-input" placeholder="새 비밀번호를 입력해 주세요." autocomplete="new-password" maxlength="16" required>
+					<p class="reset-pwd-guide">영문, 숫자, 특수문자를 포함한 8~16자</p>
+					<p id="newPwdMessage" class="reset-pwd-message"></p>
+				</div>
+
+				<div class="reset-pwd-input-group">
+					<label for="confirmNewMemberPwd">새 비밀번호 확인</label>
+					<input type="password" id="confirmNewMemberPwd" class="reset-pwd-input" placeholder="새 비밀번호를 다시 입력해 주세요." autocomplete="new-password" maxlength="16" required>
+					<p id="confirmPwdMessage" class="reset-pwd-message"></p>
+				</div>
+
+				<button type="submit" id="resetPwdBtn" class="reset-pwd-submit-btn">비밀번호 변경</button>
+
+			</form>
+
+			<!-- 비밀번호 변경 완료 화면 -->
+			<div id="resetPwdResult" class="reset-pwd-result" hidden>
+				<div class="reset-pwd-success-icon"></div>
+
+				<h2 class="reset-pwd-result-title">비밀번호 변경 완료</h2>
+
+				<p class="reset-pwd-result-desc">
+					비밀번호가 성공적으로 변경되었습니다.<br>
+					새로운 비밀번호로 로그인해 주세요.
+				</p>
+
+				<div class="reset-pwd-result-actions">
+					<a th:href="@{/member/login}" class="reset-pwd-login-btn">로그인하기</a>
+					<a th:href="@{/home}" class="reset-pwd-home-btn">홈으로 가기</a>
+				</div>
+			</div>
+
+		</div>
+
+		<footer class="reset-pwd-footer">
+			<p>© 2026 EcoGG. All rights reserved.</p>
+		</footer>
+	</main>
+	<script>
+		const resetPwdForm = document.querySelector('#resetPwdForm');
+		const newMemberPwd = document.querySelector('#newMemberPwd');
+		const confirmNewMemberPwd = document.querySelector('#confirmNewMemberPwd');
+		const newPwdMessage = document.querySelector('#newPwdMessage');
+		const confirmPwdMessage = document.querySelector('#confirmPwdMessage');
+		const resetPwdBtn = document.querySelector('#resetPwdBtn');
+		const resetPwdResult = document.querySelector('#resetPwdResult');
+		let isPwdValid = false;
+		let isPwdMatched = false;
+		
+		const checkNewPwd = () => {
+			if(isPwdValid) {
+				isPwdValid = false;
+				return;
+			}
+			const eng =/[A-Za-z]/;
+			const num = /[0-9]/;
+			const special = /[!?@#$%&*]/;
+			const allowed = /^[A-Za-z0-9!?@#$%&*]{8,16}$/;
+			if (!eng.test(newMemberPwd.value) || !num.test(newMemberPwd.value) || !special.test(newMemberPwd.value) || !allowed.test(newMemberPwd.value)) {
+				isPwdValid = false;
+				newPwdMessage.style.color = 'red';
+			} else {
+				newPwdMessage.style.color = 'gray';
+			}
+			return check;
+		}
+	</script>
+</body>
+</html>

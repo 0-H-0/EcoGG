@@ -1,12 +1,8 @@
 package semi.project.fetch.controller;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HashMap;
-import java.util.HexFormat;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -27,6 +23,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.util.TokenUtil;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.PasswordResetToken;
@@ -288,25 +285,7 @@ public class FetchController {
 		String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
 		
 		// DB에 저장할 토큰 해시값
-		String tokenHash;
-		
-		try {
-			// SHA-256 해시 알고리즘 사용
-			MessageDigest digest = MessageDigest.getInstance("SHA-256");
-			
-			// 원본 토큰 문자열을 UTF-8 바이트 배열로 반환
-			byte[] rawTokenBytes = rawToken.getBytes(StandardCharsets.UTF_8);
-			
-			// 원본 토큰을 SHA-256 해시값으로 변환
-			byte[] hashBytes = digest.digest(rawTokenBytes);
-			
-			// 해시 바이트 배열을 64자리 16진수 문자열로 변환
-			tokenHash = HexFormat.of().formatHex(hashBytes);
-		} catch (NoSuchAlgorithmException e) {
-			// 해시 알고리즘 사용 중 오류 발생 시 HTTP 500 응답
-			e.printStackTrace();
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		String tokenHash = TokenUtil.hashToken(rawToken);
 		
 		// DB 저장에 필요한 회원번호와 토큰 해시값을 VO에 저장
 		// 보안을 위해 원본 토큰은 DB에 저장하지 않음

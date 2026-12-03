@@ -1,0 +1,47 @@
+html {overflow-y: scroll;}
+body.reset-pwd-page {margin: 0; min-height: 100vh; background-color: #fff; background-image: linear-gradient(#eee 1px, transparent 1px), linear-gradient(90deg, #eee 1px, transparent 1px); background-size: 36px 36px;}
+.reset-pwd-container {display: flex; flex-direction: column; align-items: center; padding: 60px 20px;}
+.reset-pwd-card {max-width: 680px; width: 100%; background: white; padding: 40px; border-radius: 16px; box-sizing: border-box; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);}
+
+.reset-pwd-header {text-align: center; padding-bottom: 24px;}
+.reset-pwd-logo {width: 120px; padding-bottom: 15px;}
+.reset-pwd-title {font-size: 26px; font-weight: 700; color: #111c34; margin: 0 0 8px;}
+.reset-pwd-desc {font-size: 14px; color: #777; margin: 0;}
+
+.reset-pwd-input-group {margin-bottom: 20px;}
+.reset-pwd-input-group label {display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px;}
+.reset-pwd-input {width: 100%; height: 44px; border-radius: 8px; padding: 0 12px; border: 1px solid #ddd; box-sizing: border-box; transition: border-color 0.2s ease, box-shadow 0.2s ease;}
+.reset-pwd-input:focus {border: 1px solid #1261bd; outline: none; box-shadow: 0 0 0 3px rgba(18, 97, 189, 0.1);}
+
+.reset-pwd-guide {font-size: 12px; color: #888; margin: 6px 0 0;}
+.reset-pwd-message {font-size: 12px; font-weight: 500; margin: 6px 0 0;}
+.reset-pwd-message:empty {display: none;}
+
+.reset-pwd-submit-btn {width: 100%; height: 48px; background: #1261bd; color: white; font-size: 16px; font-weight: 700; border-radius: 8px; border: 0; cursor: pointer; transition: background-color 0.2s ease;}
+.reset-pwd-submit-btn:not(:disabled):hover {background: #0e4f9c;}
+.reset-pwd-submit-btn:disabled {background: gray; cursor: not-allowed;}
+
+.reset-pwd-result {text-align: center;}
+.reset-pwd-result-title {font-size: 24px; font-weight: 700; color: #111c34; margin: 0 0 8px;}
+.reset-pwd-result-desc {font-size: 14px; color: #777; line-height: 1.6; margin: 0 0 24px;}
+
+.reset-pwd-success-icon {width: 32px; height: 32px; border: 2px solid #1261bd; border-radius: 50%; margin: 0 auto 12px; position: relative;}
+.reset-pwd-success-icon::after {content: ""; width: 8px; height: 14px; position: absolute; border-right: 2px solid #1261bd; border-bottom: 2px solid #1261bd; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg);}
+
+.reset-pwd-result-actions {display: flex; gap: 10px;}
+.reset-pwd-login-btn, .reset-pwd-home-btn {flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 15px; font-weight: 700; text-decoration: none; box-sizing: border-box; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;}
+.reset-pwd-login-btn {background: #1261bd; color: white; border: 1px solid #1261bd;}
+.reset-pwd-home-btn {background: white; color: #1261bd; border: 1px solid #1261bd;}
+.reset-pwd-login-btn:hover {background: #0e4f9c; border-color: #0e4f9c;}
+.reset-pwd-home-btn:hover {background: #1261bd; color: white;}
+
+.reset-pwd-footer {text-align: center; margin-top: 24px; font-size: 12px; color: #999;}
+.reset-pwd-footer p {margin: 0;}
+
+@media (max-width: 576px) {
+    .reset-pwd-container {padding: 30px 16px;}
+    .reset-pwd-card {padding: 28px 24px;}
+    .reset-pwd-title {font-size: 24px;}
+    .reset-pwd-result-actions {flex-direction: column;}
+    .reset-pwd-login-btn, .reset-pwd-home-btn {flex: none; width: 100%;}
+}

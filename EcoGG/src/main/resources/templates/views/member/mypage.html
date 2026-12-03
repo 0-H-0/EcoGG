@@ -100,6 +100,87 @@
     font-size: 19px;
 }
 
+/* 활동 이력 아래 구분선 */
+.mypage-container .sidebar-divider {
+    border: none;
+    border-top: 1px solid #dce3ed;
+    margin: 20px 0;
+    opacity: 1;
+}
+
+/* 계정 관리 영역 */
+.mypage-container .account-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 관리자 페이지 버튼 */
+.mypage-container .admin-move-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px 10px;
+    background: #1261bd;
+    color: #ffffff;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+/* 관리자 버튼 화살표 */
+.mypage-container .admin-arrow {
+    margin-left: auto;
+    font-size: 17px;
+}
+
+/* 관리자 버튼 마우스 효과 */
+.mypage-container .admin-move-btn:hover {
+    background: #0d4d99;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* 로그아웃 버튼 */
+.mypage-container .logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.mypage-container .logout-btn:hover {
+    background: #e8f0fc;
+    color: #1261bd;
+}
+
+/* 회원 탈퇴 버튼 */
+.mypage-container .withdraw-btn {
+    display: block;
+    margin: 15px auto 5px;
+    padding: 5px;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 400;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.mypage-container .withdraw-btn:hover {
+    color: #dc2626;
+}
+
 /* 메인 영역 */
 .main {
     min-width: 0;
@@ -464,25 +545,71 @@
         <!-- 사이드바 -->
         <aside class="sidebar">
 
-            <h2>♙ 마이페이지</h2>
+		    <h2>♙ 마이페이지</h2>
+		
+		    <ul class="side-menu">
+		
+		        <li class="active">
+		            <span>▦</span> 대시보드
+		        </li>
+		
+		        <li onclick="location.href='/mypage/update'">
+		            <span>✎</span> 내 정보 수정
+		        </li>
+		        
+		       	<li>
+		       		<span>◉</span> 포인트 내역
+		       	</li>
+		       	
+		       	<li>
+		       		<span>▤</span> 작성한 게시글
+		       	</li>
+		       	
+		       	<li>
+		       		<span>☏</span> 작성한 댓글
+		       	</li>
+		       	
+		       	<li>
+		       		<span>♧</span> 활동 이력
+		       	</li>
+		       	
+	       	</ul>
+	       		
+		       	<hr class="sidebar-divider">
+		       	
+		       	<!-- 계정 관리 영역 -->
+    			<div class="account-menu">
+		       	
+		       <!-- 관리자 전용 버튼 -->
+		        <a th:if="${session.loginUser != null
+		                 and session.loginUser.separateMem == 'Y'}"
+		           th:href="@{/admin/home}"
+		           class="admin-move-btn">
+		
+		            <span>⚙</span>
+		            <span>관리자 페이지</span>
+		            <span class="admin-arrow">›</span>
+		
+		        </a>
+		
+		        <!-- 로그아웃 -->
+		        <a th:href="@{/member/logout}"
+		           class="logout-btn">
+		
+		            <span>⇥</span> 로그아웃
+		
+		        </a>
+		
+		        <!-- 회원 탈퇴 -->
+		        <button type="button"
+		                class="withdraw-btn"
+		                onclick="confirmWithdraw()">
+		            회원 탈퇴
+		        </button>
 
-            <ul class="side-menu">
-
-                <li class="active">
-                    <span>▦</span> 대시보드
-                </li>
-
-                <li onclick="location.href='/mypage/update'">
-                    <span>✎</span> 내 정보 수정
-                </li>
-
-                <li onclick="location.href='/member/logout'">
-                    <span>⇥</span> 로그아웃
-                </li>
-
-            </ul>
-
-        </aside>
+    </div>
+		
+		</aside>
 
         <!-- 메인 콘텐츠 -->
         <main class="main">
@@ -709,6 +836,14 @@
 </div>
 
 <script>
+	//회원 탈퇴 확인창
+	function confirmWithdraw() {
+	
+	    if (confirm('정말 회원 탈퇴를 진행하시겠습니까?')) {
+	        alert('회원 탈퇴 기능은 준비 중입니다.');
+	    }
+
+	}
 
 // 활동별 실천 비율 도넛 차트
 const donutCtx = document.getElementById('donutChart');

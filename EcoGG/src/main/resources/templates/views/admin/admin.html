@@ -123,6 +123,12 @@ td {
     font-size: 12px;
 }
 
+.admin-logo-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
 /* 반응형 */
 @media(max-width: 1100px) {
     .stats {
@@ -196,13 +202,13 @@ td {
         <div class="stat-card">
             <div class="stat-title">📄 전체 게시글 수</div>
             <div class="stat-number">[[${boardCount}]]개</div>
-            <div class="stat-change">▲ +8%</div>
+            <div class="stat-change"></div>
         </div>
 
         <div class="stat-card">
             <div class="stat-title">💬 전체 댓글 수</div>
-            <div class="stat-number">74,320개</div>
-            <div class="stat-change">▲ +10%</div>
+            <div class="stat-number">[[${replyCount}]]개</div>
+            <div class="stat-change"></div>
         </div>
 
         <div class="stat-card">
@@ -317,59 +323,72 @@ td {
 
 <script>
 
-// 오늘 날짜
-const today = new Date();
-
-document.getElementById('today').innerText =
-    '📅 ' + today.getFullYear() + '년 ' +
-    (today.getMonth() + 1) + '월 ' +
-    today.getDate() + '일';
-
-// 방문자 통계
-new Chart(document.getElementById('visitorChart'), {
-    type: 'line',
-
-    data: {
-        labels: ['11/20', '11/21', '11/22', '11/23',
-                 '11/24', '11/25', '11/26'],
-
-        datasets: [{
-            label: '방문자 수',
-            data: [7500, 12500, 9200, 12500,
-                   9700, 11000, 13700],
-
-            borderColor: '#35b989',
-            backgroundColor: 'rgba(53,185,137,0.12)',
-            fill: true,
-            tension: 0.4
-        }]
-    },
-
-    options: {
-        maintainAspectRatio: false,
-        responsive: true
-    }
-});
-
-// 환경 보호 활동 통계
-new Chart(document.getElementById('activityChart'), {
-    type: 'doughnut',
-
-    data: {
-        labels: ['탄소포인트 참여', '분리수거 실천', '에너지 절약'],
-
-        datasets: [{
-            data: [45, 35, 20],
-            backgroundColor: ['#36b98c', '#579cf4', '#a9dfa0'],
-            borderWidth: 0
-        }]
-    },
-
-    options: {
-        maintainAspectRatio: false,
-        responsive: true
-    }
-});
+	// 오늘 날짜
+	const today = new Date();
+	
+	document.getElementById('today').innerText =
+	    '📅 ' + today.getFullYear() + '년 ' +
+	    (today.getMonth() + 1) + '월 ' +
+	    today.getDate() + '일';
+	
+	// 최근 7일 날짜 생성
+	const labels = [];
+	
+	for(let i = 6; i >=0; i--) {
+		const date = new Date(today);
+		
+		date.setDate(today.getDate() - i);
+		
+		const month = String(date.getMonth() +1).padStart(2, '0');
+		const day = String(date.getDate()).padStart(2, '0');
+		
+		labels.push(month + '/' + day);
+	}
+	
+	// 방문자 통계
+	new Chart(document.getElementById('visitorChart'), {
+	    type: 'line',
+	
+	    data: {
+	        labels: labels,
+	
+	        datasets: [{
+	            label: '방문자 수',
+	            data: [7500, 12500, 9200, 12500,
+	                   9700, 11000, 13700],
+	
+	            borderColor: '#35b989',
+	            backgroundColor: 'rgba(53,185,137,0.12)',
+	            fill: true,
+	            tension: 0.4
+	        }]
+	    },
+	
+	    options: {
+	        maintainAspectRatio: false,
+	        responsive: true
+	    }
+	});
+	
+	// 환경 보호 활동 통계
+	new Chart(document.getElementById('activityChart'), {
+	    type: 'doughnut',
+	
+	    data: {
+	        labels: ['탄소포인트 참여', '분리수거 실천', '에너지 절약'],
+	
+	        datasets: [{
+	            data: [45, 35, 20],
+	            backgroundColor: ['#36b98c', '#579cf4', '#a9dfa0'],
+	            borderWidth: 0
+	        }]
+	    },
+	
+	    options: {
+	        maintainAspectRatio: false,
+	        responsive: true
+	    }
+	});
 
 </script>
 

@@ -7,355 +7,361 @@
     <title>탄소중립 플랫폼 - 회원 관리</title>
 
     <style>
-        /* =========================
-           1. 기본 설정
-        ========================= */
+      /* =========================
+         1. 기본 설정
+      ========================= */
+   
+
+    
+      button, input, select {
+          font-family: inherit;
+          font-size: 14px;
+      }
+
+      button {
+          cursor: pointer;
+      }
+
+
+      /* =========================
+         3. 메인 화면
+      ========================= */
      
+    .page-header {
+	   display: flex;
+	   justify-content: space-between;
+	   align-items: center;
+	   margin-bottom: 25px;
+	}
 
-      
-        button, input, select {
-            font-family: inherit;
-            font-size: 14px;
-        }
+	.page-header h1 {
+	    font-size: 29px;
+	    margin-bottom: 12px;
+	}
+	
+	.page-header p {
+	    color: #667085;
+	    font-size: 15px;
+	}
 
-        button {
-            cursor: pointer;
-        }
+      /* =========================
+         4. 회원 통계 카드
+      ========================= */
+      .summary {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 15px;
+          margin-bottom: 25px;
+      }
 
+      .summary-card {
+          background: white;
+          border-radius: 14px;
+          padding: 25px 20px;
+          display: flex;
+          align-items: center;
+          gap: 18px;
+          min-height: 125px;
+          box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      }
 
-        /* =========================
-           3. 메인 화면
-        ========================= */
-       
-        .page-header {
-		    display: flex;
-		    justify-content: space-between;
-		    align-items: center;
-		    margin-bottom: 25px;
-		}
-		
-		.page-header h1 {
-		    font-size: 29px;
-		    margin-bottom: 12px;
-		}
-		
-		.page-header p {
-		    color: #667085;
-		    font-size: 15px;
-		}
+      .card-icon {
+          width: 60px;
+          height: 60px;
+          flex-shrink: 0;
+          border-radius: 20px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-size: 28px;
+      }
 
-        /* =========================
-           4. 회원 통계 카드
-        ========================= */
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin-bottom: 25px;
-        }
+      .icon-green {
+          background: #e0f4e9;
+      }
 
-        .summary-card {
-            background: white;
-            border-radius: 14px;
-            padding: 25px 20px;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            min-height: 125px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-        }
+      .icon-blue {
+          background: #e3efff;
+      }
 
-        .card-icon {
-            width: 60px;
-            height: 60px;
-            flex-shrink: 0;
-            border-radius: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 28px;
-        }
+      .icon-mint {
+          background: #dcf5e8;
+      }
 
-        .icon-green {
-            background: #e0f4e9;
-        }
+      .icon-orange {
+          background: #fff0dc;
+      }
 
-        .icon-blue {
-            background: #e3efff;
-        }
+      .card-info p {
+          color: #7b8490;
+          margin-bottom: 8px;
+      }
 
-        .icon-mint {
-            background: #dcf5e8;
-        }
+      .card-info h2 {
+          font-size: 30px;
+      }
 
-        .icon-orange {
-            background: #fff0dc;
-        }
+      /* =========================
+         5. 회원 목록 영역
+      ========================= */
+      .member-section {
+          background: white;
+          border-radius: 14px;
+          padding: 25px;
+          box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      }
 
-        .card-info p {
-            color: #7b8490;
-            margin-bottom: 8px;
-        }
+      .section-title {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 22px;
+      }
 
-        .card-info h2 {
-            font-size: 30px;
-        }
+      .section-title h2 {
+          font-size: 21px;
+      }
 
-        /* =========================
-           5. 회원 목록 영역
-        ========================= */
-        .member-section {
-            background: white;
-            border-radius: 14px;
-            padding: 25px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-        }
+      .total-count {
+          font-size: 14px;
+          color: #7b8490;
+      }
 
-        .section-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 22px;
-        }
+      /* =========================
+         6. 검색 영역
+      ========================= */
+      .search-area {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 15px;
+          margin-bottom: 20px;
+          flex-wrap: wrap;
+      }
 
-        .section-title h2 {
-            font-size: 21px;
-        }
+      .search-left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
 
-        .total-count {
-            font-size: 14px;
-            color: #7b8490;
-        }
+      select,
+      .search-input {
+          height: 42px;
+          padding: 0 12px;
+          border: 1px solid #dce3e8;
+          border-radius: 7px;
+          background: white;
+          outline: none;
+          color: #243340;
+      }
 
-        /* =========================
-           6. 검색 영역
-        ========================= */
-        .search-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
+      .search-input {
+          width: 300px;
+          max-width: 100%;
+      }
 
-        .search-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+      select:focus,
+      .search-input:focus {
+          border-color: #2ca77e;
+      }
 
-        select,
-        .search-input {
-            height: 42px;
-            padding: 0 12px;
-            border: 1px solid #dce3e8;
-            border-radius: 7px;
-            background: white;
-            outline: none;
-            color: #243340;
-        }
+      .search-btn {
+          height: 42px;
+          padding: 0 25px;
+          background: #2ca77e;
+          border: none;
+          border-radius: 7px;
+          color: white;
+      }
 
-        .search-input {
-            width: 300px;
-            max-width: 100%;
-        }
+      .search-btn:hover {
+          background: #21896a;
+      }
 
-        select:focus,
-        .search-input:focus {
-            border-color: #2ca77e;
-        }
+      .reset-btn {
+          height: 42px;
+          padding: 0 18px;
+          border: none;
+          border-radius: 7px;
+          background: #edf1f5;
+          color: #53616a;
+      }
 
-        .search-btn {
-            height: 42px;
-            padding: 0 25px;
-            background: #2ca77e;
-            border: none;
-            border-radius: 7px;
-            color: white;
-        }
+      /* =========================
+         7. 회원 테이블
+      ========================= */
+      .table-wrapper {
+          overflow-x: auto;
+      }
 
-        .search-btn:hover {
-            background: #21896a;
-        }
+      table {
+          width: 100%;
+          min-width: 850px;
+          border-collapse: collapse;
+          text-align: center;
+      }
 
-        .reset-btn {
-            height: 42px;
-            padding: 0 18px;
-            border: none;
-            border-radius: 7px;
-            background: #edf1f5;
-            color: #53616a;
-        }
+      thead {
+          background: #f1f4f7;
+      }
 
-        /* =========================
-           7. 회원 테이블
-        ========================= */
-        .table-wrapper {
-            overflow-x: auto;
-        }
+      th {
+          padding: 17px 10px;
+          font-weight: bold;
+          font-size: 14px;
+          white-space: nowrap;
+      }
 
-        table {
-            width: 100%;
-            min-width: 850px;
-            border-collapse: collapse;
-            text-align: center;
-        }
+      td {
+          padding: 17px 10px;
+          border-bottom: 1px solid #edf0f2;
+          white-space: nowrap;
+      }
 
-        thead {
-            background: #f1f4f7;
-        }
+      tbody tr:hover {
+          background: #f8fcfa;
+      }
 
-        th {
-            padding: 17px 10px;
-            font-weight: bold;
-            font-size: 14px;
-            white-space: nowrap;
-        }
+      input[type="checkbox"] {
+          width: 16px;
+          height: 16px;
+          accent-color: #2ca77e;
+          cursor: pointer;
+      }
 
-        td {
-            padding: 17px 10px;
-            border-bottom: 1px solid #edf0f2;
-            white-space: nowrap;
-        }
+      /* 회원 프로필 */
+      .member-profile {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          text-align: left;
+      }
 
-        tbody tr:hover {
-            background: #f8fcfa;
-        }
+      .profile {
+          width: 40px;
+          height: 40px;
+          background: #e0f4e9;
+          color: #227f65;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 17px;
+          font-weight: bold;
+      }
 
-        input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: #2ca77e;
-            cursor: pointer;
-        }
+      .member-name {
+          font-weight: bold;
+      }
 
-        /* 회원 프로필 */
-        .member-profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-align: left;
-        }
+      /* =========================
+         8. 회원 등급 및 상태
+      ========================= */
+      .grade {
+          display: inline-block;
+          min-width: 65px;
+          padding: 5px 13px;
+          border-radius: 20px;
+          font-size: 13px;
+          font-weight: bold;
+      }
 
-        .profile {
-            width: 40px;
-            height: 40px;
-            background: #e0f4e9;
-            color: #227f65;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 17px;
-            font-weight: bold;
-        }
+      .vip {
+          background: #fff0c4;
+          color: #ad720e;
+      }
 
-        .member-name {
-            font-weight: bold;
-        }
+      .normal {
+          background: #e9eff4;
+          color: #64748b;
+      }
 
-        /* =========================
-           8. 회원 등급 및 상태
-        ========================= */
-        .grade {
-            display: inline-block;
-            min-width: 65px;
-            padding: 5px 13px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-        }
+      .status {
+          display: inline-block;
+          min-width: 65px;
+          padding: 5px 15px;
+          border-radius: 20px;
+          font-size: 13px;
+      }
 
-        .vip {
-            background: #fff0c4;
-            color: #ad720e;
-        }
+      .status-active {
+          background: #dcf5e6;
+          color: #20966a;
+      }
 
-        .normal {
-            background: #e9eff4;
-            color: #64748b;
-        }
+      .status-stop {
+          background: #ffe2e6;
+          color: #d64d61;
+      }
 
-        .status {
-            display: inline-block;
-            min-width: 65px;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
+      /* =========================
+         9. 회원 관리 버튼
+      ========================= */
+      .manage-btn {
+          border: none;
+          border-radius: 6px;
+          padding: 7px 20px;
+          background: #2ca77e;
+          color: white;
+      }
 
-        .status-active {
-            background: #dcf5e6;
-            color: #20966a;
-        }
+      .manage-btn:hover {
+          background: #21896a;
+      }
 
-        .status-stop {
-            background: #ffe2e6;
-            color: #d64d61;
-        }
+      .release-btn {
+          background: #64748b;
+      }
 
-        /* =========================
-           9. 회원 관리 버튼
-        ========================= */
-        .manage-btn {
-            border: none;
-            border-radius: 6px;
-            padding: 7px 20px;
-            background: #2ca77e;
-            color: white;
-        }
+      .release-btn:hover {
+          background: #475569;
+      }
 
-        .manage-btn:hover {
-            background: #21896a;
-        }
+      .empty {
+          padding: 45px;
+          color: #7b8490;
+      }
 
-        .release-btn {
-            background: #64748b;
-        }
+      /* =========================
+         10. 페이지네이션
+      ========================= */
+      .pagination {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 7px;
+          margin-top: 25px;
+      }
 
-        .release-btn:hover {
-            background: #475569;
-        }
+      .pagination button {
+          min-width: 35px;
+          height: 35px;
+          padding: 0 8px;
+          background: white;
+          border: 1px solid #dce3e8;
+          border-radius: 7px;
+          color: #243340;
+      }
 
-        .empty {
-            padding: 45px;
-            color: #7b8490;
-        }
+      .pagination button.active,
+      .pagination button:hover:not(:disabled) {
+          background: #2ca77e;
+          border-color: #2ca77e;
+          color: white;
+      }
 
-        /* =========================
-           10. 페이지네이션
-        ========================= */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 7px;
-            margin-top: 25px;
-        }
-
-        .pagination button {
-            min-width: 35px;
-            height: 35px;
-            padding: 0 8px;
-            background: white;
-            border: 1px solid #dce3e8;
-            border-radius: 7px;
-            color: #243340;
-        }
-
-        .pagination button.active,
-        .pagination button:hover:not(:disabled) {
-            background: #2ca77e;
-            border-color: #2ca77e;
-            color: white;
-        }
-
-        .pagination button:disabled {
-            opacity: 0.4;
-            cursor: default;
-        }
+      .pagination button:disabled {
+          opacity: 0.4;
+          cursor: default;
+      }
+      .admin-logo-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
 
         /* =========================
            11. 반응형 화면

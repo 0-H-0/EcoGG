@@ -29,10 +29,6 @@ public class MemberService {
 		return mapper.insertMember(member);
 	}
 	
-	// 관리페이지 전체 회원 수 조회에용 뿌릿!!
-	public int selectMemberCount() {
-		return mapper.selectMemberCount();
-	}
 	
 	// 아이디 찾기를 위한 회원 정보 일치 여부 확인
 	public int checkMemberInfo(Member member) {

@@ -15,20 +15,27 @@
 <div th:replace="~{views/common/navbar :: navbar}"></div>
 
 <main class="info-wrap container">
-    <header class="info-hero">
-        <p class="eyebrow">ECOGG / INFORMATION</p>
-        <h1>작은 실천이 모여<br><span>지구의 변화를 만듭니다.</span></h1>
-        <p>생활에 도움이 되는 소식과 친환경 실천 방법을 확인해 보세요.</p>
-        <div class="hero-leaf" aria-hidden="true">🌱</div>
-    </header>
-
-    <nav class="info-tabs" aria-label="정보 게시판">
-        <a th:href="@{/info/notice}"
-           th:classappend="${boardType == '공지사항'} ? 'active'">공지사항</a>
-        <a th:href="@{/info/guide}"
-           th:classappend="${boardType == '실천 가이드'} ? 'active'">실천 가이드</a>
-        <a th:href="@{/product}">친환경 제품</a>
-    </nav>
+	 <header class="info-hero">
+		    <div class="info-hero-copy">
+		        <p class="eyebrow">ECOGG / INFORMATION</p>
+		     	  <h1>초록빛 일상을<br><span>함께 나눠요</span></h1>
+		        <p>친환경 실천 정보와 유용한 소식을 확인하고<br>
+		           작은 변화로 더 나은 내일을 만들어 보세요.</p>
+		    </div>
+	    <img class="info-hero-cow"
+	         th:src="@{/images/eco-earth.png}"
+	         alt="지구를 안고 있는 EcoGG 송아지">
+	</header>
+	
+	<nav class="info-tabs" aria-label="정보 게시판">
+	    <a th:href="@{/info/notice}"
+	       th:classappend="${boardType == '공지사항게시판'} ? 'active'">공지사항</a>
+	    <a th:href="@{/info/guide}"
+	       th:classappend="${boardType == '실천가이드게시판'} ? 'active'">실천 가이드</a>
+	    <a th:href="@{/product}">친환경 제품</a>    
+	    <a th:href="@{/info/policy}">탄소중립 제도</a>
+	    <a th:href="@{/info/inquiry}">문의사항</a>
+	</nav>
 
     <section class="info-panel">
         <div class="panel-heading">

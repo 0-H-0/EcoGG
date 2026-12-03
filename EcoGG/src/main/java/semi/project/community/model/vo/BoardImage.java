@@ -17,4 +17,5 @@ public class BoardImage {
 	private String imageOrigin;
 	private String imageRename;
 	private String imagePath;
+	private String imageUrl;
 }

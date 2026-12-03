@@ -55,13 +55,20 @@ public class InfoBoardController {
 
         return showList("공지사항게시판", "/info/notice", page, model);
     }
-
+    @GetMapping("/policy")
+    public String policyPage() {
+        return "views/info/policy";
+    }
     @GetMapping("/guide")
     public String guideList(
             @RequestParam(name = "page", defaultValue = "1") int page,
             Model model) {
 
         return showList("실천가이드게시판", "/info/guide", page, model);
+    }
+    @GetMapping("/inquiry")
+    public String inquiryPage() {
+        return "views/info/inquiry";
     }
 
     private String showList(

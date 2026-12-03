@@ -29,14 +29,17 @@
 					<label for="findIdEmail">이메일</label>
 					<div class="find-input-row">
 						<input type="email" id="findIdEmail" class="find-input" placeholder="example@naver.com" name="memberEmail" required>
-						<button type="button" class="find-verify-btn">인증번호 발송</button>
+						<button type="button" class="find-verify-btn" id="findIdSendCode">인증번호 발송</button>
 					</div>
 				</div>
 				<div class="find-input-group">
 					<label for="findIdCode">인증번호</label>
 					<div class="find-input-row">
-						<input type="text" id="findIdCode" class="find-input" placeholder="인증번호 입력" required>
-						<button type="button" class="find-verify-btn">인증번호 확인</button>
+						<div class="find-code-wrapper">
+							<input type="text" id="findIdCode" class="find-input" placeholder="인증번호 입력" required>
+							<span class="find-timer" id="findIdTimer"></span>
+						</div>
+						<button type="button" class="find-verify-btn" id="findIdCheckCode">인증번호 확인</button>
 					</div>
 				</div>
 				<button type="submit" class="find-submit-btn">아이디 찾기</button>
@@ -55,27 +58,31 @@
 					<label for="findPwdEmail">이메일</label>
 					<div class="find-input-row">
 						<input type="email" id="findPwdEmail" class="find-input" placeholder="example@naver.com" name="memberEmail" required>
-						<button type="button" class="find-verify-btn">인증번호 발송</button>
+						<button type="button" class="find-verify-btn" id="findPwdSendCode">인증번호 발송</button>
 					</div>
 				</div>
 				<div class="find-input-group">
 					<label for="findPwdCode">인증번호</label>
 					<div class="find-input-row">
-						<input type="text" id="findPwdCode" class="find-input" placeholder="인증번호 입력" required>
-						<button type="button" class="find-verify-btn">인증번호 확인</button>
+						<div class="find-code-wrapper">
+							<input type="text" id="findPwdCode" class="find-input" placeholder="인증번호 입력" required>
+							<span class="find-timer" id="findPwdTimer"></span>
+						</div>
+						<button type="button" class="find-verify-btn" id="findPwdCheckCode">인증번호 확인</button>
 					</div>
 				</div>
 				<button type="submit" class="find-submit-btn">비밀번호 찾기</button>
 			</form>
 			
 			<div class="find-result" id="findIdResult">
+				<div class="find-success-icon"></div>
 				<div class="find-result-header">
 					<h3 class="find-result-title">아이디 찾기 완료</h3>
 					<p class="find-result-desc">회원님의 아이디를 찾았습니다.</p>
 				</div>
 				<div class="find-result-box">
 					<p class="find-result-label">가입하신 아이디</p>
-					<strong class="find-result-id" id="foundMemberId">ecogg123</strong>
+					<strong class="find-result-id" id="foundMemberId"></strong>
 				</div>
 				<div class="find-result-actions">
 					<button type="button" class="find-result-pwd-btn" id="goFindPwd">비밀번호 찾기</button>
@@ -83,6 +90,44 @@
 				</div>
 				<a class="find-back-link" href="/home">홈으로 가기</a>
 			</div>
+			
+			<form class="reset-pwd-form" id="resetPwdForm">
+			    <div class="find-result-header">
+			        <h3 class="find-result-title">비밀번호 재설정</h3>
+			        <p class="find-result-desc">새로운 비밀번호를 설정해 주세요.</p>
+			    </div>
+			    <div class="reset-pwd-row">
+			        <label class="reset-pwd-label" for="newMemberPwd">새 비밀번호</label>
+			        <div class="reset-pwd-input-group">
+			            <input type="password" class="find-input" id="newMemberPwd" name="memberPwd" placeholder="새 비밀번호 입력" autocomplete="new-password" required>
+			            <small class="reset-pwd-guide">영문, 숫자, 특수문자 포함 8~16자리</small>
+			            <small class="reset-pwd-message" id="newPwdMessage"></small>
+			        </div>
+			    </div>
+			    <div class="reset-pwd-row">
+			        <label class="reset-pwd-label" for="confirmNewMemberPwd">새 비밀번호 확인</label>
+			        <div class="reset-pwd-input-group">
+			            <input type="password" class="find-input" id="confirmNewMemberPwd" placeholder="새 비밀번호 재입력" autocomplete="new-password" required>
+			            <small class="reset-pwd-message" id="confirmPwdMessage"></small>
+			        </div>
+			    </div>
+			    <button type="submit" class="find-submit-btn" id="resetPwdBtn">비밀번호 변경</button>
+			    <a class="find-back-link" href="/home">홈으로 가기</a>
+			</form>
+			
+			<div class="find-result" id="findPwdResult">
+				<div class="find-success-icon"></div>
+				<div class="find-result-header">
+					<h3 class="find-result-title">비밀번호 변경 완료</h3>
+					<p class="find-result-desc">비밀번호가 성공적으로 변경되었습니다.</p>
+					<p class="find-result-desc">새로운 비밀번호로 로그인해 주세요.</p>
+				</div>
+				<div class="find-result-actions">
+					<a href="/member/login" class="find-result-login-btn">로그인하기</a>
+				</div>
+				<a class="find-back-link" href="/home">홈으로 가기</a>
+			</div>
+			
 			
 		</div>
 		<div class="find-account-footer">
@@ -102,57 +147,297 @@
 	const findIdResult = document.querySelector('#findIdResult');
 	const tabIndicator = document.querySelector('.tab-indicator');
 	let isAnimating = false;
+	let activeScreen = findIdForm;
+	let isRequesting = false;
+	
+	const changeScreen = (currentScreen, nextScreen, direction) => {
+		if(isAnimating) return;
+		isAnimating = true;
+		currentScreen.style.opacity = '0';
+		currentScreen.style.transform = `translateX(${24*direction}px)`;
+		setTimeout(()=>{
+			currentScreen.style.display = 'none';
+			nextScreen.style.transition = 'none';
+			nextScreen.style.opacity = '0';
+			nextScreen.style.transform = `translateX(${-24 * direction}px)`;
+			nextScreen.style.display = 'block';
+			void nextScreen.offsetWidth;
+			nextScreen.style.transition = '';
+			nextScreen.style.opacity = '1';
+			nextScreen.style.transform = 'translateX(0)';
+			setTimeout(()=>{
+				activeScreen = nextScreen;
+				isAnimating = false;
+			}, 150)
+		}, 150)
+	}
 	
 	findIdTab.addEventListener('click', () => {
-		if(findIdTab.classList.contains('active') || isAnimating) return; 
-		isAnimating = true;
-		findPwdForm.style.opacity = '0';
-		findPwdForm.style.transform = 'translateX(24px)';
-		setTimeout(()=>{
-			findPwdForm.style.display = 'none';
-			findPwdForm.reset();
-			findIdForm.style.transition = 'none';
-			findIdForm.style.opacity = '0';
-			findIdForm.style.transform = 'translateX(-24px)';
-			findIdForm.style.display = 'block';
-			void findIdForm.offsetWidth;
-			findIdForm.style.transition = '';
-			findIdForm.style.opacity = '1';
-			findIdForm.style.transform = 'translateX(0)';
-			setTimeout(()=>{
-				isAnimating = false;
-			}, 150);
-		}, 150);
-		findIdResult.style.display = 'none';
+		if(findIdTab.classList.contains('active') || isAnimating || isRequesting) return; 
+		changeScreen(activeScreen, findIdForm, 1);
+		findPwdForm.reset();
+		resetVerification('findPwd');
+		document.querySelector('.find-account-footer').style.display = '';
 		findIdTab.classList.add('active');
 		findPwdTab.classList.remove('active');
 		tabIndicator.style.transform = 'translateX(0)';
 	});
 	findPwdTab.addEventListener('click', () => {
-		if(findPwdTab.classList.contains('active') || isAnimating) return;
-		isAnimating = true;
-		findIdForm.style.opacity = '0'; 
-		findIdForm.style.transform = 'translateX(-24px)';
-		setTimeout(()=> {
-			findIdForm.style.display = 'none';
-			findIdForm.reset();
-			findPwdForm.style.transition = 'none';
-			findPwdForm.style.opacity = '0';
-			findPwdForm.style.transform = 'translateX(24px)';
-			findPwdForm.style.display = 'block';
-			void findPwdForm.offsetWidth;
-			findPwdForm.style.transition = '';
-			findPwdForm.style.opacity = '1';
-			findPwdForm.style.transform = 'translateX(0)';
-			setTimeout(()=>{
-				isAnimating = false;
-			}, 150);
-		}, 150);
-		findIdResult.style.display = 'none';
+		if(findPwdTab.classList.contains('active') || isAnimating || isRequesting) return;
+		changeScreen(activeScreen, findPwdForm, -1);
+		findIdForm.reset();
+		resetVerification('findId');
+		document.querySelector('.find-account-footer').style.display = '';
 		findPwdTab.classList.add('active');
 		findIdTab.classList.remove('active');
 		tabIndicator.style.transform = 'translateX(100%)';
 	});
+	
+	let isFindIdVerified = false;
+	let isFindPwdVerified = false;
+	let leftTime = 180;
+	let returnTime = null;
+	let isFindIdCodeSent = false;
+	let isFindPwdCodeSent = false;
+	
+	const startTimer = (type) => {
+		const timer = document.getElementById(`${type}Timer`);
+		clearInterval(returnTime);
+		leftTime = 180;
+		timer.style.display = 'inline';
+		timer.innerText = '03:00';
+		returnTime = setInterval(()=>{
+			leftTime--;
+			let min = String(Math.floor(leftTime/60)).padStart(2, '0');
+			let sec = String(leftTime%60).padStart(2, '0');
+			timer.innerText = min + ":" + sec;
+			if(leftTime == 0){
+				clearInterval(returnTime);
+				document.querySelector(`#${type}Code`).disabled = true;
+				document.querySelector(`#${type}CheckCode`).disabled = true;
+				setCodeSent(type, false);
+			}
+		}, 1000)
+	}
+	
+	const sendVerificationCode = (type) => {
+		if(isRequesting || isAnimating) return;
+		const id = document.querySelector('#findPwdId');
+		const name = document.querySelector(`#${type}Name`);
+		const email = document.querySelector(`#${type}Email`);
+		const code = document.querySelector(`#${type}Code`);
+		const verifySendBtn = document.querySelector(`#${type}SendCode`);
+		const verifyCheckBtn = document.querySelector(`#${type}CheckCode`);
+		if(type == 'findPwd' && id.value.trim() == ''){
+			alert('아이디를 입력해주세요.')
+			id.focus();
+			return;
+		}
+		if(name.value.trim() == ''){
+			alert('이름을 입력해주세요.');
+			name.focus();
+		} else if(!email.checkValidity()) {
+			alert('이메일을 확인해주세요.')
+			email.focus();
+		} else {
+			resetVerification(type);
+			verifySendBtn.disabled = true;
+			verifySendBtn.innerText = '발송 중...';
+			const member = {'memberName' : name.value, 'memberEmail' : email.value};
+			if(type == 'findPwd') member.memberId = id.value;
+			isRequesting = true;
+			setInputDisabled(type, true);
+			fetch(`/member/${type}/email`, {
+				method: 'POST',
+				headers: {'content-type' : 'application/json'},
+				body: JSON.stringify(member)
+			})
+			.then(res => {
+				if(!res.ok) throw new Error('HTTP 응답 실패');
+				return res.json();
+			})
+			.then(data => {
+				code.value = '';
+				if(data == 1){
+					alert('인증번호가 발송되었습니다.');
+					code.disabled = false;
+					setCodeSent(type, true);
+					startTimer(type);
+					verifyCheckBtn.disabled = false;
+					verifySendBtn.innerText = '재전송';
+					code.focus();
+				} else {
+					alert('입력하신 회원 정보와 일치하는 계정이 없습니다.');
+					name.focus();
+					verifySendBtn.innerText = '인증번호 발송';
+				}
+			})
+			.catch(err => {
+				console.log(err)
+				alert('이메일 발송 중 오류가 발생했습니다. 다시 시도해 주세요.')
+				verifySendBtn.innerText = '인증번호 발송';
+			})
+			.finally(()=>{
+				verifySendBtn.disabled = false;
+				isRequesting = false;
+				setInputDisabled(type, false);
+			})
+		}
+	}
+	
+	document.querySelector('#findIdSendCode').addEventListener('click', ()=> sendVerificationCode('findId'));
+	document.querySelector('#findPwdSendCode').addEventListener('click', ()=> sendVerificationCode('findPwd'));
+	
+	const setCodeSent = (type, status) => {
+		if(type == 'findId'){
+			isFindIdCodeSent = status;
+		} else if(type == 'findPwd'){
+			isFindPwdCodeSent = status;
+		}
+	}
+	
+	const setVerified = (type, status) => {
+		if(type == 'findId'){
+			isFindIdVerified = status;
+		} else if(type == 'findPwd'){
+			isFindPwdVerified = status;
+		}
+	}
+	
+	const setInputDisabled = (type, status) => {
+	    document.querySelector(`#${type}Name`).disabled = status;
+	    document.querySelector(`#${type}Email`).disabled = status;
+	    if(type == 'findPwd') document.querySelector('#findPwdId').disabled = status;
+	}
+	
+	const checkVerificationCode = (type) => {
+		if(isRequesting || isAnimating) return;
+		const code = document.querySelector(`#${type}Code`);
+		const checkCode = document.querySelector(`#${type}CheckCode`);
+		const timer = document.querySelector(`#${type}Timer`);
+		let isFindAccountCodeSent;
+		if(type == 'findId') {
+			isFindAccountCodeSent = isFindIdCodeSent;
+		} else if(type == 'findPwd'){
+			isFindAccountCodeSent = isFindPwdCodeSent;
+		}
+		if(!isFindAccountCodeSent) {
+			alert('인증번호를 먼저 발송해 주세요.');
+			return;
+		}
+		if(code.value.trim() == ''){
+			alert('인증번호를 입력해주세요.');
+			code.focus();
+		} else if(!/^\d{5}$/.test(code.value)){
+			alert('인증번호는 숫자 5자리로 입력해주세요.');
+			code.focus();
+		} else {
+			isRequesting = true;
+			setInputDisabled(type, true);
+			fetch(`/member/${type}/verify`, {
+				method: 'POST',
+				headers: {'content-type' : 'application/x-www-form-urlencoded'},
+				body: 'verifyNum=' + code.value
+			})
+			.then(res => {
+				if(!res.ok) throw new Error('HTTP 응답 실패');
+				return res.json();
+			})
+			.then(data => {
+				if(data == -2 || data == -1){
+					alert(data == -2 ? '인증번호를 먼저 발송해주세요.' : '인증시간이 만료되었습니다.');
+					setCodeSent(type, false);
+					clearInterval(returnTime);
+					code.value = '';
+					code.disabled = true;
+					checkCode.disabled = true;
+					timer.style.display = 'none';
+				}  else if(data == 0){
+					alert('인증번호가 일치하지 않습니다.');
+					code.focus();
+				} else if(data == 1) {
+					alert('이메일 인증이 완료되었습니다.');
+					setVerified(type, true);
+					setCodeSent(type, false);
+					code.disabled = true;
+					checkCode.disabled = true;
+					clearInterval(returnTime);
+					timer.style.display = 'none';
+				}
+			})
+			.catch(err => {
+				console.log(err)
+				alert('인증번호 확인 중 오류가 발생했습니다. 다시 시도해 주세요.')
+			})
+			.finally(()=>{
+				isRequesting = false;
+				setInputDisabled(type, false);
+			});
+		}
+	}
+	
+	document.querySelector('#findIdCheckCode').addEventListener('click', ()=> checkVerificationCode('findId'));
+	document.querySelector('#findPwdCheckCode').addEventListener('click', ()=> checkVerificationCode('findPwd'));
+	
+	const resetVerification = (type) => {
+		const code = document.querySelector(`#${type}Code`);
+		const verifySendBtn = document.querySelector(`#${type}SendCode`);
+		const verifyCheckBtn = document.querySelector(`#${type}CheckCode`);
+		setVerified(type, false);
+		setCodeSent(type, false);
+		code.value = '';
+		code.disabled = false;
+		verifySendBtn.innerText = '인증번호 발송';
+		verifyCheckBtn.disabled = false;
+		clearInterval(returnTime);
+		leftTime = 180;
+		document.querySelector(`#${type}Timer`).style.display = 'none';
+	}
+	
+	document.querySelector('#findIdName').addEventListener('input', ()=>resetVerification('findId'));
+	document.querySelector('#findPwdName').addEventListener('input', ()=>resetVerification('findPwd'));
+	document.querySelector('#findIdEmail').addEventListener('input', ()=>resetVerification('findId'));
+	document.querySelector('#findPwdEmail').addEventListener('input', ()=>resetVerification('findPwd'));
+	document.querySelector('#findPwdId').addEventListener('input', ()=>resetVerification('findPwd'));
+	
+	findIdForm.addEventListener('submit', (e) => {
+		e.preventDefault();
+		if(isAnimating || isRequesting) return;
+		if(!isFindIdVerified){
+			alert('이메일 인증을 완료해 주세요');
+			return;
+		} 
+		isRequesting = true;
+		setInputDisabled('findId', true);
+		fetch('/member/findId/result', {
+			method: 'POST'
+		})
+		.then(res => {
+			if(!res.ok) throw new Error('HTTP 에러 발생')
+			return res.text();
+		})
+		.then(data => {
+			document.querySelector('#foundMemberId').innerText = data;
+			changeScreen(activeScreen, findIdResult, 0);
+			document.querySelector('.find-account-footer').style.display = 'none';
+		})
+		.catch(err => {
+			console.log(err);
+			alert('아이디 조회 중 오류가 발생했습니다. 다시 시도해 주세요.');
+		})
+		.finally(()=>{
+			isRequesting = false;
+			setInputDisabled('findId', false);
+		})
+	});
+	
+	document.querySelector('#goFindPwd').addEventListener('click', () => {
+		findPwdTab.click();
+		const findId = document.querySelector('#foundMemberId');
+		const findPwdId = document.querySelector('#findPwdId');
+		findPwdId.value = findId.innerText;
+	});
+	
 </script>
 </body>
 </html>

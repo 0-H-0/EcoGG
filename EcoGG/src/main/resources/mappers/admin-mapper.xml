@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="semi.project.admin.model.mapper.AdminMapper">
+	
+	<!-- 회원 수 전체 조회 -->
+	<select id="getMemberCount" resultType="_int">
+		SELECT COUNT(*)
+   		FROM MEMBER
+	</select>
+	
+	<!-- 게시판 수 전체 조회 -->
+	<select id="getBoardCount" resultType="_int">
+		SELECT COUNT(*)
+		FROM BOARD
+		WHERE BOARD_STATUS = 'Y'
+	</select>
+	
+	<!-- 리플 수 전체 조회 -->
+	<select id="getReplyCount" resultType="_int">
+		SELECT COUNT(*)
+		FROM REPLY
+		WHERE REPLY_STATUS = 'Y'
+	</select>
+</mapper>

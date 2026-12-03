@@ -85,6 +85,13 @@ public class AdminController {
 		// HTML로 일평균 방문자 수 전달
 		model.addAttribute("averageVisitors", averageVisitors);
 		
+		// 주평균 방문자 수
+		double weeklyAverageVisitors = getWeeklyAverageVisitors();
+		
+		// HTMl로 주평균 방문자 수 전달
+		
+		model.addAttribute("weeklyAverageVisitors", weeklyAverageVisitors);
+		
 		return "views/admin/admin";
 	}
 	
@@ -165,7 +172,7 @@ public class AdminController {
 			try {
 				for(String line : Files.readAllLines(LOG_PATH)) {
 					
-					String[] data = line.trim().split("\\s");
+					String[] data = line.trim().split("\\s+");
 					
 					if(data.length == 3 && monthlyVisitors.containsKey(data[0])) {
 						monthlyVisitors.get(data[0]).add(data[2]);

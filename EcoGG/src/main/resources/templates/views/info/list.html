@@ -17,7 +17,7 @@
 <main class="info-wrap container">
 	 <header class="info-hero">
 		    <div class="info-hero-copy">
-		        <p class="eyebrow">ECOGG / INFORMATION</p>
+		        <p class="eyebrow">EcoGG / INFORMATION</p>
 		     	  <h1>초록빛 일상을<br><span>함께 나눠요</span></h1>
 		        <p>친환경 실천 정보와 유용한 소식을 확인하고<br>
 		           작은 변화로 더 나은 내일을 만들어 보세요.</p>
@@ -93,16 +93,22 @@
 
         <nav class="info-pagination" aria-label="게시글 페이지"
              th:if="${maxPage > 0}">
-            <a th:if="${startPage > 1}"
-               th:href="@{${boardPath}(page=${startPage - 1})}">‹</a>
+            <a th:if="${page > 1}"
+               th:href="@{${boardPath}(page=1)}"
+               aria-label="첫 페이지">«</a>
+            <a th:if="${page > 1}"
+               th:href="@{${boardPath}(page=${page - 1})}">이전</a>
 
             <a th:each="p : ${#numbers.sequence(startPage, endPage)}"
                th:href="@{${boardPath}(page=${p})}"
                th:text="${p}"
                th:classappend="${p == page} ? 'active'">1</a>
 
-            <a th:if="${endPage < maxPage}"
-               th:href="@{${boardPath}(page=${endPage + 1})}">›</a>
+            <a th:if="${page < maxPage}"
+               th:href="@{${boardPath}(page=${page + 1})}">다음</a>
+            <a th:if="${page < maxPage}"
+               th:href="@{${boardPath}(page=${maxPage})}"
+               aria-label="다음 페이지">»</a>
         </nav>
     </section>
 </main>

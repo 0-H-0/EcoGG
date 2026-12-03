@@ -1,22 +1,16 @@
 package semi.project.info.model.service;
 
 import java.io.IOException;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.S3Service;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.info.model.vo.PrivateInquiryMessage;
 import tools.jackson.databind.ObjectMapper;
@@ -25,10 +19,10 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class PrivateInquiryService {
 
-    private final ObjectMapper objectMapper;
+    private static final String PREFIX = "private-inquiries/";
 
-    @Value("${inquiry.storage.path}")
-    private String storagePath;
+    private final ObjectMapper objectMapper;
+    private final S3Service s3Service;
 
     public synchronized PrivateInquiry create(
             int memberNo,
@@ -56,13 +50,12 @@ public class PrivateInquiryService {
     public synchronized PrivateInquiry findById(String inquiryId)
             throws IOException {
 
-        Path file = fileFor(inquiryId);
-
-        if (!Files.exists(file)) {
+        byte[] data = s3Service.downloadBytes(keyFor(inquiryId));
+        if (data == null) {
             return null;
         }
 
-        return objectMapper.readValue(file.toFile(), PrivateInquiry.class);
+        return objectMapper.readValue(data, PrivateInquiry.class);
     }
 
     public synchronized List<PrivateInquiry> findForMember(int memberNo)
@@ -80,18 +73,16 @@ public class PrivateInquiryService {
     }
 
     public synchronized List<PrivateInquiry> findAll() throws IOException {
-        Path directory = inquiryDirectory();
         List<PrivateInquiry> result = new ArrayList<>();
 
-        if (!Files.exists(directory)) {
-            return result;
-        }
+        for (String key : s3Service.listKeys(PREFIX)) {
+            if (!key.endsWith(".json")) {
+                continue;
+            }
 
-        try (Stream<Path> files = Files.list(directory)) {
-            for (Path file : files.filter(path ->
-                    path.getFileName().toString().endsWith(".json")).toList()) {
-                result.add(
-                        objectMapper.readValue(file.toFile(), PrivateInquiry.class));
+            byte[] data = s3Service.downloadBytes(key);
+            if (data != null) {
+                result.add(objectMapper.readValue(data, PrivateInquiry.class));
             }
         }
 
@@ -140,43 +131,19 @@ public class PrivateInquiryService {
     }
 
     private void save(PrivateInquiry inquiry) throws IOException {
-        Path directory = inquiryDirectory();
-        Files.createDirectories(directory);
-
-        Path target = fileFor(inquiry.getInquiryId());
-        Path temporary = Files.createTempFile(directory, "inquiry-", ".tmp");
-
-        try {
-            objectMapper.writeValue(temporary.toFile(), inquiry);
-
-            try {
-                Files.move(
-                        temporary,
-                        target,
-                        StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(
-                        temporary,
-                        target,
-                        StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
+        s3Service.uploadBytes(
+                keyFor(inquiry.getInquiryId()),
+                objectMapper.writeValueAsBytes(inquiry),
+                "application/json");
     }
 
-    private Path inquiryDirectory() {
-        return Paths.get(storagePath).toAbsolutePath().normalize();
-    }
-
-    private Path fileFor(String inquiryId) {
+    private String keyFor(String inquiryId) {
         UUID uuid = UUID.fromString(inquiryId);
 
         if (!uuid.toString().equalsIgnoreCase(inquiryId)) {
             throw new IllegalArgumentException("잘못된 문의 번호입니다.");
         }
 
-        return inquiryDirectory().resolve(uuid + ".json").normalize();
+        return PREFIX + uuid + ".json";
     }
 }

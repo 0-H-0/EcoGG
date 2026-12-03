@@ -56,22 +56,10 @@
 				</div>
 				<div class="find-input-group">
 					<label for="findPwdEmail">이메일</label>
-					<div class="find-input-row">
-						<input type="email" id="findPwdEmail" class="find-input" placeholder="example@naver.com" name="memberEmail" required>
-						<button type="button" class="find-verify-btn" id="findPwdSendCode">인증번호 발송</button>
-					</div>
+					<input type="email" id="findPwdEmail" class="find-input" placeholder="example@naver.com" name="memberEmail" required>
 				</div>
-				<div class="find-input-group">
-					<label for="findPwdCode">인증번호</label>
-					<div class="find-input-row">
-						<div class="find-code-wrapper">
-							<input type="text" id="findPwdCode" class="find-input" placeholder="인증번호 입력" required>
-							<span class="find-timer" id="findPwdTimer"></span>
-						</div>
-						<button type="button" class="find-verify-btn" id="findPwdCheckCode">인증번호 확인</button>
-					</div>
-				</div>
-				<button type="submit" class="find-submit-btn">비밀번호 찾기</button>
+				<p class="find-pwd-guide">가입하신 이메일로 비밀번호 재설정 링크를 보내드립니다.</p>
+				<button type="submit" class="find-submit-btn">재설정 링크 발송</button>
 			</form>
 			
 			<div class="find-result" id="findIdResult">
@@ -176,7 +164,6 @@
 		if(findIdTab.classList.contains('active') || isAnimating || isRequesting) return; 
 		changeScreen(activeScreen, findIdForm, 1);
 		findPwdForm.reset();
-		resetVerification('findPwd');
 		document.querySelector('.find-account-footer').style.display = '';
 		findIdTab.classList.add('active');
 		findPwdTab.classList.remove('active');
@@ -186,7 +173,7 @@
 		if(findPwdTab.classList.contains('active') || isAnimating || isRequesting) return;
 		changeScreen(activeScreen, findPwdForm, -1);
 		findIdForm.reset();
-		resetVerification('findId');
+		resetVerification();
 		document.querySelector('.find-account-footer').style.display = '';
 		findPwdTab.classList.add('active');
 		findIdTab.classList.remove('active');
@@ -194,14 +181,12 @@
 	});
 	
 	let isFindIdVerified = false;
-	let isFindPwdVerified = false;
 	let leftTime = 180;
 	let returnTime = null;
 	let isFindIdCodeSent = false;
-	let isFindPwdCodeSent = false;
 	
-	const startTimer = (type) => {
-		const timer = document.getElementById(`${type}Timer`);
+	const startTimer = () => {
+		const timer = document.getElementById('findIdTimer');
 		clearInterval(returnTime);
 		leftTime = 180;
 		timer.style.display = 'inline';
@@ -213,26 +198,21 @@
 			timer.innerText = min + ":" + sec;
 			if(leftTime == 0){
 				clearInterval(returnTime);
-				document.querySelector(`#${type}Code`).disabled = true;
-				document.querySelector(`#${type}CheckCode`).disabled = true;
-				setCodeSent(type, false);
+				document.querySelector('#findIdCode').disabled = true;
+				document.querySelector('#findIdCheckCode').disabled = true;
+				isFindIdCodeSent = false;
 			}
 		}, 1000)
 	}
 	
-	const sendVerificationCode = (type) => {
+	const sendVerificationCode = () => {
 		if(isRequesting || isAnimating) return;
-		const id = document.querySelector('#findPwdId');
-		const name = document.querySelector(`#${type}Name`);
-		const email = document.querySelector(`#${type}Email`);
-		const code = document.querySelector(`#${type}Code`);
-		const verifySendBtn = document.querySelector(`#${type}SendCode`);
-		const verifyCheckBtn = document.querySelector(`#${type}CheckCode`);
-		if(type == 'findPwd' && id.value.trim() == ''){
-			alert('아이디를 입력해주세요.')
-			id.focus();
-			return;
-		}
+		const name = document.querySelector('#findIdName');
+		const email = document.querySelector('#findIdEmail');
+		const code = document.querySelector('#findIdCode');
+		const verifySendBtn = document.querySelector('#findIdSendCode');
+		const verifyCheckBtn = document.querySelector('#findIdCheckCode');
+		
 		if(name.value.trim() == ''){
 			alert('이름을 입력해주세요.');
 			name.focus();
@@ -240,17 +220,15 @@
 			alert('이메일을 확인해주세요.')
 			email.focus();
 		} else {
-			resetVerification(type);
+			resetVerification();
 			verifySendBtn.disabled = true;
 			verifySendBtn.innerText = '발송 중...';
-			const member = {'memberName' : name.value, 'memberEmail' : email.value};
-			if(type == 'findPwd') member.memberId = id.value;
 			isRequesting = true;
-			setInputDisabled(type, true);
-			fetch(`/member/${type}/email`, {
+			setInputDisabled('findId', true);
+			fetch(`/member/findId/email`, {
 				method: 'POST',
 				headers: {'content-type' : 'application/json'},
-				body: JSON.stringify(member)
+				body: JSON.stringify({'memberName' : name.value, 'memberEmail' : email.value})
 			})
 			.then(res => {
 				if(!res.ok) throw new Error('HTTP 응답 실패');
@@ -261,8 +239,8 @@
 				if(data == 1){
 					alert('인증번호가 발송되었습니다.');
 					code.disabled = false;
-					setCodeSent(type, true);
-					startTimer(type);
+					isFindIdCodeSent = true;
+					startTimer();
 					verifyCheckBtn.disabled = false;
 					verifySendBtn.innerText = '재전송';
 					code.focus();
@@ -280,29 +258,12 @@
 			.finally(()=>{
 				verifySendBtn.disabled = false;
 				isRequesting = false;
-				setInputDisabled(type, false);
+				setInputDisabled('findId', false);
 			})
 		}
 	}
 	
-	document.querySelector('#findIdSendCode').addEventListener('click', ()=> sendVerificationCode('findId'));
-	document.querySelector('#findPwdSendCode').addEventListener('click', ()=> sendVerificationCode('findPwd'));
-	
-	const setCodeSent = (type, status) => {
-		if(type == 'findId'){
-			isFindIdCodeSent = status;
-		} else if(type == 'findPwd'){
-			isFindPwdCodeSent = status;
-		}
-	}
-	
-	const setVerified = (type, status) => {
-		if(type == 'findId'){
-			isFindIdVerified = status;
-		} else if(type == 'findPwd'){
-			isFindPwdVerified = status;
-		}
-	}
+	document.querySelector('#findIdSendCode').addEventListener('click', ()=> sendVerificationCode());
 	
 	const setInputDisabled = (type, status) => {
 	    document.querySelector(`#${type}Name`).disabled = status;
@@ -310,18 +271,13 @@
 	    if(type == 'findPwd') document.querySelector('#findPwdId').disabled = status;
 	}
 	
-	const checkVerificationCode = (type) => {
+	const checkVerificationCode = () => {
 		if(isRequesting || isAnimating) return;
-		const code = document.querySelector(`#${type}Code`);
-		const checkCode = document.querySelector(`#${type}CheckCode`);
-		const timer = document.querySelector(`#${type}Timer`);
-		let isFindAccountCodeSent;
-		if(type == 'findId') {
-			isFindAccountCodeSent = isFindIdCodeSent;
-		} else if(type == 'findPwd'){
-			isFindAccountCodeSent = isFindPwdCodeSent;
-		}
-		if(!isFindAccountCodeSent) {
+		const code = document.querySelector('#findIdCode');
+		const checkCode = document.querySelector('#findIdCheckCode');
+		const timer = document.querySelector('#findIdTimer');
+		
+		if(!isFindIdCodeSent) {
 			alert('인증번호를 먼저 발송해 주세요.');
 			return;
 		}
@@ -333,8 +289,8 @@
 			code.focus();
 		} else {
 			isRequesting = true;
-			setInputDisabled(type, true);
-			fetch(`/member/${type}/verify`, {
+			setInputDisabled('findId', true);
+			fetch(`/member/findId/verify`, {
 				method: 'POST',
 				headers: {'content-type' : 'application/x-www-form-urlencoded'},
 				body: 'verifyNum=' + code.value
@@ -346,7 +302,7 @@
 			.then(data => {
 				if(data == -2 || data == -1){
 					alert(data == -2 ? '인증번호를 먼저 발송해주세요.' : '인증시간이 만료되었습니다.');
-					setCodeSent(type, false);
+					isFindIdCodeSent = false;
 					clearInterval(returnTime);
 					code.value = '';
 					code.disabled = true;
@@ -357,8 +313,8 @@
 					code.focus();
 				} else if(data == 1) {
 					alert('이메일 인증이 완료되었습니다.');
-					setVerified(type, true);
-					setCodeSent(type, false);
+					isFindIdVerified = true;
+					isFindIdCodeSent = false;
 					code.disabled = true;
 					checkCode.disabled = true;
 					clearInterval(returnTime);
@@ -371,34 +327,30 @@
 			})
 			.finally(()=>{
 				isRequesting = false;
-				setInputDisabled(type, false);
+				setInputDisabled('findId', false);
 			});
 		}
 	}
 	
-	document.querySelector('#findIdCheckCode').addEventListener('click', ()=> checkVerificationCode('findId'));
-	document.querySelector('#findPwdCheckCode').addEventListener('click', ()=> checkVerificationCode('findPwd'));
+	document.querySelector('#findIdCheckCode').addEventListener('click', ()=> checkVerificationCode());
 	
-	const resetVerification = (type) => {
-		const code = document.querySelector(`#${type}Code`);
-		const verifySendBtn = document.querySelector(`#${type}SendCode`);
-		const verifyCheckBtn = document.querySelector(`#${type}CheckCode`);
-		setVerified(type, false);
-		setCodeSent(type, false);
+	const resetVerification = () => {
+		const code = document.querySelector('#findIdCode');
+		const verifySendBtn = document.querySelector('#findIdSendCode');
+		const verifyCheckBtn = document.querySelector('#findIdCheckCode');
+		isFindIdVerified = false;
+		isFindIdCodeSent = false;
 		code.value = '';
 		code.disabled = false;
 		verifySendBtn.innerText = '인증번호 발송';
 		verifyCheckBtn.disabled = false;
 		clearInterval(returnTime);
 		leftTime = 180;
-		document.querySelector(`#${type}Timer`).style.display = 'none';
+		document.querySelector('#findIdTimer').style.display = 'none';
 	}
 	
-	document.querySelector('#findIdName').addEventListener('input', ()=>resetVerification('findId'));
-	document.querySelector('#findPwdName').addEventListener('input', ()=>resetVerification('findPwd'));
-	document.querySelector('#findIdEmail').addEventListener('input', ()=>resetVerification('findId'));
-	document.querySelector('#findPwdEmail').addEventListener('input', ()=>resetVerification('findPwd'));
-	document.querySelector('#findPwdId').addEventListener('input', ()=>resetVerification('findPwd'));
+	document.querySelector('#findIdName').addEventListener('input', ()=>resetVerification());
+	document.querySelector('#findIdEmail').addEventListener('input', ()=>resetVerification());
 	
 	findIdForm.addEventListener('submit', (e) => {
 		e.preventDefault();

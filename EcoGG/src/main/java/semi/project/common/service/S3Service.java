@@ -16,6 +16,13 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 @Service
 @RequiredArgsConstructor
@@ -74,5 +81,72 @@ public class S3Service {
 
         return s3Presigner.presignGetObject(presignRequest)
                 .url().toString();
+    }
+ // 첨부파일 다운로드용 임시 주소 생성
+    public String getDownloadUrl(String key, String originalFilename) {
+        String encodedFilename = URLEncoder
+                .encode(originalFilename, StandardCharsets.UTF_8)
+                .replace("+", "%20");
+
+        GetObjectRequest request = GetObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .responseContentDisposition(
+                        "attachment; filename*=UTF-8''" + encodedFilename)
+                .build();
+
+        GetObjectPresignRequest presignRequest =
+                GetObjectPresignRequest.builder()
+                        .signatureDuration(Duration.ofMinutes(30))
+                        .getObjectRequest(request)
+                        .build();
+
+        return s3Presigner.presignGetObject(presignRequest)
+                .url()
+                .toString();
+    }
+
+    // 비공개 문의 JSON을 S3에 저장
+    public void uploadBytes(String key, byte[] data, String contentType) {
+        PutObjectRequest request = PutObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .contentType(contentType)
+                .build();
+
+        s3Client.putObject(request, RequestBody.fromBytes(data));
+    }
+
+    // 비공개 문의 JSON을 S3에서 조회
+    public byte[] downloadBytes(String key) {
+        try {
+            return s3Client.getObjectAsBytes(
+                    GetObjectRequest.builder()
+                            .bucket(bucket)
+                            .key(key)
+                            .build())
+                    .asByteArray();
+        } catch (S3Exception e) {
+            if (e.statusCode() == 404) {
+                return null;
+            }
+            throw e;
+        }
+    }
+
+    // 지정한 S3 경로 아래 객체 목록 조회
+    public List<String> listKeys(String prefix) {
+        List<String> keys = new ArrayList<>();
+
+        ListObjectsV2Request request = ListObjectsV2Request.builder()
+                .bucket(bucket)
+                .prefix(prefix)
+                .build();
+
+        s3Client.listObjectsV2Paginator(request)
+                .contents()
+                .forEach(object -> keys.add(object.key()));
+
+        return keys;
     }
 }

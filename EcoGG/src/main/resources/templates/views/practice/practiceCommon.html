@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <div th:fragment="practiceCommon">
+
+        <h2>실천활동</h2>
+
+        <hr>
+
+        <!-- 실천활동 화면 이동 버튼 -->
+        <div class="d-flex gap-2 mb-4">
+
+            <a th:href="@{/data}"
+               class="btn"
+               th:classappend="${activeTab == 'list'} ? 'btn-success' : 'btn-outline-success'">
+                나의 실천기록 조회
+            </a>
+
+            <a th:href="@{/data/register}"
+               class="btn"
+               th:classappend="${activeTab == 'register'} ? 'btn-success' : 'btn-outline-success'">
+                실천활동 등록
+            </a>
+
+        </div>
+
+        <hr>
+
+        <!-- 실천활동 성과 -->
+        <h4>나의 실천활동 성과</h4>
+
+        <div class="row mb-4">
+
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h6>총 실천기록</h6>
+                    <h3 th:text="${totalPracticeCount + '건'}"></h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h6>총 적립 포인트</h6>
+                    <h3 th:text="${totalPoint + 'P'}"></h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h6>이번 달 실천기록</h6>
+                    <h3 th:text="${monthlyPracticeCount + '건'}"></h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h6>이번 달 적립 포인트</h6>
+                    <h3 th:text="${monthlyPoint + 'P'}"></h3>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 월간 적립 한도 -->
+        <div class="mb-4">
+
+            <h6>월간 적립 한도</h6>
+
+            <span th:text="${monthlyPoint + ' / 7,000P'}"></span>
+
+            <div class="progress mt-2">
+                <div class="progress-bar bg-success"
+                     th:style="|width: ${monthlyPoint / 7000.0 * 100}%|">
+                </div>
+            </div>
+
+        </div>
+
+        <hr>
+
+    </div>
+
+</body>
+
+</html>

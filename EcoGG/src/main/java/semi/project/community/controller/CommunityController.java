@@ -2,14 +2,17 @@ package semi.project.community.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -252,8 +255,25 @@ public class CommunityController {
         		cService.selectReplyList(boardNo);
         
         model.addAttribute("replyList", replyList);
-        model.addAttribute("search", search);
-	
+        model.addAttribute("search", search);	
+        
+        int likeCount = cService.selectBoardLikeCount(boardNo);
+        
+        // 본인의 좋아요 여부 조회
+        int like = 0;
+        
+        if(loginUser != null) {
+        	like = cService.selectBoardLike(loginUser.getMemberNo(), boardNo);
+        }
+        
+        ArrayList<String> likeMemberList = cService.selectBoardLikeMember(boardNo);
+        
+        model.addAttribute("likeCount", likeCount);
+        model.addAttribute("like", like);
+        model.addAttribute("likeMemberList", likeMemberList);
+        
+        
+        
 	    return "views/community/detail";
     }
 
@@ -596,5 +616,48 @@ public class CommunityController {
     	return "redirect:/community/detail";
     }
     
+    // 게시글 좋아요 등록 및 취소
+    @PostMapping("/like")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> toggleBoardLike(
+            @RequestParam("boardNo") int boardNo,
+            @SessionAttribute(value = "loginUser", required = false) Member loginUser) {
+
+        // 로그인 여부 확인
+        if (loginUser == null) {
+            return ResponseEntity.status(401).body(Map.of(
+                    "success", false,
+                    "message", "로그인이 필요한 서비스입니다."
+            ));
+        }
+
+        int memberNo = loginUser.getMemberNo();
+
+        // 좋아요 등록 및 취소
+        int result = cService.toggleBoardLike(memberNo, boardNo);
+
+        if (result == 0) {
+            return ResponseEntity.status(409).body(Map.of(
+                    "success", false,
+                    "message", "좋아요 처리에 실패했습니다."
+            ));
+        }
+
+        // 변경된 좋아요 정보 조회
+        int likeCount = cService.selectBoardLikeCount(boardNo);
+
+        int like = cService.selectBoardLike(memberNo, boardNo);
+
+        ArrayList<String> likeMemberList =
+                cService.selectBoardLikeMember(boardNo);
+
+        // JSON 응답 반환
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "liked", like == 1,
+                "likeCount", likeCount,
+                "likeMemberList", likeMemberList
+        ));
+    }
     
 }

@@ -213,4 +213,46 @@
 		AND BOARD_NO = #{boardNo}
 		AND REPLY_STATUS = 'Y'
 	</update>
+	
+	<insert id="insertBoardLike">
+		INSERT INTO BOARD_LIKE(MEMBER_NO, BOARD_NO)
+		SELECT #{memberNo}, B.BOARD_NO
+		FROM BOARD B
+		WHERE B.BOARD_NO = #{boardNo}
+		AND B.BOARD_STATUS = 'Y'
+		AND NOT EXISTS(
+			SELECT 1
+			FROM BOARD_LIKE L
+			WHERE L.MEMBER_NO = #{memberNo}
+			AND L.BOARD_NO = #{boardNo}
+		)
+	</insert>
+	
+	<delete id="deleteBoardLike">
+		DELETE FROM BOARD_LIKE
+		WHERE MEMBER_NO = #{memberNo}
+		AND BOARD_NO = #{boardNo}
+	</delete>
+	
+	<select id="selectBoardLikeCount" resultType="int">
+		SELECT COUNT(*)
+		FROM BOARD_LIKE
+		WHERE BOARD_NO = #{boardNo}
+	</select>
+	
+	<select id="selectBoardLike" resultType="int">
+		SELECT COUNT(*)
+		FROM BOARD_LIKE
+		WHERE MEMBER_NO = #{memberNo}
+		AND BOARD_NO = #{boardNo}
+	</select>
+	
+	<select id="selectBoardLikeMember" resultType="String">
+		SELECT M.MEMBER_NICKNAME
+		FROM BOARD_LIKE L 
+		JOIN MEMBER M
+			ON L.MEMBER_NO = M.MEMBER_NO
+		WHERE L.BOARD_NO = #{boardNo}
+		ORDER BY M.MEMBER_NICKNAME ASC
+	</select>
 </mapper>

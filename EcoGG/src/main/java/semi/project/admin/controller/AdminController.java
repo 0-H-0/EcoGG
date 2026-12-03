@@ -216,8 +216,16 @@ public class AdminController {
 		// 소수점 첫째 자리까지 반올림
 		return Math.round(weeklyAverage * 10) / 10.0; 
 	}
+	
 	@GetMapping("/member-management")
-	public String memberManagement() {
+	public String memberManagement(Model model) {
+		
+		// 전체 회원 수 조회
+		int memberCount = aService.getMemberCount();
+		
+		// 전체 회원 수 화면에 전달
+		model.addAttribute("memberCount", memberCount);
+		
 		return "views/admin/member-management";
 	}
 	

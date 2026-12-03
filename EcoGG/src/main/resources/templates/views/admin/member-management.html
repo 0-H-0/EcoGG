@@ -437,7 +437,7 @@
                 <div class="card-icon icon-green">👥</div>
                 <div class="card-info">
                     <p>전체 회원</p>
-                    <h2 id="totalMembers">0명</h2>
+                    <h2 id="totalMembers">[[${memberCount}]]</h2>
                 </div>
             </div>
 
@@ -445,7 +445,7 @@
                 <div class="card-icon icon-blue">📄</div>
                 <div class="card-info">
                     <p>오늘 가입 회원</p>
-                    <h2 id="todayMembers">0명</h2>
+                    <h2 id="todayMembers"></h2>
                 </div>
             </div>
 
@@ -629,7 +629,6 @@
                 String(now.getMonth() + 1).padStart(2, '0') + '-' +
                 String(now.getDate()).padStart(2, '0');
 
-            const total = members.length;
 
             const todayCount = members.filter(
                 member => member.date === today
@@ -642,9 +641,6 @@
             const stopCount = members.filter(
                 member => member.status === 'stop'
             ).length;
-
-            document.getElementById('totalMembers')
-                .textContent = total + '명';
 
             document.getElementById('todayMembers')
                 .textContent = todayCount + '명';

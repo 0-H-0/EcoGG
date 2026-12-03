@@ -8,6 +8,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.HexFormat;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -39,6 +42,10 @@ import semi.project.member.service.MemberService;
 public class FetchController {
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
+	private final SpringTemplateEngine templateEngine;
+	
+	@Value("${app.base-url}")
+	private String baseUrl;
 
 	/**
 	 * 회원가입 시 아이디 또는 닉네임의 중복 여부를 확인한다.
@@ -313,6 +320,22 @@ public class FetchController {
 		
 		// 발급 조건을 충족하지 못한 경우에도 동일한 응답 반환
 		if(!isIssued) return 1;
+		
+		// 재설정 링크 생성
+		String resetUrl = baseUrl+"/member/resetPwd?token="+rawToken;
+		Context context = new Context();
+		context.setVariable("resetUrl", resetUrl);
+		String htmlContent = templateEngine.process("views/member/mail/resetPasswordMail", context);
+		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		try {
+			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
+			mimeMessageHelper.setTo(member.getMemberEmail());
+			mimeMessageHelper.setSubject("[EcoGG] 비밀번호 재설정 안내");
+			mimeMessageHelper.setText(htmlContent, true);
+			mailSender.send(mimeMessage);
+		} catch (MessagingException | MailException e) {
+			System.err.println("비밀번호 재설정 이메일 발송 실패");
+		}
 		
 		// TODO : 토큰 발급 성공 시 비밀번호 재설정 링크 이메일 발송		
 		return 1;

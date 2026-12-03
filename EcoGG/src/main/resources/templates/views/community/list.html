@@ -183,6 +183,9 @@
             </table>
             
 			<div class="pagination" th:if="${maxPage > 0}">
+		    <a th:if="${page > 1}"
+		       th:href="@{/community/list(page=1, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}"
+		       aria-label="첫 페이지">«</a>
 		    <!-- 이전 페이지 그룹 -->
 		    <a th:if="${startPage > 1}"
 		       th:href="@{/community/list(
@@ -213,6 +216,9 @@
 		           keyword=${keyword})}">
 		        다음
 		    </a>
+		    <a th:if="${page < maxPage}"
+		       th:href="@{/community/list(page=${maxPage}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}"
+		       aria-label="마지막 페이지">»</a>
 			</div>
         </div>
 

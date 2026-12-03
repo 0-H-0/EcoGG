@@ -2,6 +2,7 @@ package semi.project.info.controller;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -11,10 +12,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -31,6 +32,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
+import semi.project.common.service.S3Service;
 import semi.project.info.model.service.InfoBoardService;
 import semi.project.member.model.vo.Member;
 
@@ -43,10 +45,8 @@ public class InfoBoardController {
     private static final int PAGE_GROUP_SIZE = 5;
     private static final long MAX_FILE_SIZE = 15L * 1024 * 1024;
 
-    @Value("${image.upload.path}")
-    private String uploadPath;
-
     private final InfoBoardService service;
+    private final S3Service s3Service;
 
     @GetMapping({"", "/notice"})
     public String noticeList(
@@ -205,10 +205,9 @@ public class InfoBoardController {
         board.setBoardContent(boardContent);
 
         List<BoardImage> attachments = new ArrayList<>();
-        List<File> savedFiles = new ArrayList<>();
 
         try {
-            saveUploads(files, attachments, savedFiles);
+            saveUploads(files, attachments);
 
             int boardNo = service.create(board, attachments);
 
@@ -220,7 +219,7 @@ public class InfoBoardController {
             return "redirect:/info/notice";
 
         } catch (Exception e) {
-            deleteFiles(savedFiles);
+            deleteS3Uploads(attachments);
             ra.addFlashAttribute(
                     "msg",
                     e.getMessage() == null
@@ -292,16 +291,19 @@ public class InfoBoardController {
 
                 if (image != null
                         && service.deleteAttachment(imageNo, boardNo) > 0) {
-                    new File(image.getImagePath(), image.getImageRename()).delete();
+                    if ("s3".equals(image.getImagePath())) {
+                        s3Service.deleteImage("info/" + image.getImageRename());
+                    } else {
+                        new File(image.getImagePath(), image.getImageRename()).delete();
+                    }
                 }
             }
         }
 
         List<BoardImage> attachments = new ArrayList<>();
-        List<File> savedFiles = new ArrayList<>();
 
         try {
-            saveUploads(files, attachments, savedFiles);
+            saveUploads(files, attachments);
 
             for (BoardImage image : attachments) {
                 image.setBoardNo(boardNo);
@@ -311,7 +313,7 @@ public class InfoBoardController {
             ra.addFlashAttribute("msg", "게시글을 수정했습니다.");
 
         } catch (Exception e) {
-            deleteFiles(savedFiles);
+            deleteS3Uploads(attachments);
             ra.addFlashAttribute(
                     "msg",
                     e.getMessage() == null
@@ -388,6 +390,14 @@ public class InfoBoardController {
             return ResponseEntity.notFound().build();
         }
 
+        if ("s3".equals(image.getImagePath())) {
+            String imageUrl = s3Service.getImageUrl(
+                    "info/" + image.getImageRename());
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(imageUrl))
+                    .build();
+        }
+
         File file = new File(image.getImagePath(), image.getImageRename());
         FileSystemResource resource = new FileSystemResource(file);
 
@@ -419,6 +429,15 @@ public class InfoBoardController {
             return ResponseEntity.notFound().build();
         }
 
+        if ("s3".equals(image.getImagePath())) {
+            String downloadUrl = s3Service.getDownloadUrl(
+                    "info/" + image.getImageRename(),
+                    image.getImageOrigin());
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(downloadUrl))
+                    .build();
+        }
+
         FileSystemResource resource = new FileSystemResource(
                 new File(image.getImagePath(), image.getImageRename()));
 
@@ -445,17 +464,10 @@ public class InfoBoardController {
 
     private void saveUploads(
             List<MultipartFile> files,
-            List<BoardImage> attachments,
-            List<File> savedFiles) throws IOException {
+            List<BoardImage> attachments) throws IOException {
 
         if (files == null) {
             return;
-        }
-
-        File directory = new File(uploadPath);
-
-        if (!directory.exists() && !directory.mkdirs()) {
-            throw new IOException("첨부파일 저장 폴더를 만들 수 없습니다.");
         }
 
         for (MultipartFile file : files) {
@@ -480,22 +492,25 @@ public class InfoBoardController {
             }
 
             String renamed = UUID.randomUUID() + extension;
-            File target = new File(directory, renamed);
-            file.transferTo(target);
-            savedFiles.add(target);
+            String s3Key = "info/" + renamed;
+            s3Service.uploadImage(s3Key, file);
 
             BoardImage image = new BoardImage();
             image.setImageOrigin(originalName);
             image.setImageRename(renamed);
-            image.setImagePath(uploadPath);
+            image.setImagePath("s3");
             attachments.add(image);
         }
     }
 
-    private void deleteFiles(List<File> files) {
-        for (File file : files) {
-            if (file.exists()) {
-                file.delete();
+    private void deleteS3Uploads(List<BoardImage> images) {
+        for (BoardImage image : images) {
+            if ("s3".equals(image.getImagePath())) {
+                try {
+                    s3Service.deleteImage("info/" + image.getImageRename());
+                } catch (RuntimeException ignored) {
+                    // 한 파일 정리 실패가 나머지 정리를 막지 않도록 합니다.
+                }
             }
         }
     }

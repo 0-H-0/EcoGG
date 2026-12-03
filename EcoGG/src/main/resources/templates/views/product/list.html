@@ -104,7 +104,7 @@
 <main class="product-page">
     <div class="container">
         <header class="product-heading">
-            <div class="eyebrow">ECOGG / GREEN PRODUCTS</div>
+            <div class="eyebrow">EcoGG / GREEN PRODUCTS</div>
             <h1>친환경 제품</h1>
             <p>카테고리나 검색어로 제품 정보를 찾아보세요.</p>
         </header>
@@ -148,6 +148,11 @@
 			     aria-label="제품 목록 페이지"
 			     th:if="${totalPages > 1}">
 			    <ul class="pagination justify-content-center">
+			        <li class="page-item" th:if="${currentPage > 1}">
+			            <a class="page-link"
+			               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=1)}"
+			               aria-label="첫 페이지">«</a>
+			        </li>
 			
 			        <li class="page-item" th:classappend="${currentPage == 1} ? ' disabled'">
 			            <span class="page-link" th:if="${currentPage == 1}">이전</span>
@@ -177,6 +182,11 @@
 			                다음
 			            </a>
 			        </li>
+		        <li class="page-item" th:if="${currentPage < totalPages}">
+		            <a class="page-link"
+		               th:href="@{/product/list(category=${selectedCategory}, keyword=${keyword}, page=${totalPages})}"
+		               aria-label="마지막 페이지">»</a>
+		        </li>
 			
 			    </ul>
 			</nav>

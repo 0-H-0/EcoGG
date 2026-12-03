@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
 import semi.project.community.model.vo.Board;
+import semi.project.info.model.service.PrivateInquiryService;
+import semi.project.info.model.vo.PrivateInquiry;
 
 @Controller
 @RequestMapping("/admin")
@@ -28,10 +31,11 @@ import semi.project.community.model.vo.Board;
 public class AdminController {
 	
 	private final AdminService aService;
+	private final PrivateInquiryService piService;
 	private static final Path LOG_PATH = Path.of("logs", "visitor", "visitor.log");
 	
 	@GetMapping("/home")
-	public String moveToMainAdmin(Model model) {
+	public String moveToMainAdmin(Model model) throws IOException {
 		// 회원 수 전체 조회
 		int memberCount = aService.getMemberCount();
 		model.addAttribute("memberCount", memberCount);
@@ -92,11 +96,21 @@ public class AdminController {
 		// HTMl로 주평균 방문자 수 전달
 		model.addAttribute("weeklyAverageVisitors", weeklyAverageVisitors);
 		
-		// 최신 공지사항 3개 조회
+		// 최신 공지사항 5개 조회
 		List<Board> noticeList = aService.selectRecentNoticeList();
 		
 		// 공지사항 목록 화면에 전단
 		model.addAttribute("noticeList", noticeList);
+		
+		// 최신 문의내역 5개 조회
+		List<PrivateInquiry> inquiryList = piService.findAll()
+				.stream()
+				.sorted(Comparator.comparing(PrivateInquiry::getCreatedAt).reversed())
+				.limit(5)
+				.toList();
+		
+		// 문의내역 목록 화면에 전달
+		model.addAttribute("inquiryList", inquiryList);
 		
 		return "views/admin/admin";
 	}

@@ -17,10 +17,11 @@
 <main class="info-wrap container">
 	 <header class="info-hero">
 		    <div class="info-hero-copy">
-		        <p class="eyebrow">EcoGG / INFORMATION</p>
-		     	  <h1>초록빛 일상을<br><span>함께 나눠요</span></h1>
-		        <p>친환경 실천 정보와 유용한 소식을 확인하고<br>
-		           작은 변화로 더 나은 내일을 만들어 보세요.</p>
+		        <p class="eyebrow" th:text="${boardType == '공지사항게시판' ? 'EcoGG / NOTICE' : 'EcoGG / GREEN GUIDE'}">EcoGG / NOTICE</p>
+	      	  <h1 th:if="${boardType == '공지사항게시판'}">EcoGG의 새 소식,<br><span>여기서 확인하세요</span></h1>
+	      	  <h1 th:unless="${boardType == '공지사항게시판'}">지구를 위한 한 걸음,<br><span>오늘부터 실천해요</span></h1>
+	        	<p th:if="${boardType == '공지사항게시판'}">서비스 소식과 중요한 안내를 모았습니다.<br>EcoGG의 새로운 소식을 확인해 보세요.</p>
+	        	<p th:unless="${boardType == '공지사항게시판'}">생활 속에서 쉽게 시작할 수 있는 친환경 실천법을 소개합니다.<br>나에게 맞는 방법을 찾아 하나씩 실천해 보세요.</p>
 		    </div>
 	    <img class="info-hero-cow"
 	         th:src="@{/images/eco-earth.png}"

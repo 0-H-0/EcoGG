@@ -12,50 +12,51 @@ import semi.project.community.model.vo.Reply;
 
 @Mapper
 public interface CommunityMapper {
-	
-    ArrayList<CommunityCategory> selectCategoryList();   
 
-    ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo);
+	ArrayList<CommunityCategory> selectCategoryList();
 
-	Board selectBoardDetail(@Param("boardNo") int boardNo);    
-	
+	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo);
+
+	Board selectBoardDetail(@Param("boardNo") int boardNo);
+
 	int insertBoard(Board board);
-	
+
 	int insertBoardImage(BoardImage boardImage);
-	
+
 	ArrayList<BoardImage> selectBoardImageList(@Param("boardNo") int boardNo);
 
 	int updateBoard(Board board);
-	
+
 	BoardImage selectBoardImage(@Param("imageNo") int imageNo, @Param("boardNo") int boardNo);
-	
+
 	int deleteBoardImage(@Param("imageNo") int imageNo, @Param("boardNo") int boardNo);
-	
+
 	int deleteBoard(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
 
-	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow, @Param("endRow") int endRow,
-					@Param("condition")	String condition, @Param("keyword") String keyword);
-	
-	int selectBoardCount(@Param("categoryNo") Integer categoryNo, @Param("condition") String condition, @Param("keyword") String keyword);
-	
+	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo, @Param("startRow") int startRow,
+			@Param("endRow") int endRow, @Param("condition") String condition, @Param("keyword") String keyword);
+
+	int selectBoardCount(@Param("categoryNo") Integer categoryNo, @Param("condition") String condition,
+			@Param("keyword") String keyword);
+
 	int updateBoardCount(@Param("boardNo") int boardNo);
-	
+
 	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo);
-	
+
 	int insertReply(Reply reply);
-	
+
 	int updateReply(Reply reply);
-	
+
 	int deleteReply(@Param("replyNo") int replyNo, @Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
-	
+
 	int insertBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
-	
+
 	int deleteBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
-	
+
 	int selectBoardLikeCount(@Param("boardNo") int boardNo);
-	
+
 	int selectBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
-	
+
 	ArrayList<String> selectBoardLikeMember(@Param("boardNo") int boardNo);
-	
+
 }

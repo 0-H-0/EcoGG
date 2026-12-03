@@ -42,11 +42,6 @@ public class PracticeController {
      // 로그인 회원 번호 가져오기
      int memberNo = loginUser.getMemberNo();
 
-     // 전체 실천활동 목록 조회
-     ArrayList<Activity> list = pService.selectActivity();
-
-     model.addAttribute("list", list);
-     
      // 실천기록 페이징 정보 계산
      PageInfo pi = pService.selectPageInfo(memberNo, cp);
 
@@ -72,15 +67,61 @@ public class PracticeController {
      // 이번 달 적립 포인트
      model.addAttribute("monthlyPoint",
              pService.selectMonthlyPoint(memberNo));
-
+     
+     // 현재 선택된 화면
+     model.addAttribute("activeTab", "list");
+     
      return "views/practice/practice";
  }
 
+ 	// 실천활동 등록 화면 조회
+ 	@GetMapping("/register")
+ 	public String selectRegisterPage(Model model, HttpSession session) {
+ 		
+ 		// 로그인 회원 정보 가져오기
+ 		Member loginUser = (Member) session.getAttribute("loginUser");
+ 		
+ 		// 로그인 여부 확인
+ 		if (loginUser == null) {
+ 			session.setAttribute("beforeLoginURL", "/data/register");
+ 			return "redirect:/member/login";
+ 		}
+ 		
+ 		// 로그인 회원 번호 가져오기
+ 		int memberNo = loginUser.getMemberNo();
+ 		
+ 		// 전체 실천활동 목록 조회
+ 		ArrayList<Activity> list = pService.selectActivity();
+ 		
+ 		model.addAttribute("list", list);
+ 		
+ 		// 총 실천기록 수
+ 		model.addAttribute("totalPracticeCount",
+ 				pService.selectTotalPracticeCount(memberNo));
+ 		
+ 		// 이번 달 실천기록 수
+ 		model.addAttribute("monthlyPracticeCount",
+ 				pService.selectMonthlyPracticeCount(memberNo));
+ 		
+ 		// 총 적립 포인트
+ 		model.addAttribute("totalPoint",
+ 				pService.selectTotalPoint(memberNo));
+ 		
+ 		// 이번 달 적립 포인트
+ 		model.addAttribute("monthlyPoint",
+ 				pService.selectMonthlyPoint(memberNo));
+ 		
+ 		// 현재 선택된 화면
+ 		model.addAttribute("activeTab", "register");
+ 		
+ 		return "views/practice/practiceRegister";
+ 		
+ 	}
 
 
- // 실천활동 기록 등록
- @PostMapping("/insert")
- public String insertPractice(
+ 	// 실천활동 기록 등록
+ 	@PostMapping("/insert")
+ 	public String insertPractice(
          @RequestParam("activityNo") int activityNo,
          @RequestParam("practiceCount") double practiceCount,
          HttpSession session,
@@ -112,7 +153,7 @@ public class PracticeController {
      			ra.addFlashAttribute("errorMessage",
      					"실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
      		}
-     		return "redirect:/data";
- 		}
+     		return "redirect:/data/register";
+ 	}
 
 }

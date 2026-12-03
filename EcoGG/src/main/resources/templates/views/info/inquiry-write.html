@@ -23,7 +23,7 @@
 
         <div class="alert alert-warning" th:if="${msg}" th:text="${msg}"></div>
 
-        <form th:action="@{/info/inquiry/write}" method="post">
+        <form th:action="@{/info/inquiry/write}" method="post" enctype="multipart/form-data">
             <label class="form-label" for="title">제목</label>
             <input class="form-control mb-3"
                    id="title"
@@ -37,6 +37,9 @@
                       name="content"
                       maxlength="5000"
                       required></textarea>
+
+            <label class="form-label" for="attachments">첨부파일 (선택)</label>
+            <input class="form-control mb-3" id="attachments" name="attachments" type="file" multiple>
 
             <p class="inquiry-private-note">
                 비밀번호, 인증번호 등 계정 보안 정보는 문의 내용에 적지 마세요.

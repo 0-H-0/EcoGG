@@ -62,6 +62,8 @@ public class MemberController {
 					return "redirect:/admin/home";
 				} else if("/data".equals(beforeLoginURL)) {
 					return "redirect:/data";
+				} else if("/data/register".equals(beforeLoginURL)) {
+					return "redirect:/data/register";
 				} else if("/member/mypage".equals(beforeLoginURL)) {
 					return "redirect:/member/mypage";
 				} else 

@@ -266,7 +266,7 @@
 }
 
 .policy-note {
-    margin-top: 22px;
+    margin: 0 0 24px;
     padding: 20px 24px;
     border: 1px solid #dce8f5;
     border-radius: 16px;
@@ -596,3 +596,5 @@
         min-height: 220px;
     }
 }
+
+.inquiry-attachment{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}.inquiry-attachment-preview{display:block;max-width:min(100%,420px);max-height:320px;object-fit:contain;border:1px solid #e3eaf3;border-radius:10px}.inquiry-attachment a{display:inline-flex}

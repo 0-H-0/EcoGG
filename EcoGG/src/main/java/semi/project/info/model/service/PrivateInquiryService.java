@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import semi.project.common.service.S3Service;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.info.model.vo.PrivateInquiryMessage;
+import semi.project.info.model.vo.PrivateInquiryAttachment;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -58,6 +60,27 @@ public class PrivateInquiryService {
         return objectMapper.readValue(data, PrivateInquiry.class);
     }
 
+    public synchronized void setInitialAttachments(String inquiryId, List<PrivateInquiryAttachment> attachments) throws IOException {
+        PrivateInquiry inquiry = findById(inquiryId);
+        if (inquiry == null || inquiry.getMessages().isEmpty()) return;
+        inquiry.getMessages().get(0).setAttachments(attachments);
+        save(inquiry);
+    }
+
+    public synchronized void delete(String inquiryId) throws IOException {
+        PrivateInquiry inquiry = findById(inquiryId);
+        if (inquiry == null) return;
+        for (PrivateInquiryMessage message : inquiry.getMessages()) {
+            if (message.getAttachments() == null) continue;
+            for (PrivateInquiryAttachment attachment : message.getAttachments()) {
+                if (attachment.getS3Key() != null && attachment.getS3Key().startsWith(PREFIX + "attachments/")) {
+                    s3Service.deleteImage(attachment.getS3Key());
+                }
+            }
+        }
+        s3Service.deleteImage(keyFor(inquiryId));
+    }
+
     public synchronized List<PrivateInquiry> findForMember(int memberNo)
             throws IOException {
 
@@ -98,6 +121,16 @@ public class PrivateInquiryService {
             String senderNickname,
             boolean admin,
             String content) throws IOException {
+        addMessage(inquiryId, senderMemberNo, senderNickname, admin, content, new ArrayList<>());
+    }
+
+    public synchronized void addMessage(
+            String inquiryId,
+            int senderMemberNo,
+            String senderNickname,
+            boolean admin,
+            String content,
+            List<PrivateInquiryAttachment> attachments) throws IOException {
 
         PrivateInquiry inquiry = findById(inquiryId);
 
@@ -106,8 +139,9 @@ public class PrivateInquiryService {
         }
 
         LocalDateTime now = LocalDateTime.now();
-        inquiry.getMessages().add(
-                newMessage(senderMemberNo, senderNickname, admin, content, now));
+        PrivateInquiryMessage message = newMessage(senderMemberNo, senderNickname, admin, content, now);
+        message.setAttachments(attachments);
+        inquiry.getMessages().add(message);
         inquiry.setUpdatedAt(now);
         inquiry.setStatus(admin ? "답변완료" : "답변대기");
 

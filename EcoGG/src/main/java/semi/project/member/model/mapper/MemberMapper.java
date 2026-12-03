@@ -3,8 +3,10 @@ package semi.project.member.model.mapper;
 import java.util.HashMap;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import semi.project.member.model.vo.Member;
+import semi.project.member.model.vo.PasswordResetToken;
 
 @Mapper
 public interface MemberMapper {
@@ -23,4 +25,19 @@ public interface MemberMapper {
 	
 	// 아이디 찾기 인증 완료 후 회원 아이디 조회
 	String findMemberId (Member member);
+
+	// 아이디, 이름, 이메일과 일치하는 회원번호 조회
+	Integer findMemberNo(Member member);
+	
+	// 지정된 시간(분) 이내의 토큰 발급 횟수 조회
+	int countRecentResetTokens(@Param("memberNo") Integer memberNo, @Param("minutes") int minutes);
+
+	// 미사용 상태이며 무효화되지 않은 기존 토큰 무효화
+	int revokeResetTokens(Integer memberNo);
+
+	// 신규 비밀번호 재설정 토큰 저장
+	int insertResetToken(PasswordResetToken resetToken);
+
+	// 동일 회원의 동시 토큰 발급 요청을 순차적으로 처리하기 위한 회원 행 잠금
+	Integer lockMember(int memberNo);
 }

@@ -91,6 +91,61 @@
     height: 260px;
 }
 
+/* 방문자 그래프 상단 영역 */
+.visitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+/* 방문자 그래프 제목 */
+.visitor-header h3 {
+    margin: 0;
+}
+
+/* 오른쪽 방문자 통계 영역 */
+.visitor-summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-left: auto;
+}
+
+/* 개별 방문자 통계 */
+.visitor-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 방문자 통계 이름 */
+.visitor-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #667085;
+    white-space: nowrap;
+}
+
+/* 방문자 통계 숫자 */
+.visitor-stat strong {
+    font-size: 20px;
+    font-weight: bold;
+    color: #23866b;
+    white-space: nowrap;
+}
+
+/* 통계 사이 세로 구분선 */
+.visitor-divider {
+    width: 1px;
+    height: 35px;
+    background-color: #e2e8f0;
+    flex-shrink: 0;
+}
+
 /* 하단 테이블 */
 .bottom-area {
     display: grid;
@@ -128,6 +183,77 @@ td {
     text-decoration: none;
     color: inherit;
     cursor: pointer;
+}
+
+/* 문의내역 상단 영역 */
+.inquiry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.inquiry-header h3 {
+    margin: 0;
+}
+
+/* 전체 문의내역 보기 버튼 */
+.inquiry-all-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: #23866b;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+/* 버튼 마우스 효과 */
+.inquiry-all-btn:hover {
+    background: #196b54;
+    color: white;
+}
+
+/* 답변완료 */
+.inquiry-complete {
+    display: inline-block;
+    background: #e6f4ec;
+    color: #23866b;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* 답변대기 */
+.inquiry-waiting {
+    display: inline-block;
+    background: #fff3dc;
+    color: #d97706;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* 문의 제목 링크 */
+.inquiry-title {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+/* 문의 제목 마우스 효과 */
+.inquiry-title:hover {
+    color: #1261BD;
+    text-decoration: underline;
 }
 /* 반응형 */
 @media(max-width: 1100px) {
@@ -222,71 +348,140 @@ td {
     <!-- 차트 -->
     <section class="chart-area">
 
-        <div class="card">
+    <div class="card">
+
+        <!-- 방문자 통계 상단 영역 -->
+        <div class="visitor-header">
+
             <h3>📊 주간 방문자 수 통계</h3>
-            <div class="chart-box">
-                <canvas id="visitorChart"></canvas>
+
+            <!-- 오른쪽 방문자 통계 -->
+            <div class="visitor-summary">
+
+                <!-- 오늘 방문자 -->
+                <div class="visitor-stat">
+                    <span class="visitor-label">
+                        오늘 방문자
+                    </span>
+                    <strong>[[${todayCount}]]명</strong>
+                </div>
+
+                <!-- 구분선 -->
+                <div class="visitor-divider"></div>
+
+                <!-- 일평균 방문자 -->
+                <div class="visitor-stat">
+                    <span class="visitor-label">
+                        일평균 방문자
+                    </span>
+                    <strong>[[${averageVisitors}]]명</strong>
+                </div>
+
+                <!-- 구분선 -->
+                <div class="visitor-divider"></div>
+
+                <!-- 주평균 방문자 -->
+                <div class="visitor-stat">
+                    <span class="visitor-label">
+                        주평균 방문자
+                    </span>
+                    <strong>[[${weeklyAverageVisitors}]]명</strong>
+                </div>
+
             </div>
         </div>
 
-        <div class="card">
-            <h3>🌿 환경 보호 활동 현황</h3>
-            <div class="chart-box">
-                <canvas id="activityChart"></canvas>
-            </div>
+        <!-- 기존 방문자 그래프 -->
+        <div class="chart-box">
+            <canvas id="visitorChart"></canvas>
         </div>
 
-    </section>
+    </div>
+
+    <!-- 기존 환경 보호 활동 그래프 -->
+    <div class="card">
+        <h3>🌿 환경 보호 활동 현황</h3>
+        <div class="chart-box">
+            <canvas id="activityChart"></canvas>
+        </div>
+    </div>
+
+	</section>
 
     <!-- 하단 테이블 -->
     <section class="bottom-area">
 
         <div class="card">
-            <h3>📋 최근 가입 회원</h3>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>번호</th>
-                        <th>아이디</th>
-                        <th>이름</th>
-                        <th>가입일</th>
-                        <th>상태</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>greenuser123</td>
-                        <td>김지은</td>
-                        <td>2026-11-26</td>
-                        <td><span class="status">정상</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-                        <td>eco_love</td>
-                        <td>이민호</td>
-                        <td>2026-11-26</td>
-                        <td><span class="status">정상</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>carbonzero</td>
-                        <td>박서연</td>
-                        <td>2026-11-25</td>
-                        <td><span class="status">정상</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+	    <div class="inquiry-header">
+	        <h3>📋 문의내역</h3>
+	
+	        <a th:href="@{/info/inquiry/admin}"
+	           class="inquiry-all-btn">
+	            전체 문의내역 보기 ›
+	        </a>
+	    </div>
+	
+	    <table>
+	        <thead>
+	            <tr>
+	                <th>번호</th>
+	                <th>문의 제목</th>
+	                <th>작성자</th>
+	                <th>작성일</th>
+	                <th>상태</th>
+	            </tr>
+	        </thead>
+	
+	        <tbody>
+	            <tr th:each="inquiry, stat : ${inquiryList}">
+	
+	                <td>[[${stat.count}]]</td>
+					
+	                <td>
+	                	<a th:href="@{/info/inquiry/{id}(id=${inquiry.inquiryId})}"
+	                	   class="inquiry-title">
+	                	   [[${inquiry.title}]]
+	                	</a>
+	                </td>
+	
+	                <td>[[${inquiry.memberNickname}]]</td>
+	
+	                <td>
+	                    [[${#temporals.format(inquiry.createdAt, 'MM-dd')}]]
+	                </td>
+	
+	                <td>
+	                    <span th:class="${inquiry.status == '답변완료'
+	                                    ? 'inquiry-complete'
+	                                    : 'inquiry-waiting'}">
+	                        [[${inquiry.status}]]
+	                    </span>
+	                </td>
+	
+	            </tr>
+	
+	            <tr th:if="${#lists.isEmpty(inquiryList)}">
+	                <td colspan="5">
+	                    등록된 문의내역이 없습니다.
+	                </td>
+	            </tr>
+	        </tbody>
+	    </table>
+	</div>
 
         <div class="card">
-            <h3>📢 공지사항 관리</h3>
 
-            <table>
+		    <div class="inquiry-header">
+		        <h3>📢 공지사항 관리</h3>
+		
+		        <a th:href="@{/community/list(categoryNo=5)}"
+		           class="inquiry-all-btn">
+		            전체 공지사항 보기 ›
+		        </a>
+		    </div>
+	
+	    <table>
                 <thead>
                     <tr>
                         <th>번호</th>
@@ -296,23 +491,16 @@ td {
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>탄소중립 포인트 이벤트 안내</td>
-                        <td>11-25</td>
+                    <tr th:each="notice : ${noticeList}">
+                        <td>[[${notice.boardNo}]]</td>
+                        <td>[[${notice.boardTitle}]]</td>
+                        <td>[[${notice.createDate}]]</td>
                     </tr>
 
-                    <tr>
-                        <td>2</td>
-                        <td>분리수거 캠페인 참여 안내</td>
-                        <td>11-20</td>
+                    <tr th:if="${#lists.isEmpty(noticeList)}">
+                        <td colspan="3">등록된 공지사항이 없습니다.</td>
                     </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>시스템 점검 안내</td>
-                        <td>11-18</td>
-                    </tr>
+                    
                 </tbody>
             </table>
         </div>
@@ -358,10 +546,15 @@ td {
 	        maintainAspectRatio: false,
 	        responsive: true,
 	        
+	        plugins: {
+	        	legend: {
+	        		onClick: () => {}
+	        	}
+	        },
 	        scales: {
 	        	y:{
 	        		beginAtZero: true,
-	        		tricks: {
+	        		ticks: {
 	        			precision: 0
 	        		}
 	        	}

@@ -34,11 +34,12 @@
                     <th class="text-start">문의 제목</th>
                     <th th:if="${admin}">작성자</th>
                     <th>최근 수정</th>
+                    <th>관리</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(inquiries)}">
-                    <td th:colspan="${admin ? 4 : 3}" class="empty-row">
+                    <td th:colspan="${admin ? 5 : 4}" class="empty-row">
                         등록된 문의가 없습니다.
                     </td>
                 </tr>
@@ -51,6 +52,12 @@
                     <td th:if="${admin}" th:text="${item.memberNickname}">작성자</td>
                     <td th:text="${#temporals.format(item.updatedAt, 'yyyy-MM-dd HH:mm')}">
                         날짜
+                    </td>
+                    <td>
+                        <form th:action="@{/info/inquiry/{id}/delete(id=${item.inquiryId})}"
+                              method="post" onsubmit="return confirm('이 문의를 삭제하시겠습니까? 첨부파일과 대화 내용도 함께 삭제됩니다.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>

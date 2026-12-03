@@ -165,6 +165,24 @@ public class PrivateInquiryController {
         return "views/info/inquiry-detail";
     }
 
+    @PostMapping("/{inquiryId}/delete")
+    public String deleteInquiry(@PathVariable(name = "inquiryId") String inquiryId,
+            HttpSession session, RedirectAttributes ra) throws IOException {
+        Member user = loginUser(session);
+        if (user == null) {
+            ra.addFlashAttribute("msg", "로그인 후 문의를 삭제할 수 있습니다.");
+            return "redirect:/member/login";
+        }
+        PrivateInquiry inquiry = inquiryService.findById(inquiryId);
+        if (inquiry == null || (!isAdmin(user) && inquiry.getMemberNo() != user.getMemberNo())) {
+            ra.addFlashAttribute("msg", "삭제 권한이 없거나 문의를 찾을 수 없습니다.");
+            return isAdmin(user) ? "redirect:/info/inquiry/admin" : "redirect:/info/inquiry/my";
+        }
+        inquiryService.delete(inquiryId);
+        ra.addFlashAttribute("msg", "문의를 삭제했습니다.");
+        return isAdmin(user) ? "redirect:/info/inquiry/admin" : "redirect:/info/inquiry/my";
+    }
+
     @PostMapping("/{inquiryId}/message")
     public String addMessage(
     		@PathVariable(name = "inquiryId") String inquiryId,

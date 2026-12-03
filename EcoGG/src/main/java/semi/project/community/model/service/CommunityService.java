@@ -21,13 +21,11 @@ public class CommunityService {
 
     private final CommunityMapper mapper;
 
-    // 카테고리 목록 조회
     public ArrayList<CommunityCategory> selectCategoryList() {
         return mapper.selectCategoryList();
 
     }
 
-    // 게시글 목록 조회
     public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword) {
     	int pageSize = 10;
     	
@@ -139,4 +137,49 @@ public class CommunityService {
     	
     	return mapper.deleteReply(replyNo, boardNo, memberNo);
     }
+    
+    public int toggleBoardLike(int memberNo, int boardNo) {
+    	Board board = mapper.selectBoardDetail(boardNo);
+    	
+    	if(board == null) {
+    		return 0;
+    	}
+    	
+    	int like = mapper.selectBoardLike(memberNo, boardNo);
+    	
+    	if(like == 0) {
+    		return mapper.insertBoardLike(memberNo, boardNo);
+    	} else {
+    		return mapper.deleteBoardLike(memberNo, boardNo);
+    	}
+    }
+    
+    public int selectBoardLikeCount(int boardNo) {
+    	return mapper.selectBoardLikeCount(boardNo);
+    }
+    
+    public int selectBoardLike(int memberNo, int boardNo) {
+    	return mapper.selectBoardLike(memberNo, boardNo);
+    }
+    
+    public ArrayList<String> selectBoardLikeMember(int boardNo) {
+    	return mapper.selectBoardLikeMember(boardNo);
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }

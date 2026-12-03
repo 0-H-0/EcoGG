@@ -68,6 +68,23 @@ public class AdminController {
 		
 		model.addAttribute("visitorLabels", visitorLabels);
 		model.addAttribute("visitorCounts", visitorCounts);
+		
+		// 최근 7일 방문자 합계
+		int totalVisitors = 0;
+		
+		for(int count : visitorCounts) {
+			totalVisitors += count;
+		}
+		
+		// 일평균 방문자 수 계산
+		double averageVisitors = totalVisitors / 7.0;
+		
+		// 소수점 첫째 자리까지 반올림
+		averageVisitors = Math.round(averageVisitors * 10) / 10.0;
+		
+		// HTML로 일평균 방문자 수 전달
+		model.addAttribute("averageVisitors", averageVisitors);
+		
 		return "views/admin/admin";
 	}
 	
@@ -83,8 +100,8 @@ public class AdminController {
 					
 					String[] data = line.trim().split("\\s+");
 					
-					if(data.length == 2 && today.equals(data[0])) {
-						visitors.add(data[1]);
+					if(data.length == 3 && today.equals(data[0])) {
+						visitors.add(data[2]);
 					}
 				}
 			} catch (IOException e) {
@@ -114,10 +131,10 @@ public class AdminController {
 
 	                String[] data = line.trim().split("\\s+");
 
-	                if(data.length == 2
+	                if(data.length == 3
 	                        && weeklyVisitors.containsKey(data[0])) {
 
-	                    weeklyVisitors.get(data[0]).add(data[1]);
+	                    weeklyVisitors.get(data[0]).add(data[2]);
 	                }
 	            }
 
@@ -129,6 +146,49 @@ public class AdminController {
 	    return weeklyVisitors;
 	}
 	
+	// 최근 4주 주평균 방문자 수 조회
+	private double getWeeklyAverageVisitors() {
+		
+		Map<String, Set<String>> monthlyVisitors = new HashMap<>();
+		
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+		
+		//최근 28일 날짜 생성
+		for(int i = 27; i >= 0; i--) {
+			String date = today.minusDays(i).toString();
+			
+			monthlyVisitors.put(date, new HashSet<>());
+		}
+		
+		// 로그 파일 읽기
+		if(Files.exists(LOG_PATH)) { 
+			try {
+				for(String line : Files.readAllLines(LOG_PATH)) {
+					
+					String[] data = line.trim().split("\\s");
+					
+					if(data.length == 3 && monthlyVisitors.containsKey(data[0])) {
+						monthlyVisitors.get(data[0]).add(data[2]);
+					}
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+		
+		// 최근 28일 방문자 합계
+		int totalVisitors = 0;
+		
+		for(Set<String> visitors : monthlyVisitors.values()) {
+			totalVisitors += visitors.size();
+		}
+		
+		// 최근 4주 평균 계산
+		double weeklyAverage = totalVisitors / 4.0;
+		
+		// 소수점 첫째 자리까지 반올림
+		return Math.round(weeklyAverage * 10) / 10.0; 
+	}
 	@GetMapping("/member-management")
 	public String memberManagement() {
 		return "views/admin/member-management";

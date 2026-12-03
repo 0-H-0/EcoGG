@@ -4,8 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -35,7 +36,8 @@ public class VisitorInterceptor implements HandlerInterceptor {
 			return true;
 		}
 		
-		String today = LocalDate.now(ZoneId.of("Asia/Seoul")).toString();
+		String today = LocalDateTime.now(ZoneId.of("Asia/Seoul"))
+					   .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 		
 		int memberNo = loginUser.getMemberNo();
 		

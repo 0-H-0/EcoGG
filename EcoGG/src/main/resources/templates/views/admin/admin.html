@@ -91,6 +91,61 @@
     height: 260px;
 }
 
+/* 방문자 그래프 상단 영역 */
+.visitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+/* 방문자 그래프 제목 */
+.visitor-header h3 {
+    margin: 0;
+}
+
+/* 오른쪽 방문자 통계 영역 */
+.visitor-summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-left: auto;
+}
+
+/* 개별 방문자 통계 */
+.visitor-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 방문자 통계 이름 */
+.visitor-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #667085;
+    white-space: nowrap;
+}
+
+/* 방문자 통계 숫자 */
+.visitor-stat strong {
+    font-size: 20px;
+    font-weight: bold;
+    color: #23866b;
+    white-space: nowrap;
+}
+
+/* 통계 사이 세로 구분선 */
+.visitor-divider {
+    width: 1px;
+    height: 35px;
+    background-color: #e2e8f0;
+    flex-shrink: 0;
+}
+
 /* 하단 테이블 */
 .bottom-area {
     display: grid;
@@ -222,21 +277,65 @@ td {
     <!-- 차트 -->
     <section class="chart-area">
 
-        <div class="card">
+    <div class="card">
+
+        <!-- 방문자 통계 상단 영역 -->
+        <div class="visitor-header">
+
             <h3>📊 주간 방문자 수 통계</h3>
-            <div class="chart-box">
-                <canvas id="visitorChart"></canvas>
+
+            <!-- 오른쪽 방문자 통계 -->
+            <div class="visitor-summary">
+
+                <!-- 오늘 방문자 -->
+                <div class="visitor-stat">
+                    <span class="visitor-label">
+                        오늘 방문자
+                    </span>
+                    <strong>[[${todayCount}]]명</strong>
+                </div>
+
+                <!-- 구분선 -->
+                <div class="visitor-divider"></div>
+
+                <!-- 일평균 방문자 -->
+                <div class="visitor-stat">
+                    <span class="visitor-label">
+                        일평균 방문자
+                    </span>
+                    <strong>[[${averageVisitors}]]명</strong>
+                </div>
+
+                <!-- 구분선 -->
+                <div class="visitor-divider"></div>
+
+                <!-- 주평균 방문자 -->
+                <div class="visitor-stat">
+                    <span class="visitor-label">
+                        주평균 방문자
+                    </span>
+                    <strong>[[${weeklyAverageVisitors}]]명</strong>
+                </div>
+
             </div>
         </div>
 
-        <div class="card">
-            <h3>🌿 환경 보호 활동 현황</h3>
-            <div class="chart-box">
-                <canvas id="activityChart"></canvas>
-            </div>
+        <!-- 기존 방문자 그래프 -->
+        <div class="chart-box">
+            <canvas id="visitorChart"></canvas>
         </div>
 
-    </section>
+    </div>
+
+    <!-- 기존 환경 보호 활동 그래프 -->
+    <div class="card">
+        <h3>🌿 환경 보호 활동 현황</h3>
+        <div class="chart-box">
+            <canvas id="activityChart"></canvas>
+        </div>
+    </div>
+
+	</section>
 
     <!-- 하단 테이블 -->
     <section class="bottom-area">
@@ -361,7 +460,7 @@ td {
 	        scales: {
 	        	y:{
 	        		beginAtZero: true,
-	        		tricks: {
+	        		ticks: {
 	        			precision: 0
 	        		}
 	        	}

@@ -9,35 +9,54 @@
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/info-board.css}">
+    <link rel="stylesheet" th:href="@{/css/insert.css}">
 </head>
 <body>
 <div th:replace="~{views/common/navbar :: navbar}"></div>
 
 <main class="info-wrap container">
-    <header class="detail-hero">
-        <p class="eyebrow">EcoGG / ADMIN</p>
-        <h1 th:text="${board == null ? '게시글 작성' : '게시글 수정'}">게시글 작성</h1>
+    <header class="info-hero editor-hero">
+        <div class="info-hero-copy">
+            <p class="eyebrow">EcoGG / INFORMATION</p>
+            <h1>초록빛 일상을<br><span>함께 나눠요</span></h1>
+            <p>공지사항과 실천 가이드를 정리해 더 나은 내일을 함께 만들어가요.</p>
+        </div>
+        <img class="info-hero-cow" th:src="@{/images/eco-earth.png}" alt="지구를 안고 있는 EcoGG 송아지">
     </header>
 
     <section class="info-panel editor-panel">
+        <div class="insert-card-heading">
+            <div>
+                <p class="eyebrow">EDIT A POST</p>
+                <h2 th:text="${board == null ? '게시글 작성' : '게시글 수정'}">게시글 수정</h2>
+                <p>내용을 수정하고 첨부파일을 관리할 수 있습니다.</p>
+            </div>
+            <span class="insert-icon" aria-hidden="true">✏️</span>
+        </div>
         <form th:action="${board == null ? '/info/write' : '/info/edit'}"
               method="post" enctype="multipart/form-data">
             <input type="hidden" name="type" th:value="${boardType}">
             <input th:if="${board != null}" type="hidden"
                    name="boardNo" th:value="${board.boardNo}">
 
+            <div class="form-group">
             <label class="form-label">게시판</label>
-            <input class="form-control mb-3" th:value="${boardType}" readonly>
+            <input class="form-control" th:value="${boardType}" readonly>
+            </div>
 
+            <div class="form-group">
             <label class="form-label" for="boardTitle">제목</label>
             <input id="boardTitle" name="boardTitle"
-                   class="form-control mb-3" maxlength="200" required
+                   class="form-control" maxlength="200" required
                    th:value="${board != null ? board.boardTitle : ''}">
+            </div>
 
+            <div class="form-group">
             <label class="form-label" for="boardContent">내용</label>
             <textarea id="boardContent" name="boardContent"
-                      class="form-control content-box mb-3" required
+                      class="form-control content-box" required
                       th:text="${board != null ? board.boardContent : ''}"></textarea>
+            </div>
 
             <div class="existing-files"
                  th:if="${board != null and not #lists.isEmpty(imageList)}">
@@ -52,9 +71,19 @@
                 </label>
             </div>
 
-            <label class="form-label" for="files">첨부파일</label>
-            <input id="files" name="files" class="form-control"
-                   type="file" multiple>
+            <div class="form-group image-group">
+                <label class="form-label" for="files">새 첨부파일 <span class="optional">(선택)</span></label>
+                <div class="file-upload-box">
+                    <span class="file-upload-icon" aria-hidden="true">📷</span>
+                    <div class="file-upload-text">
+                        <strong>교체하거나 추가할 파일을 선택해 주세요</strong>
+                        <p>기존 파일을 삭제하려면 위 체크박스를 선택해 주세요.</p>
+                    </div>
+                    <label class="file-select-btn" for="files">파일 선택</label>
+                    <input id="files" name="files" type="file" multiple>
+                </div>
+                <ul id="selectedFileList" class="selected-file-list" aria-live="polite" hidden></ul>
+            </div>
 
             <div class="form-actions">
                 <a class="back-btn"
@@ -67,5 +96,21 @@
         </form>
     </section>
 </main>
+<script>
+    const fileInput = document.getElementById('files');
+    const selectedFileList = document.getElementById('selectedFileList');
+
+    fileInput.addEventListener('change', () => {
+        selectedFileList.replaceChildren();
+        const files = Array.from(fileInput.files || []);
+        selectedFileList.hidden = files.length === 0;
+
+        files.forEach((file) => {
+            const item = document.createElement('li');
+            item.textContent = `📎 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            selectedFileList.appendChild(item);
+        });
+    });
+</script>
 </body>
 </html>

@@ -321,7 +321,7 @@ td {
 
 </main>
 
-<script>
+<script th:inline="javascript">
 
 	// 오늘 날짜
 	const today = new Date();
@@ -331,19 +331,10 @@ td {
 	    (today.getMonth() + 1) + '월 ' +
 	    today.getDate() + '일';
 	
-	// 최근 7일 날짜 생성
-	const labels = [];
+	// AdminController에서 전달받은 방문자 데이터
 	
-	for(let i = 6; i >=0; i--) {
-		const date = new Date(today);
-		
-		date.setDate(today.getDate() - i);
-		
-		const month = String(date.getMonth() +1).padStart(2, '0');
-		const day = String(date.getDate()).padStart(2, '0');
-		
-		labels.push(month + '/' + day);
-	}
+	const labels = /*[[${visitorLabels}]]*/ [];
+	const visitorCount = /*[[${visitorCounts}]]*/ [];
 	
 	// 방문자 통계
 	new Chart(document.getElementById('visitorChart'), {
@@ -354,8 +345,7 @@ td {
 	
 	        datasets: [{
 	            label: '방문자 수',
-	            data: [7500, 12500, 9200, 12500,
-	                   9700, 11000, 13700],
+	            data: visitorCount,
 	
 	            borderColor: '#35b989',
 	            backgroundColor: 'rgba(53,185,137,0.12)',
@@ -366,7 +356,16 @@ td {
 	
 	    options: {
 	        maintainAspectRatio: false,
-	        responsive: true
+	        responsive: true,
+	        
+	        scales: {
+	        	y:{
+	        		beginAtZero: true,
+	        		tricks: {
+	        			precision: 0
+	        		}
+	        	}
+	        }
 	    }
 	});
 	

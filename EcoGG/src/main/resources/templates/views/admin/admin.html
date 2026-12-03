@@ -341,7 +341,7 @@ td {
     <section class="bottom-area">
 
         <div class="card">
-            <h3>📋 최근 가입 회원</h3>
+            <h3>📋 문의내역</h3>
 
             <table>
                 <thead>
@@ -395,23 +395,16 @@ td {
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>탄소중립 포인트 이벤트 안내</td>
-                        <td>11-25</td>
+                    <tr th:each="notice : ${noticeList}">
+                        <td>[[${notice.boardNo}]]</td>
+                        <td>[[${notice.boardTitle}]]</td>
+                        <td>[[${notice.createDate}]]</td>
                     </tr>
 
-                    <tr>
-                        <td>2</td>
-                        <td>분리수거 캠페인 참여 안내</td>
-                        <td>11-20</td>
+                    <tr th:if="${#lists.isEmpty(noticeList)}">
+                        <td colspan="3">등록된 공지사항이 없습니다.</td>
                     </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>시스템 점검 안내</td>
-                        <td>11-18</td>
-                    </tr>
+                    
                 </tbody>
             </table>
         </div>
@@ -457,6 +450,11 @@ td {
 	        maintainAspectRatio: false,
 	        responsive: true,
 	        
+	        plugins: {
+	        	legend: {
+	        		onClick: () => {}
+	        	}
+	        },
 	        scales: {
 	        	y:{
 	        		beginAtZero: true,

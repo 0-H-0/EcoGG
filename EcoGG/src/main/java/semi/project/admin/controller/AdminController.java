@@ -7,11 +7,11 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.HashMap;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
+import semi.project.community.model.vo.Board;
 
 @Controller
 @RequestMapping("/admin")
@@ -89,8 +90,13 @@ public class AdminController {
 		double weeklyAverageVisitors = getWeeklyAverageVisitors();
 		
 		// HTMl로 주평균 방문자 수 전달
-		
 		model.addAttribute("weeklyAverageVisitors", weeklyAverageVisitors);
+		
+		// 최신 공지사항 3개 조회
+		List<Board> noticeList = aService.selectRecentNoticeList();
+		
+		// 공지사항 목록 화면에 전단
+		model.addAttribute("noticeList", noticeList);
 		
 		return "views/admin/admin";
 	}

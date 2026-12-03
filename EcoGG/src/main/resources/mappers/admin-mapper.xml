@@ -21,4 +21,16 @@
 		FROM REPLY
 		WHERE REPLY_STATUS = 'Y'
 	</select>
+	
+	<!-- 최신 공지사항 3개 조회 -->
+	<select id="selectRecentNoticeList" resultType="Board">
+		SELECT BOARD_NO,
+       	BOARD_TITLE,
+       	CREATE_DATE
+		FROM BOARD
+		WHERE CATEGORY_NO = 5
+		AND BOARD_STATUS = 'Y'
+		ORDER BY CREATE_DATE DESC, BOARD_NO DESC
+		FETCH FIRST 3 ROWS ONLY
+	</select>
 </mapper>

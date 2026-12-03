@@ -1,6 +1,10 @@
 package semi.project.admin.model.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
+
+import semi.project.community.model.vo.Board;
 
 @Mapper
 public interface AdminMapper {
@@ -13,5 +17,8 @@ public interface AdminMapper {
 	
 	// 댓글 수 전체 조회
 	int getReplyCount();
+	
+	// 최신 공지사항 조회
+	List<Board> selectRecentNoticeList();
 
 }

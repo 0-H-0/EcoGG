@@ -1,9 +1,12 @@
 package semi.project.admin.model.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.mapper.AdminMapper;
+import semi.project.community.model.vo.Board;
 
 
 @Service
@@ -26,6 +29,13 @@ public class AdminService {
 	public int getReplyCount() {
 		return mapper.getReplyCount();
 	}
+
+	// 최신 공지사항 조회
+	public List<Board> selectRecentNoticeList() {
+		return mapper.selectRecentNoticeList();
+	}
+	
+
 	
 	
 

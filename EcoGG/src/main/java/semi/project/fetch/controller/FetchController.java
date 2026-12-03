@@ -1,8 +1,15 @@
 package semi.project.fetch.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.HashMap;
+import java.util.HexFormat;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -12,6 +19,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -19,6 +29,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.vo.Member;
+import semi.project.member.model.vo.PasswordResetToken;
 import semi.project.member.service.MemberService;
 
 /**
@@ -31,6 +42,10 @@ import semi.project.member.service.MemberService;
 public class FetchController {
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
+	private final SpringTemplateEngine templateEngine;
+	
+	@Value("${app.base-url}")
+	private String baseUrl;
 
 	/**
 	 * 회원가입 시 아이디 또는 닉네임의 중복 여부를 확인한다.
@@ -243,5 +258,86 @@ public class FetchController {
 		session.removeAttribute("findIdEmail");
 
 		return findId;
+	}
+	
+	/** 비밀번호 재설정 토큰 발급 및 이메일 발송
+	 * 회원 정보 및 토큰 발급 여부가 노출되지 않도록 동일한 응답값을 반환한다.
+	 * @param member 사용자가 입력한 아이디, 이름, 이메일
+	 * @return 1 : 요청 처리 완료
+	 */
+	@PostMapping("/findPwd/email")
+	public int sendResetPwdLink (@RequestBody Member member) {
+		// 입력값 유효성 검사
+		if(member.getMemberId() == null || member.getMemberId().trim().equals("")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요.");
+		if(member.getMemberName() == null || member.getMemberName().trim().equals("")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요.");
+		if(member.getMemberEmail() == null || member.getMemberEmail().trim().equals("")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요.");
+		
+		// 입력한 회원 정보와 일치하는 회원번호 조회
+		Integer memberNo = mService.findMemberNo(member);
+		
+		// 회원 정보 일치 여부가 외부에 노출되지 않도록 동일한 응답 반환
+		if(memberNo == null) return 1; 
+		
+		// SecureRandom을 이용한 예측하기 어려운 32바이트 난수 생성
+		SecureRandom secureRandom = new SecureRandom();
+		byte[] tokenBytes = new byte[32];
+		secureRandom.nextBytes(tokenBytes);
+		
+		// URL에서 안전하게 사용할 수 있도록 Base64 인코딩 및 패딩 제거
+		// 원본 토큰(rawToken)은 이메일의 재설정 링크에 사용
+		String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+		
+		// DB에 저장할 토큰 해시값
+		String tokenHash;
+		
+		try {
+			// SHA-256 해시 알고리즘 사용
+			MessageDigest digest = MessageDigest.getInstance("SHA-256");
+			
+			// 원본 토큰 문자열을 UTF-8 바이트 배열로 반환
+			byte[] rawTokenBytes = rawToken.getBytes(StandardCharsets.UTF_8);
+			
+			// 원본 토큰을 SHA-256 해시값으로 변환
+			byte[] hashBytes = digest.digest(rawTokenBytes);
+			
+			// 해시 바이트 배열을 64자리 16진수 문자열로 변환
+			tokenHash = HexFormat.of().formatHex(hashBytes);
+		} catch (NoSuchAlgorithmException e) {
+			// 해시 알고리즘 사용 중 오류 발생 시 HTTP 500 응답
+			e.printStackTrace();
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		
+		// DB 저장에 필요한 회원번호와 토큰 해시값을 VO에 저장
+		// 보안을 위해 원본 토큰은 DB에 저장하지 않음
+		PasswordResetToken resetToken = new PasswordResetToken();
+		resetToken.setMemberNo(memberNo);
+		resetToken.setTokenHash(tokenHash);
+		
+		// 토큰 발급 요청
+		// 회원 잠금, 발급 제한 확인, 기존 토큰 무효화, 신규 토큰 저장을 하나의 트랜잭션으로 처리
+		boolean isIssued = mService.issueResetToken(resetToken);
+		
+		// 발급 조건을 충족하지 못한 경우에도 동일한 응답 반환
+		if(!isIssued) return 1;
+		
+		// 재설정 링크 생성
+		String resetUrl = baseUrl+"/member/resetPwd?token="+rawToken;
+		Context context = new Context();
+		context.setVariable("resetUrl", resetUrl);
+		String htmlContent = templateEngine.process("views/member/mail/resetPasswordMail", context);
+		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		try {
+			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
+			mimeMessageHelper.setTo(member.getMemberEmail());
+			mimeMessageHelper.setSubject("[EcoGG] 비밀번호 재설정 안내");
+			mimeMessageHelper.setText(htmlContent, true);
+			mailSender.send(mimeMessage);
+		} catch (MessagingException | MailException e) {
+			System.err.println("비밀번호 재설정 이메일 발송 실패");
+		}
+		
+		// TODO : 토큰 발급 성공 시 비밀번호 재설정 링크 이메일 발송		
+		return 1;
 	}
 }

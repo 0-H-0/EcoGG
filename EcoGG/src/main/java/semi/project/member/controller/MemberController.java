@@ -179,4 +179,9 @@ public class MemberController {
 		return "views/member/findAccount";
 	}
 	
+	@GetMapping("/resetPwd")
+	public String resetPwd(@RequestParam(value="token", required=false) String token, Model model) {
+		if(token == null || !token.matches("^[A-Za-z0-9_-]{43}$")) throw new MemberException("유효하지 않은 비밀번호 재설정 링크입니다.");
+		return "";
+	}
 }

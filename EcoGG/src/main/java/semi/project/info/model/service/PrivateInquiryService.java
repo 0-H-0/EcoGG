@@ -67,6 +67,20 @@ public class PrivateInquiryService {
         save(inquiry);
     }
 
+    public synchronized void delete(String inquiryId) throws IOException {
+        PrivateInquiry inquiry = findById(inquiryId);
+        if (inquiry == null) return;
+        for (PrivateInquiryMessage message : inquiry.getMessages()) {
+            if (message.getAttachments() == null) continue;
+            for (PrivateInquiryAttachment attachment : message.getAttachments()) {
+                if (attachment.getS3Key() != null && attachment.getS3Key().startsWith(PREFIX + "attachments/")) {
+                    s3Service.deleteImage(attachment.getS3Key());
+                }
+            }
+        }
+        s3Service.deleteImage(keyFor(inquiryId));
+    }
+
     public synchronized List<PrivateInquiry> findForMember(int memberNo)
             throws IOException {
 

@@ -7,11 +7,12 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.HashMap;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
+import semi.project.community.model.vo.Board;
+import semi.project.info.model.service.PrivateInquiryService;
+import semi.project.info.model.vo.PrivateInquiry;
 
 @Controller
 @RequestMapping("/admin")
@@ -27,10 +31,11 @@ import semi.project.admin.model.service.AdminService;
 public class AdminController {
 	
 	private final AdminService aService;
+	private final PrivateInquiryService piService;
 	private static final Path LOG_PATH = Path.of("logs", "visitor", "visitor.log");
 	
 	@GetMapping("/home")
-	public String moveToMainAdmin(Model model) {
+	public String moveToMainAdmin(Model model) throws IOException {
 		// 회원 수 전체 조회
 		int memberCount = aService.getMemberCount();
 		model.addAttribute("memberCount", memberCount);
@@ -89,8 +94,23 @@ public class AdminController {
 		double weeklyAverageVisitors = getWeeklyAverageVisitors();
 		
 		// HTMl로 주평균 방문자 수 전달
-		
 		model.addAttribute("weeklyAverageVisitors", weeklyAverageVisitors);
+		
+		// 최신 공지사항 5개 조회
+		List<Board> noticeList = aService.selectRecentNoticeList();
+		
+		// 공지사항 목록 화면에 전단
+		model.addAttribute("noticeList", noticeList);
+		
+		// 최신 문의내역 5개 조회
+		List<PrivateInquiry> inquiryList = piService.findAll()
+				.stream()
+				.sorted(Comparator.comparing(PrivateInquiry::getCreatedAt).reversed())
+				.limit(5)
+				.toList();
+		
+		// 문의내역 목록 화면에 전달
+		model.addAttribute("inquiryList", inquiryList);
 		
 		return "views/admin/admin";
 	}
@@ -196,8 +216,16 @@ public class AdminController {
 		// 소수점 첫째 자리까지 반올림
 		return Math.round(weeklyAverage * 10) / 10.0; 
 	}
+	
 	@GetMapping("/member-management")
-	public String memberManagement() {
+	public String memberManagement(Model model) {
+		
+		// 전체 회원 수 조회
+		int memberCount = aService.getMemberCount();
+		
+		// 전체 회원 수 화면에 전달
+		model.addAttribute("memberCount", memberCount);
+		
 		return "views/admin/member-management";
 	}
 	

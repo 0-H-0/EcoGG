@@ -59,7 +59,7 @@
 					<input type="email" id="findPwdEmail" class="find-input" placeholder="example@naver.com" name="memberEmail" required>
 				</div>
 				<p class="find-pwd-guide">가입하신 이메일로 비밀번호 재설정 링크를 보내드립니다.</p>
-				<button type="submit" class="find-submit-btn">재설정 링크 발송</button>
+				<button type="submit" class="find-submit-btn" id="resetPwdLink">재설정 링크 발송</button>
 			</form>
 			
 			<div class="find-result" id="findIdResult">
@@ -381,6 +381,52 @@
 			isRequesting = false;
 			setInputDisabled('findId', false);
 		})
+	});
+	
+	findPwdForm.addEventListener('submit', (e) => {
+		e.preventDefault();
+		if(isAnimating || isRequesting) return;
+		const id = document.querySelector('#findPwdId');
+		const name = document.querySelector('#findPwdName');
+		const email = document.querySelector('#findPwdEmail')
+		const linkBtn = document.querySelector('#resetPwdLink');
+		if(id.value.trim() == ''){
+			alert('아이디를 입력해주세요.');
+			id.focus();
+		} else if (name.value.trim() == ''){
+			alert('이름을 입력해주세요.');
+			name.focus();
+		} else if(!email.checkValidity()){
+			alert('이메일을 확인해주세요.');
+			email.focus();
+		} else {
+			isRequesting = true;
+			setInputDisabled('findPwd', true);
+			linkBtn.disabled = true;
+			linkBtn.innerText = '발송 중...';
+			fetch('/member/findPwd/email', {
+				method: 'POST',
+				headers: {'content-type' : 'application/json'},
+				body: JSON.stringify({'memberId' : id.value, 'memberName' : name.value, 'memberEmail' : email.value})
+			})
+			.then(res => {
+				if(!res.ok) throw new Error ('HTTP 에러 발생');
+				return res.json();
+			}) 
+			.then(data => {
+				alert('입력하신 정보가 가입 정보와 일치하는 경우, 해당 이메일로 비밀번호 재설정 링크가 발송됩니다.');
+			})
+			.catch(err => {
+				console.log(err);
+				alert('비밀번호 재설정 요청 중 오류가 발생했습니다. 다시 시도해 주세요.');
+			})
+			.finally(()=>{
+				isRequesting = false;
+				setInputDisabled('findPwd', false);
+				linkBtn.disabled = false;
+				linkBtn.innerText = '재설정 링크 발송';
+			})
+		}
 	});
 	
 	document.querySelector('#goFindPwd').addEventListener('click', () => {

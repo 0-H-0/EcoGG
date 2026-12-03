@@ -35,4 +35,41 @@
 		where member_name = #{memberName} and member_email = #{memberEmail}
 	</select>
 	
+	<!-- 아이디, 이름, 이메일과 일치하는 회원번호 조회 -->
+	<select id="findMemberNo" resultType="int">
+		select member_no
+		from member
+		where member_id = #{memberId} and member_name = #{memberName} and member_email = #{memberEmail}
+	</select>
+	
+	<!-- 지정된 시간(분) 이내의 토큰 발급 횟수 조회 -->
+	<!-- Oracle DATE 연산은 일 단위이므로 분을 24*60으로 나누어 계산 -->
+	<select id="countRecentResetTokens" resultType="_int">
+		select count(*)
+		from password_reset_token
+		where member_no = #{memberNo} and created_date >= sysdate - #{minutes}/(24*60)
+	</select>
+	
+	<!-- 미사용 상태이며 무효화되지 않은 기존 토큰 무효화 -->
+	<update id="revokeResetTokens">
+		update password_reset_token
+		set revoked_date = sysdate
+		where member_no = #{memberNo} and used_date is null and revoked_date is null
+	</update>
+	
+	<!-- 신규 비밀번호 재설정 토큰 저장(유효시간 15분) -->
+	<insert id="insertResetToken">
+		insert into password_reset_token
+		values (seq_password_reset_token.nextval, #{memberNo}, #{tokenHash}, sysdate, sysdate + 15/(24*60), null, null)
+	</insert>
+	
+	<!-- 동일 회원의 동시 토큰 발급 요청을 순차적으로 처리하기 위한 회원 행 잠금 -->
+	<!-- 트랜잭션이 종료될 때까지 잠금 유지 -->
+	<select id="lockMember" resultType="int">
+		select member_no
+		from member
+		where member_no = #{memberNo}
+		for update
+	</select>
+	
 </mapper>

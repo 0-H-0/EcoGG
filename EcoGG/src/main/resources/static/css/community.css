@@ -534,3 +534,9 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+textarea[name="replyContent"] {
+    height: 120px;
+    min-height: 120px;
+    resize: none;
+}

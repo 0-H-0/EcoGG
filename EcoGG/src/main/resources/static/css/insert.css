@@ -170,6 +170,12 @@ select.form-control {
     line-height: 1.8;
 }
 
+.content-input {
+    height: 260px;
+    min-height: 260px;
+    resize: none;
+}
+
 /* ==============================
    이미지 첨부
 ============================== */
@@ -427,7 +433,9 @@ select.form-control {
     }
 
     .content-input {
+        height: 220px;
         min-height: 220px;
+        resize: none;
     }
 
     .file-upload-box {

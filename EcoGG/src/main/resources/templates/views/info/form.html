@@ -15,7 +15,7 @@
 
 <main class="info-wrap container">
     <header class="detail-hero">
-        <p class="eyebrow">ECOGG / ADMIN</p>
+        <p class="eyebrow">EcoGG / ADMIN</p>
         <h1 th:text="${board == null ? '게시글 작성' : '게시글 수정'}">게시글 작성</h1>
     </header>
 
@@ -42,6 +42,9 @@
             <div class="existing-files"
                  th:if="${board != null and not #lists.isEmpty(imageList)}">
                 <p>기존 첨부파일</p>
+                <p class="text-muted small">
+                	삭제할 파일을 체크한 후 <strong>수정하기</strong>를 누르면 삭제됩니다.
+                	체크하지 않은 파일은 그대로 유지됩니다.</p>
                 <label th:each="file : ${imageList}">
                     <input type="checkbox" name="deleteImageNo"
                            th:value="${file.imageNo}">

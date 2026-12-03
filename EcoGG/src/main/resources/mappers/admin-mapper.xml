@@ -15,7 +15,7 @@
 		WHERE BOARD_STATUS = 'Y'
 	</select>
 	
-	<!-- 리플 수 전체 조회 -->
+	<!-- 댓글 수 전체 조회 -->
 	<select id="getReplyCount" resultType="_int">
 		SELECT COUNT(*)
 		FROM REPLY

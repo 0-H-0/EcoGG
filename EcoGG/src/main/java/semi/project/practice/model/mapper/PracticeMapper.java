@@ -3,6 +3,7 @@ package semi.project.practice.model.mapper;
 import java.util.ArrayList;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.session.RowBounds;
 
 import semi.project.practice.model.vo.Activity;
 import semi.project.practice.model.vo.Practice;
@@ -23,7 +24,7 @@ public interface PracticeMapper {
 	int selectMonthlyPoint(int memberNo);
 	
 	// 개인별 실천활동 기록 조회
-	ArrayList<Practice> selectPracticeList(int memberNo);
+	ArrayList<Practice> selectPracticeList(int memberNo, RowBounds rowBounds);
 	
 	// 총 실천기록 수 조회
 	int selectTotalPracticeCount(int memberNo);

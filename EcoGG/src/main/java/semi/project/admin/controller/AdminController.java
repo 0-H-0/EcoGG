@@ -239,6 +239,24 @@ public class AdminController {
 		// 전체 회원 수 화면에 전달
 		model.addAttribute("memberCount", memberCount);
 		
+		// 오늘 방문 회원 수 조회
+		int todayCount = getTodayVisitorCount();
+		
+		// 오늘 방문 회원 수 화면에 전달
+		model.addAttribute("todayCount", todayCount);
+		
+		// 오늘 가입 회원 수 조회
+		int todayJoinCount = aService.getTodayJoinMemberCount();
+		
+		// 오늘 가입 회원 수 화면에 전달
+		model.addAttribute("todayJoinCount", todayJoinCount);
+		
+		// 정지 회원 수 조회
+		int stopMemberCount = aService.getStopMemberCount();
+		
+		// 정지 회원 수 화면에 전달
+		model.addAttribute("stopMemberCount", stopMemberCount);
+		
 		return "views/admin/member-management";
 	}
 

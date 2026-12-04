@@ -22,7 +22,7 @@
 		WHERE REPLY_STATUS = 'Y'
 	</select>
 	
-	<!-- 최신 공지사항 3개 조회 -->
+	<!-- 최신 공지사항 5개 조회 -->
 	<select id="selectRecentNoticeList" resultType="Board">
 		SELECT BOARD_NO,
        	BOARD_TITLE,
@@ -32,5 +32,21 @@
 		AND BOARD_STATUS = 'Y'
 		ORDER BY CREATE_DATE DESC, BOARD_NO DESC
 		FETCH FIRST 5 ROWS ONLY
+	</select>
+	
+	<!-- 오늘 가입 회원 수 조회 -->
+	<select id="getTodayJoinMemberCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM MEMBER
+	    WHERE TRUNC(ENROLL_DATE) = TRUNC(SYSDATE)
+	    AND SEPARATE_MEM != 'Y'
+	</select>
+	
+	<!-- 정지 회원 수 조회 -->
+	<select id="getStopMemberCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM MEMBER
+	    WHERE MEMBER_STATUS = 'SUSPENDED'
+	    AND SEPARATE_MEM != 'Y'
 	</select>
 </mapper>

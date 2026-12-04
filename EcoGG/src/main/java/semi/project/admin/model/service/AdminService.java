@@ -34,6 +34,14 @@ public class AdminService {
 	public List<Board> selectRecentNoticeList() {
 		return mapper.selectRecentNoticeList();
 	}
+
+	public int getTodayJoinMemberCount() {
+		return mapper.getTodayJoinMemberCount();
+	}
+
+	public int getStopMemberCount() {
+		return mapper.getStopMemberCount();
+	}
 	
 
 	

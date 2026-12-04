@@ -21,4 +21,8 @@ public interface AdminMapper {
 	// 최신 공지사항 조회
 	List<Board> selectRecentNoticeList();
 
+	int getTodayJoinMemberCount();
+
+	int getStopMemberCount();
+
 }

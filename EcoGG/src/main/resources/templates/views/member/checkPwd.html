@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGG 마이페이지</title>
+<link rel="stylesheet" th:href="@{/css/home.css}">
+<link rel="stylesheet" th:href="@{/css/member/checkPwd.css}">
+
+</head>
+<body>
+<!-- 상단 네비게이션 -->
+	<div th:replace="~{views/common/navbar :: navbar}"></div>
+	
+	<div class="mypage-container">
+	    <!-- 브레드크럼 -->
+	    <div class="breadcrumb">
+	    	<a th:href="@{/home}">🏠 Home</a> &gt; 
+	    	<a th:href="@{/mypage}">마이페이지</a> &gt; 
+	    	<span class="current-page">내 정보 수정</span>
+	   	</div>
+	    <div class="layout">
+	       
+	        <!-- 사이드바 -->
+	        <aside class="sidebar">
+			    <h2>♙ 마이페이지</h2>
+			    <ul class="side-menu">
+			        <li class="active"><span>▦</span> 대시보드</li>
+			        <li onclick="location.href='/mypage/update'"><span>✎</span> 내 정보 수정</li>
+			       	<li><span>◉</span> 포인트 내역</li>
+			       	<li><span>▤</span> 작성한 게시글</li>
+			       	<li><span>☏</span> 작성한 댓글</li>
+			       	<li><span>♧</span> 활동 이력</li>
+		       	</ul>
+		       	<hr class="sidebar-divider">
+			       	<!-- 계정 관리 영역 -->
+	   			<div class="account-menu">
+			       <!-- 관리자 전용 버튼 -->
+			        <a th:if="${session.loginUser != null and session.loginUser.separateMem == 'Y'}" th:href="@{/admin/home}" class="admin-move-btn">
+			            <span>⚙</span>
+			            <span>관리자 페이지</span>
+			            <span class="admin-arrow">›</span>
+			        </a>
+			        <!-- 로그아웃 -->
+			        <a th:href="@{/member/logout}" class="logout-btn">
+			            <span>⇥</span> 로그아웃
+			        </a>
+			
+			        <!-- 회원 탈퇴 -->
+			        <button type="button" class="withdraw-btn" onclick="confirmWithdraw()">회원 탈퇴</button>
+	    		</div>
+			</aside>
+	
+	        <!-- 메인 콘텐츠 -->
+	        <main class="main">
+	            <!-- 환영 배너 -->
+				<section class="banner">
+				    <div class="banner-text">
+				        <div class="banner-label">EcoGG &nbsp;/&nbsp; MY PAGE</div>
+				        <h1>나의 소중한<br/><span>회원 정보 관리</span></h1>
+				        <p>안전하고 편리하게 나의 회원 정보를 관리해 보세요.</p>
+				    </div>
+				    <img class="banner-character" th:src="@{/images/cow/eco-update-cow.png}" alt="마스코트 작성중">
+				</section>
+				
+				<section class="check-pwd-area">
+					<form class="check-pwd-card" method="post">
+						<div class="check-pwd-icon">
+							<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1261bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        						<rect x="4" y="11" width="16" height="11" rx="2"/>
+        						<path d="M8 11 V6 A4 4 0 0 1 16 6 V11"/>
+        						<circle cx="12" cy="15.5" r="1"/>
+        						<path d="M12 16.5 V18"/>
+    						</svg>
+						</div>
+						<h2 class="check-pwd-title">비밀번호 확인</h2>
+						<p class="check-pwd-desc">소중한 개인정보를 보호하기 위해<br/>현재 비밀번호를 입력해 주세요.</p>
+						<div class="check-pwd-input-group">
+							<label for="currentPwd">현재 비밀번호</label>
+							<input type="password" name="memberPwd" autocomplete="current-password" required id="currentPwd" placeholder="비밀번호를 입력해주세요."/>
+							<div class="check-pwd-error" id="checkPwdError" aria-live="polite"></div>
+						</div>
+						<button type="submit" class="check-pwd-btn">확인</button>
+					</form>
+					<div class="check-pwd-help">
+						<p class="check-pwd-help-text">비밀번호가 기억나지 않으시나요?</p>
+						<a class="check-pwd-help-link">비밀번호 찾기 &gt; </a>
+					</div>
+				</section>
+	        </main>
+	    </div>
+	</div>
+
+</body>
+</html>

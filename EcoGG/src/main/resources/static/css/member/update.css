@@ -1,0 +1,117 @@
+html {overflow-y: scroll;}
+.mypage-container,
+.mypage-container * {margin: 0; padding: 0; box-sizing: border-box;}
+.mypage-container a {text-decoration: none; color: inherit;}
+.mypage-container button {cursor: pointer; font-family: inherit;}
+.mypage-container {font-family: 'Noto Sans KR', sans-serif; color: #252d3d; background: #fff;}
+
+/* 전체 컨텐츠 */
+.mypage-container {width: 100%; max-width: 1440px; margin: 0 auto; padding: 15px 2.5%;}
+
+/* 브레드크럼 */
+.breadcrumb {font-size: 13px; color: #66758e; margin-bottom: 18px;}
+.breadcrumb a:hover {color: #1261bd; text-decoration: underline;}
+.breadcrumb .current-page {color: #1261bd; font-weight: 600;}
+
+/* 레이아웃 */
+.layout {display: grid; grid-template-columns: 190px 1fr; gap: 22px;}
+
+/* 사이드 메뉴 */
+.sidebar {background: #f5f8fd; border-radius: 13px; padding: 15px 10px; height: fit-content;}
+.sidebar h2 {font-size: 20px; padding: 8px 12px 22px;}
+.side-menu {list-style: none;}
+.side-menu li {padding: 13px 12px; margin-bottom: 5px; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer;}
+.side-menu li.active {background: #dfebff; color: #1553c4;}
+.side-menu li:hover {background: #e8f0fc;}
+.side-menu span {margin-right: 12px; font-size: 19px;}
+
+/* 활동 이력 아래 구분선 */
+.mypage-container .sidebar-divider {border: none; border-top: 1px solid #dce3ed; margin: 20px 0; opacity: 1;}
+
+/* 계정 관리 영역 */
+.mypage-container .account-menu {display: flex; flex-direction: column; gap: 8px;}
+
+/* 관리자 페이지 버튼 */
+.mypage-container .admin-move-btn {display: flex; align-items: center; gap: 8px; width: 100%; padding: 13px 10px; background: #1261bd; color: #ffffff; border-radius: 9px; font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: all 0.2s ease;}
+
+/* 관리자 버튼 화살표 */
+.mypage-container .admin-arrow {margin-left: auto; font-size: 17px;}
+
+/* 관리자 버튼 마우스 효과 */
+.mypage-container .admin-move-btn:hover {background: #0d4d99; color: #ffffff; transform: translateY(-2px);}
+
+/* 로그아웃 버튼 */
+.mypage-container .logout-btn {display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-radius: 8px; color: #334155; font-size: 14px; transition: all 0.2s ease;}
+.mypage-container .logout-btn:hover {background: #e8f0fc; color: #1261bd;}
+
+/* 회원 탈퇴 버튼 */
+.mypage-container .withdraw-btn {display: block; margin: 15px auto 5px; padding: 5px; background: transparent; border: none; color: #64748b; font-size: 12px; font-weight: 400; text-decoration: underline; cursor: pointer; transition: color 0.2s ease;}
+.mypage-container .withdraw-btn:hover {color: #dc2626;}
+
+/* 메인 영역 */
+.main {min-width: 0;}
+
+/* 환영 배너 */
+.banner {min-height: 160px; background: linear-gradient(110deg, #eaf5ff, #f5faff); border-radius: 15px; display: flex; align-items: center; justify-content: space-between; padding: 20px 30px; margin-bottom: 13px; position: relative; overflow: hidden; gap: 20px;}
+
+/* 배너 텍스트 */
+.banner-text {flex: 1;}
+
+/* 영문 소제목 */
+.banner-label {font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #1469c3; margin-bottom: 8px;}
+
+/* 송아지 이미지 */
+.banner-character {width: 140px; height: 130px; object-fit: contain; flex-shrink: 0;}
+
+/* 환영 문구 */
+.banner h1 {font-size: 25px; font-weight: 800; line-height: 1.4; color: #17233d; margin: 0;}
+
+/* 강조 문구 */
+.banner h1 span {color: #1469c3;}
+
+/* 설명 문구 */
+.banner p {font-size: 14px; color: #64748b; margin-top: 8px;}
+
+/* 공통 카드 */
+.card {background: white; border: 1px solid #dce3ed; border-radius: 17px; padding: 15px; box-shadow: 0 1px 3px rgba(0,0,0,.02);}
+.card-title {font-size: 17px; font-weight: 800; margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between;}
+.card-title span:first-child::before {content: ""; display: inline-block; width: 5px; height: 19px; background: #1754c6; border-radius: 5px; margin-right: 9px; vertical-align: middle;}
+
+/* 비밀번호 확인 */
+/* 비밀번호 확인 영역 */
+.check-pwd-area {display: flex; width: 100%; align-items: center; justify-content: center; background: white; border: 1px solid #dce3ed; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); padding: 40px; flex-direction: column;}
+/*비밀번호 확인 카드*/
+.check-pwd-card {width: 100%; max-width: 460px;}
+/* 제목 및 안내 문구 */
+.check-pwd-title {text-align: center; font-size: 24px; font-weight: 800; color: #17233d; margin-bottom: 12px;}
+.check-pwd-desc {text-align: center; font-size: 14px; color: #64748b; line-height: 1.7; margin-bottom: 30px;}
+/* 비밀번호 입력 영역 */
+.check-pwd-input-group {display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;}
+.check-pwd-input-group label {font-size: 14px; font-weight: 600; color: #252d3d;}
+.check-pwd-input-group input {width: 100%; height: 46px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;  transition: border-color 0.2s ease, box-shadow 0.2s ease;}
+.check-pwd-input-group input:focus {outline: none; border-color: #1261bd; box-shadow: 0 0 0 3px rgba(18, 97, 189, 0.12);}
+/* 확인 버튼 */
+.check-pwd-btn {width: 100%; height: 46px; background: #1261bd; color: white; font-size: 15px; font-weight: 700; border: none; border-radius: 8px; transition: background-color 0.2s ease;}
+.check-pwd-btn:hover {background: #0d4d99;}
+/* 자물쇠 아이콘 */
+.check-pwd-icon {display: flex; width: 76px; height: 76px; background: #eaf5ff; border-radius: 50%; justify-content: center; align-items: center; margin: 0 auto 20px;}
+/* 비밀번호 불일치 안내 */
+.check-pwd-error {min-height: 20px; font-size: 13px; color: #dc2626; text-align: left;}
+/* 비밀번호 찾기 안내 */
+.check-pwd-help {display: flex; width: 100%; max-width: 320px; flex-direction: row; justify-content: center; align-items: center; gap: 8px; margin-top: 25px; padding-top: 20px; border-top: 1px solid #dce3ed;}
+.check-pwd-help-text {font-size: 12px; color: #64748b;}
+.check-pwd-help a {font-size: 12px; color: #64748b; font-weight: 400; text-decoration: underline; cursor: pointer; transition: color 0.2s ease;}
+.check-pwd-help a:hover {color: #1261bd;}
+
+/* 반응형 */
+@media(max-width: 700px) {	    
+    .banner {min-height: 130px; padding: 15px;}
+	.banner h1 {font-size: 17px;}
+	.banner-character {width: 80px; height: 90px;}
+	.banner p {font-size: 12px;}
+	.banner-label {font-size: 10px;}
+    .sidebar {padding: 8px;}
+    .sidebar h2 {padding: 8px;}
+    .side-menu {display: flex; gap: 5px;}
+    .side-menu li {font-size: 12px; white-space: nowrap;}
+}

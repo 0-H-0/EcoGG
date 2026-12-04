@@ -285,11 +285,11 @@ public class AdminController {
 	}
 
 	@PostMapping("/product")
-	public String addProduct(@RequestParam Long categoryNo,
-			@RequestParam String productName,
-			@RequestParam String productDetail,
-			@RequestParam(required = false) String productUrl,
-			@RequestParam(required = false) MultipartFile productImage,
+	public String addProduct(@RequestParam("categoryNo") Long categoryNo,
+			@RequestParam("productName") String productName,
+			@RequestParam("productDetail") String productDetail,
+			@RequestParam(value = "productUrl", required = false) String productUrl,
+			@RequestParam(value = "productImage", required = false) MultipartFile productImage,
 			RedirectAttributes redirectAttributes) {
 		try {
 			if (categoryNo < 1 || categoryNo > 4 || !StringUtils.hasText(productName)

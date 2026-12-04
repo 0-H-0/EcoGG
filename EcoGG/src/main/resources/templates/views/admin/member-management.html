@@ -192,13 +192,25 @@
       }
 
       .reset-btn {
-          height: 42px;
-          padding: 0 18px;
-          border: none;
-          border-radius: 7px;
-          background: #edf1f5;
-          color: #53616a;
-      }
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 7px;
+    background: #edf1f5;
+    color: #53616a;
+    transition: all 0.2s ease;
+}
+
+/* 마우스를 올렸을 때 */
+.reset-btn:hover {
+    background: #dce3e8;
+    color: #243340;
+}
+
+/* 버튼을 클릭했을 때 */
+.reset-btn:active {
+    transform: scale(0.96);
+}
 
       /* =========================
          7. 회원 테이블
@@ -472,6 +484,15 @@ td:nth-child(2) {
     vertical-align: middle;
 }
 
+/* 탈퇴 회원 관리 버튼 */
+.disabled-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 20px;
+    background: #e9edf2;
+    color: #98a2b3;
+    cursor: not-allowed;
+}
 
         /* =========================
            11. 반응형 화면
@@ -862,14 +883,13 @@ td:nth-child(2) {
                         </td>
 
                         <td>
-                            <button
-                                class="manage-btn
-                                ${isActive ? '' : 'release-btn'}"
-                                onclick="changeStatus(${member.no})">
-
-                                ${isActive ? '정지' : '해제'}
-
-                            </button>
+                           ${member.status ===  'inactive'
+                        	? `<button class="disabled-btn" disabled>탈퇴</button>`
+                   		    : `<button class="manage-btn ${isActive ? '' : 'release-btn'}"
+                   		    		   onclick="changeStatus(${member.no})">
+     								   ${isActive ? '정지' : '해제'}                   	
+                        	  </button>`
+                           }
                         </td>
 
                     </tr>
@@ -945,9 +965,62 @@ td:nth-child(2) {
         }
 
 
-        // 6. 회원 정지 및 해제
+     // 6. 회원 정지 및 해제
         function changeStatus(memberNo) {
-        	alert('미완성');
+
+            const member = members.find(m => m.no === memberNo);
+
+            if (!member) {
+                return;
+            }
+
+            // 탈퇴 회원은 상태 변경 불가능
+            if (member.status === 'inactive') {
+                return;
+            }
+
+            // 현재 회원 상태 확인
+            const isActive = member.status === 'active';
+
+            // 요청 주소 결정
+            const url = isActive
+                ? '/admin/suspend-member'
+                : '/admin/release-member';
+
+            // 정지 또는 해제 문구 결정
+            const action = isActive ? '정지' : '정지 해제';
+
+            if (!confirm(member.name + ' 회원을 ' + action + '하시겠습니까?')) {
+                return;
+            }
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams({
+                    memberNo: memberNo
+                })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('회원 상태 변경 요청 실패');
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data === 1) {
+                    alert('회원 ' + action + ' 처리가 완료되었습니다.');
+                    location.reload();
+                } else {
+                    alert('회원 ' + action + ' 처리에 실패했습니다.');
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                alert('회원 상태 변경 중 오류가 발생했습니다.');
+            });
         }
 
         // 7. 전체 체크박스 선택

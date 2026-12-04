@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Value;
@@ -266,7 +267,33 @@ public class AdminController {
 		
 		return "views/admin/member-management";
 	}
-
+	
+	// 회원 정지
+	@PostMapping("/suspend-member")
+	@ResponseBody
+	public int suspendMember(@RequestParam("memberNo") int memberNo) {
+		
+		int result = aService.suspendMember(memberNo);
+		
+		return result;
+	}
+	
+	// 회원 정지 해제
+	@PostMapping("/release-member")
+	@ResponseBody
+	public int releaseMember(@RequestParam("memberNo") int memberNo) {
+		
+		int result = aService.releaseMember(memberNo);
+		
+		return result;
+	}
+	
+	
+	
+	
+	
+	
+	
 	@GetMapping("/product")
 	public String productManagement(Model model) {
 		List<Product> products = productService.selectAllProduct();

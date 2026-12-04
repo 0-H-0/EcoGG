@@ -35,17 +35,30 @@ public class AdminService {
 	public List<Board> selectRecentNoticeList() {
 		return mapper.selectRecentNoticeList();
 	}
-
+	
+	// 오늘 가입 회원 수 조회
 	public int getTodayJoinMemberCount() {
 		return mapper.getTodayJoinMemberCount();
 	}
-
+	
+	// 정지 회원 수 조회
 	public int getStopMemberCount() {
 		return mapper.getStopMemberCount();
 	}
-
+	
+	// 전체 회원 목록 조회
 	public List<Member> getMemberList() {
 		return mapper.getMemberList();
+	}
+	
+	// 회원 정지
+	public int suspendMember(int memberNo) {
+		return mapper.suspendMember(memberNo);
+	}
+	
+	// 회원 정지 해제
+	public int releaseMember(int memberNo) {
+		return mapper.releaseMember(memberNo);
 	}
 	
 

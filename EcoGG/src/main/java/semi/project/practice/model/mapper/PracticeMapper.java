@@ -44,4 +44,14 @@ public interface PracticeMapper {
 	ArrayList<Practice> selectSearchPracticeList(@Param("memberNo") int memberNo, @Param("practiceNo") Integer practiceNo, @Param("startDate") String startDate, @Param("endDate") String endDate,
 			@Param("activityNo") Integer activityNo, RowBounds rowBounds);
 	
+	// 수정할 기존 실천활동 기록 조회
+	Practice selectPracticeOne(@Param("practiceNo") int practiceNo, @Param("memberNo") int memberNo);
+	
+	// 실천활동 기록 수정
+	int updatePractice(Practice p);
+	
+	// 실천활동 기록 삭제
+	int deletePractice(@Param("practiceNo") int practiceNo, @Param("memberNo") int memberNo);
+
+	
 }

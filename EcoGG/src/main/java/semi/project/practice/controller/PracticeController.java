@@ -174,5 +174,79 @@ public class PracticeController {
      		}
      		return "redirect:/data/register";
  	}
+ 	
+     // 실천활동 기록 수정
+     @PostMapping("/update")
+     public String updatePractice(
+     		@RequestParam("practiceNo") int practiceNo,
+     		@RequestParam("activityNo") int activityNo,
+     		@RequestParam("practiceCount") double practiceCount,
+     		HttpSession session,
+     		RedirectAttributes ra) {
+     			
+     			
+     	// 로그인 회원 정보 가져오기
+     	Member loginUser = (Member) session.getAttribute("loginUser");
+     			
+     	// 로그인 여부 확인
+     	if (loginUser == null) {
+     		return "redirect:/member/login";
+     	}
+     			
+     	// 수정할 실천활동 기록 객체 생성
+     	Practice p = new Practice();
+     			
+     	p.setPracticeNo(practiceNo);
+     	p.setActivityNo(activityNo);
+     	p.setPracticeCount(practiceCount);
+     	p.setMemberNo(loginUser.getMemberNo());
+     			
+     	// 실천활동 기록 수정
+     	int result = pService.updatePractice(p);
+     			
+     	// 수정 결과 확인
+     	if (result > 0) {
+     		ra.addFlashAttribute("successMessage",
+     				"실천활동 기록이 정상적으로 수정되었습니다.");
+     	} else {
+     		ra.addFlashAttribute("errorMessage",
+     				"실천활동 기록 수정에 실패했습니다.");
+     	}
+     			
+     	return "redirect:/data";
+     }
 
+  // 실천활동 기록 삭제
+     @PostMapping("/delete")
+     public String deletePractice(
+             @RequestParam("practiceNo") int practiceNo,
+             HttpSession session,
+             RedirectAttributes ra) {
+
+         // 로그인 회원 정보 가져오기
+         Member loginUser = (Member) session.getAttribute("loginUser");
+
+         // 로그인 여부 확인
+         if (loginUser == null) {
+             return "redirect:/member/login";
+         }
+
+         // 로그인 회원 번호 가져오기
+         int memberNo = loginUser.getMemberNo();
+
+         // 실천활동 기록 삭제
+         int result = pService.deletePractice(practiceNo, memberNo);
+
+         // 삭제 결과 확인
+         if (result > 0) {
+             ra.addFlashAttribute("successMessage",
+                     "실천활동 기록이 정상적으로 삭제되었습니다.");
+         } else {
+             ra.addFlashAttribute("errorMessage",
+                     "실천활동 기록 삭제에 실패했습니다.");
+         }
+
+         return "redirect:/data";
+     }
+ 	
 }

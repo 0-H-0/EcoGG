@@ -27,7 +27,6 @@
 					<label for="newMemberPwd">새 비밀번호</label>
 					<input type="password" id="newMemberPwd" name="memberPwd" class="reset-pwd-input" placeholder="새 비밀번호를 입력해 주세요." autocomplete="new-password" maxlength="16" required>
 					<p class="reset-pwd-guide">영문, 숫자, 특수문자를 포함한 8~16자</p>
-					<p id="newPwdMessage" class="reset-pwd-message"></p>
 				</div>
 
 				<div class="reset-pwd-input-group">
@@ -36,7 +35,7 @@
 					<p id="confirmPwdMessage" class="reset-pwd-message"></p>
 				</div>
 
-				<button type="submit" id="resetPwdBtn" class="reset-pwd-submit-btn">비밀번호 변경</button>
+				<button type="submit" id="resetPwdBtn" class="reset-pwd-submit-btn" disabled>비밀번호 변경</button>
 
 			</form>
 
@@ -67,16 +66,21 @@
 		const resetPwdForm = document.querySelector('#resetPwdForm');
 		const newMemberPwd = document.querySelector('#newMemberPwd');
 		const confirmNewMemberPwd = document.querySelector('#confirmNewMemberPwd');
-		const newPwdMessage = document.querySelector('#newPwdMessage');
 		const confirmPwdMessage = document.querySelector('#confirmPwdMessage');
 		const resetPwdBtn = document.querySelector('#resetPwdBtn');
 		const resetPwdResult = document.querySelector('#resetPwdResult');
 		let isPwdValid = false;
 		let isPwdMatched = false;
+		let isResetting = false;
+		
+		const resetPwdTitle = document.querySelector('.reset-pwd-title');
+		const resetPwdDesc = document.querySelector('.reset-pwd-desc');
 		
 		const checkNewPwd = () => {
-			if(isPwdValid) {
+			if(newMemberPwd.value == ''){
 				isPwdValid = false;
+				newMemberPwd.style.borderColor = '';
+				newMemberPwd.style.backgroundColor = '';
 				return;
 			}
 			const eng =/[A-Za-z]/;
@@ -85,12 +89,101 @@
 			const allowed = /^[A-Za-z0-9!?@#$%&*]{8,16}$/;
 			if (!eng.test(newMemberPwd.value) || !num.test(newMemberPwd.value) || !special.test(newMemberPwd.value) || !allowed.test(newMemberPwd.value)) {
 				isPwdValid = false;
-				newPwdMessage.style.color = 'red';
+				newMemberPwd.style.borderColor = '#dc3545';
+				newMemberPwd.style.backgroundColor = '';
 			} else {
-				newPwdMessage.style.color = 'gray';
+				isPwdValid = true;
+				newMemberPwd.style.borderColor = '#1261bd';
+				newMemberPwd.style.backgroundColor = '#eaf5ff';
 			}
-			return check;
 		}
+		
+		const checkConfirmPwd = () => {
+			if(confirmNewMemberPwd.value == '') {
+				isPwdMatched = false;
+				confirmPwdMessage.innerText = '';
+				confirmNewMemberPwd.style.borderColor = '';
+				confirmNewMemberPwd.style.backgroundColor = '';
+			} else if (confirmNewMemberPwd.value !== newMemberPwd.value){
+				confirmNewMemberPwd.style.borderColor = '#dc3545';
+				isPwdMatched = false;
+				confirmPwdMessage.style.color = 'red';
+				confirmNewMemberPwd.style.backgroundColor = '';
+				confirmPwdMessage.innerText = '비밀번호가 일치하지 않습니다.';
+			} else {
+				confirmNewMemberPwd.style.borderColor = '#1261bd';
+				confirmNewMemberPwd.style.backgroundColor = '#eaf5ff';
+				isPwdMatched = true;
+				confirmPwdMessage.innerText = '';
+			}
+		}
+		
+		const updateResetPwdBtn = () => {
+			resetPwdBtn.disabled = !(isPwdValid && isPwdMatched && !isResetting);
+		}
+		
+		newMemberPwd.addEventListener('input', ()=>{
+			checkNewPwd();
+			checkConfirmPwd();
+			updateResetPwdBtn();
+		});
+		 confirmNewMemberPwd.addEventListener('input', ()=>{
+			 checkConfirmPwd();
+			 updateResetPwdBtn();
+		 });
+		 
+		 resetPwdForm.addEventListener('submit', (e)=>{
+			 e.preventDefault();
+			 if(isResetting) return;
+			 checkNewPwd();
+			 checkConfirmPwd();
+			 updateResetPwdBtn();
+			 if(!isPwdValid || !isPwdMatched) return;
+			 
+			 const data = {token : resetPwdForm.querySelector('input[name="token"]').value, memberPwd : newMemberPwd.value};
+			 
+			 isResetting = true;
+			 updateResetPwdBtn();
+			 resetPwdBtn.innerText = '변경 중...';
+			 fetch('/member/resetPwd', {
+				 method: 'POST',
+				 headers: {'content-type' : 'application/json'},
+				 body: JSON.stringify(data)
+			 })
+			 .then(res => {
+				 if(!res.ok) throw new Error('HTTP 에러 발생');
+				 return res.json();
+			 })
+			 .then(data => {
+				 if(data == 1){
+					 // 성공화면으로 전환
+					 newMemberPwd.value = '';
+					 confirmNewMemberPwd.value =''; 
+					 resetPwdForm.querySelector('input[name="token"]').value = '';
+					 isPwdValid = false;
+					 isPwdMatched = false;
+					 resetPwdForm.hidden = true;
+					 resetPwdResult.hidden = false;
+					 resetPwdTitle.hidden = true;
+					 resetPwdDesc.hidden = true;
+				 } else if (data == 0){
+					 alert('유효하지 않은 비밀번호 재설정 링크입니다.');
+				 } else if (data == -1){
+					 alert('비밀번호 설정 조건을 확인해 주세요.');
+				 } else {
+					 throw new Error("비밀번호 재설정에 실패");
+				 }
+			 })
+			 .catch(err => {
+				 console.log(err)
+				 alert('비밀번호 재설정에 실패했습니다. 다시 시도해주세요.');
+			 })
+			 .finally(()=>{
+				 isResetting = false;
+				 resetPwdBtn.innerText = '비밀번호 변경';
+				 updateResetPwdBtn();
+			 })
+		 });
 	</script>
 </body>
 </html>

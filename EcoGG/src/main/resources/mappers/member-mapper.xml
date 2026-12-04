@@ -72,12 +72,41 @@
 		for update
 	</select>
 	
+	<!-- 비밀번호 재설정 토큰의 유효성 확인 -->
+	<!-- 만료되지 않고 사용 및 폐기 이력이 없는 토큰의 개수 조회 -->
 	<select id="checkValidResetToken" resultType="int">
 		select count(*) from password_reset_token
 		where token_hash = #{tokenHash} 
-        and SYSDATE <![CDATA[<]]> EXPIRE_DATE
-        AND USED_DATE IS NULL
-        AND REVOKED_DATE IS NULL
+        	and SYSDATE <![CDATA[<]]> EXPIRE_DATE
+        	AND USED_DATE IS NULL
+        	AND REVOKED_DATE IS NULL
 	</select>
+	
+	<!-- 토큰 해시값에 해당하는 회원 번호 조회 -->
+	<!-- 비밀번호 변경 대상 확인 및 회원 행 잠금에 사용 -->
+	<select id="findMemberNoByTokenHash" resultType="int">
+		select member_no
+		from password_reset_token
+		where token_hash = #{tokenHash}
+	</select>
+	
+	<!-- 토큰의 만료, 사용 및 폐기 여부 재검증 -->
+	<!-- 유효한 토큰에만 사용 일시를 기록하여 중복 사용 방지 -->
+	<update id="consumeResetToken">
+		update password_reset_token
+		set used_date = sysdate
+		where token_hash = #{tokenHash} 
+			and member_no = #{memberNo} 
+			and expire_date > sysdate 
+			and used_date is null 
+			and revoked_date is null
+	</update>
+	
+	<!-- 회원의 비밀번호 해시값 및 정보 수정일 변경 -->
+	<update id="updatePassword">
+		update member
+		set member_pwd = #{memberPwd}, update_date = sysdate
+		where member_no = #{memberNo}
+	</update>
 	
 </mapper>

@@ -41,5 +41,15 @@ public interface MemberMapper {
 	// 동일 회원의 동시 토큰 발급 요청을 순차적으로 처리하기 위한 회원 행 잠금
 	Integer lockMember(int memberNo);
 	
+	// 비밀번호 재설정 토큰의 유효성 확인
 	int checkValidResetToken(String tokenHash);
+
+	// 토큰 해시값에 해당하는 회원 번호 조회
+	Integer findMemberNoByTokenHash(String tokenHash);
+
+	// 토큰 유효성 재검증 및 사용 처리
+	int consumeResetToken(@Param("tokenHash") String tokenHash, @Param("memberNo") Integer memberNo);
+
+	// 회원 비밀번호 및 수정일 변경
+	int updatePassword(Member member);
 }

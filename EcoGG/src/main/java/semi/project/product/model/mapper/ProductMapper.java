@@ -11,4 +11,6 @@ public interface ProductMapper {
 
 	ArrayList<Product> selectAllProduct();
 
+	int insertProduct(Product product);
+
 }

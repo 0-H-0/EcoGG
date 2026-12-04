@@ -27,6 +27,13 @@
                 </a>
             </li>
 
+            <li th:classappend="${activeMenu == 'product' ? 'active' : ''}">
+                <a th:href="@{/admin/product}">
+                    <span>🛍️</span>
+                    <span class="menu-name">친환경 제품 관리</span>
+                </a>
+            </li>
+
             <li th:classappend="${activeMenu == 'board' ? 'active' : ''}">
                 <a th:href="@{/admin/board-management}">
                     <span>📄</span>

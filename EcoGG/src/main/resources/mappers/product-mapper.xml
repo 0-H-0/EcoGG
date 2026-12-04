@@ -4,6 +4,11 @@
 	 <select id="selectAllProduct" resultType="Product">
 		SELECT * FROM ECO_PRODUCT
  	 </select>
+	 <select id="selectProductCategories" resultType="ProductCategory">
+		SELECT CATEGORY_NO, CATEGORY_NAME
+		FROM PRODUCT_CATEGORY
+		ORDER BY CATEGORY_NO
+	 </select>
 	 <insert id="insertProduct" parameterType="Product">
 		INSERT INTO ECO_PRODUCT (
 			PRODUCT_NO, CATEGORY_NO, PRODUCT_NAME, PRODUCT_DETAIL,

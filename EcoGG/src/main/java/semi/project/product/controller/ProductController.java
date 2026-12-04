@@ -22,15 +22,15 @@ public class ProductController {
 	private final ProductService pService;
 
 	private static final int PAGE_SIZE = 9;
-	private final List<String> categories = List.of("생활용품", "주방용품", "욕실용품", "패션용품");
+	private final List<String> categories = List.of("패션용품", "생활용품", "욕실용품", "주방용품");
 
 	private String categoryName(Long categoryNo) {
 		if (categoryNo == null) return "";
 		return switch (categoryNo.intValue()) {
-		case 1 -> "생활용품";
-		case 2 -> "주방용품";
+		case 1 -> "패션용품";
+		case 2 -> "생활용품";
 		case 3 -> "욕실용품";
-		case 4 -> "패션용품";
+		case 4 -> "주방용품";
 		default -> "";
 		};
 	}

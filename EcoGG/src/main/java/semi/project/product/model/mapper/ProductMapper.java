@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.apache.ibatis.annotations.Mapper;
 
 import semi.project.product.model.vo.Product;
+import semi.project.product.model.vo.ProductCategory;
 
 @Mapper
 public interface ProductMapper {
@@ -12,5 +13,7 @@ public interface ProductMapper {
 	ArrayList<Product> selectAllProduct();
 
 	int insertProduct(Product product);
+
+	ArrayList<ProductCategory> selectProductCategories();
 
 }

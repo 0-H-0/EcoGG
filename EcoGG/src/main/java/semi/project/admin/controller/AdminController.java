@@ -24,6 +24,7 @@ import semi.project.admin.model.service.AdminService;
 import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
+import semi.project.member.model.vo.Member;
 
 @Controller
 @RequestMapping("/admin")
@@ -243,6 +244,12 @@ public class AdminController {
 		
 		// 정지 회원 수 화면에 전달
 		model.addAttribute("stopMemberCount", stopMemberCount);
+		
+		// 전체 회원 목록 조회
+		List<Member> memberList = aService.getMemberList();
+		
+		// 전체 회원 목록 화면에 전달
+		model.addAttribute("memberList", memberList);
 		
 		return "views/admin/member-management";
 	}

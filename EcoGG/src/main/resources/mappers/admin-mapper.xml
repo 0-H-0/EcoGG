@@ -49,4 +49,19 @@
 	    WHERE MEMBER_STATUS = 'SUSPENDED'
 	    AND SEPARATE_MEM != 'Y'
 	</select>
+	
+	<select id="getMemberList" resultType="Member">
+		SELECT MEMBER_NO,
+           MEMBER_NAME,
+           MEMBER_NICKNAME,
+           MEMBER_ID,
+           MEMBER_EMAIL,
+           SEPARATE_MEM,
+           ENROLL_DATE,
+           MEMBER_STATUS
+	    FROM MEMBER
+	    WHERE SEPARATE_MEM != 'Y'
+	    ORDER BY ENROLL_DATE DESC, MEMBER_NO DESC
+	</select>
+	
 </mapper>

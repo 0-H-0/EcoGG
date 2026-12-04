@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.mapper.AdminMapper;
 import semi.project.community.model.vo.Board;
+import semi.project.member.model.vo.Member;
 
 
 @Service
@@ -41,6 +42,10 @@ public class AdminService {
 
 	public int getStopMemberCount() {
 		return mapper.getStopMemberCount();
+	}
+
+	public List<Member> getMemberList() {
+		return mapper.getMemberList();
 	}
 	
 

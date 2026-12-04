@@ -54,8 +54,7 @@ public class MemberController {
 				session.setAttribute("loginUser", loginUser);
 				
 				//로그인 이전 접근 경로 확인
-				String beforeLoginURL =
-						(String)session.getAttribute("beforeLoginURL");
+				String beforeLoginURL = (String)session.getAttribute("beforeLoginURL");
 				
 				//사용한 접근 경로 세션에서 삭제
 				session.removeAttribute("beforeLoginURL");
@@ -212,5 +211,11 @@ public class MemberController {
 		// 비밀번호 변경 요청 시 사용할 원본 토큰을 재설정 페이지에 전달
 		model.addAttribute("token", token);
 		return "views/member/resetPwd";
+	}
+	
+	// 회원 정보 수정 전 본인이 맞는지 비밀번호 입력 페이지 이동
+	@GetMapping("/checkPwd")
+	public String checkPwdView () {
+		return "views/member/checkPwd";
 	}
 }

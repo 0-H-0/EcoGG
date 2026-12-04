@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/admin-common.css}"/>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <title>탄소중립 플랫폼 - 회원 관리</title>
 
     <style>
@@ -363,6 +364,37 @@
     cursor: pointer;
 }
 
+/* 라인 아이콘 크기 및 굵기 */
+.card-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.8;
+}
+
+/* 전체 회원 */
+.icon-green {
+    background: #e1f3e8;
+    color: #23866b;
+}
+
+/* 오늘 방문 회원 */
+.icon-blue {
+    background: #e3edff;
+    color: #3975cf;
+}
+
+/* 오늘 가입 회원 */
+.icon-mint {
+    background: #dcf5eb;
+    color: #159b83;
+}
+
+/* 정지 회원 */
+.icon-orange {
+    background: #ffeedb;
+    color: #d97706;
+}
+
         /* =========================
            11. 반응형 화면
         ========================= */
@@ -434,7 +466,9 @@
         <div class="summary">
 
             <div class="summary-card">
-                <div class="card-icon icon-green">👥</div>
+                <div class="card-icon icon-green">
+                	<i data-lucide="users"></i>
+                </div>
                 <div class="card-info">
                     <p>전체 회원</p>
                     <h2 id="totalMembers">[[${memberCount}]]</h2>
@@ -442,26 +476,32 @@
             </div>
 
             <div class="summary-card">
-                <div class="card-icon icon-blue">📄</div>
+                <div class="card-icon icon-blue">
+                	<i data-lucide="user-check"></i>
+                </div>
+                <div class="card-info">
+                    <p>오늘 방문 회원</p>
+                    <h2 id="todayMembers">[[${todayCount}]]명</h2>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="card-icon icon-mint">
+                	<i data-lucide="user-plus"></i>
+                </div>
                 <div class="card-info">
                     <p>오늘 가입 회원</p>
-                    <h2 id="todayMembers"></h2>
+                    <h2 id="todayJoinMembers">[[${todayJoinCount}]]명</h2>
                 </div>
             </div>
 
             <div class="summary-card">
-                <div class="card-icon icon-mint">💬</div>
-                <div class="card-info">
-                    <p>활동 회원</p>
-                    <h2 id="activeMembers">0명</h2>
+                <div class="card-icon icon-orange">
+                	<i data-lucide="user-x"></i>
                 </div>
-            </div>
-
-            <div class="summary-card">
-                <div class="card-icon icon-orange">🚫</div>
                 <div class="card-info">
                     <p>정지 회원</p>
-                    <h2 id="stopMembers">0명</h2>
+                    <h2 id="stopMembers">[[${stopMemberCount}]]명</h2>
                 </div>
             </div>
 
@@ -622,31 +662,9 @@
         // 2. 회원 통계 조회
         function updateSummary() {
 
-            const now = new Date();
-
-            const today =
-                now.getFullYear() + '-' +
-                String(now.getMonth() + 1).padStart(2, '0') + '-' +
-                String(now.getDate()).padStart(2, '0');
-
-
-            const todayCount = members.filter(
-                member => member.date === today
-            ).length;
-
-            const activeCount = members.filter(
-                member => member.status === 'active'
-            ).length;
-
             const stopCount = members.filter(
                 member => member.status === 'stop'
             ).length;
-
-            document.getElementById('todayMembers')
-                .textContent = todayCount + '명';
-
-            document.getElementById('activeMembers')
-                .textContent = activeCount + '명';
 
             document.getElementById('stopMembers')
                 .textContent = stopCount + '명';
@@ -954,6 +972,8 @@
 		    today.getDate() + '일';
 
     </script>
-
+	<script>
+    	lucide.createIcons();
+	</script>
 </body>
 </html>

@@ -120,8 +120,18 @@
       }
 
       .section-title h2 {
-          font-size: 21px;
-      }
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    font-size: 21px;
+		}
+		
+		.section-title h2 svg {
+		    width: 24px;
+		    height: 24px;
+		    color: #23866b;
+		    stroke-width: 1.8;
+		}
 
       .total-count {
           font-size: 14px;
@@ -211,7 +221,7 @@
       th {
           padding: 17px 10px;
           font-weight: bold;
-          font-size: 14px;
+          font-size: 18px;
           white-space: nowrap;
       }
 
@@ -234,11 +244,11 @@
 
       /* 회원 프로필 */
       .member-profile {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          text-align: left;
-      }
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 12px;
+		}
 
       .profile {
           width: 40px;
@@ -254,8 +264,16 @@
       }
 
       .member-name {
-          font-weight: bold;
-      }
+    font-weight: 500;
+    text-align: center;
+	}
+	
+	/* 회원 정보 가운데 정렬 */
+	th:nth-child(2),
+	td:nth-child(2) {
+	    text-align: center;
+	    padding: 17px 10px;
+	}
 
       /* =========================
          8. 회원 등급 및 상태
@@ -296,6 +314,11 @@
           background: #ffe2e6;
           color: #d64d61;
       }
+      
+      .status-inactive {
+	      background: #edf1f5;
+	      color: #64748b;
+	  }
 
       /* =========================
          9. 회원 관리 버튼
@@ -394,6 +417,61 @@
     background: #ffeedb;
     color: #d97706;
 }
+th:nth-child(2),
+td:nth-child(2) {
+    text-align: center;
+    padding: 17px 10px;
+}
+
+/* 정렬 가능한 테이블 제목 */
+.sortable {
+    position: relative;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+}
+
+/* 정렬 아이콘 위치 및 크기 */
+.sortable svg {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    color: #98a2b3;
+    stroke-width: 2;
+    transition: color 0.2s;
+}
+
+/* 마우스를 올렸을 때 */
+.sortable:hover {
+    color: #23866b;
+}
+
+.sortable:hover svg {
+    color: #23866b;
+}
+
+/* 현재 정렬 중인 아이콘 */
+.sortable.sort-active svg {
+    color: #23866b;
+}
+
+/* 현재 정렬 중인 아이콘 */
+.sortable.sort-active svg {
+    color: #23866b;
+}
+
+/* 등급 아이콘만 기존 위치로 복구 */
+.sort-grade-header svg {
+    position: static;
+    transform: none;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
 
         /* =========================
            11. 반응형 화면
@@ -511,7 +589,10 @@
         <section class="member-section">
 
             <div class="section-title">
-                <h2>👥 회원 목록</h2>
+                <h2>
+                	<i data-lucide="list"></i>
+                	회원 목록
+                </h2>
                 <span class="total-count" id="listCount">
                     (TOTAL 0)
                 </span>
@@ -532,7 +613,7 @@
                     <input type="text"
                            id="keyword"
                            class="search-input"
-                           placeholder="검색어를 입력하세요...">
+                           placeholder="회원 정보를 입력하세요.">
 
                     <button class="search-btn"
                             onclick="searchMembers()">
@@ -552,6 +633,7 @@
                     <option value="all">전체 상태</option>
                     <option value="active">정상 회원</option>
                     <option value="stop">정지 회원</option>
+                    <option value="inactive">탈퇴 회원</option>
 
                 </select>
 
@@ -569,11 +651,24 @@
                                        id="checkAll"
                                        onchange="selectAll(this)">
                             </th>
-                            <th>회원 정보</th>
+                            
+                            <th class="sortable sort-name-header" onclick="sortMembers('name')">
+                            		회원 이름
+                            	<i data-lucide="chevrons-up-down" id="sort-name"></i>
+                            </th>
+                            
                             <th>아이디</th>
                             <th>이메일</th>
-                            <th>등급</th>
-                            <th>가입일</th>
+                            
+                            <th class="sortable sort-grade-header" onclick="sortMembers('grade')">
+                            		등급
+                            	<i data-lucide="chevrons-up-down" id="sort-grade"></i>
+                            </th>
+                            
+                            <th class="sortable sort-active" onclick="sortMembers('date')">
+                            		가입일
+                            	<i data-lucide="arrow-down" id="sort-date"></i>
+                            </th>
                             <th>상태</th>
                             <th>관리</th>
                         </tr>
@@ -594,84 +689,107 @@
 
     </main>
 
-    <script>
+    <script th:inline="javascript">
+		// DB에서 조회한 회원 목록
+		const dbMembers = /*[[${memberList}]]*/ [];
+        
+		// 실제 DB 회원 데이터 변환
+		const members = dbMembers.map(member => ({
+			no: member.memberNo,
+			name: member.memberName ?? '',
+			id: member.memberId ?? '',
+			email: member.memberEmail ?? '',
+			grade: String(member.separateMem ?? ''),
+			date: String(member.enrollDate ?? '').substring(0, 10),
+			status: member.memberStatus === 'ACTIVE' ? 'active'
+				  : member.memberStatus === 'SUSPENDED' ? 'stop'
+				  : 'inactive'
+		}));
+		
+		// 기본 정렬 설정
+		let sortField = 'date';
+		let sortDirection = 'desc';
+		
+		// 페이지네이션 변수
+		let currentPage = 1;
+		const pageSize = 10;
+		let filteredMembers = [...members];
+		
+		function escapeHtml(value) {
+			const div = document.createElement('div');
+			div.textContent = String(value ?? '');
+			return div.innerHTML;
+		}
+    	
+		// 회원 목록 정렬
+		function sortMembers(field) {
 
-        // 1. 예시 회원 데이터
-        const members = [
-            {
-                no: 1,
-                name: '홍길동',
-                id: 'hong123',
-                email: 'hong@test.com',
-                grade: 'VIP',
-                date: '2026-01-15',
-                status: 'active'
-            },
-            {
-                no: 2,
-                name: '김철수',
-                id: 'kim456',
-                email: 'kim@test.com',
-                grade: '일반',
-                date: '2026-02-20',
-                status: 'active'
-            },
-            {
-                no: 3,
-                name: '이영희',
-                id: 'lee789',
-                email: 'lee@test.com',
-                grade: '일반',
-                date: '2026-03-10',
-                status: 'stop'
-            },
-            {
-                no: 4,
-                name: '박민수',
-                id: 'park321',
-                email: 'park@test.com',
-                grade: 'VIP',
-                date: '2026-04-05',
-                status: 'active'
-            },
-            {
-                no: 5,
-                name: '최유진',
-                id: 'choi555',
-                email: 'choi@test.com',
-                grade: '일반',
-                date: '2026-05-12',
-                status: 'active'
-            },
-            {
-                no: 6,
-                name: '김지은',
-                id: 'green123',
-                email: 'green@test.com',
-                grade: '일반',
-                date: '2026-11-26',
-                status: 'active'
-            }
-        ];
+		    // 같은 제목을 다시 클릭한 경우
+		    if (sortField === field) {
+		        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+		    } else {
+		        sortField = field;
+		        sortDirection = 'asc';
+		    }
 
-        let currentPage = 1;
-        const pageSize = 5;
-        let filteredMembers = [...members];
+		    applySort();
 
+		    currentPage = 1;
 
-        // 2. 회원 통계 조회
-        function updateSummary() {
+		    renderMembers();
+		    updateSortIcons();
+		}
 
-            const stopCount = members.filter(
-                member => member.status === 'stop'
-            ).length;
+		// 실제 회원 데이터 정렬
+		function applySort() {
 
-            document.getElementById('stopMembers')
-                .textContent = stopCount + '명';
-        }
+		    filteredMembers.sort((a, b) => {
 
+		        let result = 0;
 
-        // 3. 회원 목록 출력
+		        if (sortField === 'name') {
+		            result = a.name.localeCompare(b.name, 'ko');
+
+		        } else if (sortField === 'grade') {
+		            result = Number(a.grade) - Number(b.grade);
+
+		        } else if (sortField === 'date') {
+		            result = a.date.localeCompare(b.date);
+		        }
+
+		        return sortDirection === 'asc' ? result : -result;
+		    });
+		}
+		
+		// 정렬 아이콘 변경
+		function updateSortIcons() {
+			
+			const fields = ['name', 'grade', 'date'];
+			
+			fields.forEach(field => {
+				
+				const icon = document.getElementById('sort-' + field);
+				const header = icon.closest('th');
+				
+				if(sortField === field) {
+					
+					icon.setAttribute('data-lucide',
+						sortDirection === 'asc' ? 'arrow-up' : 'arrow-down');
+					
+					header.classList.add('sort-active');
+				} else {
+					
+					icon.setAttribute('data-lucide', 'chevrons-up-down');
+					
+					header.classList.remove('sort-active');
+				}
+			});
+			
+			// Lucide 아이콘 다시 생성
+			lucide.createIcons();
+		}
+
+        // 회원 목록 출력
         function renderMembers() {
 
             const table = document.getElementById('memberTable');
@@ -716,15 +834,9 @@
                         </td>
 
                         <td>
-                            <div class="member-profile">
-                                <div class="profile">
-                                    ${member.name.charAt(0)}
-                                </div>
-
-                                <span class="member-name">
-                                    ${member.name}
-                                </span>
-                            </div>
+                            <span class="member-name">
+                            	${escapeHtml(member.name)}
+                            </span>
                         </td>
 
                         <td>${member.id}</td>
@@ -741,9 +853,10 @@
 
                         <td>
                             <span class="status
-                                ${isActive ? 'status-active' : 'status-stop'}">
+                                ${isActive ? 'status-active' :
+                                  member.status === 'stop' ? 'status-stop' : 'status-inactive'}">
 
-                                ${isActive ? '정상' : '정지'}
+                                ${isActive ? '정상' : member.status === 'stop' ? '정지' : '탈퇴'}
 
                             </span>
                         </td>
@@ -805,9 +918,9 @@
                 return keywordMatch && statusMatch;
 
             });
-
+			
+            applySort();
             currentPage = 1;
-
             renderMembers();
         }
 
@@ -820,41 +933,22 @@
             document.getElementById('searchType').value = 'all';
 
             document.getElementById('statusFilter').value = 'all';
-
+			
+            // 정렬 기준 초기화
+            sortField = 'date';
+            sortDirection = 'desc';
+            
             searchMembers();
+            
+            // 정렬 아이콘 초기화
+            updateSortIcons();
         }
 
 
         // 6. 회원 정지 및 해제
         function changeStatus(memberNo) {
-
-            const member = members.find(
-                member => member.no === memberNo
-            );
-
-            if (!member) {
-                return;
-            }
-
-            const action =
-                member.status === 'active' ? '정지' : '해제';
-
-            const result = confirm(
-                member.name + ' 회원을 ' + action + '하시겠습니까?'
-            );
-
-            if (result) {
-
-                member.status =
-                    member.status === 'active' ? 'stop' : 'active';
-
-                updateSummary();
-
-                searchMembers();
-
-            }
+        	alert('미완성');
         }
-
 
         // 7. 전체 체크박스 선택
         function selectAll(checkbox) {
@@ -960,7 +1054,7 @@
 
 
         // 12. 페이지 최초 실행
-        updateSummary();
+        
         renderMembers();
         
         // 13. 날짜

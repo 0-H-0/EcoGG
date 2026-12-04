@@ -3,7 +3,9 @@ package semi.project.admin.model.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import semi.project.admin.model.vo.SanctionReason;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
 
@@ -36,5 +38,18 @@ public interface AdminMapper {
 	
 	// 회원 정지 해제
 	int releaseMember(int memberNo);
+	
+	// 정지 사유 전체 조회
+	List<SanctionReason> getSanctionReasonList();
+	
+	// 정지 사유 검증
+	int checkSanctionReason(int reasonNo);
+	
+	// 제재 이력 저장
+	int insertSanction(@Param("memberNo") int memberNo, 
+					   @Param("reasonNo") int reasonNo, 
+					   @Param("sanctionDays")int sanctionDays);
+
+	void releaseSanction(int memberNo);
 
 }

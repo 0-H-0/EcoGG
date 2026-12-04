@@ -494,6 +494,170 @@ td:nth-child(2) {
     cursor: not-allowed;
 }
 
+/* =========================
+   회원 정지 모달
+========================= */
+
+/* 모달 배경 */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+/* 모달 숨기기 */
+.modal-overlay[hidden] {
+    display: none;
+}
+
+/* 모달 본체 */
+.suspend-modal {
+    background: white;
+    width: 450px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* 모달 제목 */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #edf0f2;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #243340;
+}
+
+/* 닫기 버튼 */
+.modal-close {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    color: #98a2b3;
+    transition: color 0.2s;
+}
+
+.modal-close:hover {
+    color: #243340;
+}
+
+/* 정지 대상 회원 정보 */
+.modal-member-info {
+    background: #f1f8f5;
+    border: 1px solid #dceee5;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 24px;
+}
+
+.modal-member-info p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #667085;
+}
+
+.modal-member-info strong {
+    display: block;
+    margin: 8px 0;
+    font-size: 20px;
+    color: #243340;
+}
+
+.modal-member-info p:last-child {
+    color: #23866b;
+}
+
+/* 입력 영역 */
+.modal-form-group {
+    margin-bottom: 20px;
+}
+
+.modal-form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #243340;
+}
+
+.modal-form-group select {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+    border: 1px solid #dce3e8;
+    border-radius: 8px;
+    padding: 0 12px;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.modal-form-group select:focus {
+    border-color: #23866b;
+    outline: none;
+}
+
+/* 모달 하단 버튼 영역 */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f2;
+}
+
+/* 공통 버튼 */
+.modal-cancel,
+.modal-submit {
+    height: 42px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+/* 취소 버튼 */
+.modal-cancel {
+    background: #edf1f5;
+    color: #53616a;
+}
+
+.modal-cancel:hover {
+    background: #dce3e8;
+}
+
+/* 정지 처리 버튼 */
+.modal-submit {
+    background: #23866b;
+    color: white;
+}
+
+.modal-submit:hover {
+    background: #176d59;
+}
+
+/* 버튼 클릭 효과 */
+.modal-cancel:active,
+.modal-submit:active {
+    transform: scale(0.96);
+}
         /* =========================
            11. 반응형 화면
         ========================= */
@@ -709,7 +873,82 @@ td:nth-child(2) {
         </section>
 
     </main>
+	
+	<!-- 회원 정지 모달 -->
+	<div id="suspendModal" class="modal-overlay" hidden>
 
+    <div class="suspend-modal">
+
+        <!-- 모달 제목 -->
+        <div class="modal-header">
+            <h2>회원 정지 설정</h2>
+            <button type="button" class="modal-close"
+            		onclick="closeSuspendModal()">
+                &times;
+            </button>
+        </div>
+
+        <!-- 정지 대상 회원 -->
+        <div class="modal-member-info">
+
+            <p>정지 대상 회원</p>
+
+            <strong id="modalMemberName"></strong>
+
+            <p>
+                아이디 :
+                <span id="modalMemberId"></span>
+            </p>
+
+            <p>현재 상태 : 정상</p>
+
+        </div>
+
+        <!-- 회원 번호 저장 -->
+        <input type="hidden" id="modalMemberNo">
+
+        <!-- 정지 사유 -->
+        <div class="modal-form-group">
+
+            <label for="sanctionReason">정지 사유</label>
+
+            <select id="sanctionReason">
+                <option value="">정지 사유를 선택하세요</option>
+                
+                <option th:each="reason : ${reasonList}"
+                		th:value="${reason.reasonNo}"
+                		th:text="${reason.reasonName}">
+                </option>
+            </select>
+
+        </div>
+
+        <!-- 정지 기간 -->
+        <div class="modal-form-group">
+
+            <label for="sanctionDays">정지 기간</label>
+
+            <select id="sanctionDays">
+                <option value="1">1일</option>
+                <option value="3">3일</option>
+                <option value="7" selected>7일</option>
+                <option value="30">30일</option>
+                <option value="0">영구 정지</option>
+            </select>
+
+        </div>
+
+        <!-- 하단 버튼 -->
+        <div class="modal-footer">
+
+            <button type="button" class="modal-submit"
+            		onclick="submitSuspend()">정지 처리</button>
+            <button type="button" class="modal-cancel"
+            		onclick="closeSuspendModal()">취소</button>
+        </div>
+        </div>
+        </div>
+	
     <script th:inline="javascript">
 		// DB에서 조회한 회원 목록
 		const dbMembers = /*[[${memberList}]]*/ [];
@@ -963,9 +1202,90 @@ td:nth-child(2) {
             // 정렬 아이콘 초기화
             updateSortIcons();
         }
+		
+        // 회원 정지 모달 열기
+        function openSuspendModal(member) {
+        	
+        	// 회원 번호 저장
+        	document.getElementById('modalMemberNo').value = member.no;
+        	
+        	// 회원 이름 표시
+        	document.getElementById('modalMemberName').textContent = member.name;
+        	
+        	// 회원 아이디 표시
+        	document.getElementById('modalMemberId').textContent = member.id;
+        	
+        	// 정지 사유 초기화
+        	document.getElementById('sanctionReason').value = '';
+        	
+        	// 정지 기간 기본 값 설정
+        	document.getElementById('sanctionDays').value = '7';
+        	
+        	// 모달창 표시
+        	document.getElementById('suspendModal').hidden = false;
+        }
+        
+        // 회원 정지 모달 닫기
+        function closeSuspendModal() {
+        	document.getElementById('suspendModal').hidden = true;
+        }
+        
+        // 회원 정지 처리
+        function submitSuspend() {
+        	
+        	const memberNo = document.getElementById('modalMemberNo').value;
+        	const reasonNo = document.getElementById('sanctionReason').value;
+        	const sanctionDays = document.getElementById('sanctionDays').value;
+        	
+        	// 1. 정지 사유 선택 여부 확인
+        	if(reasonNo === '') {
+        		alert('정지 사유를 선택해 주세요.');
+        		return;
+        	}
+        	
+        	// 2. 중복 클릭 방지
+        	const submitBtn = document.querySelector('.modal-submit');
+        	submitBtn.disabled = true;
+        	
+        	// 3. Controller로 데이터 전달
+        	fetch('/admin/suspend-member', {
+        		method: 'POST',
+        		headers: {
+        			'Content-Type': 'application/x-www-form-urlencoded'
+        		},
+        		body: new URLSearchParams({
+        			memberNo: memberNo,
+        			reasonNo: reasonNo,
+        			sanctionDays: sanctionDays
+        		})
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('회원 정지 요청 실패');
+        		}
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+	        		alert('회원 정지 처리가 완료되었습니다.');
+	        		closeSuspendModal();
+	        		location.reload();
+        		} else {
+        			alert('회원 정지 처리에 실패했습니다.');
+        		}
+        	}) 
+        	.catch(err => {
+        		console.log(err);
+        		alert('회원 정지 처리 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		submitBtn.disabled = false;
+        	});
+        	
+        }
+     
 
-
-     // 6. 회원 정지 및 해제
+     	// 6. 회원 정지 및 해제
         function changeStatus(memberNo) {
 
             const member = members.find(m => m.no === memberNo);
@@ -981,6 +1301,12 @@ td:nth-child(2) {
 
             // 현재 회원 상태 확인
             const isActive = member.status === 'active';
+            
+            // 정상 회원이면 정지 모달 열기
+            if(isActive) {
+            	openSuspendModal(member);
+            	return;
+            }
 
             // 요청 주소 결정
             const url = isActive

@@ -84,4 +84,43 @@
 	    AND MEMBER_STATUS = 'SUSPENDED'
     	AND SEPARATE_MEM != 'Y'
 	</update>
+	
+	<!-- 정지 사유 전체 조회 -->
+	<select id="getSanctionReasonList" resultType="SanctionReason">
+		SELECT REASON_NO,
+        REASON_NAME
+	    FROM SANCTION_REASON
+	    ORDER BY REASON_NO ASC
+	</select>
+	
+	<!-- 정지 사유 검증 -->
+	<select id="checkSanctionReason" resultType="_int">
+		SELECT COUNT(*)
+	    FROM SANCTION_REASON
+	    WHERE REASON_NO = #{reasonNo}
+	</select>
+	
+	<!-- 제재 이력 저장 -->
+	<insert id="insertSanction">
+		INSERT INTO SANCTION (SANCTION_NO, MEMBER_NO,REASON_NO,
+        					  SANCTION_TYPE,START_DATE,END_DATE,
+        					  SANCTION_STATUS)
+   		VALUES (SEQ_SANCTION.NEXTVAL,#{memberNo},#{reasonNo},
+        	    'MEMBER',SYSDATE,
+        CASE
+            WHEN #{sanctionDays} = 0 THEN NULL
+            ELSE SYSDATE + #{sanctionDays}
+        END,
+        'Y'
+  	    )
+	</insert>
+	
+	<!-- 회원 정지 제재 종료 -->
+	<update id="releaseSanction">
+		 UPDATE SANCTION
+	     SET SANCTION_STATUS = 'N'
+	     WHERE MEMBER_NO = #{memberNo}
+	     AND SANCTION_TYPE = 'MEMBER'
+	     AND SANCTION_STATUS = 'Y'
+	</update>
 </mapper>

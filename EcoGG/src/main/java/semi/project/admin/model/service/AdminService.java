@@ -3,15 +3,18 @@ package semi.project.admin.model.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.mapper.AdminMapper;
+import semi.project.admin.model.vo.SanctionReason;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
 
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AdminService {
 	
 	private final AdminMapper mapper;
@@ -52,13 +55,51 @@ public class AdminService {
 	}
 	
 	// 회원 정지
-	public int suspendMember(int memberNo) {
-		return mapper.suspendMember(memberNo);
+	public int suspendMember(int memberNo, int reasonNo, int sanctionDays) {
+		
+		// 1. 정지 기간 검증
+		if(sanctionDays != 0 && sanctionDays != 1
+		   && sanctionDays !=3 && sanctionDays != 7 && sanctionDays != 30) {
+			throw new IllegalArgumentException("잘못된 정지 기간입니다.");
+		}
+		
+		// 2. 정지 사유 검증
+		if(mapper.checkSanctionReason(reasonNo) != 1) {
+			throw new IllegalArgumentException("잘못된 정지 사유입니다.");
+		}
+		
+		// 3. 회원 상태 변경
+		int result = mapper.suspendMember(memberNo);
+		
+		// 4. 제재 이력 저장
+		if(result == 1) {
+			int sanctionResult = mapper.insertSanction(
+					memberNo, reasonNo, sanctionDays);
+			if(sanctionResult != 1) {
+				throw new IllegalStateException("제재 이력 저장 실패");
+			}
+		}
+		
+		return result;
 	}
 	
 	// 회원 정지 해제
 	public int releaseMember(int memberNo) {
-		return mapper.releaseMember(memberNo);
+		
+		// 1. 회원 상태 정상으로 변경
+		int result = mapper.releaseMember(memberNo);
+		
+		// 2 제제 이력 상태 변경
+		if(result == 1) {
+			mapper.releaseSanction(memberNo);
+		}
+		
+		return result;
+	}
+	
+	// 정지 사유 전체 조회
+	public List<SanctionReason> getSanctionReasonList() {
+		return mapper.getSanctionReasonList();
 	}
 	
 

@@ -13,22 +13,24 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.util.StringUtils;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
+import semi.project.admin.model.vo.SanctionReason;
 import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
@@ -265,15 +267,23 @@ public class AdminController {
 		// 전체 회원 목록 화면에 전달
 		model.addAttribute("memberList", memberList);
 		
+		// 정지 사유 전체 조회
+		List<SanctionReason> reasonList = aService.getSanctionReasonList();
+		
+		// 정지 사유 전체 조회 화면에 전달
+		model.addAttribute("reasonList", reasonList);
+		
 		return "views/admin/member-management";
 	}
 	
 	// 회원 정지
 	@PostMapping("/suspend-member")
 	@ResponseBody
-	public int suspendMember(@RequestParam("memberNo") int memberNo) {
+	public int suspendMember(@RequestParam("memberNo") int memberNo,
+							 @RequestParam("reasonNo") int reasonNo,
+							 @RequestParam("sanctionDays") int sanctionDays) {
 		
-		int result = aService.suspendMember(memberNo);
+		int result = aService.suspendMember(memberNo, reasonNo, sanctionDays);
 		
 		return result;
 	}

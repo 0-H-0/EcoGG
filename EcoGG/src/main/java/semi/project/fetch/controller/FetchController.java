@@ -319,4 +319,29 @@ public class FetchController {
 		// TODO : 토큰 발급 성공 시 비밀번호 재설정 링크 이메일 발송		
 		return 1;
 	}
+	
+	/** 비밀번호 재설정 요청을 처리하는 메소드
+	 * 토큰 형식과 비밀번호 설정 조건을 검증한 후 비밀번호 변경을 요청한다.
+	 * @param map 원본 토큰(token)과 새로운 비밀번호(memberPwd)
+	 * @return 1 : 변경 성공, 0 : 유효하지 않은 토큰, -1 : 비밀번호 설정 조건 불충족
+	 */
+	@PostMapping("/resetPwd")
+	public int resetPwd (@RequestBody HashMap<String, String> map) {
+		String token = map.get("token");
+		String memberPwd = map.get("memberPwd");
+		
+		// 원본 토큰의 존재 여부 및 43자리 URL-safe Base64 형식 검사
+		if(token == null || !token.matches("^[A-Za-z0-9_-]{43}$")) return 0;
+		
+		// 프론트엔드 유효성 검사 우회에 대비한 서버 측 비밀번호 검증
+		// 영문, 숫자, 지정된 특수문자를 각각 포함한 8~16자인지 확인
+		if(memberPwd == null || !memberPwd.matches(".*[A-Za-z].*") || !memberPwd.matches(".*[0-9].*") || !memberPwd.matches(".*[!@#$%&*?].*") || !memberPwd.matches("^[A-Za-z0-9!?@#$%&*]{8,16}$")) return -1;
+		
+		// DB에 저장된 토큰 해시값과 비교하기 위해 원본 토큰을 SHA-256으로 변환
+		String tokenHash = TokenUtil.hashToken(token);
+		
+		// 토큰 유효성 재검증 및 비밀번호 변경을 Service에 위임
+		return mService.resetPassword(tokenHash, memberPwd);
+		
+	}
 }

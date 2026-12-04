@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.common.util.TokenUtil;
@@ -90,6 +91,8 @@ public class MemberController {
 	 * @param member 회원가입 시 입력한 회원 정보
 	 * @param emailId 이메일 아이디
 	 * @param emailDomain 이메일 도메인
+	 * @param agreeTerms 서비스 이용약관 동의 여부
+	 * @param agreePrivacy 개인정보 수집 및 이용 동의 여부
 	 * @param session 이메일 인증 정보를 저장한 세션
 	 * @return 회원가입 결과에 따른 페이지 경로
 	 * @throws MemberException 회원 등록에 실패한 경우
@@ -124,7 +127,7 @@ public class MemberController {
 		}
 		if(count != 0) return "redirect:/member/enroll";
 		
-		// 비밀번호 암호화
+		// 비밀번호 해시 처리
 		member.setMemberPwd(bcrypt.encode(member.getMemberPwd()));
 		
 		// 신규 회원 등록
@@ -180,12 +183,33 @@ public class MemberController {
 		return "views/member/findAccount";
 	}
 	
+	/** 
+	 * 비밀번호 재설정 토큰의 유효성을 검즈아고 재설정 페이지로 이동
+	 * @param token 이메일 링크를 통해 전달받은 원본 토큰
+	 * @param model 재설정 페이지에 원본 토큰을 전달할 객체
+	 * @param response 캐시 저장 및 Referrer 정보 전달 방지를 위한 응답 헤더 설정 객체
+	 * @return 비밀번호 재설정 페이지 경로
+	 * @throws MemberException 토큰 형식이 올바르지 않거나 유효하지 않은 경우
+	 */
 	@GetMapping("/resetPwd")
-	public String resetPwd(@RequestParam(value="token", required=false) String token, Model model) {
+	public String resetPwd(@RequestParam(value="token", required=false) String token, Model model, HttpServletResponse response) {
+		// 원본 토큰이 포함된 응답의 캐시 저장 방지
+		response.setHeader("Cache-Control", "no-store");
+		
+		// 다른 요청의 Referer 헤더를 통한 원본 토큰 노출 방지
+		response.setHeader("Referrer-Policy", "no-referrer");
+		
+		// 원본 토큰의 존재 여부 및 43자리 URL-safe Base64 형식 검사
 		if(token == null || !token.matches("^[A-Za-z0-9_-]{43}$")) throw new MemberException("유효하지 않은 비밀번호 재설정 링크입니다.");
+		
+		// DB에 저장된 토큰 해시값과 비교하기 위해 SHA-256 해시 처리
 		String tokenHash = TokenUtil.hashToken(token);
+		
+		// 토큰의 만료, 사용 및 폐기 여부 확인(GET 요청에서는 토큰을 사용 처리하지 않음)
 		int result = mService.checkValidResetToken(tokenHash);
 		if(result != 1) throw new MemberException("유효하지 않은 비밀번호 재설정 링크입니다.");
+		
+		// 비밀번호 변경 요청 시 사용할 원본 토큰을 재설정 페이지에 전달
 		model.addAttribute("token", token);
 		return "views/member/resetPwd";
 	}

@@ -2,6 +2,7 @@ package semi.project.member.service;
 
 import java.util.HashMap;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import semi.project.member.model.vo.PasswordResetToken;
 @RequiredArgsConstructor
 public class MemberService {
 
+	private final BCryptPasswordEncoder bcrypt;	
 	private final MemberMapper mapper;
 	
 	// 로그인 회원 정보 조회
@@ -87,7 +89,50 @@ public class MemberService {
 		}
 	}
 	
+	/** 비밀번호 재설정 토큰의 유효성 확인
+	 * @param tokenHash SHA-256으로 해시 처리된 토큰
+	 * @return 유효한 토큰의 개수 (1: 유효, 0: 유효하지 않음)
+	 */
 	public int checkValidResetToken(String tokenHash) {
 		return mapper.checkValidResetToken(tokenHash);
+	}
+
+	/** 토큰 사용 처리와 비밀번호 변경을 하나의 트랜잭션으로 관리한다.
+	 * @param tokenHash SHA-256으로 해시 처리된 토큰
+	 * @param memberPwd 회원이 입력한 새로운 비밀번호
+	 * @return 1: 비밀번호 변경 성공, 0: 유효하지 않은 토큰 또는 존재하지 않는 회원
+	 * @throws IllegalStateException 토큰 사용 처리 또는 비밀번호 변경에 실패한 경우
+	 */
+	@Transactional
+	public int resetPassword(String tokenHash, String memberPwd) {
+		// 토큰 해시값을 통해 비밀번호를 변경할 회원 조회
+		Integer memberNo = mapper.findMemberNoByTokenHash(tokenHash);
+		if(memberNo == null) return 0;
+		
+		// 동일 회원의 토큰 발급 및 비밀번호 변경 요청을 순차적으로 처리하기 위해 회원 행 잠금
+		Integer lockedMemberNo = mapper.lockMember(memberNo);
+		if(lockedMemberNo == null) return 0;
+		
+		// 토큰의 만료, 사용 및 폐기 여부를 재검증하면서 토큰 사용 처리
+		int result = mapper.consumeResetToken(tokenHash, memberNo);
+		if(result == 0) return 0;
+		
+		// 비정상적인 토큰 처리 결과 발생 시 예외를 발생시켜 트랜잭션 롤백
+		if(result != 1) throw new IllegalStateException("토큰 사용 처리 오류");
+		
+		// 새로운 비밀번호를 BCrypt 방식으로 해시 처리
+		String encodedPwd = bcrypt.encode(memberPwd);
+		
+		// 비밀번호 변경에 필요한 회원 정보 설정
+		Member member= new Member();
+		member.setMemberNo(memberNo);
+		member.setMemberPwd(encodedPwd);
+		
+		// 회원 비밀번호 변경
+		int updateResult = mapper.updatePassword(member);
+		
+		// 비밀번호 변경 실패 시 토큰 사용 처리까지 함께 롤백
+		if(updateResult != 1) throw new IllegalStateException("비밀번호 변경 처리 실패");
+		return 1;
 	}
 }

@@ -3,6 +3,8 @@ package semi.project.product.controller;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Controller;
@@ -20,12 +22,28 @@ public class ProductController {
 	private final ProductService pService;
 
 	private static final int PAGE_SIZE = 9;
-	private final List<String> categories = List.of("생활용품", "주방용품", "패션", "세제·청소");
+	private final List<String> categories = List.of("패션용품", "생활용품", "욕실용품", "주방용품");
 
 	private String categoryName(Long categoryNo) {
 		if (categoryNo == null) return "";
-		int index = categoryNo.intValue() - 1;
-		return index >= 0 && index < categories.size() ? categories.get(index) : "";
+		return switch (categoryNo.intValue()) {
+		case 1 -> "패션용품";
+		case 2 -> "생활용품";
+		case 3 -> "욕실용품";
+		case 4 -> "주방용품";
+		default -> "";
+		};
+	}
+
+	private String productCategory(Product product) {
+		String name = product.getProductName() == null ? "" : product.getProductName();
+		if (name.contains("업사이클링")) return "패션용품";
+		if (name.contains("티슈") || name.contains("화장지")) return "생활용품";
+		if (name.contains("치간칫솔") || name.contains("칫솔") || name.contains("규조토")
+				|| name.contains("비누") || name.contains("고체샴푸")) return "욕실용품";
+		if (name.contains("커피") || name.contains("수세미") || name.contains("도마")
+				|| name.contains("키친타월") || name.contains("행주")) return "주방용품";
+		return categoryName(product.getCategoryNo());
 	}
 
 	@GetMapping({ "/product", "/product/list", "/product/detail" })
@@ -34,6 +52,8 @@ public class ProductController {
 			@RequestParam(name = "keyword", defaultValue = "") String keyword,
 			@RequestParam(name = "searchType", defaultValue = "all") String searchType, Model model) {
 		ArrayList<Product> pList = pService.selectAllProduct();
+		Map<Long, String> productCategories = pList.stream().collect(Collectors.toMap(
+				Product::getProductNo, this::productCategory, (first, second) -> first));
 		
 		String selectedCategory = categories.contains(category) ? category : "all";
 		String normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
@@ -41,7 +61,7 @@ public class ProductController {
 		
 		List<Product> filtered = pList.stream()
 				.filter(product -> "all".equals(selectedCategory)
-						|| selectedCategory.equals(categoryName(product.getCategoryNo())))
+						|| selectedCategory.equals(productCategory(product)))
 				.filter(product -> normalizedKeyword.isEmpty()
 						|| (List.of("all", "name").contains(selectedSearchType) && product.getProductName() != null
 								&& product.getProductName().toLowerCase(Locale.ROOT).contains(normalizedKeyword))
@@ -63,6 +83,7 @@ public class ProductController {
 		model.addAttribute("endPage", endPage);
 
 		model.addAttribute("products", pageList);
+		model.addAttribute("productCategories", productCategories);
 		model.addAttribute("categories", categories);
 		model.addAttribute("selectedCategory", selectedCategory);
 		model.addAttribute("keyword", keyword);

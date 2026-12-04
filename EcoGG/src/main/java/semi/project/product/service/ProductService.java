@@ -16,6 +16,10 @@ public class ProductService {
 	public ArrayList<Product> selectAllProduct() {
 		return mapper.selectAllProduct();
 	}
+
+	public int insertProduct(Product product) {
+		return mapper.insertProduct(product);
+	}
 	
 	
 }

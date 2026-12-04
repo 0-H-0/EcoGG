@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>상품 관리 | EcoGG</title>
+    <link rel="stylesheet" th:href="@{/css/admin-common.css}">
+    <style>
+        .product-admin-content{padding:28px;max-width:1200px;margin:0 auto;color:#18243a}
+        .product-admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+        .product-admin-header h1{font-size:28px;margin:0 0 6px}.product-admin-header p{margin:0;color:#718099}
+        .product-admin-card{background:#fff;border-radius:14px;padding:24px;margin-bottom:22px;box-shadow:0 2px 12px rgba(20,40,70,.06)}
+        .product-admin-card h2{font-size:19px;margin:0 0 20px}
+        .product-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        .product-form label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}
+        .product-form input,.product-form select,.product-form textarea{width:100%;padding:11px 12px;border:1px solid #dce4ed;border-radius:8px;font:inherit}
+        .product-form textarea{min-height:92px;resize:vertical}.product-form .wide{grid-column:1/-1}
+        .product-submit{border:0;border-radius:8px;padding:12px 20px;background:#23866b;color:#fff;font-weight:700;cursor:pointer}
+        .notice{padding:12px 15px;border-radius:8px;margin-bottom:16px}.success{background:#e6f4ec;color:#19734f}.error{background:#fff0ed;color:#b42318}
+        .product-table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:12px 10px;border-bottom:1px solid #edf0f5;text-align:left}th{background:#f5f7fa;color:#65748b;font-size:13px}td img{width:58px;height:58px;object-fit:cover;border-radius:8px}
+        @media(max-width:700px){.product-admin-content{padding:18px 12px}.product-form{grid-template-columns:1fr}.product-form .wide{grid-column:auto}.product-admin-header{align-items:flex-start;gap:12px;flex-direction:column}}
+    </style>
+</head>
+<body>
+<div th:replace="~{views/common/adminbar :: sidebar('product')}"></div>
+<main class="main">
+    <header class="topbar">
+        <a th:href="@{/home}" class="home-btn">홈으로</a>
+        <div class="right"><span class="admin">[[${session.loginUser.memberNickName}]]님</span><span>│</span><a th:href="@{/member/logout}">로그아웃</a></div>
+    </header>
+    <div class="product-admin-content">
+        <div class="product-admin-header"><div><h1>친환경 제품 관리</h1><p>새로운 제품과 대표 이미지를 등록할 수 있습니다.</p></div></div>
+        <div class="notice success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="notice error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <section class="product-admin-card">
+            <h2>제품 추가</h2>
+            <form class="product-form" method="post" enctype="multipart/form-data" th:action="@{/admin/product}">
+                <div><label for="categoryNo">카테고리 *</label><select id="categoryNo" name="categoryNo" required><option value="">카테고리를 선택하세요</option><option th:each="category, stat : ${categories}" th:value="${stat.count}" th:text="${category}"></option></select></div>
+                <div><label for="productName">제품명 *</label><input id="productName" name="productName" maxlength="100" required></div>
+                <div class="wide"><label for="productDetail">제품 설명 *</label><textarea id="productDetail" name="productDetail" maxlength="1000" required></textarea></div>
+                <div><label for="productUrl">제품 링크</label><input id="productUrl" name="productUrl" type="url" placeholder="https://"></div>
+                <div><label for="productImage">제품 이미지</label><input id="productImage" name="productImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+                <div class="wide"><button class="product-submit" type="submit">제품 등록</button></div>
+            </form>
+        </section>
+        <section class="product-admin-card">
+            <h2>등록된 제품 <span th:text="|(${#lists.size(products)})|">(0)</span></h2>
+            <div class="product-table-wrap"><table><thead><tr><th>이미지</th><th>번호</th><th>카테고리</th><th>제품명</th><th>설명</th><th>등록일</th></tr></thead>
+                <tbody><tr th:each="product : ${products}">
+                    <td><img th:if="${product.productImage != null and !#strings.isEmpty(product.productImage)}" th:src="@{${product.productImage}}" th:alt="${product.productName}"></td>
+                    <td th:text="${product.productNo}"></td>
+                    <td th:text="${productCategories[product.productNo]}"></td>
+                    <td th:text="${product.productName}"></td><td th:text="${product.productDetail}"></td><td th:text="${product.regDate}"></td>
+                </tr><tr th:if="${#lists.isEmpty(products)}"><td colspan="6" style="text-align:center;color:#718099">등록된 제품이 없습니다.</td></tr></tbody>
+            </table></div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

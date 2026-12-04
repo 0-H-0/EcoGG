@@ -4,4 +4,14 @@
 	 <select id="selectAllProduct" resultType="Product">
 		SELECT * FROM ECO_PRODUCT
  	 </select>
+	 <insert id="insertProduct" parameterType="Product">
+		INSERT INTO ECO_PRODUCT (
+			PRODUCT_NO, CATEGORY_NO, PRODUCT_NAME, PRODUCT_DETAIL,
+			PRODUCT_URL, PRODUCT_IMAGE, REG_DATE, PRODUCT_STATUS
+		) VALUES (
+			(SELECT NVL(MAX(PRODUCT_NO), 0) + 1 FROM ECO_PRODUCT),
+			#{categoryNo}, #{productName}, #{productDetail},
+			#{productUrl}, #{productImage}, SYSDATE, 'Y'
+		)
+	 </insert>
 </mapper>

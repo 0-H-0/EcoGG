@@ -18,12 +18,22 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.StringUtils;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
 import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
+import semi.project.product.model.vo.Product;
+import semi.project.product.service.ProductService;
 
 @Controller
 @RequestMapping("/admin")
@@ -32,6 +42,9 @@ public class AdminController {
 	
 	private final AdminService aService;
 	private final PrivateInquiryService piService;
+	private final ProductService productService;
+	@Value("${image.upload.path:${user.home}/Documents/EcoGG-upload/}")
+	private String imageUploadPath;
 	private static final Path LOG_PATH = Path.of("logs", "visitor", "visitor.log");
 	
 	@GetMapping("/home")
@@ -227,6 +240,78 @@ public class AdminController {
 		model.addAttribute("memberCount", memberCount);
 		
 		return "views/admin/member-management";
+	}
+
+	@GetMapping("/product")
+	public String productManagement(Model model) {
+		List<Product> products = productService.selectAllProduct();
+		model.addAttribute("products", products);
+		model.addAttribute("productCategories", products.stream().collect(Collectors.toMap(
+				Product::getProductNo, this::getProductCategory, (first, second) -> first)));
+		model.addAttribute("categories", List.of("패션용품", "생활용품", "욕실용품", "주방용품"));
+		return "views/admin/product-management";
+	}
+
+	private String getProductCategory(Product product) {
+		String name = product.getProductName() == null ? "" : product.getProductName();
+		if (name.contains("업사이클링")) return "패션용품";
+		if (name.contains("티슈") || name.contains("화장지")) return "생활용품";
+		if (name.contains("치간칫솔") || name.contains("칫솔") || name.contains("규조토")
+				|| name.contains("비누") || name.contains("고체샴푸")) return "욕실용품";
+		if (name.contains("커피") || name.contains("수세미") || name.contains("도마")
+				|| name.contains("키친타월") || name.contains("행주")) return "주방용품";
+		int categoryNo = product.getCategoryNo() == null ? 0 : product.getCategoryNo().intValue();
+		return categoryNo >= 1 && categoryNo <= 4
+				? List.of("패션용품", "생활용품", "욕실용품", "주방용품").get(categoryNo - 1)
+				: "기타";
+	}
+
+	@PostMapping("/product")
+	public String addProduct(@RequestParam Long categoryNo,
+			@RequestParam String productName,
+			@RequestParam String productDetail,
+			@RequestParam(required = false) String productUrl,
+			@RequestParam(required = false) MultipartFile productImage,
+			RedirectAttributes redirectAttributes) {
+		try {
+			if (categoryNo < 1 || categoryNo > 4 || !StringUtils.hasText(productName)
+					|| !StringUtils.hasText(productDetail)) {
+				redirectAttributes.addFlashAttribute("errorMessage", "카테고리, 상품명, 설명을 확인해 주세요.");
+				return "redirect:/admin/product";
+			}
+			if (StringUtils.hasText(productUrl)
+					&& !(productUrl.trim().startsWith("https://") || productUrl.trim().startsWith("http://"))) {
+				redirectAttributes.addFlashAttribute("errorMessage", "제품 링크는 http:// 또는 https:// 주소로 입력해 주세요.");
+				return "redirect:/admin/product";
+			}
+
+			String imagePath = null;
+			if (productImage != null && !productImage.isEmpty()) {
+				String originalName = StringUtils.cleanPath(productImage.getOriginalFilename());
+				String extension = StringUtils.getFilenameExtension(originalName);
+				if (extension == null || !List.of("png", "jpg", "jpeg", "webp").contains(extension.toLowerCase())) {
+					redirectAttributes.addFlashAttribute("errorMessage", "PNG, JPG, JPEG, WEBP 이미지 파일만 등록할 수 있습니다.");
+					return "redirect:/admin/product";
+				}
+				String savedName = UUID.randomUUID() + "." + extension.toLowerCase();
+				Path uploadDirectory = Path.of(imageUploadPath).toAbsolutePath().normalize();
+				Files.createDirectories(uploadDirectory);
+				productImage.transferTo(uploadDirectory.resolve(savedName));
+				imagePath = "/product-images/" + savedName;
+			}
+
+			Product product = new Product();
+			product.setCategoryNo(categoryNo);
+			product.setProductName(productName.trim());
+			product.setProductDetail(productDetail.trim());
+			product.setProductUrl(StringUtils.hasText(productUrl) ? productUrl.trim() : null);
+			product.setProductImage(imagePath);
+			productService.insertProduct(product);
+			redirectAttributes.addFlashAttribute("successMessage", "상품이 등록되었습니다.");
+		} catch (Exception e) {
+			redirectAttributes.addFlashAttribute("errorMessage", "상품 등록에 실패했습니다. 입력값과 이미지 크기를 확인해 주세요.");
+		}
+		return "redirect:/admin/product";
 	}
 	
 	

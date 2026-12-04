@@ -168,4 +168,91 @@ public class PracticeService {
 		return mapper.selectSearchPracticeList(memberNo, practiceNo, startDate, endDate, activityNo, rowBounds);
 	}
 
+	// 실천활동 기록 수정
+	public int updatePractice(Practice p) {
+
+	    // 수정할 기존 실천활동 기록 조회
+	    Practice oldPractice = mapper.selectPracticeOne(
+	            p.getPracticeNo(), p.getMemberNo());
+
+	    // 수정 가능한 실천활동 기록인지 확인
+	    if (oldPractice == null) {
+	        return 0;
+	    }
+
+	    // 실천 수량 검증
+	    if (!Double.isFinite(p.getPracticeCount())
+	            || p.getPracticeCount() <= 0) {
+	        return 0;
+	    }
+
+	    // 변경할 실천활동의 기준 정보 조회
+	    Activity a = mapper.selectActivityOne(p.getActivityNo());
+
+	    // 존재하지 않는 실천활동인지 확인
+	    if (a == null) {
+	        return 0;
+	    }
+
+	    // 실천활동 단위 가져오기
+	    String unit = a.getActivityUnit();
+
+	    // 정수만 입력 가능한 실천활동의 수량 검증
+	    if (!"km".equals(unit) && !"kWh".equals(unit)
+	            && !"m³".equals(unit) && !"kg".equals(unit)) {
+
+	        if (p.getPracticeCount() % 1 != 0) {
+	            return 0;
+	        }
+
+	    } else {
+
+	        // 소수점 입력이 가능한 실천활동의 수량 검증
+	        if (p.getPracticeCount() < 0.01) {
+	            return 0;
+	        }
+
+	        // 소수점 둘째 자리까지 입력 가능
+	        if (Math.abs(p.getPracticeCount() * 100
+	                - Math.round(p.getPracticeCount() * 100)) > 0.000001) {
+	            return 0;
+	        }
+	    }
+
+	    // 수정 후 적립 포인트 계산
+	    int point = (int)(a.getActivityPoint() * p.getPracticeCount());
+
+	    // 이번 달 적립 포인트 조회
+	    int monthlyPoint = mapper.selectMonthlyPoint(p.getMemberNo());
+
+	    // 기존 실천기록의 적립 포인트 제외
+	    monthlyPoint = monthlyPoint - oldPractice.getPracticePoint();
+
+	    // 남은 적립 가능 포인트 계산
+	    int remainingPoint = 7000 - monthlyPoint;
+
+	    // 남은 적립 가능 포인트가 음수일 경우
+	    if (remainingPoint < 0) {
+	        remainingPoint = 0;
+	    }
+
+	    // 월간 적립 한도 적용
+	    if (point > remainingPoint) {
+	        point = remainingPoint;
+	    }
+
+	    // 수정 후 최종 적립 포인트 저장
+	    p.setPracticePoint(point);
+
+	    // 실천활동 기록 수정
+	    return mapper.updatePractice(p);
+	}
+	
+	// 실천활동 기록 삭제
+	public int deletePractice(int practiceNo, int memberNo) {
+		
+		// 실천활동 기록 삭제
+		return mapper.deletePractice(practiceNo, memberNo);
+	}
+
 }

@@ -26,18 +26,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.StringUtils;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
 import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
-<<<<<<< HEAD
 import semi.project.member.model.vo.Member;
-=======
 import semi.project.product.model.vo.Product;
 import semi.project.product.service.ProductService;
->>>>>>> c48ddff9738fb04a24cba57a6c832453a433f191
+
 
 @Controller
 @RequestMapping("/admin")

@@ -254,4 +254,32 @@ public class MemberController {
 		return "views/member/suspended";
 	}
 	
+	/** 회원 정보 수정 페이지 이동 및 접근 권한 검증
+	 * @param session 로그인 회원 정보 및 비밀번호 확인 시각 조회
+	 * @return 검증 결과에 따른 페이지 이동 경로
+	 */
+	@GetMapping("/update")
+	public String update (HttpSession session) {
+		// 로그인 여부 확인
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) {
+			return "redirect:/member/login";
+		}
+		
+		// 비밀번호 확인 여부 검증
+		Long check = (Long)session.getAttribute("pwdVerifiedAt");
+		if(check == null) {
+			return "redirect:/member/checkPwd";
+		}
+		
+		// 비밀번호 확인 유효시간 검증 (10분)
+		if((System.currentTimeMillis() - check) >= 600000) {
+			// 인증 만료 시 기존 비밀번호 확인 기록 제거
+			session.removeAttribute("pwdVerifiedAt");
+			return "redirect:/member/checkPwd";
+		}
+		
+		// 모든 검증을 통과한 경우 회원 정보 수정 페이지 반환
+		return "views/member/update";
+	}
 }

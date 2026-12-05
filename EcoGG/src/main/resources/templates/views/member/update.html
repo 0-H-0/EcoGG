@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EcoGG 마이페이지</title>
 <link rel="stylesheet" th:href="@{/css/home.css}">
-<link rel="stylesheet" th:href="@{/css/member/checkPwd.css}">
+<link rel="stylesheet" th:href="@{/css/member/update.css}">
 
 </head>
 <body>
@@ -88,21 +88,12 @@
 							</div>
 						</div>
 						<div class="update-info-row">
-							<label class="update-info-label" for="email">닉네임</label>
-							<div class="update-info-input-group">
-								<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="12" required/>
-								<button type="button" class="update-info-check-btn" id="nicknameCheckBtn">중복 확인</button>
-								<div class="update-info-message" id="nicknameMessage"></div>
-							</div>
-						</div>
-						
-						<div class="update-info-row">
 			                <label for="emailId" class="update-info-label">이메일</label>
 			                <div class="update-info-input-group">
 			                    <div class="update-email-group">
-			                        <input type="text" class="form-control border-0" id="emailId" name="emailId" required>
-			                        <span>@</span>
-			                        <select id="emailDomain" name="emailDomain" class="form-select border-0">
+			                        <input type="text" class="update-email-input" id="emailId" name="emailId" required>
+			                        <span class="update-email-at">@</span>
+			                        <select id="emailDomain" name="emailDomain" class="update-email-domain">
 			                            <option>naver.com</option>
 			                            <option>gmail.com</option>
 			                            <option>nate.com</option>
@@ -110,6 +101,7 @@
 			                        </select>
 			                        <button type="button" class="update-info-check-btn" id="sendEmail">인증번호</button>
 			                    </div>
+			                    <div class="update-info-message" id="emailMessage"></div>
 			                </div>
 		            	</div>
 		            	
@@ -117,15 +109,58 @@
 			                <label for="inputVerifyNum" class="update-info-label">인증번호</label>
 			                <div class="update-info-input-group">
 			                    <div class="update-email-verify-group">
-			                        <input type="number" id="inputVerifyNum">
-			                        <span class="input-group-text border-0" id="emailTimer" style="color: red;"></span>
+			                        <input type="text" id="inputVerifyNum" class="update-email-code" maxlength="5" inputmode="numeric">
+			                        <span class="update-email-timer" id="emailTimer"></span>
 			                        <button type="button" class="update-info-check-btn" id="verifyBtn">인증번호 확인</button>
 			                    </div>
 			                </div>
 			            </div>
+			            <div class="update-info-actions">
+			            	<button type="button" class="update-info-cancel-btn">취소</button>
+			            	<button type="submit" class="update-info-save-btn">저장</button>
+			            </div>
 					</form>
 				</section>
 				
+				<section class="update-pwd-area">
+					<h2 class="update-info-title">비밀번호 변경</h2>
+					<div class="update-pwd-header">
+						<p class="update-pwd-desc">안전한 계정 관리를 위해 비밀번호를 변경해 보세요</p>
+						<button type="button" id="changePwdBtn" class="update-info-check-btn">비밀번호 변경</button>
+					</div>
+					<form class="update-pwd-form" id="updatePwdForm" method="POST" style="display: none;">
+						<div class="update-info-row">
+							<label class="update-info-label" for="currentPwd">현재 비밀번호</label>
+							<div class="update-info-input-group">
+								<input type="password" id="currentPwd" name="currentPwd" autocomplete="current-password" required/>
+							</div>
+						</div>
+						<div class="update-info-row">
+							<label for="newMemberPwd" class="update-info-label">새 비밀번호</label>
+							<div class="update-info-input-group">
+								<input type="password" id="newMemberPwd" name="memberPwd" placeholder="새 비밀번호를 입력해 주세요." autocomplete="new-password" maxlength="16" required>
+								<p class="update-pwd-guide">영문, 숫자, 특수문자를 포함한 8~16자</p>
+							</div>
+						</div>
+		
+						<div class="update-info-row">
+							<label for="confirmNewMemberPwd" class="update-info-label">새 비밀번호 확인</label>
+							<div class="update-info-input-group">
+								<input type="password" id="confirmNewMemberPwd" placeholder="새 비밀번호를 다시 입력해 주세요." autocomplete="new-password" maxlength="16" required>
+								<p id="confirmPwdMessage" class="update-info-message"></p>
+							</div>
+						</div>
+						<div class="update-info-actions">
+							<button type="button" class="update-info-cancel-btn" id="cancelPwdBtn">취소</button>
+							<button type="submit" class="update-info-save-btn" id="updatePwdBtn" disabled>비밀번호 변경</button>
+						</div>
+					</form>
+				</section>
+				
+				<div class="update-withdraw-area">
+					<span class="update-withdraw-desc">더 이상 EcoGG를 이용하지 않으시나요?</span>
+					<a class="update-withdraw-link">회원탈퇴</a>
+				</div>
 	        </main>
 	    </div>
 	</div>

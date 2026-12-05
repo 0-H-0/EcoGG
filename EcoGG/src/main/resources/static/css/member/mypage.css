@@ -42,10 +42,6 @@ html {overflow-y: scroll;}
 .mypage-container .logout-btn {display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-radius: 8px; color: #334155; font-size: 14px; transition: all 0.2s ease;}
 .mypage-container .logout-btn:hover {background: #e8f0fc; color: #1261bd;}
 
-/* 회원 탈퇴 버튼 */
-.mypage-container .withdraw-btn {display: block; margin: 15px auto 5px; padding: 5px; background: transparent; border: none; color: #64748b; font-size: 12px; font-weight: 400; text-decoration: underline; cursor: pointer; transition: color 0.2s ease;}
-.mypage-container .withdraw-btn:hover {color: #dc2626;}
-
 /* 메인 영역 */
 .main {min-width: 0;}
 

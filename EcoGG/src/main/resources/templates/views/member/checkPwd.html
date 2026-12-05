@@ -18,7 +18,7 @@
 	    <!-- 브레드크럼 -->
 	    <div class="breadcrumb">
 	    	<a th:href="@{/home}">🏠 Home</a> &gt; 
-	    	<a th:href="@{/mypage}">마이페이지</a> &gt; 
+	    	<a th:href="@{/member/mypage}">마이페이지</a> &gt; 
 	    	<span class="current-page">내 정보 수정</span>
 	   	</div>
 	    <div class="layout">
@@ -27,8 +27,8 @@
 	        <aside class="sidebar">
 			    <h2>♙ 마이페이지</h2>
 			    <ul class="side-menu">
-			        <li class="active"><span>▦</span> 대시보드</li>
-			        <li onclick="location.href='/mypage/update'"><span>✎</span> 내 정보 수정</li>
+			        <li onclick="location.href='/member/mypage'"><span>▦</span> 대시보드</li>
+			        <li class="active" onclick="location.href='/member/checkPwd'"><span>✎</span> 내 정보 수정</li>
 			       	<li><span>◉</span> 포인트 내역</li>
 			       	<li><span>▤</span> 작성한 게시글</li>
 			       	<li><span>☏</span> 작성한 댓글</li>
@@ -48,8 +48,6 @@
 			            <span>⇥</span> 로그아웃
 			        </a>
 			
-			        <!-- 회원 탈퇴 -->
-			        <button type="button" class="withdraw-btn" onclick="confirmWithdraw()">회원 탈퇴</button>
 	    		</div>
 			</aside>
 	
@@ -66,7 +64,7 @@
 				</section>
 				
 				<section class="check-pwd-area">
-					<form class="check-pwd-card" method="post">
+					<form class="check-pwd-card" method="post" id="checkPwdForm">
 						<div class="check-pwd-icon">
 							<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1261bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         						<rect x="4" y="11" width="16" height="11" rx="2"/>
@@ -82,7 +80,7 @@
 							<input type="password" name="memberPwd" autocomplete="current-password" required id="currentPwd" placeholder="비밀번호를 입력해주세요."/>
 							<div class="check-pwd-error" id="checkPwdError" aria-live="polite"></div>
 						</div>
-						<button type="submit" class="check-pwd-btn">확인</button>
+						<button type="submit" class="check-pwd-btn" id="checkPwdBtn">확인</button>
 					</form>
 					<div class="check-pwd-help">
 						<p class="check-pwd-help-text">비밀번호가 기억나지 않으시나요?</p>
@@ -92,6 +90,55 @@
 	        </main>
 	    </div>
 	</div>
-
+	
+	<script>
+		const checkPwdForm = document.querySelector('#checkPwdForm');
+		const currentPwd = document.querySelector('#currentPwd');
+		const checkPwdError = document.querySelector('#checkPwdError');
+		const checkPwdBtn = document.querySelector('#checkPwdBtn');
+		let isChecking = false;
+		
+		checkPwdForm.addEventListener('submit', (e)=>{
+			e.preventDefault();
+			if(isChecking) return;
+			checkPwdError.innerText = ''; 
+			isChecking = true;
+			checkPwdBtn.disabled = true;
+			
+			const data = {'memberPwd' : currentPwd.value};
+			fetch('/member/checkPwd', {
+				method: 'POST',
+				headers: {'content-type' : 'application/json'},
+				body: JSON.stringify(data)
+			})
+			.then(res => {
+				if(!res.ok) throw new Error ('HTTP 에러 발생');
+				return res.json();
+			})
+			.then(data => {
+				console.log(data)
+				if(data == 1){
+					location.href ='/member/update';
+				} else if(data == 0){
+					checkPwdError.innerText = '비밀번호가 일치하지 않습니다.';
+					currentPwd.value = '';
+					currentPwd.focus();
+				} else if(data == -1){
+					alert('로그인 세션이 만료되었습니다.');
+					location.href = '/member/login';
+				} else {
+					throw new Error('비밀번호 확인에 실패했습니다.');
+				}
+			})
+			.catch(err => {
+				console.log(err)
+				checkPwdError.innerText = '비밀번호 확인에 실패했습니다. 다시 시도해 주세요';
+			})
+			.finally(()=>{
+				isChecking = false;
+				checkPwdBtn.disabled = false;
+			})
+		});
+	</script>
 </body>
 </html>

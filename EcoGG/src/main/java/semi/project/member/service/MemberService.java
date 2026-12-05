@@ -148,4 +148,9 @@ public class MemberService {
 	public SanctionInfo getSanctionInfo(int memberNo) {
 		return mapper.getSanctionInfo(memberNo);
 	}
+	
+	// 회원 번호를 기준으로 현재 비밀번호 해시 조회
+	public String findMemberPwd (int memberNo) {
+		return mapper.findMemberPwd(memberNo);
+	}
 }

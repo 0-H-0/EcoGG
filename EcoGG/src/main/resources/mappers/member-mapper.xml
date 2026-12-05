@@ -133,4 +133,10 @@
 	    FETCH FIRST 1 ROW ONLY
 	</select>
 	
+	<!-- 회원 번호를 기준으로 현재 비밀번호 해시 조회 -->
+	<select id="findMemberPwd" resultType="String">
+		select member_pwd
+		from member
+		where member_no = #{memberNo}
+	</select>
 </mapper>

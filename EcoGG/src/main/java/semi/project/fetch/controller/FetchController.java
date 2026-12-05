@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -40,6 +41,7 @@ public class FetchController {
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
 	private final SpringTemplateEngine templateEngine;
+	private final BCryptPasswordEncoder bcrypt;
 	
 	@Value("${app.base-url}")
 	private String baseUrl;
@@ -342,6 +344,33 @@ public class FetchController {
 		
 		// 토큰 유효성 재검증 및 비밀번호 변경을 Service에 위임
 		return mService.resetPassword(tokenHash, memberPwd);
+	}
+	
+	/** 회원 정보 수정 전 현재 비밀번호 확인
+	 * @param member 사용자가 입력한 현재 비밀번호
+	 * @param session 로그인 회원 정보 및 비밀번호 확인 시각 관리
+	 * @return 1: 비밀번호 일치, 0: 비밀번호 불일치, -1: 로그인 정보 없음
+	 */
+	@PostMapping("/checkPwd")
+	public int checkPwd (@RequestBody Member member, HttpSession session) {
+		// 로그인 세션 확인
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) return -1;
 		
+		// DB에서 로그인 회원의 최신 비밀번호 해시 조회
+		String encodedPwd = mService.findMemberPwd(loginUser.getMemberNo());
+		if(encodedPwd == null) return -1;
+		
+		// 입력한 비밀번호의 null 및 빈 문자열 검사
+		if(member.getMemberPwd() == null || member.getMemberPwd().equals("")) return 0;
+		
+		// BCrypt를 이용한 현재 비밀번호 일치 여부 확인
+		if(!bcrypt.matches(member.getMemberPwd(), encodedPwd)) {
+			return 0;
+		}
+		
+		// 비밀번호 확인 성공 시각을 세션에 저장
+		session.setAttribute("pwdVerifiedAt", System.currentTimeMillis());
+		return 1; // 임시 값
 	}
 }

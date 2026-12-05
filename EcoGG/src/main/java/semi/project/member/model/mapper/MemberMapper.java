@@ -59,4 +59,7 @@ public interface MemberMapper {
 	
 	// 회원의 현재 제재 정보 조회
 	SanctionInfo getSanctionInfo(int memberNo);
+	
+	// 회원 번호를 기준으로 현재 비밀번호 해시 조회
+	String findMemberPwd(int memberNo);
 }

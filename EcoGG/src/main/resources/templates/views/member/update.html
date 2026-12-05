@@ -17,7 +17,7 @@
 	    <!-- 브레드크럼 -->
 	    <div class="breadcrumb">
 	    	<a th:href="@{/home}">🏠 Home</a> &gt; 
-	    	<a th:href="@{/mypage}">마이페이지</a> &gt; 
+	    	<a th:href="@{/member/mypage}">마이페이지</a> &gt; 
 	    	<span class="current-page">내 정보 수정</span>
 	   	</div>
 	    <div class="layout">
@@ -26,8 +26,8 @@
 	        <aside class="sidebar">
 			    <h2>♙ 마이페이지</h2>
 			    <ul class="side-menu">
-			        <li class="active"><span>▦</span> 대시보드</li>
-			        <li onclick="location.href='/mypage/update'"><span>✎</span> 내 정보 수정</li>
+			        <li onclick="location.href='/member/mypage'"><span>▦</span> 대시보드</li>
+			        <li class="active"><span>✎</span> 내 정보 수정</li>
 			       	<li><span>◉</span> 포인트 내역</li>
 			       	<li><span>▤</span> 작성한 게시글</li>
 			       	<li><span>☏</span> 작성한 댓글</li>
@@ -47,8 +47,6 @@
 			            <span>⇥</span> 로그아웃
 			        </a>
 			
-			        <!-- 회원 탈퇴 -->
-			        <button type="button" class="withdraw-btn" onclick="confirmWithdraw()">회원 탈퇴</button>
 	    		</div>
 			</aside>
 	
@@ -65,25 +63,28 @@
 				</section>
 				
 				<section class="update-info-area">
-					<form class="update-info-form" method="POST">
+					<form class="update-info-form" id="updateInfoForm" method="POST">
 						<h2 class="update-info-title">기본 회원 정보</h2>
 						<div class="update-info-row">
 							<label class="update-info-label" for="id">아이디</label>
 							<div class="update-info-input-group">
-								<input type="text" id="id" name="memberId" readonly/>
+								<input type="text" id="id" name="memberId" readonly th:value="${session.loginUser.memberId}"/>
 							</div>
 						</div>
 						<div class="update-info-row">
 							<label class="update-info-label" for="name">이름</label>
 							<div class="update-info-input-group">
-								<input type="text" id="name" name="memberName" required/>
+								<input type="text" id="name" name="memberName" required th:value="${session.loginUser.memberName}"/>
 							</div>
 						</div>
 						<div class="update-info-row">
 							<label class="update-info-label" for="nickname">닉네임</label>
 							<div class="update-info-input-group">
-								<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="12" required/>
-								<button type="button" class="update-info-check-btn" id="nicknameCheckBtn">중복 확인</button>
+								<div class="update-nickname-group">
+									<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="12" required th:value="${session.loginUser.memberNickName}" th:readonly="${!canChangeNickname}"/>
+									<button type="button" class="update-info-check-btn" id="nicknameCheckBtn" disabled>중복 확인</button>
+								</div>
+								<p class="update-nickname-guide">닉네임은 7일에 한 번 변경할 수 있습니다.<span class="update-nickname-limit" id="nicknameLimit" th:if="${!canChangeNickname}"> | 다음 변경 가능일: [[${#dates.format(nextNicknameUpdateDate, 'yyyy-MM-dd')}]]</span></p>
 								<div class="update-info-message" id="nicknameMessage"></div>
 							</div>
 						</div>
@@ -91,15 +92,15 @@
 			                <label for="emailId" class="update-info-label">이메일</label>
 			                <div class="update-info-input-group">
 			                    <div class="update-email-group">
-			                        <input type="text" class="update-email-input" id="emailId" name="emailId" required>
+			                        <input type="text" class="update-email-input" id="emailId" name="emailId" required th:value="${session.loginUser.memberEmail.split('@')[0]}">
 			                        <span class="update-email-at">@</span>
 			                        <select id="emailDomain" name="emailDomain" class="update-email-domain">
-			                            <option>naver.com</option>
-			                            <option>gmail.com</option>
-			                            <option>nate.com</option>
-			                            <option>hanmail.net</option>
+			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'naver.com'}">naver.com</option>
+			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'gmail.com'}">gmail.com</option>
+			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'nate.com'}">nate.com</option>
+			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'hanmail.net'}">hanmail.net</option>
 			                        </select>
-			                        <button type="button" class="update-info-check-btn" id="sendEmail">인증번호</button>
+			                        <button type="button" class="update-info-check-btn" id="sendEmail" disabled>인증번호</button>
 			                    </div>
 			                    <div class="update-info-message" id="emailMessage"></div>
 			                </div>
@@ -113,11 +114,12 @@
 			                        <span class="update-email-timer" id="emailTimer"></span>
 			                        <button type="button" class="update-info-check-btn" id="verifyBtn">인증번호 확인</button>
 			                    </div>
+			                    <div class="update-info-message" id="emailVerifyMessage"></div>
 			                </div>
 			            </div>
 			            <div class="update-info-actions">
-			            	<button type="button" class="update-info-cancel-btn">취소</button>
-			            	<button type="submit" class="update-info-save-btn">저장</button>
+			            	<button type="button" class="update-info-cancel-btn" id="cancelInfoBtn">취소</button>
+			            	<button type="submit" class="update-info-save-btn" id="saveInfoBtn">저장</button>
 			            </div>
 					</form>
 				</section>
@@ -165,5 +167,310 @@
 	    </div>
 	</div>
 
+	<script>
+		const nickname = document.querySelector('#nickname');
+		const nicknameCheckBtn = document.querySelector('#nicknameCheckBtn');
+		const nicknameMessage = document.querySelector('#nicknameMessage');
+		const nicknameLimit = document.querySelector('#nicknameLimit');
+		const originalNickname = nickname.value;
+		let isNicknameChecked = true;
+		let isNicknameChecking = false;
+		
+		nickname.addEventListener('input', (e)=>{
+			nicknameMessage.innerText = '';
+			nickname.style.borderColor = '';
+			if(e.target.value == originalNickname){
+				isNicknameChecked = true;
+				nicknameCheckBtn.disabled = true;
+			} else if(e.target.value.trim().length < 2 || e.target.value.trim().length > 12) {
+				isNicknameChecked = false;
+				nicknameCheckBtn.disabled = true;
+			} else {
+				isNicknameChecked = false;
+				nicknameCheckBtn.disabled = isNicknameChecking;
+			}
+		});
+		
+		nicknameCheckBtn.addEventListener('click', (e)=>{
+			if(isNicknameChecking) return;
+			isNicknameChecking = true;
+			nicknameCheckBtn.disabled = true;
+			nicknameMessage.innerText = '';
+			const requestValue = nickname.value.trim();
+			fetch(`/member/idNickname?column=member_nickname&value=${encodeURIComponent(requestValue)}`)
+			.then(res => {
+				if(!res.ok) throw new Error('HTTP 에러 발생');
+				return res.json();
+			})
+			.then(data => {
+			    if(requestValue != nickname.value.trim()) return;
+			    if(data == 0){
+			        isNicknameChecked = true;
+			        nicknameMessage.style.color = 'green';
+			        nicknameMessage.innerText = '사용 가능한 닉네임입니다.';
+			    } else {
+			        isNicknameChecked = false;
+			    	nickname.style.borderColor = 'red';
+			    	nicknameMessage.style.color = 'red';
+			        nicknameMessage.innerText = '사용할 수 없는 닉네임입니다.';
+			    }
+			})
+			.catch(err => {
+				console.log(err);
+				if(requestValue != nickname.value.trim()) return;
+				isNicknameChecked = false;
+				nicknameMessage.style.color = 'red';
+				nicknameMessage.innerText = '중복 확인에 실패했습니다. 다시 시도해 주세요.';
+			})
+			.finally(()=>{
+				isNicknameChecking = false;
+				if(originalNickname == nickname.value.trim()){
+					e.target.disabled = true;
+				} else if(nickname.value.trim().length < 2 || nickname.value.trim().length > 12){
+					e.target.disabled = true;
+				} else {
+					e.target.disabled = false;
+				}
+			})
+		});
+		
+		const emailId = document.querySelector('#emailId');
+		const emailDomain = document.querySelector('#emailDomain');
+		const sendEmail = document.querySelector('#sendEmail');
+		const emailMessage = document.querySelector('#emailMessage');
+		const emailConfirmRow = document.querySelector('#emailConfirmRow');
+		const inputVerifyNum = document.querySelector('#inputVerifyNum');
+		const emailVerifyMessage = document.querySelector('#emailVerifyMessage');
+		const emailTimer = document.querySelector('#emailTimer');
+		const verifyBtn = document.querySelector('#verifyBtn');
+		
+		const originalEmail = emailId.value + "@" + emailDomain.value;
+		let isEmailVerified = true;
+		let isEmailSending = false;
+		let isEmailSent = false;
+		let isEmailVerifying = false;
+		let leftTime = 180;
+		let returnTime = null;
+		
+		const resetEmailCheck = () => {
+			isEmailVerified = false;
+			isEmailSent = false;
+			emailMessage.innerText = '';
+			emailVerifyMessage.innerText = '';
+			sendEmail.innerText = isEmailSending ? '발송 중...' : '인증번호';
+			inputVerifyNum.value = '';
+			clearInterval(returnTime);
+			returnTime = null;
+			leftTime = 180;
+			emailTimer.innerText = '';
+			inputVerifyNum.disabled = false;
+			verifyBtn.disabled = true;
+			$(emailConfirmRow).slideUp();
+			
+			if(emailId.value.trim() + '@' + emailDomain.value == originalEmail){
+				isEmailVerified = true;
+				sendEmail.disabled = true;
+			} else if(emailId.value.trim() == ''){
+				isEmailVerified = false;
+				sendEmail.disabled = true;
+			} else {
+				isEmailVerified = false;
+				sendEmail.disabled = isEmailSending || isEmailVerifying;
+			}
+		}
+		
+		emailId.addEventListener('input', resetEmailCheck);
+		emailDomain.addEventListener('change', resetEmailCheck);
+		
+		sendEmail.addEventListener('click', e => {
+			if(isEmailSending || isEmailVerifying) return;
+			const requestEmail = emailId.value.trim() + '@' + emailDomain.value;
+			if(emailId.value.trim() == ''){
+				emailMessage.innerText = '이메일을 입력해 주세요';
+				emailMessage.style.color = 'red';
+				emailId.focus();
+				return;
+			} else if(requestEmail == originalEmail){
+				return;
+			}
+			resetEmailCheck();
+			isEmailSending = true;
+			sendEmail.disabled = true;
+			sendEmail.innerText = '발송 중...';
+			sendEmail.style.cursor = 'wait';
+			fetch('/member/email', {
+				method: 'POST',
+				headers: {'content-type' : 'application/x-www-form-urlencoded'},
+				body: 'email=' + encodeURIComponent(requestEmail) 
+			})
+			.then(res => {
+				if(!res.ok) throw new Error('HTTP 응답 실패');
+				return res.json();
+			})
+			.then(data => {	
+				if(requestEmail != (emailId.value.trim() + '@' + emailDomain.value)) return;
+				if(!data) throw new Error('이메일 발송 실패');
+				isEmailSent = true;
+				inputVerifyNum.disabled = false;
+				verifyBtn.disabled = false;
+				emailTimer.style.display = '';
+				emailTimer.innerText = '03:00';
+				emailTimer.style.color = '';
+				returnTime = setInterval(() => {
+					leftTime--;
+					const min = String(Math.floor(leftTime/60)).padStart(2, '0');
+					const sec = String(leftTime%60).padStart(2, '0');
+					emailTimer.innerText = min + ":" + sec;
+					emailTimer.style.color = 'red';
+					if(leftTime == 0){
+						clearInterval(returnTime);	
+						returnTime = null;
+						emailTimer.innerText = '인증만료';
+						isEmailSent = false;
+						inputVerifyNum.disabled = true;
+						verifyBtn.disabled = true;
+					}
+				}, 1000);
+				emailMessage.innerText = '성공적으로 메일이 발송되었습니다.';
+				emailMessage.style.color = '#1261bd';
+				$(emailConfirmRow).slideDown(); 
+			})
+			.catch(err => {
+				console.log(err);
+				if(requestEmail != (emailId.value.trim() + '@' + emailDomain.value)) return;
+				isEmailSent = false;
+				emailMessage.innerText = '메일 발송에 실패했습니다. 다시 시도해 주세요';
+				emailMessage.style.color = 'red';
+			})
+			.finally(()=>{
+				isEmailSending = false;
+				sendEmail.style.cursor = '';
+				sendEmail.innerText = isEmailSent ? '재발송':'인증번호';
+				if(emailId.value.trim() + '@' + emailDomain.value == originalEmail){
+					sendEmail.disabled = true;
+				} else if(emailId.value.trim() == ''){
+					sendEmail.disabled = true;
+				} else {
+					sendEmail.disabled = isEmailVerifying;
+				}
+			})
+		})
+		
+		verifyBtn.addEventListener('click', (e) => {
+			if(isEmailSending || isEmailVerifying) return;
+			if(!/^\d{5}$/.test(inputVerifyNum.value.trim())){
+				emailVerifyMessage.innerText = '인증번호 5자리를 입력해주세요.';
+				emailVerifyMessage.style.color = 'red';
+				inputVerifyNum.focus();
+				return;
+			} else if(!isEmailSent) {
+				emailVerifyMessage.innerText = '유효한 인증번호가 없습니다. 인증번호를 다시 발송해 주세요.';
+				emailVerifyMessage.style.color = 'red';
+				return;
+			} else {
+				isEmailVerifying = true;
+				verifyBtn.disabled = true;
+				sendEmail.disabled = true;
+				verifyBtn.innerText = '확인 중...';
+				verifyBtn.style.cursor = 'wait';
+				emailVerifyMessage.innerText = '';
+				const requestEmail = emailId.value.trim() + '@' + emailDomain.value;
+				fetch('/member/verifyEmail', {
+					method: 'POST', 
+					headers: {'content-type' : 'application/x-www-form-urlencoded'},
+					body: 'verifyNum=' + inputVerifyNum.value.trim()
+				})
+				.then(res => {
+					if(!res.ok) throw new Error('이메일 인증 요청 실패');
+					return res.json();
+				})
+				.then(data => {
+					if(requestEmail != (emailId.value.trim() + '@' + emailDomain.value)) return;
+					if(data == 1){
+						emailVerifyMessage.innerText = '이메일 인증이 완료되었습니다.';
+						emailVerifyMessage.style.color = 'green';
+						isEmailVerified = true;
+						isEmailSent = false;
+						inputVerifyNum.disabled = true;
+						verifyBtn.disabled = true;
+						clearInterval(returnTime);
+						returnTime = null;
+						emailTimer.style.display = 'none';
+					} else {
+						isEmailVerified = false;
+						if(data == 0) {
+							emailVerifyMessage.innerText = '인증번호가 일치하지 않습니다.';
+							emailVerifyMessage.style.color = 'red';
+							inputVerifyNum.focus();
+						} else if (data == -1 || data == -2){
+							emailVerifyMessage.innerText = data == -1 ? '인증시간이 만료되었습니다. 다시 발송해 주세요.' : '유효한 인증번호가 없습니다. 인증번호를 다시 발송해 주세요.';
+							emailVerifyMessage.style.color = 'red';
+							isEmailSent = false;
+							clearInterval(returnTime);
+							returnTime = null;
+							emailTimer.innerText = data == -1 ? '인증만료' : '재발송';
+							inputVerifyNum.disabled = true;
+							verifyBtn.disabled = true;
+						} else {
+							emailVerifyMessage.innerText = '이메일 인증에 실패했습니다. 다시 시도해 주세요.';
+							emailVerifyMessage.style.color = 'red';
+						}
+					}
+				})
+				.catch(err => {
+					console.log(err);
+					if(requestEmail != (emailId.value.trim() + '@' + emailDomain.value)) return;
+					isEmailVerified = false;
+					emailVerifyMessage.innerText = '이메일 인증 요청에 실패했습니다. 다시 시도해 주세요.';
+					emailVerifyMessage.style.color = 'red';
+				})
+				.finally(()=>{
+					isEmailVerifying = false;
+					verifyBtn.innerText = '인증번호 확인';
+					verifyBtn.style.cursor = '';
+					verifyBtn.disabled = isEmailVerified || !isEmailSent || isEmailSending;
+					sendEmail.disabled = isEmailVerified || isEmailSending || emailId.value.trim() == '';
+				})
+			}
+		})
+		
+		const cancelInfoBtn = document.querySelector('#cancelInfoBtn');
+		const saveInfoBtn = document.querySelector('#saveInfoBtn');
+		const updateInfoForm = document.querySelector('#updateInfoForm');
+		const memberName = document.querySelector('#name');
+		const originalName = memberName.value.trim();
+		let isInfoSaving = false;
+		
+		const isInfoChanged = () => {
+			return originalName != memberName.value.trim() || originalNickname != nickname.value.trim() || originalEmail != emailId.value.trim()+'@'+emailDomain.value
+		}
+		
+		const showError = (message, element) => {
+			alert(message);
+			element.focus();
+		}
+		
+		updateInfoForm.addEventListener('submit', (e)=>{
+			e.preventDefault();
+			if(isInfoSaving) return;
+			if(isNicknameChecking || isEmailSending || isEmailVerifying) return alert('진행 중인 확인 작업이 완료된 후 저장해 주세요.');
+			if(!isInfoChanged()) return alert('변경된 회원 정보가 없습니다.');
+			if(memberName.value.trim() == '') return showError('이름을 입력해 주세요.', memberName);
+			if(nickname.value.trim().length < 2 || nickname.value.trim().length > 12) return showError('닉네임은 2~12자로 입력해 주세요.', nickname);
+			if(emailId.value.trim() == '') return showError('이메일을 입력해 주세요.', emailId);
+			if(!isEmailVerified) return showError('이메일 인증을 진행해 주세요.', emailId);
+			if(!isNicknameChecked) return showError('닉네임 중복 확인을 진행해 주세요.', nickname);
+			
+			if(!confirm('변경된 회원 정보를 저장하시겠습니까?')) return;
+			isInfoSaving = true;
+			updateInfoForm.submit();
+		})
+		
+		cancelInfoBtn.addEventListener('click', ()=>{
+		    if(isInfoChanged() && !confirm('변경된 회원 정보가 저장되지 않습니다. 그래도 취소하시겠습니까?')) return;
+		    location.href = '/member/mypage';
+		})
+	</script>
+	
 </body>
 </html>

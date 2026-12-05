@@ -1,5 +1,6 @@
 package semi.project.member.model.mapper;
 
+import java.util.Date;
 import java.util.HashMap;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -62,4 +63,10 @@ public interface MemberMapper {
 	
 	// 회원 번호를 기준으로 현재 비밀번호 해시 조회
 	String findMemberPwd(int memberNo);
+
+	// 회원 번호를 기준으로 마지막 닉네임 변경 일시 조회
+	Date findNicknameUpdateDate(int memberNo);
+
+	// 회원 번호를 기준으로 현재 회원 정보 조회
+	Member findMemberByNo(int memberNo);
 }

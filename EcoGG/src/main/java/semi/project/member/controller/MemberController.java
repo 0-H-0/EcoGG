@@ -1,5 +1,6 @@
 package semi.project.member.controller;
 
+import java.util.Date;
 import java.util.HashMap;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -256,10 +257,11 @@ public class MemberController {
 	
 	/** 회원 정보 수정 페이지 이동 및 접근 권한 검증
 	 * @param session 로그인 회원 정보 및 비밀번호 확인 시각 조회
+	 * @param model 닉네임 변경 가능 여부 및 다음 변경 가능일 전달
 	 * @return 검증 결과에 따른 페이지 이동 경로
 	 */
 	@GetMapping("/update")
-	public String update (HttpSession session) {
+	public String update (HttpSession session, Model model) {
 		// 로그인 여부 확인
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) {
@@ -279,7 +281,44 @@ public class MemberController {
 			return "redirect:/member/checkPwd";
 		}
 		
+		Date nicknameUpdateDate = mService.findNicknameUpdateDate(loginUser.getMemberNo());
+		boolean canChangeNickname = true;
+		Date nextNicknameUpdateDate = null;
+		
+		// 닉네임 변경 이력이 있는 경우 변경 가능 여부 검증
+		if(nicknameUpdateDate != null) {
+			// 마지막 닉네임 변경 시각에 7일을 더하여 다음 변경 시각 계산
+			long nextNicknameUpdateTime = nicknameUpdateDate.getTime() + (7L * 24 * 60 * 60 * 1000);
+			
+			// 변경 후 7일이 지나지 않은 경우 닉네임 변경 제한
+			if(System.currentTimeMillis() < nextNicknameUpdateTime) {
+				canChangeNickname = false;
+				nextNicknameUpdateDate = new Date(nextNicknameUpdateTime);
+			}
+		}
+		
+		// 닉네임 변경 가능 여부 및 다음 변경 가능일을 화면에 전달
+		model.addAttribute("canChangeNickname", canChangeNickname).addAttribute("nextNicknameUpdateDate", nextNicknameUpdateDate);
+		
 		// 모든 검증을 통과한 경우 회원 정보 수정 페이지 반환
 		return "views/member/update";
+	}
+	
+	@PostMapping("/update")
+	public String update(@ModelAttribute Member member, @RequestParam("emailId") String emailId, @RequestParam("emailDomain") String emailDomain, HttpSession session) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) throw new MemberException("로그인 후 이용해 주세요", "UPDATE");
+		Long pwdVerifiedAt = (Long)session.getAttribute("pwdVerifiedAt");
+		if(pwdVerifiedAt == null || (System.currentTimeMillis() - pwdVerifiedAt) >= 600000) throw new MemberException("비밀번호를 다시 확인해 주세요.", "UPDATE");
+		member.setMemberNo(loginUser.getMemberNo());
+		member.setMemberEmail(emailId.trim()+"@"+emailDomain);
+		Member originalMember = mService.findMemberByNo(member.getMemberNo());
+		if(originalMember == null) throw new MemberException("회원 정보를 찾을 수 없습니다.", "UPDATE");
+		if(member.getMemberName() == null || member.getMemberName().trim().isEmpty()) throw new MemberException("이름을 입력해 주세요.", "UPDATE");
+		member.setMemberName(member.getMemberName().trim());
+		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 12) throw new MemberException("이메일을 입력해 주세요.", "UPDATE");
+		member.setMemberNickName(member.getMemberNickName().trim());
+		
+		return "";
 	}
 }

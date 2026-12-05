@@ -1,5 +1,6 @@
 package semi.project.member.service;
 
+import java.util.Date;
 import java.util.HashMap;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -152,5 +153,15 @@ public class MemberService {
 	// 회원 번호를 기준으로 현재 비밀번호 해시 조회
 	public String findMemberPwd (int memberNo) {
 		return mapper.findMemberPwd(memberNo);
+	}
+
+	// 회원 번호를 기준으로 마지막 닉네임 변경 일시 조회
+	public Date findNicknameUpdateDate(int memberNo) {
+		return mapper.findNicknameUpdateDate(memberNo);
+	}
+
+	// 회원 번호를 기준으로 현재 회원 정보 조회
+	public Member findMemberByNo(int memberNo) {
+		return mapper.findMemberByNo(memberNo);
 	}
 }

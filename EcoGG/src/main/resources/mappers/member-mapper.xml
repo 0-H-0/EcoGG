@@ -139,4 +139,18 @@
 		from member
 		where member_no = #{memberNo}
 	</select>
+	
+	<!-- 회원 번호를 기준으로 마지막 닉네임 변경 일시 조회 -->
+	<select id="findNicknameUpdateDate" resultType="java.util.Date">
+		select nickname_update_date
+		from member
+		where member_no = #{memberNo}
+	</select>
+	
+	<!-- 회원 번호를 기준으로 현재 회원 정보 조회 -->
+	<select id="findMemberByNo" resultType="Member">
+		select * 
+		from member
+		where member_no = #{memberNo}
+	</select>
 </mapper>

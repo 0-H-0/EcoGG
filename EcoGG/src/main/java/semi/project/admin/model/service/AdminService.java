@@ -1,5 +1,6 @@
 package semi.project.admin.model.service;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -101,9 +102,22 @@ public class AdminService {
 	public List<SanctionReason> getSanctionReasonList() {
 		return mapper.getSanctionReasonList();
 	}
-	
 
-	
-	
-
+	public void releaseExpiredMembers() {
+		
+		// 1. 자동 정지 해제 기준 시간 조회
+		Timestamp cutoff = mapper.getSanctionCutoff();
+		
+		// 2. 정지 기간이 만료된 회원 상태 변경
+		int memberResult = mapper.releaseExpiredMembers(cutoff);
+		
+		// 3. 만료된 제재 이력 상태 변경
+		int sanctionResult = mapper.expireSanctions(cutoff);
+		
+		// 4. 처리 결과 확인
+		if(memberResult > 0 || sanctionResult > 0) {
+			System.out.println("자동 정지 해제 회원 수 : " + memberResult);
+			System.out.println("만료된 제재 이력 수 : " + sanctionResult);
+		}
+	}
 }

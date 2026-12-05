@@ -11,6 +11,7 @@ import semi.project.member.exception.MemberException;
 import semi.project.member.model.mapper.MemberMapper;
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.PasswordResetToken;
+import semi.project.member.model.vo.SanctionInfo;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +24,7 @@ public class MemberService {
 	public Member login(Member member) {
 		return mapper.login(member);
 	}
+	
 	
 	// 아이디 및 닉네임 중복 확인
 	public int checkValue(HashMap<String, String> map) {
@@ -134,5 +136,16 @@ public class MemberService {
 		// 비밀번호 변경 실패 시 토큰 사용 처리까지 함께 롤백
 		if(updateResult != 1) throw new IllegalStateException("비밀번호 변경 처리 실패");
 		return 1;
+		
+	}
+	
+	// 회원의 현재 상태 조회
+	public String getMemberStatus(int memberNo) {
+		return mapper.getMemberStatus(memberNo);
+	}
+	
+	// 회원의 현재 제재 정보 조회
+	public SanctionInfo getSanctionInfo(int memberNo) {
+		return mapper.getSanctionInfo(memberNo);
 	}
 }

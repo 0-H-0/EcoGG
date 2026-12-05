@@ -109,4 +109,28 @@
 		where member_no = #{memberNo}
 	</update>
 	
+	<!-- 회원의 현재 상태 조회 -->
+	<select id="getMemberStatus" resultType="string">
+		SELECT MEMBER_STATUS
+	    FROM MEMBER
+	    WHERE MEMBER_NO = #{memberNo}
+	</select>
+	
+	<!-- 회원의 현재 제재 정보 조회 -->
+	<select id="getSanctionInfo" resultType="SanctionInfo">
+		SELECT S.SANCTION_NO,
+          S.MEMBER_NO,
+          R.REASON_NAME,
+          S.START_DATE,
+          S.END_DATE
+	    FROM SANCTION S
+	    JOIN SANCTION_REASON R
+	        ON S.REASON_NO = R.REASON_NO
+	    WHERE S.MEMBER_NO = #{memberNo}
+	      AND S.SANCTION_TYPE = 'MEMBER'
+	      AND S.SANCTION_STATUS = 'Y'
+	    ORDER BY S.START_DATE DESC, S.SANCTION_NO DESC
+	    FETCH FIRST 1 ROW ONLY
+	</select>
+	
 </mapper>

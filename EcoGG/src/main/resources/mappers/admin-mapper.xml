@@ -123,4 +123,49 @@
 	     AND SANCTION_TYPE = 'MEMBER'
 	     AND SANCTION_STATUS = 'Y'
 	</update>
+	
+	<!-- 자동 정지 해제 기준 시간 조회 -->
+	<select id="getSanctionCutoff" resultType="java.sql.Timestamp">
+		SELECT SYSDATE
+    	FROM DUAL
+	</select>
+	
+	<!-- 정지 기간 만료 회원 자동 해제 -->
+	<update id="releaseExpiredMembers">
+		UPDATE MEMBER M
+    		SET MEMBER_STATUS = 'ACTIVE',
+        UPDATE_DATE = SYSDATE
+    	WHERE M.MEMBER_STATUS = 'SUSPENDED'
+    	AND M.SEPARATE_MEM != 'Y'
+    	AND EXISTS (
+        SELECT 1
+        FROM SANCTION S
+        WHERE S.MEMBER_NO = M.MEMBER_NO
+        AND S.SANCTION_TYPE = 'MEMBER'
+        AND S.SANCTION_STATUS = 'Y'
+        AND S.END_DATE IS NOT NULL
+        AND S.END_DATE &lt;= #{cutoff}
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM SANCTION S
+        WHERE S.MEMBER_NO = M.MEMBER_NO
+        AND S.SANCTION_TYPE = 'MEMBER'
+        AND S.SANCTION_STATUS = 'Y'
+        AND (
+            S.END_DATE IS NULL
+            OR S.END_DATE > #{cutoff}
+        )
+    )
+	</update>
+	
+	<!-- 만료된 제재 이력 상태 변경 -->
+	<update id="expireSanctions">
+		UPDATE SANCTION
+	    	SET SANCTION_STATUS = 'N'
+	    WHERE SANCTION_TYPE = 'MEMBER'
+	    AND SANCTION_STATUS = 'Y'
+	    AND END_DATE IS NOT NULL
+	    AND END_DATE &lt;= #{cutoff}
+	</update>
 </mapper>

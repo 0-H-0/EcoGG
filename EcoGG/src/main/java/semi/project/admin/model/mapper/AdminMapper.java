@@ -1,5 +1,6 @@
 package semi.project.admin.model.mapper;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -49,7 +50,17 @@ public interface AdminMapper {
 	int insertSanction(@Param("memberNo") int memberNo, 
 					   @Param("reasonNo") int reasonNo, 
 					   @Param("sanctionDays")int sanctionDays);
-
+	
+	// 제재 이력 상태 변경
 	void releaseSanction(int memberNo);
+	
+	// 자동 정지 해제 기준 시간 조회
+	Timestamp getSanctionCutoff();
+	
+	// 정지 기간 만료 회원 자동 해제
+	int releaseExpiredMembers(@Param("cutoff") Timestamp cutoff);
+	
+	// 만료된 제재 이력 상태 변경
+	int expireSanctions(@Param("cutoff") Timestamp cutoff);
 
 }

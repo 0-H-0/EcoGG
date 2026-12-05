@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.PasswordResetToken;
+import semi.project.member.model.vo.SanctionInfo;
 
 @Mapper
 public interface MemberMapper {
@@ -52,4 +53,10 @@ public interface MemberMapper {
 
 	// 회원 비밀번호 및 수정일 변경
 	int updatePassword(Member member);
+	
+	// 회원 현재 상태 조회
+	String getMemberStatus(@Param("memberNo") int memberNo);
+	
+	// 회원의 현재 제재 정보 조회
+	SanctionInfo getSanctionInfo(int memberNo);
 }

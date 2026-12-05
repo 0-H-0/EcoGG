@@ -116,7 +116,7 @@ public class AdminController {
 		// 최신 공지사항 5개 조회
 		List<Board> noticeList = aService.selectRecentNoticeList();
 		
-		// 공지사항 목록 화면에 전단
+		// 공지사항 목록 화면에 전달
 		model.addAttribute("noticeList", noticeList);
 		
 		// 최신 문의내역 5개 조회
@@ -132,6 +132,7 @@ public class AdminController {
 		return "views/admin/admin";
 	}
 	
+	// 오늘 방문자 수 조회
 	private int getTodayVisitorCount() {
 		
 		String today = LocalDate.now(ZoneId.of("Asia/Seoul")).toString();

@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import semi.project.common.util.TokenUtil;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.vo.Member;
+import semi.project.member.model.vo.SanctionInfo;
 import semi.project.member.service.MemberService;
 
 @Controller
@@ -70,11 +71,22 @@ public class MemberController {
 				} else 
 					return "redirect:/home";
 			} else {
+				// 정지 회원의 제재 정보 조회
+				SanctionInfo sanctionInfo = mService.getSanctionInfo(loginUser.getMemberNo());
+				
+				// 제재 정보를 화면에 전달
+				model.addAttribute("sanctionInfo", sanctionInfo);
+				
+				// 기존 로그인 세션 무효화
+				session.invalidate();
+				
+				// 제재 안내 페이지 이동
 				return "views/member/suspended";
 			}
 		} else {
 			// 로그인 실패 메시지 전달 및 로그인 페이지 반환
 			model.addAttribute("loginError", "아이디 또는 비밀번호가 일치하지 않습니다.");
+			
 			return "views/member/login";
 		}
 	}
@@ -218,4 +230,28 @@ public class MemberController {
 	public String checkPwdView () {
 		return "views/member/checkPwd";
 	}
+	
+	// 정지 회원 안내 페이지 이동
+	@GetMapping("/suspended")
+	public String suspended(HttpSession session, Model model) {
+		
+		// 재제 안내 요청인지 확인
+		if(!Boolean.TRUE.equals(session.getAttribute("suspendedNotice"))) {
+			return "redirect:/home";
+		}
+		
+		// 세션에 저장된 제재 정보 가져오기
+		SanctionInfo sanctionInfo = (SanctionInfo)session.getAttribute("sanctionInfo");
+		
+		// 제재 정보를 화면에 전달
+		model.addAttribute("sanctionInfo", sanctionInfo);
+		
+		// 사용한 제재 안내 정보 삭제
+		session.removeAttribute("sanctionInfo");
+		session.removeAttribute("suspendedNotice");
+		
+		// 제재 안내 페이지 이동
+		return "views/member/suspended";
+	}
+	
 }

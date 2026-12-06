@@ -153,4 +153,15 @@
 		from member
 		where member_no = #{memberNo}
 	</select>
+	
+	<!-- 회원 기본 정보 수정 및 닉네임 변경 일시 갱신 -->
+	<update id="updateMember">
+		update member
+		set member_name = #{memberName}, member_nickname = #{memberNickName}, member_email = #{memberEmail}, update_date = sysdate,
+			nickname_update_date = case 
+									when member_nickname != #{memberNickName} then sysdate
+								   	else nickname_update_date
+								   end
+		where (member_no = #{memberNo}) and (member_nickname = #{memberNickName} OR nickname_update_date is null OR nickname_update_date + 7 <![CDATA[<]]>= sysdate)
+	</update>
 </mapper>

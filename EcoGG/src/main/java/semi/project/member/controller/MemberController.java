@@ -304,21 +304,95 @@ public class MemberController {
 		return "views/member/update";
 	}
 	
+	/** 회원 기본 정보 수정
+	 * 로그인 및 비밀번호 재확인 여부를 검증하고, 입력값의 유효성 검사와 변경 제한 검사를 거쳐 회원 정보를 수정한다.
+	 * @param member 수정할 회원 정보
+	 * @param emailId 이메일 아이디
+	 * @param emailDomain 이메일 도메인
+	 * @param session 로그인 및 인증 정보를 관리하는 세션
+	 * @return 회원 정보 수정 완료 후 마이페이지로 redirect
+	 * @throws MemberException 로그인 및 인증 실패, 입력값 오류, 변경 제한 위반, 중복된 회원 정보 또는 회원 정보 조회 및 수정 실패 시 발생
+	 */
 	@PostMapping("/update")
 	public String update(@ModelAttribute Member member, @RequestParam("emailId") String emailId, @RequestParam("emailDomain") String emailDomain, HttpSession session) {
+		// 로그인 여부 확인
 		Member loginUser = (Member)session.getAttribute("loginUser");
-		if(loginUser == null) throw new MemberException("로그인 후 이용해 주세요", "UPDATE");
+		if(loginUser == null) throw new MemberException("로그인 후 이용해 주세요.", "UPDATE");
+		
+		// 비밀번호 재확인 여부 및 유효시간(10분) 검사
 		Long pwdVerifiedAt = (Long)session.getAttribute("pwdVerifiedAt");
 		if(pwdVerifiedAt == null || (System.currentTimeMillis() - pwdVerifiedAt) >= 600000) throw new MemberException("비밀번호를 다시 확인해 주세요.", "UPDATE");
+		
+		// 로그인 회원의 번호를 기준으로 수정 대상 설정
 		member.setMemberNo(loginUser.getMemberNo());
-		member.setMemberEmail(emailId.trim()+"@"+emailDomain);
+		
+		// 변경 여부 확인을 위한 기존 회원 정보 조회
 		Member originalMember = mService.findMemberByNo(member.getMemberNo());
 		if(originalMember == null) throw new MemberException("회원 정보를 찾을 수 없습니다.", "UPDATE");
+		
+		// 이름 유효성 검사 및 앞뒤 공백 제거
 		if(member.getMemberName() == null || member.getMemberName().trim().isEmpty()) throw new MemberException("이름을 입력해 주세요.", "UPDATE");
 		member.setMemberName(member.getMemberName().trim());
-		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 12) throw new MemberException("이메일을 입력해 주세요.", "UPDATE");
+		
+		// 닉네임 유효성 검사 및 앞뒤 공백 제거
+		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 12) throw new MemberException("닉네임은 2~12자로 입력해 주세요.", "UPDATE");
 		member.setMemberNickName(member.getMemberNickName().trim());
 		
-		return "";
+		// 이메일 입력값 및 지원 도메인 검사
+		if(emailId == null || emailId.trim().isEmpty()) throw new MemberException("이메일을 입력해 주세요.", "UPDATE");
+		if(!"naver.com".equals(emailDomain) && !"gmail.com".equals(emailDomain) && !"hanmail.net".equals(emailDomain) && !"nate.com".equals(emailDomain)) throw new MemberException("지원하지 않는 도메인입니다.", "UPDATE");
+		
+		// 검증된 이메일 아이디와 도메인을 결합
+		member.setMemberEmail(emailId.trim() + "@" + emailDomain);
+		
+		// 이메일이 변경된 경우에만 인증 여부 및 중복 검사
+		if(!originalMember.getMemberEmail().equals(member.getMemberEmail())) {
+			// 인증 완료된 이메일과 변경하려는 이메일의 일치 여부 확인
+			String verifyEmail = (String)session.getAttribute("verifyEmail");
+			if(verifyEmail == null || !member.getMemberEmail().equals(verifyEmail)) throw new MemberException("이메일 인증을 진행해 주세요.", "UPDATE");
+			
+			// 변경하려는 이메일의 중복 여부 확인
+			HashMap<String, String> map  = new HashMap<>();
+			map.put("column", "member_email");
+			map.put("value", member.getMemberEmail());
+			if(mService.checkValue(map) > 0) throw new MemberException("이미 사용 중인 이메일입니다.", "UPDATE");
+		}
+		
+		// 닉네임이 변경된 경우에만 변경 제한 및 중복 검사
+		if(!originalMember.getMemberNickName().equals(member.getMemberNickName())) {
+			// 마지막 닉네임 변경 일시 조회
+			Date nicknameUpdateDate = originalMember.getNicknameUpdateDate();
+			
+			// 닉네임 변경 이력이 있는 경우 7일 변경 제한 검사
+			if(nicknameUpdateDate != null) {
+				long nextNicknameUpdateTime = nicknameUpdateDate.getTime() + (7L * 24 * 60 * 60 * 1000);
+				if(System.currentTimeMillis() < nextNicknameUpdateTime) throw new MemberException("닉네임은 7일에 한 번 변경할 수 있습니다.", "UPDATE");
+			}
+			
+			// 변경하려는 닉네임의 중복 여부 확인
+			HashMap<String, String> map = new HashMap<>();
+			map.put("column", "member_nickname");
+			map.put("value", member.getMemberNickName());
+			if(mService.checkValue(map) > 0) throw new MemberException("이미 사용 중인 닉네임입니다.", "UPDATE");
+		}
+		
+		// 회원 기본 정보 수정 및 처리 결과 확인
+		int result = mService.updateMember(member);
+		if(result != 1) throw new MemberException("회원 정보 수정에 실패했습니다.", "UPDATE");
+		
+		// 수정된 회원 정보를 다시 조회하여 로그인 세션 갱신
+		Member updatedMember = mService.findMemberByNo(member.getMemberNo());
+		if(updatedMember == null) throw new MemberException("회원 정보를 불러오지 못했습니다. 다시 로그인해 주세요.", "UPDATE");
+		session.setAttribute("loginUser", updatedMember);
+		
+		// 사용이 완료된 비밀번호 재확인 및 이메일 인증 관련 세션 정보 제거
+		session.removeAttribute("pwdVerifiedAt");
+		session.removeAttribute("verifyEmail");
+		session.removeAttribute("email");
+		session.removeAttribute("random");
+		session.removeAttribute("emailSentTime");
+		
+		// 회원 정보 수정 완료 후 마이페이지로 이동
+		return "redirect:/member/mypage";
 	}
 }

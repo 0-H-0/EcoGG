@@ -69,4 +69,7 @@ public interface MemberMapper {
 
 	// 회원 번호를 기준으로 현재 회원 정보 조회
 	Member findMemberByNo(int memberNo);
+
+	// 회원 기본 정보 수정
+	int updateMember(Member member);
 }

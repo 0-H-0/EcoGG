@@ -17,10 +17,14 @@
 
 <div class="mypage-container">
 
-    <!-- 브레드크럼 -->
-    <div class="breadcrumb">
-        🏠 Home &gt; 마이페이지 &gt; 대시보드
-    </div>
+   <!-- 브레드크럼 -->
+	<div class="breadcrumb">
+	    <a th:href="@{/home}">🏠 Home</a>
+	    <span class="breadcrumb-separator">&gt;</span>
+	    <a th:href="@{/member/mypage}">마이페이지</a>
+	    <span class="breadcrumb-separator">&gt;</span>
+	    <span class="current-page">대시보드</span>
+	</div>
 
     <div class="layout">
 

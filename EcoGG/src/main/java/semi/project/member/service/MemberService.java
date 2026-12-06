@@ -164,4 +164,9 @@ public class MemberService {
 	public Member findMemberByNo(int memberNo) {
 		return mapper.findMemberByNo(memberNo);
 	}
+
+	// 회원 기본 정보 수정
+	public int updateMember(Member member) {
+		return mapper.updateMember(member);
+	}
 }

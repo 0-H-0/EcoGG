@@ -214,4 +214,24 @@ public class MemberService {
 		mapper.revokeResetTokens(memberNo);
 		return 1;
 	}
+
+	/** 회원 탈퇴 및 기존 비밀번호 재설정 토큰 무효화
+	 * @param member 탈퇴할 회원 번호 및 검증된 비밀번호 해시
+	 * @return 1: 탈퇴 성공, 0: 탈퇴 조건 불충족
+	 * @throws IllegalStateException 예상하지 못한 회원 상태 변경 결과 발생
+	 */
+	@Transactional
+	public int withdrawMember(Member member) {
+		// 회원 상태를 INACTIVE로 변경
+		int withdrawResult = mapper.withdrawMember(member);
+		
+		// 탈퇴 처리 결과 확인
+		if(withdrawResult == 0) return withdrawResult;
+		if(withdrawResult != 1) throw new IllegalStateException("회원 탈퇴 처리 실패");
+		
+		// 기존 비밀번호 재설정 토큰 무효화
+		mapper.revokeResetTokens(member.getMemberNo());
+		
+		return withdrawResult;
+	}
 }

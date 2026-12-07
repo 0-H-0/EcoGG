@@ -442,4 +442,29 @@ public class FetchController {
 		newSession.setAttribute("beforeLoginURL", "/member/mypage");
 		return 1;
 	}
+	
+	@PostMapping("/withdraw")
+	public int withdrawMember(@RequestBody HashMap<String, Object> map, HttpSession session, HttpServletRequest request) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) return -1;
+		if(!Boolean.TRUE.equals(map.get("agreeWithdraw"))) return -2;
+		if(!(map.get("memberPwd") instanceof String)) return 0;
+		String memberPwd = (String)map.get("memberPwd");
+		if(memberPwd.equals("")) return 0;
+		Member dbMember = mService.findMemberByNo(loginUser.getMemberNo());
+		if(dbMember == null) return -3;
+		if(!"ACTIVE".equals(dbMember.getMemberStatus())) return -3;
+		String encodedPwd = dbMember.getMemberPwd();
+		if(encodedPwd == null) return -3;
+		if(!bcrypt.matches(memberPwd, encodedPwd)) return 0;
+		Member member = new Member();
+		member.setMemberNo(loginUser.getMemberNo());
+		member.setMemberPwd(encodedPwd);
+		int withdrawResult = mService.withdrawMember(member);
+		if(withdrawResult != 1) return -3;
+		session.invalidate();
+		HttpSession newSession = request.getSession(true);
+		newSession.setAttribute("withdrawSuccess", true);
+		return 1;
+	}
 }

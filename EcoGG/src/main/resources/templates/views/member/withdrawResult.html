@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="referrer" content="no-referrer">
+	<link rel="stylesheet" th:href="@{/css/member/resetPwd.css}">
+	<title>EcoGG | 회원 탈퇴 완료</title>
+</head>
+<body class="reset-pwd-page">
+	<main class="reset-pwd-container">
+		<div class="reset-pwd-card">
+		
+			<div class="reset-pwd-header">
+			    <img class="reset-pwd-logo" th:src="@{/images/eco-logo-cow.png}" alt="EcoGG">
+			</div>
+
+			<!-- 비밀번호 변경 완료 화면 -->
+			<div class="reset-pwd-result" >
+				<div class="reset-pwd-success-icon"></div>
+
+				<h2 class="reset-pwd-result-title">회원 탈퇴 완료</h2>
+
+				<p class="reset-pwd-result-desc">
+				    회원 탈퇴가 정상적으로 완료되었습니다.<br>
+				    그동안 EcoGG와 함께해 주셔서 감사합니다.<br>
+				    앞으로도 여러분의 친환경 실천을 응원하겠습니다.
+				</p>
+
+				<div class="reset-pwd-result-actions">
+					<a th:href="@{/home}" class="reset-pwd-home-btn">홈으로 가기</a>
+				</div>
+			</div>
+
+		</div>
+
+		<footer class="reset-pwd-footer">
+			<p>© 2026 EcoGG. All rights reserved.</p>
+		</footer>
+	</main>
+	
+</body>
+</html>

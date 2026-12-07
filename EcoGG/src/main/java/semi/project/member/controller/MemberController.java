@@ -450,4 +450,27 @@ public class MemberController {
 		// 모든 검증을 통과한 경우 비밀번호 수정 페이지 반환
 		return "views/member/changePwd";
 	}
+	
+	/** 회원 탈퇴 페이지 이동
+	 * @param session 로그인 회원 정보 확인
+	 * @return 로그인 상태에 따른 회원 탈퇴 페이지 또는 로그인 페이지
+	 */
+	@GetMapping("/withdraw")
+	public String withdraw (HttpSession session) {
+		// 로그인 세션 확인
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		
+		// 비로그인 회원 접근 제한
+		if(loginUser == null) return "redirect:/member/login";
+		
+		return "views/member/withdraw";
+	}
+	
+	// 회원 탈퇴 완료 페이지 이동
+	@GetMapping("/withdrawResult")
+	public String withdrawResultView (HttpSession session) {
+		if(!Boolean.TRUE.equals(session.getAttribute("withdrawSuccess"))) return "redirect:/home";
+		session.removeAttribute("withdrawSuccess");
+		return "views/member/withdrawResult";
+	}
 }

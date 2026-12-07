@@ -72,4 +72,6 @@ public interface MemberMapper {
 
 	// 회원 기본 정보 수정
 	int updateMember(Member member);
+
+	int withdrawMember(Member member);
 }

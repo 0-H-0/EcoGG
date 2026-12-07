@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGG 마이페이지</title>
+<link rel="stylesheet" th:href="@{/css/home.css}">
+<link rel="stylesheet" th:href="@{/css/member/withdraw.css}">
+
+</head>
+<body>
+<!-- 상단 네비게이션 -->
+	<div th:replace="~{views/common/navbar :: navbar}"></div>
+	
+	<div class="mypage-container">
+	    <!-- 브레드크럼 -->
+	    <div class="breadcrumb">
+	    	<a th:href="@{/home}">🏠 Home</a>
+	    	<span class="breadcrumb-separator">&gt;</span>  
+	    	<a th:href="@{/member/mypage}">마이페이지</a> 
+	    	<span class="breadcrumb-separator">&gt;</span> 
+	    	<span class="current-page">내 정보 수정</span>
+	   	</div>
+	    <div class="layout">
+	       
+	        <!-- 사이드바 -->
+	        <aside class="sidebar">
+			    <h2>♙ 마이페이지</h2>
+			    <ul class="side-menu">
+			        <li onclick="location.href='/member/mypage'"><span>▦</span> 대시보드</li>
+			        <li class="active" onclick="location.href='/member/checkPwd'"><span>✎</span> 내 정보 수정</li>
+			       	<li><span>◉</span> 포인트 내역</li>
+			       	<li><span>▤</span> 작성한 게시글</li>
+			       	<li><span>☏</span> 작성한 댓글</li>
+			       	<li><span>♧</span> 활동 이력</li>
+		       	</ul>
+		       	<hr class="sidebar-divider">
+			       	<!-- 계정 관리 영역 -->
+	   			<div class="account-menu">
+			       <!-- 관리자 전용 버튼 -->
+			        <a th:if="${session.loginUser != null and session.loginUser.separateMem == 'Y'}" th:href="@{/admin/home}" class="admin-move-btn">
+			            <span>⚙</span>
+			            <span>관리자 페이지</span>
+			            <span class="admin-arrow">›</span>
+			        </a>
+			        <!-- 로그아웃 -->
+			        <a th:href="@{/member/logout}" class="logout-btn">
+			            <span>⇥</span> 로그아웃
+			        </a>
+			
+	    		</div>
+			</aside>
+	
+	        <!-- 메인 콘텐츠 -->
+	        <main class="main">
+				
+				<section class="withdraw-area">
+					<div class="withdraw-header">
+					    <span class="withdraw-eyebrow">EcoGG / ACCOUNT</span>
+					    <h2 class="withdraw-title">회원 탈퇴</h2>
+					    <p class="withdraw-desc">EcoGG와 함께해 주셔서 감사합니다.</p>
+					</div>
+					<div class="withdraw-body">
+						<div class="withdraw-guide">
+							<img class="withdraw-character" th:src="@{/images/cow/eco-withdraw-cow.png}" alt="속상해">
+							<div class="withdraw-notice">
+								<h3>회원 탈퇴 전 확인해 주세요</h3>
+								<ul>
+									<li>탈퇴한 계정은 복구할 수 없습니다.</li>
+									<li>기존 포인트 및 개인 활동 내역은 복구할 수 없습니다.</li>
+									<li>작성한 게시글과 댓글은 유지되며, 작성자는 '탈퇴한 회원'으로 표시됩니다.</li>
+									<li>개인정보는 개인정보 처리 정책에 따라 파기됩니다.</li>
+								</ul>
+							</div>
+						</div>
+						<form class="withdraw-form" id="withdrawForm" method="POST">
+							<div class="withdraw-agree">
+								<input id="agreeWithdraw" name="agreeWithdraw" type="checkbox" value="true" required>
+								<label for="agreeWithdraw">위 안내 사항을 모두 확인하였으며, 회원 탈퇴에 동의합니다.</label>
+							</div>
+							<div class="withdraw-pwd-group">
+								<label for="currentPwd">현재 비밀번호</label>
+								<input type="password" id="currentPwd" name="memberPwd" required autocomplete="current-password" placeholder="현재 비밀번호를 입력해 주세요.">
+								<div class="withdraw-error" id="withdrawError" aria-live="polite"></div>
+							</div>
+							<div class="withdraw-actions">
+								<button type="button" class="withdraw-cancel-btn">취소</button>
+								<button type="submit" class="withdraw-submit-btn" id="withdrawBtn" disabled>회원 탈퇴</button>
+							</div>
+						</form>
+					</div>
+				</section>
+				
+				<div class="withdraw-modal" id="withdrawModal" role="dialog" aria-modal="true" aria-labelledby="withdrawModalTitle" hidden>
+				    <div class="withdraw-modal-content">
+				        <div class="withdraw-modal-icon">
+				            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				                <path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+				                <line x1="12" y1="9" x2="12" y2="13"/>
+				                <line x1="12" y1="17" x2="12.01" y2="17"/>
+				            </svg>
+				        </div>
+				        <h3 class="withdraw-modal-title" id="withdrawModalTitle">
+				            정말 탈퇴하시겠습니까?
+				        </h3>
+				        <p class="withdraw-modal-desc">회원 탈퇴 시 기존 계정과 포인트 및<br>개인 활동 내역을 복구할 수 없습니다.</p>
+				        <div class="withdraw-modal-actions">
+				            <button type="button" class="withdraw-modal-cancel" id="withdrawModalCancel">계정 유지</button>
+				            <button type="button" class="withdraw-modal-confirm" id="withdrawModalConfirm">회원 탈퇴</button>
+				        </div>
+				    </div>
+				</div>
+				
+	        </main>
+	    </div> 
+	</div> 
+	
+	<script>
+		const withdrawForm = document.querySelector('#withdrawForm');
+		const agreeWithdraw = document.querySelector('#agreeWithdraw');
+		const currentPwd = document.querySelector('#currentPwd');
+		const withdrawBtn = document.querySelector('#withdrawBtn');
+		const withdrawError = document.querySelector('#withdrawError');
+		let withdrawErrorCode = null;
+		let isWithdrawing = false;
+		
+		const updateWithdrawBtn = () => {
+			withdrawBtn.disabled = !(agreeWithdraw.checked && currentPwd.value != '' && !isWithdrawing);
+		}
+		
+		agreeWithdraw.addEventListener('change', ()=> {
+			if(withdrawErrorCode == -2){
+				withdrawError.innerText = '';
+				withdrawErrorCode = null;
+			}
+			updateWithdrawBtn();
+		})
+		currentPwd.addEventListener('input', ()=> {
+			if(withdrawErrorCode == 0){
+				withdrawError.innerText = '';
+				currentPwd.style.borderColor = '';
+				withdrawErrorCode = null;
+			}
+			updateWithdrawBtn();
+		});
+		
+		updateWithdrawBtn();
+		
+		document.querySelector('.withdraw-cancel-btn').addEventListener('click', ()=>{
+			location.href = '/member/update';
+		});
+		
+		const withdrawModal = document.querySelector('#withdrawModal');
+		withdrawForm.addEventListener('submit', (e)=>{
+			e.preventDefault();
+			if(isWithdrawing || !agreeWithdraw.checked || currentPwd.value == '') return;
+			withdrawModal.hidden = false;
+		});
+		
+		const withdrawModalCancel = document.querySelector('#withdrawModalCancel');
+		const withdrawModalConfirm = document.querySelector('#withdrawModalConfirm');
+		
+		withdrawModalCancel.addEventListener('click', ()=>{
+			withdrawModal.hidden = true;
+		});
+		
+		withdrawModalConfirm.addEventListener('click', (e)=>{
+			if(isWithdrawing || !agreeWithdraw.checked || currentPwd.value == '') return;
+			isWithdrawing = true;
+			withdrawModalCancel.disabled = true;
+			e.currentTarget.disabled = true;
+			withdrawBtn.disabled = true;
+			withdrawErrorCode = null;
+			withdrawError.innerText = '';
+			currentPwd.style.borderColor = '';
+			fetch('/member/withdraw', {
+				method: 'POST',
+				headers: {'content-type' : 'application/json'},
+				body: JSON.stringify({"memberPwd" : currentPwd.value, "agreeWithdraw" : agreeWithdraw.checked})
+			})
+			.then(res => {
+				if(!res.ok) throw new Error('회원 탈퇴 요청 실패');
+				return res.json();
+			})
+			.then(data => {
+				console.log(data);
+				withdrawErrorCode = data;
+				if(data == 1){
+					currentPwd.value = '';
+					location.href = '/member/withdrawResult';
+				} else if(data  == 0){
+					withdrawModal.hidden = true;
+					currentPwd.style.borderColor = '#dc2626';
+					withdrawError.innerText = '현재 비밀번호가 일치하지 않습니다.';
+					currentPwd.value = '';
+					currentPwd.focus();
+				} else if(data == -1){
+					alert('유효하지 않은 접근입니다.');
+					location.href = '/member/login';
+				} else if(data == -2){
+					withdrawModal.hidden = true;
+					withdrawError.innerText = '회원 탈퇴 안내 사항에 동의해 주세요.';
+					agreeWithdraw.focus();
+				} else if(data == -3){
+					withdrawModal.hidden = true;
+					withdrawError.innerText = '탈퇴 처리에 실패했습니다. 다시 시도해 주세요.';
+				} else throw new Error ('회원 탈퇴 요청 실패');
+			})
+			.catch(err => {
+				console.log(err)
+				withdrawModal.hidden = true;
+				withdrawErrorCode = null;
+				withdrawError.innerText = '회원 탈퇴 처리 결과를 확인할 수 없습니다. 로그인 상태를 확인해 주세요.';
+			})
+			.finally(()=>{
+				if(withdrawErrorCode == 1 || withdrawErrorCode == -1) return;
+				withdrawModalCancel.disabled = false;
+				withdrawModalConfirm.disabled = false;
+				isWithdrawing = false;
+				updateWithdrawBtn();
+			})
+		});
+	
+	</script>
+</body>
+</html>

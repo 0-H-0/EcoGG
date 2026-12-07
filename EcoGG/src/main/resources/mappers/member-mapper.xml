@@ -166,6 +166,7 @@
 		where (member_no = #{memberNo}) and (member_nickname = #{memberNickName} OR nickname_update_date is null OR nickname_update_date + 7 <![CDATA[<]]>= sysdate) and member_pwd = #{memberPwd} and member_status = 'ACTIVE'
 	</update>
 	
+	<!-- 회원번호, 비밀번호 해시값 및 정상 회원 여부를 검증하여 회원 탈퇴 처리 -->
 	<update id="withdrawMember">
 		update member
 		set member_status = 'INACTIVE', update_date = sysdate

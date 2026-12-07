@@ -196,7 +196,7 @@ public class MemberController {
 	}
 	
 	/** 
-	 * 비밀번호 재설정 토큰의 유효성을 검즈아고 재설정 페이지로 이동
+	 * 비밀번호 재설정 토큰의 유효성을 검증하고 재설정 페이지로 이동
 	 * @param token 이메일 링크를 통해 전달받은 원본 토큰
 	 * @param model 재설정 페이지에 원본 토큰을 전달할 객체
 	 * @param response 캐시 저장 및 Referrer 정보 전달 방지를 위한 응답 헤더 설정 객체
@@ -236,7 +236,7 @@ public class MemberController {
 	@GetMapping("/suspended")
 	public String suspended(HttpSession session, Model model) {
 		
-		// 재제 안내 요청인지 확인
+		// 제재 안내 요청인지 확인
 		if(!Boolean.TRUE.equals(session.getAttribute("suspendedNotice"))) {
 			return "redirect:/home";
 		}
@@ -466,11 +466,19 @@ public class MemberController {
 		return "views/member/withdraw";
 	}
 	
-	// 회원 탈퇴 완료 페이지 이동
+	/** 회원 탈퇴 완료 페이지 이동 및 직접 접근 제한
+	 * @param session 회원 탈퇴 성공 여부를 관리하는 세션
+	 * @return 회원 탈퇴 완료 페이지 또는 메인 페이지 이동 경로
+	 */
 	@GetMapping("/withdrawResult")
 	public String withdrawResultView (HttpSession session) {
+		// 정상적인 회원 탈퇴 완료 요청인지 확인
 		if(!Boolean.TRUE.equals(session.getAttribute("withdrawSuccess"))) return "redirect:/home";
+		
+		// 완료 페이지 중복 접근 방지를 위해 탈퇴 성공 기록 제거
 		session.removeAttribute("withdrawSuccess");
+		
+		// 회원 탈퇴 완료 페이지 반환
 		return "views/member/withdrawResult";
 	}
 }

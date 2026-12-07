@@ -73,5 +73,6 @@ public interface MemberMapper {
 	// 회원 기본 정보 수정
 	int updateMember(Member member);
 
+	// 회원 상태를 INACTIVE로 변경하여 논리적 삭제 처리
 	int withdrawMember(Member member);
 }

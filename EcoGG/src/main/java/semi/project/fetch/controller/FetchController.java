@@ -34,6 +34,7 @@ import semi.project.member.service.MemberService;
 /**
  * 회원 관련 비동기 요청을 처리하는 컨트롤러
  * 아이디 및 닉네임 중복 확인, 이메일 인증, 계정 찾기 기능을 담당한다.
+ * 본인 확인, 비밀번호 변경 및 회원 탈퇴 기능을 담당한다.
  */
 @RestController
 @RequiredArgsConstructor
@@ -319,7 +320,7 @@ public class FetchController {
 			System.err.println("비밀번호 재설정 이메일 발송 실패");
 		}
 		
-		// TODO : 토큰 발급 성공 시 비밀번호 재설정 링크 이메일 발송		
+		// 토큰 발급 성공 시 비밀번호 재설정 링크 이메일 발송		
 		return 1;
 	}
 	
@@ -389,10 +390,10 @@ public class FetchController {
 	 * 본인 확인 기록 및 유효시간, 새 비밀번호의 유효성을 검증한 후 비밀번호를 변경한다.
 	 * 변경 성공 시 기존 세션을 만료시키고 재로그인을 유도한다.
 	 * @param member 새 비밀번호를 전달받는 회원 객체
-	 * @param session 로그인 호원 정보 및 비밀번호 확인 정보를 관리하는 세션
+	 * @param session 로그인 회원 정보 및 비밀번호 확인 정보를 관리하는 세션
 	 * @param request 비밀번호 변경 성공 후 새로운 세션을 생성하기 위한 요청 객체
 	 * @return 1 : 변경 성공, -1: 비밀번호 형식 오류, -2: 기존 비밀번호와 동일
-	 * 			-3: 본인 확인 정보 불일치 또는 만료, -4: 로그인 정보 또는 회원 정보 없음
+	 * 			-3: 본인 확인 정보 불일치 또는 만료, -4: 로그인 정보 또는 회원 정보 없음, 유효하지 않은 회원 상태
 	 */
 	@PostMapping("/changePwd")
 	public int changePwd(@RequestBody Member member, HttpSession session, HttpServletRequest request) {
@@ -411,7 +412,7 @@ public class FetchController {
 			return -3;
 		}
 		
-		//비밀번호 확인 유효시간 검증(10분)
+		// 비밀번호 확인 유효시간 검증(10분)
 		if((System.currentTimeMillis() - pwdVerifiedAt) >= 600000) {
 			session.removeAttribute("pwdVerifiedAt");
 			session.removeAttribute("verifiedPwd");
@@ -443,28 +444,59 @@ public class FetchController {
 		return 1;
 	}
 	
+	/** 회원 탈퇴 요청 처리
+	 * 로그인 여부, 탈퇴 동의 여부 및 현재 비밀번호를 검증한 후 회원 탈퇴를 처리한다.
+	 * 탈퇴 성공 시 기존 로그인 세션을 만료시키고 탈퇴 완료 페이지 접근 정보를 저장한다.
+	 * @param map 사용자가 입력한 현재 비밀번호 및 회원 탈퇴 동의 여부
+	 * @param session 로그인 회원 정보를 관리하는 세션
+	 * @param request 회원 탈퇴 성공 후 새로운 세션을 생성하기 위한 요청 객체
+	 * @return 1: 탈퇴 성공, 0: 비밀번호 불일치 또는 미입력, -1: 로그인 정보 없음, -2: 탈퇴 미동의, -3: 탈퇴 처리 실패
+	 */
 	@PostMapping("/withdraw")
 	public int withdrawMember(@RequestBody HashMap<String, Object> map, HttpSession session, HttpServletRequest request) {
+		// 로그인 여부 확인
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) return -1;
+		
+		// 회원 탈퇴 안내 사항 동의 여부 확인
 		if(!Boolean.TRUE.equals(map.get("agreeWithdraw"))) return -2;
+		
+		// 입력한 비밀번호의 자료형 및 빈 문자열 검사
 		if(!(map.get("memberPwd") instanceof String)) return 0;
 		String memberPwd = (String)map.get("memberPwd");
 		if(memberPwd.equals("")) return 0;
+		
+		// DB에서 로그인 회원의 최신 정보 조회
 		Member dbMember = mService.findMemberByNo(loginUser.getMemberNo());
 		if(dbMember == null) return -3;
+		
+		// 정상 회원 여부 확인
 		if(!"ACTIVE".equals(dbMember.getMemberStatus())) return -3;
+		
+		// DB에 저장된 비밀번호 해시값 조회
 		String encodedPwd = dbMember.getMemberPwd();
 		if(encodedPwd == null) return -3;
+		
+		// BCrypt를 이용한 현재 비밀번호 일치 여부 확인
 		if(!bcrypt.matches(memberPwd, encodedPwd)) return 0;
+		
+		// 회원 탈퇴 처리에 필요한 회원번호 및 검증된 비밀번호 해시값 설정
+		// 비밀번호 변경 목적이 아닌 WHERE절의 검증 용도로만 사용
 		Member member = new Member();
 		member.setMemberNo(loginUser.getMemberNo());
 		member.setMemberPwd(encodedPwd);
+		
+		// 회원 탈퇴 요청 및 처리 결과 확인
 		int withdrawResult = mService.withdrawMember(member);
 		if(withdrawResult != 1) return -3;
+		
+		// 회원 탈퇴 성공 시 기존 로그인 세션 만료
 		session.invalidate();
+		
+		// 정상적인 탈퇴 완료 요청임을 확인할 수 있도록 새로운 세션에 기록 저장
 		HttpSession newSession = request.getSession(true);
 		newSession.setAttribute("withdrawSuccess", true);
+		
 		return 1;
 	}
 }

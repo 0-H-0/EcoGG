@@ -70,6 +70,10 @@ public class MemberService {
 		Integer lockedMemberNo = mapper.lockMember(memberNo);
 		if(lockedMemberNo == null) return false;
 		
+		// 행 잠금 이후 회원 상태를 재검증하여 탈퇴 회원의 비밀번호 재설정 차단
+		String memberStatus = mapper.getMemberStatus(memberNo);
+		if(!("ACTIVE".equals(memberStatus) || "SUSPENDED".equals(memberStatus))) return false;
+			
 		// 1분 이내 발급 이력이 있는 경우 재발급 제한
 		int recentMinuteTokenCount = mapper.countRecentResetTokens(memberNo, 1);
 		if(recentMinuteTokenCount > 0) return false;
@@ -103,7 +107,7 @@ public class MemberService {
 	/** 토큰 사용 처리와 비밀번호 변경을 하나의 트랜잭션으로 관리한다.
 	 * @param tokenHash SHA-256으로 해시 처리된 토큰
 	 * @param memberPwd 회원이 입력한 새로운 비밀번호
-	 * @return 1: 비밀번호 변경 성공, 0: 유효하지 않은 토큰 또는 존재하지 않는 회원
+	 * @return 1: 비밀번호 변경 성공, 0: 유효하지 않은 토큰 또는 비밀번호 재설정이 불가능한 회원
 	 * @throws IllegalStateException 토큰 사용 처리 또는 비밀번호 변경에 실패한 경우
 	 */
 	@Transactional
@@ -115,6 +119,10 @@ public class MemberService {
 		// 동일 회원의 토큰 발급 및 비밀번호 변경 요청을 순차적으로 처리하기 위해 회원 행 잠금
 		Integer lockedMemberNo = mapper.lockMember(memberNo);
 		if(lockedMemberNo == null) return 0;
+		
+		// 행 잠금 이후 회원 상태를 재검증하여 탈퇴 회원의 비밀번호 재설정 차단
+		String memberStatus = mapper.getMemberStatus(memberNo);
+		if(!("ACTIVE".equals(memberStatus) || "SUSPENDED".equals(memberStatus))) return 0;
 		
 		// 토큰의 만료, 사용 및 폐기 여부를 재검증하면서 토큰 사용 처리
 		int result = mapper.consumeResetToken(tokenHash, memberNo);
@@ -177,7 +185,7 @@ public class MemberService {
 	 * @param memberPwd 변경할 새 비밀번호 원문
 	 * @param verifiedPwd 본인 확인 당시의 비밀번호 해시값
 	 * @return 1: 변경 성공, -2: 기존 비밀번호와 동일, -3: 본인 확인 이후 비밀번호 변경,
-	 * 			-4: 회원 또는 비밀번호 정보 없음
+	 * 			-4: 유효하지 않은 회원 상태 또는 회원 및 비밀번호 정보 없음
 	 * @throws IllegalStateException 비밀번호 변경 처리 결과가 1이 아닌 경우
 	 */
 	@Transactional
@@ -185,6 +193,10 @@ public class MemberService {
 		// 동시에 비밀번호가 변경되는 것을 방지하기 위해 회원 행 잠금
 		Integer lockedMemberNo = mapper.lockMember(memberNo);
 		if(lockedMemberNo == null) return -4;
+		
+		// 행 잠금 이후 정상 회원 여부를 재검증하여 이용정지 및 탈퇴 회원의 비밀번호 변경 차단
+		String memberStatus = mapper.getMemberStatus(memberNo);
+		if(!"ACTIVE".equals(memberStatus)) return -4;
 		
 		// DB에 저장된 현재 비밀번호 해시값 조회
 		String encodedPwd = mapper.findMemberPwd(memberNo);

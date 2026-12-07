@@ -37,11 +37,11 @@ public interface PracticeMapper {
 	int selectTotalPoint(int memberNo);
 	
 	// 검색 조건에 해당하는 실천기록 수 조회
-	int selectSearchPracticeCount(@Param("memberNo") int memberNo, @Param("practiceNo") Integer practiceNo, @Param("startDate") String startDate, @Param("endDate") String endDate,
+	int selectSearchPracticeCount(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate,
 			@Param("activityNo") Integer activityNo);
 	
 	// 검색 조건에 따른 개인별 실천활동 기록 조회
-	ArrayList<Practice> selectSearchPracticeList(@Param("memberNo") int memberNo, @Param("practiceNo") Integer practiceNo, @Param("startDate") String startDate, @Param("endDate") String endDate,
+	ArrayList<Practice> selectSearchPracticeList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate,
 			@Param("activityNo") Integer activityNo, RowBounds rowBounds);
 	
 	// 수정할 기존 실천활동 기록 조회
@@ -51,7 +51,7 @@ public interface PracticeMapper {
 	int updatePractice(Practice p);
 	
 	// 실천활동 기록 삭제
-	int deletePractice(@Param("practiceNo") int practiceNo, @Param("memberNo") int memberNo);
+	int deletePractice(@Param("practiceNo") int[] practiceNo, @Param("memberNo") int memberNo);
 
 	
 }

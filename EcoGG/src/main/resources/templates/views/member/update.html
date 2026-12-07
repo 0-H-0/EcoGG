@@ -132,33 +132,6 @@
 						<p class="update-pwd-desc">안전한 계정 관리를 위해 비밀번호를 변경해 보세요</p>
 						<button type="button" id="changePwdBtn" class="update-info-check-btn">비밀번호 변경</button>
 					</div>
-					<form class="update-pwd-form" id="updatePwdForm" method="POST" style="display: none;">
-						<div class="update-info-row">
-							<label class="update-info-label" for="currentPwd">현재 비밀번호</label>
-							<div class="update-info-input-group">
-								<input type="password" id="currentPwd" name="currentPwd" autocomplete="current-password" required/>
-							</div>
-						</div>
-						<div class="update-info-row">
-							<label for="newMemberPwd" class="update-info-label">새 비밀번호</label>
-							<div class="update-info-input-group">
-								<input type="password" id="newMemberPwd" name="memberPwd" placeholder="새 비밀번호를 입력해 주세요." autocomplete="new-password" maxlength="16" required>
-								<p class="update-pwd-guide">영문, 숫자, 특수문자를 포함한 8~16자</p>
-							</div>
-						</div>
-		
-						<div class="update-info-row">
-							<label for="confirmNewMemberPwd" class="update-info-label">새 비밀번호 확인</label>
-							<div class="update-info-input-group">
-								<input type="password" id="confirmNewMemberPwd" placeholder="새 비밀번호를 다시 입력해 주세요." autocomplete="new-password" maxlength="16" required>
-								<p id="confirmPwdMessage" class="update-info-message"></p>
-							</div>
-						</div>
-						<div class="update-info-actions">
-							<button type="button" class="update-info-cancel-btn" id="cancelPwdBtn">취소</button>
-							<button type="submit" class="update-info-save-btn" id="updatePwdBtn" disabled>비밀번호 변경</button>
-						</div>
-					</form>
 				</section>
 				
 				<div class="update-withdraw-area">
@@ -173,7 +146,6 @@
 		const nickname = document.querySelector('#nickname');
 		const nicknameCheckBtn = document.querySelector('#nicknameCheckBtn');
 		const nicknameMessage = document.querySelector('#nicknameMessage');
-		const nicknameLimit = document.querySelector('#nicknameLimit');
 		const originalNickname = nickname.value;
 		let isNicknameChecked = true;
 		let isNicknameChecking = false;
@@ -437,7 +409,6 @@
 		})
 		
 		const cancelInfoBtn = document.querySelector('#cancelInfoBtn');
-		const saveInfoBtn = document.querySelector('#saveInfoBtn');
 		const updateInfoForm = document.querySelector('#updateInfoForm');
 		const memberName = document.querySelector('#name');
 		const originalName = memberName.value.trim();
@@ -471,6 +442,13 @@
 		cancelInfoBtn.addEventListener('click', ()=>{
 		    if(isInfoChanged() && !confirm('변경된 회원 정보가 저장되지 않습니다. 그래도 취소하시겠습니까?')) return;
 		    location.href = '/member/mypage';
+		})
+		
+		document.querySelector('#changePwdBtn').addEventListener('click', ()=>{
+			if(isInfoChanged() && !confirm('변경된 회원 정보가 저장되지 않습니다. 그래도 비밀번호 변경 페이지로 이동하시겠습니까?')){
+					return 
+			} 
+			location.href = '/member/changePwd';
 		})
 	</script>
 	

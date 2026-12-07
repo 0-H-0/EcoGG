@@ -28,8 +28,8 @@ public class PracticeController {
 
  // 실천활동 페이지 조회
  @GetMapping
- public String selectActivityList(@RequestParam(value = "cp", defaultValue = "1") int cp,
-		 @RequestParam(value = "practiceNo", required = false) Integer practiceNo,
+ public String selectActivityList(
+		 @RequestParam(value = "cp", defaultValue = "1") int cp,
 		 @RequestParam(value = "startDate", required = false) String startDate,
 		 @RequestParam(value = "endDate", required = false) String endDate,
 		 @RequestParam(value = "activityNo", required = false) Integer activityNo,
@@ -49,11 +49,11 @@ public class PracticeController {
 
      // 실천기록 페이징 정보 계산
      PageInfo pi = pService.selectSearchPageInfo(
-    		 memberNo, cp, practiceNo, startDate, endDate, activityNo);
+    		 memberNo, cp, startDate, endDate, activityNo);
 
      // 검색 조건에 따른 현재 페이지의 실천기록 조회
      ArrayList<Practice> practiceList = pService.selectSearchPracticeList(
-    		 memberNo, pi, practiceNo, startDate, endDate, activityNo);
+    		 memberNo, pi, startDate, endDate, activityNo);
      model.addAttribute("practiceList", practiceList);
      
      // 페이징 정보 전달
@@ -79,7 +79,6 @@ public class PracticeController {
      model.addAttribute("list",pService.selectActivity());
      
      // 검색 조건 유지
-     model.addAttribute("practiceNo", practiceNo);
      model.addAttribute("startDate", startDate);
      model.addAttribute("endDate", endDate);
      model.addAttribute("activityNo", activityNo);
@@ -219,7 +218,7 @@ public class PracticeController {
   // 실천활동 기록 삭제
      @PostMapping("/delete")
      public String deletePractice(
-             @RequestParam("practiceNo") int practiceNo,
+             @RequestParam(value="practiceNo", required=false) int[] practiceNo,
              HttpSession session,
              RedirectAttributes ra) {
 
@@ -230,6 +229,13 @@ public class PracticeController {
          if (loginUser == null) {
              return "redirect:/member/login";
          }
+         
+         // 삭제할 실천기록이 없는 경우
+         if(practiceNo == null || practiceNo.length == 0) {
+        	 ra.addFlashAttribute("errorMessage",
+        			 "삭제할 실천활동 기록을 선택해 주세요.");
+        	 return "redirect:/data";
+         }
 
          // 로그인 회원 번호 가져오기
          int memberNo = loginUser.getMemberNo();
@@ -238,9 +244,12 @@ public class PracticeController {
          int result = pService.deletePractice(practiceNo, memberNo);
 
          // 삭제 결과 확인
-         if (result > 0) {
-             ra.addFlashAttribute("successMessage",
-                     "실천활동 기록이 정상적으로 삭제되었습니다.");
+         if (result == practiceNo.length) {
+        	 ra.addFlashAttribute("successMessage",
+        			 result + "건의 실천활동 기록이 정상적으로 삭제되었습니다.");
+         }else if (result > 0) {
+             ra.addFlashAttribute("errorMessage",
+                     result + "건이 삭제되었으며, 일부 기록은 삭제하지 못했습니다.");
          } else {
              ra.addFlashAttribute("errorMessage",
                      "실천활동 기록 삭제에 실패했습니다.");

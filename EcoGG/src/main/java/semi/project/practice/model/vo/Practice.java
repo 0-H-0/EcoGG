@@ -16,6 +16,7 @@ import lombok.ToString;
 public class Practice {
 
 	private int practiceNo;
+	private int displayNo; // DB와 다른 실천기록 번호
 	private	int activityNo;
 	private	int memberNo;
 	private	double practiceCount; //1.5km, 2.5kg 처럼 소수점 단위를 사용할지 몰라서 double 이용.

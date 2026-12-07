@@ -141,11 +141,11 @@ public class PracticeService {
     }
     
     // 검색 조건에 다른 실천기록 페이징 정보 계산
-	public PageInfo selectSearchPageInfo(int memberNo, int cp, Integer practiceNo, String startDate, String endDate,
+	public PageInfo selectSearchPageInfo(int memberNo, int cp, String startDate, String endDate,
 			Integer activityNo) {
 		
 		// 검색 조건에 해당하는 실천기록 수 조회
-		int listCount = mapper.selectSearchPracticeCount(memberNo, practiceNo, startDate, endDate, activityNo);
+		int listCount = mapper.selectSearchPracticeCount(memberNo, startDate, endDate, activityNo);
 		
 		int boardLimit = 10;
 		
@@ -158,14 +158,14 @@ public class PracticeService {
 	}
 	
 	// 검색 조건에 따른 개인별 실천활동 기록 조회
-	public ArrayList<Practice> selectSearchPracticeList(int memberNo, PageInfo pi, Integer practiceNo, String startDate,
+	public ArrayList<Practice> selectSearchPracticeList(int memberNo, PageInfo pi, String startDate,
 			String endDate, Integer activityNo) {
 		
 		int offset = (pi.getCurrentPage() -1) * pi.getBoardLimit();
 		
 		RowBounds rowBounds = new RowBounds(offset, pi.getBoardLimit());
 		
-		return mapper.selectSearchPracticeList(memberNo, practiceNo, startDate, endDate, activityNo, rowBounds);
+		return mapper.selectSearchPracticeList(memberNo, startDate, endDate, activityNo, rowBounds);
 	}
 
 	// 실천활동 기록 수정
@@ -249,7 +249,7 @@ public class PracticeService {
 	}
 	
 	// 실천활동 기록 삭제
-	public int deletePractice(int practiceNo, int memberNo) {
+	public int deletePractice(int[] practiceNo, int memberNo) {
 		
 		// 실천활동 기록 삭제
 		return mapper.deletePractice(practiceNo, memberNo);

@@ -270,7 +270,10 @@ public class MemberController {
 		
 		// 비밀번호 확인 여부 검증
 		Long check = (Long)session.getAttribute("pwdVerifiedAt");
-		if(check == null) {
+		String checkPwd = (String)session.getAttribute("verifiedPwd");
+		if(check == null || checkPwd == null) {
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
 			return "redirect:/member/checkPwd";
 		}
 		
@@ -278,6 +281,7 @@ public class MemberController {
 		if((System.currentTimeMillis() - check) >= 600000) {
 			// 인증 만료 시 기존 비밀번호 확인 기록 제거
 			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
 			return "redirect:/member/checkPwd";
 		}
 		
@@ -321,7 +325,12 @@ public class MemberController {
 		
 		// 비밀번호 재확인 여부 및 유효시간(10분) 검사
 		Long pwdVerifiedAt = (Long)session.getAttribute("pwdVerifiedAt");
-		if(pwdVerifiedAt == null || (System.currentTimeMillis() - pwdVerifiedAt) >= 600000) throw new MemberException("비밀번호를 다시 확인해 주세요.", "UPDATE");
+		String verifiedPwd = (String)session.getAttribute("verifiedPwd");
+		if(pwdVerifiedAt == null || verifiedPwd == null || (System.currentTimeMillis() - pwdVerifiedAt) >= 600000) {
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+			throw new MemberException("비밀번호를 다시 확인해 주세요.", "UPDATE");
+		}
 		
 		// 로그인 회원의 번호를 기준으로 수정 대상 설정
 		member.setMemberNo(loginUser.getMemberNo());
@@ -329,6 +338,11 @@ public class MemberController {
 		// 변경 여부 확인을 위한 기존 회원 정보 조회
 		Member originalMember = mService.findMemberByNo(member.getMemberNo());
 		if(originalMember == null) throw new MemberException("회원 정보를 찾을 수 없습니다.", "UPDATE");
+		if(!verifiedPwd.equals(originalMember.getMemberPwd())) {
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+			throw new MemberException("비밀번호를 다시 확인해 주세요.", "UPDATE");
+		}
 		
 		// 이름 유효성 검사 및 앞뒤 공백 제거
 		if(member.getMemberName() == null || member.getMemberName().trim().isEmpty()) throw new MemberException("이름을 입력해 주세요.", "UPDATE");
@@ -376,6 +390,10 @@ public class MemberController {
 			if(mService.checkValue(map) > 0) throw new MemberException("이미 사용 중인 닉네임입니다.", "UPDATE");
 		}
 		
+		// 회원정보 수정 시 본인 확인 당시의 비밀번호 해시값을 검증 조건으로 전달
+		// 비밀번호 변경 목적이 아닌 WHERE절의 검증 용도로만 사용
+		member.setMemberPwd(verifiedPwd);
+
 		// 회원 기본 정보 수정 및 처리 결과 확인
 		int result = mService.updateMember(member);
 		if(result != 1) throw new MemberException("회원 정보 수정에 실패했습니다.", "UPDATE");
@@ -387,6 +405,7 @@ public class MemberController {
 		
 		// 사용이 완료된 비밀번호 재확인 및 이메일 인증 관련 세션 정보 제거
 		session.removeAttribute("pwdVerifiedAt");
+		session.removeAttribute("verifiedPwd");
 		session.removeAttribute("verifyEmail");
 		session.removeAttribute("email");
 		session.removeAttribute("random");
@@ -394,5 +413,41 @@ public class MemberController {
 		
 		// 회원 정보 수정 완료 후 마이페이지로 이동
 		return "redirect:/member/mypage";
+	}
+	
+	/** 비밀번호 변경 페이지 이동 및 접근 권한 검증
+	 * 로그인 여부, 비밀번호 재확인 기록 및 유효시간을 검증한다.
+	 * @param session 로그인 회원 정보 및 비밀번호 재확인 정보를 관리하는 세션
+	 * @return 검증 결과에 따른 비밀번호 변경, 로그인 또는 본인 확인 페이지 경로
+	 */
+	@GetMapping("/changePwd")
+	public String changePwd (HttpSession session) {
+		// 로그인 여부 확인
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) {
+			return "redirect:/member/login";
+		}
+		
+		// 비밀번호 재확인 시각 및 확인 당시의 비밀번호 해시값 존재 여부 검증
+		Long check = (Long)session.getAttribute("pwdVerifiedAt");
+		String checkPwd = (String)session.getAttribute("verifiedPwd");
+		// 인증 기록이 없는 경우
+		if(check == null || checkPwd == null) {
+			// 불완전한 인증 기록 제거 후 본인 확인 페이지로 이동
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+			return "redirect:/member/checkPwd";
+		}
+		
+		// 비밀번호 확인 유효시간 검증 (10분)
+		if((System.currentTimeMillis() - check) >= 600000) {
+			// 인증 만료 시 기존 비밀번호 확인 기록 제거
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+			return "redirect:/member/checkPwd";
+		}
+		
+		// 모든 검증을 통과한 경우 비밀번호 수정 페이지 반환
+		return "views/member/changePwd";
 	}
 }

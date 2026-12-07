@@ -1,9 +1,10 @@
 html {overflow-y: scroll;}
+body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .mypage-container,
 .mypage-container * {margin: 0; padding: 0; box-sizing: border-box;}
 .mypage-container a {text-decoration: none; color: inherit;}
 .mypage-container button {cursor: pointer; font-family: inherit;}
-.mypage-container {font-family: 'Noto Sans KR', sans-serif; color: #252d3d; background: #fff;}
+.mypage-container {font-family: 'Noto Sans KR', sans-serif; color: #252d3d; background: #fff; flex: 1;}
 
 /* 전체 컨텐츠 */
 .mypage-container {width: 100%; max-width: 1440px; margin: 0 auto; padding: 15px 2.5%;}

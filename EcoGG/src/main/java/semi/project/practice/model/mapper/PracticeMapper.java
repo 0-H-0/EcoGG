@@ -51,7 +51,7 @@ public interface PracticeMapper {
 	int updatePractice(Practice p);
 	
 	// 실천활동 기록 삭제
-	int deletePractice(@Param("practiceNo") int practiceNo, @Param("memberNo") int memberNo);
+	int deletePractice(@Param("practiceNo") int[] practiceNo, @Param("memberNo") int memberNo);
 
 	
 }

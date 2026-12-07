@@ -164,7 +164,14 @@
 
     	UPDATE PRACTICE
     	SET PRACTICE_STATUS = 'N'
-    	WHERE PRACTICE_NO = #{practiceNo}
+    	WHERE PRACTICE_NO IN
+    	<foreach collection="practiceNo"
+    			 item="no"
+    			 open="("
+    			 separator=","
+    			 close=")">
+    		#{no}
+    	</foreach>
     	AND MEMBER_NO = #{memberNo}
     	AND PRACTICE_STATUS = 'Y'
     	AND PRACTICE_DATE >= TRUNC(SYSDATE, 'MM')

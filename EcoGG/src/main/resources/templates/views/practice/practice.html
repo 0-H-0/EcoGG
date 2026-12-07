@@ -110,12 +110,24 @@
 				  
 		</form>
 		
-		<!-- 검색 결과 건수 -->
-		<div class="mb-2">
-			검색 결과 :
-			<strong th:text="${searchCount + '건'}"></strong>
+		<!-- 검색 결과 건수 및 삭제 버튼 -->
+		<div class="d-flex justify-content-between align-items-center mb-2">
+			<div>
+				검색 결과 :
+				<strong th:text="${searchCount + '건'}"></strong>
+			</div>
+			
+		
+			<button type="button"
+					class="btn btn-outline-danger"
+					id="deleteBtn"
+					disabled>
+				선택 삭제
+			</button>
 		</div>
 		
+		<!-- 실천기록 삭제 요청form -->
+		<form id="deleteForm" th:action="@{/data/delete}" method="post">
         <table class="table table-bordered table-hover">
 
             <thead>
@@ -127,6 +139,11 @@
                     <th>단위</th>
                     <th>적립 포인트</th>
                     <th>관리</th>
+                    <th>
+						<input type="checkbox"
+							   class="form-check-input"
+							   id="checkAll">
+					</th>
                 </tr>
             </thead>
 
@@ -159,17 +176,6 @@
                 				수정
             				</button>
 
-            				<!-- 삭제 버튼 -->
-            				<button type="button"
-                    				class="btn btn-outline-danger btn-sm deletebtn"
-                    				th:data-practice-no="${p.practiceNo}"
-                    				th:data-activity-category="${p.activityCategory}"
-                    				th:data-practice-count="${p.practiceCount}"
-                    				th:data-activity-unit="${p.activityUnit}"
-                    				th:data-practice-point="${p.practicePoint}">
-                				삭제
-            				</button>
-
         				</div>
 
         				<!-- 지난달 이전 실천기록인 경우 -->
@@ -180,12 +186,23 @@
         				</span>
 
     				</td>
+    				
+    				<!-- 실천기록 삭제 선택 -->
+    				<td>
+    					<input type="checkbox"
+    						   class="form-check-input deleteCheck"
+    						   name="practiceNo"
+    						   th:value="${p.practiceNo}"
+    						   th:data-practice-point="${p.practicePoint}"
+    						   th:if="${#dates.format(p.practiceDate, 'yyyy-MM')
+    						   			==#dates.format(#dates.createNow(), 'yyyy-MM')}">
+    				</td>
 
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(practiceList)}">
 
-                    <td colspan="7" class="text-center"
+                    <td colspan="8" class="text-center"
                     	th:text="${totalPracticeCount == 0
                     		? '등록된 실천활동 기록이 없습니다.'
                     		: '검색 조건에 해당하는 실천활동 기록이 없습니다.'}">
@@ -196,6 +213,8 @@
             </tbody>
 
         </table>
+        
+        </form>
 
         <!-- 실천기록 페이징 -->
         <nav th:if="${pi.listCount > 0}">
@@ -381,7 +400,53 @@
         	</div>
         </div>
         
-        
+        <!-- 실천기록 삭제 확인 팝업 -->
+        <div class="modal fade" tabindex="-1" role="dialog" id="deleteModal">
+        	<div class="modal-dialog" role="document">
+        		<div class="modal-content rounded-3 shadow">
+        			
+        			<div class="modal-body p-4">
+        			
+        				<h4 class="mb-3">실천기록 삭제</h4>
+        				
+        				<p>선택한 실천기록을 삭제하시겠습니까?</p>
+        				
+        				<!-- 삭제할 실천기록 건수 -->
+        				<div class="mb-3">
+        					<label class="form-label">삭제할 실천기록</label>
+        					<div id="deleteCount"
+        						 class="form-control bg-light">0건</div>
+        						 
+        				</div>
+        				
+        				<!-- 차감될 적립 포인트 -->
+        				<div class="mb-3">
+        					<label class="form-label">차감될 적립 포인트</label>
+        					<div id="deletePoint"
+        						 class="form-control bg-light text-danger">0P</div>
+        				</div>
+        				
+        				<p class="text-danger">
+        					삭제된 실천기록은 복구할 수 없습니다.
+        				</p>
+        				
+        			</div>
+        			
+        			<div class="modal-footer">
+        				
+        				<button type="button"
+        						class="btn btn-secondary"
+        						data-bs-dismiss="modal">취소</button>
+        				
+        				<button type="button"
+        						class="btn btn-danger"
+        						id="confirmDeleteBtn">삭제 완료</button>
+        						
+        			</div>
+        			
+        		</div>
+        	</div>
+        </div>
         
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.js"
@@ -515,14 +580,97 @@
 				calculateUpdatePoint();
 			});
 			
-			// 실천기록 삭제 버튼
-			const deleteBtns = document.getElementsByClassName('deleteBtn');
+			// 실천기록 일괄 삭제 관련 요소
+			const checkAll = document.getElementById('checkAll');
+			const deleteChecks = document.getElementsByClassName('deleteCheck');
+			const deleteBtn = document.getElementById('deleteBtn');
+			const deleteForm = document.getElementById('deleteForm');
 			
-			for(const btn of deleteBtns){
-				btn.addEventListener('click', () => {
-					$('#deleteModal').modal('show');
+			// 삭제 버튼 활성화 및 전체 선택 상태 확인
+			function updateDeleteButton(){
+				
+				let checkedCount = 0;
+				
+				for(const check of deleteChecks){
+					if(check.checked){
+						checkedCount++;
+					}
+				}
+				
+				deleteBtn.disabled = (checkedCount == 0);
+				
+				checkAll.checked = (deleteChecks.length > 0
+									&& checkedCount == deleteChecks.length);
+				
+				checkAll.disabled = (deleteChecks.length == 0);
+			}
+			
+			// 전체 선택 체크박스
+			checkAll.addEventListener('change', () => {
+				
+				for(const check of deleteChecks){
+					check.checked = checkAll.checked;
+				}
+				
+				updateDeleteButton();
+			});
+			
+			// 개별 선택 체크 박스
+			for(const check of deleteChecks){
+				
+				check.addEventListener('change', () => {
+					updateDeleteButton();
 				});
 			}
+			
+			// 초기 삭제 버튼 및 체크박스 상태 설정
+			updateDeleteButton();
+			
+			// 선택 삭제 버튼
+			deleteBtn.addEventListener('click', () => {
+				
+				let checkedCount = 0;
+				let totalDeletePoint = 0;
+				
+				// 선택한 실천기록 건수 및 포인트 합계 계산
+				for(const check of deleteChecks){
+					
+					if(check.checked){
+						
+						checkedCount++;
+						
+						totalDeletePoint += Number(
+								check.getAttribute('data-practice-point'));
+					}
+				}
+				
+				// 선택한 실천기록이 없는 경우
+				if(checkedCount == 0){
+					return;
+				}
+				
+				// 삭제 확인 팝업에 정보 표시
+				document.getElementById('deleteCount').innerText
+					= checkedCount + '건';
+				
+				document.getElementById('deletePoint').innerText
+					=-totalDeletePoint + 'P';
+				
+				// 삭제 확인 팝업 열기
+				$('#deleteModal').modal('show');
+			});
+			
+			// 실천기록 삭제 완료 버튼
+			document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+				
+				// 선택한 실천기록이 없는 경우
+				if(deleteBtn.disabled){
+					return;
+				}
+				
+				// 실천기록 삭제 요청
+				deleteForm.submit();
+			});
 		}
 	</script>
 </body>

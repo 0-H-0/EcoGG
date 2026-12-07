@@ -249,7 +249,7 @@ public class PracticeService {
 	}
 	
 	// 실천활동 기록 삭제
-	public int deletePractice(int practiceNo, int memberNo) {
+	public int deletePractice(int[] practiceNo, int memberNo) {
 		
 		// 실천활동 기록 삭제
 		return mapper.deletePractice(practiceNo, memberNo);

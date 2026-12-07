@@ -37,19 +37,6 @@
 		<form th:action="@{/data}" method="get"
 			  class="border rounded p-3 mb-3">
 		
-			<!-- 실천기록 번호 -->
-			<div class="mb-3">
-				<label class="form-label">실천기록 번호</label>
-				
-				<input type="number"
-					   name="practiceNo"
-					   class="form-control"
-					   th:value="${practiceNo}"
-					   min="1"
-					   step="1"
-					   placeholder="실천기록 번호를 입력하세요.">
-			</div>
-			
 			<!-- 날짜 검색 -->
 			<div class="row mb-3">
 				
@@ -151,7 +138,7 @@
 
                 <tr th:each="p : ${practiceList}">
 
-                    <td th:text="${p.practiceNo}"></td>
+                    <td th:text="${p.displayNo}"></td>
                     <td th:text="${p.practiceDate}"></td>
                     <td th:text="${p.activityCategory}"></td>
                     <td th:text="${p.practiceCount}"></td>
@@ -227,7 +214,6 @@
 
                     <a class="page-link"
                        th:href="@{/data(cp=1,
-                       	   practiceNo=${practiceNo},
                        	   startDate=${startDate},
                        	   endDate=${endDate},
                        	   activityNo=${activityNo})}">&laquo;</a>
@@ -240,7 +226,6 @@
 
                     <a class="page-link"
                        th:href="@{/data(cp=${pi.currentPage - 1},
-                       		practiceNo=${practiceNo},
                        		startDate=${startDate},
                        		endDate=${endDate},
                        		activityNo=${activityNo})}">&lt;</a>
@@ -254,7 +239,6 @@
 
                     <a class="page-link"
                        th:href="@{/data(cp=${page},
-                       		practiceNo=${practiceNo},
                        		startDate=${startDate},
                        		endDate=${endDate},
                        		activityNo=${activityNo})}"
@@ -268,7 +252,6 @@
 
                     <a class="page-link"
                        th:href="@{/data(cp=${pi.currentPage + 1},
-                       practiceNo=${practiceNo},
                        startDate=${startDate},
                        endDate=${endDate},
                        activityNo=${activityNo})}">&gt;</a>
@@ -281,7 +264,6 @@
 
                     <a class="page-link"
                        th:href="@{/data(cp=${pi.maxPage},
-                       		practiceNo=${practiceNo},
                        		startDate=${startDate},
                        		endDate=${endDate},
                        		activityNo=${activityNo})}">&raquo;</a>

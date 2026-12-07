@@ -84,10 +84,6 @@
     	WHERE P.MEMBER_NO = #{memberNo}
     	AND P.PRACTICE_STATUS = 'Y'
     	
-    	<if test="practiceNo != null">
-    		AND P.PRACTICE_NO = #{practiceNo}
-    	</if>
-    	
     	<if test="startDate != null and startDate != ''">
     		AND P.PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
     	</if>
@@ -106,15 +102,19 @@
     <select id="selectSearchPracticeList" resultType="Practice">
     	
     	SELECT P.*, A.ACTIVITY_CATEGORY, A.ACTIVITY_UNIT
-    	FROM PRACTICE P
-    	JOIN ACTIVITY A ON P.ACTIVITY_NO = A.ACTIVITY_NO
-    	WHERE P.MEMBER_NO = #{memberNo}
-    	AND P.PRACTICE_STATUS = 'Y'
-    	
-    	<if test="practiceNo != null">
-    		AND P.PRACTICE_NO = #{practiceNo}
-    	</if>
-    	
+    	FROM (
+    		SELECT ROWNUM AS DISPLAY_NO, R.*
+    			FROM (
+    				SELECT *
+    				FROM PRACTICE
+    				WHERE MEMBER_NO = #{memberNo}
+    				AND PRACTICE_STATUS ='Y'
+    				ORDER BY PRACTICE_DATE ASC, PRACTICE_NO ASC
+    			) R
+    		) P
+    		JOIN ACTIVITY A ON P.ACTIVITY_NO =  A.ACTIVITY_NO
+    		WHERE 1 = 1
+    		
     	<if test="startDate != null and startDate != ''">
     		AND P.PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
     	</if>

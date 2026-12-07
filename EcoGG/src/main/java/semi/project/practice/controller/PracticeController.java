@@ -28,8 +28,8 @@ public class PracticeController {
 
  // 실천활동 페이지 조회
  @GetMapping
- public String selectActivityList(@RequestParam(value = "cp", defaultValue = "1") int cp,
-		 @RequestParam(value = "practiceNo", required = false) Integer practiceNo,
+ public String selectActivityList(
+		 @RequestParam(value = "cp", defaultValue = "1") int cp,
 		 @RequestParam(value = "startDate", required = false) String startDate,
 		 @RequestParam(value = "endDate", required = false) String endDate,
 		 @RequestParam(value = "activityNo", required = false) Integer activityNo,
@@ -49,11 +49,11 @@ public class PracticeController {
 
      // 실천기록 페이징 정보 계산
      PageInfo pi = pService.selectSearchPageInfo(
-    		 memberNo, cp, practiceNo, startDate, endDate, activityNo);
+    		 memberNo, cp, startDate, endDate, activityNo);
 
      // 검색 조건에 따른 현재 페이지의 실천기록 조회
      ArrayList<Practice> practiceList = pService.selectSearchPracticeList(
-    		 memberNo, pi, practiceNo, startDate, endDate, activityNo);
+    		 memberNo, pi, startDate, endDate, activityNo);
      model.addAttribute("practiceList", practiceList);
      
      // 페이징 정보 전달
@@ -79,7 +79,6 @@ public class PracticeController {
      model.addAttribute("list",pService.selectActivity());
      
      // 검색 조건 유지
-     model.addAttribute("practiceNo", practiceNo);
      model.addAttribute("startDate", startDate);
      model.addAttribute("endDate", endDate);
      model.addAttribute("activityNo", activityNo);

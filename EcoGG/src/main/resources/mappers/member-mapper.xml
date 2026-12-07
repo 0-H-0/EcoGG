@@ -155,6 +155,7 @@
 	</select>
 	
 	<!-- 회원 기본 정보 수정 및 닉네임 변경 일시 갱신 -->
+	<!-- WHERE 절의 memberPwd는 비밀번호 변경이 아닌 본인 확인 검증 용도로 사용 -->
 	<update id="updateMember">
 		update member
 		set member_name = #{memberName}, member_nickname = #{memberNickName}, member_email = #{memberEmail}, update_date = sysdate,
@@ -162,6 +163,6 @@
 									when member_nickname != #{memberNickName} then sysdate
 								   	else nickname_update_date
 								   end
-		where (member_no = #{memberNo}) and (member_nickname = #{memberNickName} OR nickname_update_date is null OR nickname_update_date + 7 <![CDATA[<]]>= sysdate)
+		where (member_no = #{memberNo}) and (member_nickname = #{memberNickName} OR nickname_update_date is null OR nickname_update_date + 7 <![CDATA[<]]>= sysdate) and member_pwd = #{memberPwd}
 	</update>
 </mapper>

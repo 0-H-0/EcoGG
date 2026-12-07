@@ -22,6 +22,7 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.common.util.TokenUtil;
@@ -346,16 +347,23 @@ public class FetchController {
 		return mService.resetPassword(tokenHash, memberPwd);
 	}
 	
-	/** 회원 정보 수정 전 현재 비밀번호 확인
-	 * @param member 사용자가 입력한 현재 비밀번호
-	 * @param session 로그인 회원 정보 및 비밀번호 확인 시각 관리
-	 * @return 1: 비밀번호 일치, 0: 비밀번호 불일치, -1: 로그인 정보 없음
+	/** 회원 정보 수정 및 비밀번호 변경 전 현재 비밀번호 확인
+	 * DB에 저장된 최신 비밀번호와 사용자가 입력한 비밀번호를 비교한다.
+	 * 본인 확인 성공 시 확인 시각과 당시의 비밀번호 해시값을 세션에 저장한다.
+	 * @param member 사용자가 입력한 현재 비밀번호를 담은 회원 객체
+	 * @param session 로그인 회원 정보 및 비밀번호 확인 시각 관리하는 세션
+	 * @return 1: 비밀번호 확인 성공, 0: 비밀번호 불일치 또는 미입력, 
+	 * 			-1: 로그인 정보 또는 회원의 비밀번호 정보 없음
 	 */
 	@PostMapping("/checkPwd")
 	public int checkPwd (@RequestBody Member member, HttpSession session) {
 		// 로그인 세션 확인
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) return -1;
+		
+		// 새롭게 본인 확인 요청 시 기존 인증 기록 제거
+		session.removeAttribute("pwdVerifiedAt");
+		session.removeAttribute("verifiedPwd");
 		
 		// DB에서 로그인 회원의 최신 비밀번호 해시 조회
 		String encodedPwd = mService.findMemberPwd(loginUser.getMemberNo());
@@ -371,6 +379,67 @@ public class FetchController {
 		
 		// 비밀번호 확인 성공 시각을 세션에 저장
 		session.setAttribute("pwdVerifiedAt", System.currentTimeMillis());
-		return 1; // 임시 값
+		
+		// 본인 확인 이후 비밀번호 변경 여부를 검증하기 위해 확인 당시의 비밀번호 해시값을 세션에 저장
+		session.setAttribute("verifiedPwd", encodedPwd);
+		return 1; 
+	}
+	
+	/** 로그인 회원의 비밀번호 변경
+	 * 본인 확인 기록 및 유효시간, 새 비밀번호의 유효성을 검증한 후 비밀번호를 변경한다.
+	 * 변경 성공 시 기존 세션을 만료시키고 재로그인을 유도한다.
+	 * @param member 새 비밀번호를 전달받는 회원 객체
+	 * @param session 로그인 호원 정보 및 비밀번호 확인 정보를 관리하는 세션
+	 * @param request 비밀번호 변경 성공 후 새로운 세션을 생성하기 위한 요청 객체
+	 * @return 1 : 변경 성공, -1: 비밀번호 형식 오류, -2: 기존 비밀번호와 동일
+	 * 			-3: 본인 확인 정보 불일치 또는 만료, -4: 로그인 정보 또는 회원 정보 없음
+	 */
+	@PostMapping("/changePwd")
+	public int changePwd(@RequestBody Member member, HttpSession session, HttpServletRequest request) {
+		// 로그인 여부 확인
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) return -4;
+		
+		// 비밀번호 재확인 시각 및 확인 당시의 비밀번호 해시값 조회
+		Long pwdVerifiedAt = (Long)session.getAttribute("pwdVerifiedAt");
+		String verifiedPwd = (String)session.getAttribute("verifiedPwd");
+		
+		// 본인 확인 기록이 없는 경우 불완전한 인증 기록 제거
+		if(pwdVerifiedAt == null || verifiedPwd == null) {
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+			return -3;
+		}
+		
+		//비밀번호 확인 유효시간 검증(10분)
+		if((System.currentTimeMillis() - pwdVerifiedAt) >= 600000) {
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+			return -3;
+		}
+		
+		// 새 비밀번호 유효성 검증(영문, 숫자, 특수문자를 포함한 8~16자)
+		String memberPwd = member.getMemberPwd();
+		if(memberPwd == null || !memberPwd.matches(".*[A-Za-z].*") || !memberPwd.matches(".*[0-9].*") || !memberPwd.matches(".*[!@#$%&*?].*") || !memberPwd.matches("^[A-Za-z0-9!?@#$%&*]{8,16}$")) return -1;
+		
+		// 비밀번호 변경 요청
+		int changePassword = mService.changePassword(loginUser.getMemberNo(), memberPwd, verifiedPwd);
+		
+		// 본인 확인 이후 기존 비밀번호가 변경된 경우 인증 기록 제거
+		if(changePassword == -3) {
+			session.removeAttribute("pwdVerifiedAt");
+			session.removeAttribute("verifiedPwd");
+		}
+		
+		// 비밀번호 변경 실패 시 서비스의 반환값 전달
+		if(changePassword != 1) return changePassword;
+		
+		// 비밀번호 변경 성공 시 기존 로그인 세션 만료
+		session.invalidate();
+		
+		// 재로그인 후 마이페이지로 이동할 수 있도록 새로운 세션에 경로 저장
+		HttpSession newSession = request.getSession(true);
+		newSession.setAttribute("beforeLoginURL", "/member/mypage");
+		return 1;
 	}
 }

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGG 마이페이지</title>
+<link rel="stylesheet" th:href="@{/css/home.css}">
+<link rel="stylesheet" th:href="@{/css/member/update.css}">
+
+</head>
+<body>
+<!-- 상단 네비게이션 -->
+	<div th:replace="~{views/common/navbar :: navbar}"></div>
+	
+	<div class="mypage-container">
+	    <!-- 브레드크럼 -->
+	    <div class="breadcrumb">
+	    	<a th:href="@{/home}">🏠 Home</a>
+	    	<span class="breadcrumb-separator">&gt;</span>  
+	    	<a th:href="@{/member/mypage}">마이페이지</a> 
+	    	<span class="breadcrumb-separator">&gt;</span> 
+	    	<span class="current-page">내 정보 수정</span>
+	   	</div>
+	    <div class="layout">
+	       
+	        <!-- 사이드바 -->
+	        <aside class="sidebar">
+			    <h2>♙ 마이페이지</h2>
+			    <ul class="side-menu">
+			        <li onclick="location.href='/member/mypage'"><span>▦</span> 대시보드</li>
+			        <li class="active" onclick="location.href='/member/checkPwd'"><span>✎</span> 내 정보 수정</li>
+			       	<li><span>◉</span> 포인트 내역</li>
+			       	<li><span>▤</span> 작성한 게시글</li>
+			       	<li><span>☏</span> 작성한 댓글</li>
+			       	<li><span>♧</span> 활동 이력</li>
+		       	</ul>
+		       	<hr class="sidebar-divider">
+			       	<!-- 계정 관리 영역 -->
+	   			<div class="account-menu">
+			       <!-- 관리자 전용 버튼 -->
+			        <a th:if="${session.loginUser != null and session.loginUser.separateMem == 'Y'}" th:href="@{/admin/home}" class="admin-move-btn">
+			            <span>⚙</span>
+			            <span>관리자 페이지</span>
+			            <span class="admin-arrow">›</span>
+			        </a>
+			        <!-- 로그아웃 -->
+			        <a th:href="@{/member/logout}" class="logout-btn">
+			            <span>⇥</span> 로그아웃
+			        </a>
+			
+	    		</div>
+			</aside>
+	
+	        <!-- 메인 콘텐츠 -->
+	        <main class="main">
+	            <!-- 환영 배너 -->
+				<section class="banner">
+				    <div class="banner-text">
+				        <div class="banner-label">EcoGG &nbsp;/&nbsp; MY PAGE</div>
+				        <h1>나의 소중한<br/><span>회원 정보 관리</span></h1>
+				        <p>안전하고 편리하게 나의 회원 정보를 관리해 보세요.</p>
+				    </div>
+				    <img class="banner-character" th:src="@{/images/cow/eco-update-cow.png}" alt="마스코트 작성중">
+				</section>
+				
+				<section class="update-pwd-area">
+					<h2 class="update-info-title">비밀번호 변경</h2>
+					<div class="update-pwd-header">
+						<p class="update-pwd-desc">안전한 계정 관리를 위해 비밀번호를 변경해 보세요</p>
+					</div>
+					<form class="update-pwd-form" id="changePwdForm" method="POST">
+						
+						<div class="update-info-row">
+							<label for="newMemberPwd" class="update-info-label">새 비밀번호</label>
+							<div class="update-info-input-group">
+								<input type="password" id="newMemberPwd" name="memberPwd" placeholder="새 비밀번호를 입력해 주세요." autocomplete="new-password" maxlength="16" required>
+								<p class="update-pwd-guide">영문, 숫자, 특수문자를 포함한 8~16자</p>
+								<p id="newPwdMessage" class="update-info-message"></p>
+							</div>
+						</div>
+		
+						<div class="update-info-row">
+							<label for="confirmNewMemberPwd" class="update-info-label">새 비밀번호 확인</label>
+							<div class="update-info-input-group">
+								<input type="password" id="confirmNewMemberPwd" name="confirmNewMemberPwd" placeholder="새 비밀번호를 다시 입력해 주세요." autocomplete="new-password" maxlength="16" required>
+								<p id="confirmPwdMessage" class="update-info-message"></p>
+							</div>
+						</div>
+						<div class="update-info-actions">
+							<p id="changePwdMessage" class="update-info-message"></p>
+							<button type="button" class="update-info-cancel-btn" id="cancelPwdBtn">취소</button>
+							<button type="submit" class="update-info-save-btn" id="updatePwdBtn" disabled>비밀번호 변경</button>
+						</div>
+					</form>
+				</section>
+				
+	        </main>
+	    </div>
+	</div>
+	
+	<script>
+		const changePwdForm = document.querySelector('#changePwdForm');
+		const newMemberPwd = document.querySelector('#newMemberPwd');
+		const newPwdMessage = document.querySelector('#newPwdMessage');
+		const confirmNewMemberPwd = document.querySelector('#confirmNewMemberPwd');
+		const confirmPwdMessage = document.querySelector('#confirmPwdMessage');
+		const updatePwdBtn = document.querySelector('#updatePwdBtn');
+		const cancelPwdBtn = document.querySelector('#cancelPwdBtn');
+		const changePwdMessage = document.querySelector('#changePwdMessage');
+		let isPwdValid = false;
+		let isPwdMatched = false;
+		let isChanging = false;
+		
+		const checkNewPwd = () => {
+			newPwdMessage.innerText = '';
+			if(newMemberPwd.value == ''){
+				isPwdValid = false;
+				newMemberPwd.style.borderColor = '';
+				newMemberPwd.style.backgroundColor = '';
+				return;
+			}
+			const eng =/[A-Za-z]/;
+			const num = /[0-9]/;
+			const special = /[!?@#$%&*]/;
+			const allowed = /^[A-Za-z0-9!?@#$%&*]{8,16}$/;
+			if (!eng.test(newMemberPwd.value) || !num.test(newMemberPwd.value) || !special.test(newMemberPwd.value) || !allowed.test(newMemberPwd.value)) {
+				isPwdValid = false;
+				newMemberPwd.style.borderColor = '#dc3545';
+				newMemberPwd.style.backgroundColor = '';
+				newPwdMessage.style.color = '#dc3545';
+				newPwdMessage.innerText = '비밀번호 형식이 올바르지 않습니다.';
+			} else {
+				isPwdValid = true;
+				newMemberPwd.style.borderColor = '#1261bd';
+				newMemberPwd.style.backgroundColor = '#eaf5ff';
+			}
+		}
+		
+		const checkConfirmPwd = () => {
+			if(confirmNewMemberPwd.value == '') {
+				isPwdMatched = false;
+				confirmPwdMessage.innerText = '';
+				confirmNewMemberPwd.style.borderColor = '';
+				confirmNewMemberPwd.style.backgroundColor = '';
+			} else if (confirmNewMemberPwd.value !== newMemberPwd.value){
+				confirmNewMemberPwd.style.borderColor = '#dc3545';
+				isPwdMatched = false;
+				confirmPwdMessage.style.color = '#dc3545';
+				confirmNewMemberPwd.style.backgroundColor = '';
+				confirmPwdMessage.innerText = '비밀번호가 일치하지 않습니다.';
+			} else {
+				confirmNewMemberPwd.style.borderColor = '#1261bd';
+				confirmNewMemberPwd.style.backgroundColor = '#eaf5ff';
+				isPwdMatched = true;
+				confirmPwdMessage.innerText = '';
+			}
+		}
+		
+		const updateChangePwdBtn = () => {
+			updatePwdBtn.disabled = !(isPwdValid && isPwdMatched && !isChanging);
+		}
+		newMemberPwd.addEventListener('input', ()=>{
+			checkNewPwd();
+			checkConfirmPwd();
+			updateChangePwdBtn();
+		})
+		confirmNewMemberPwd.addEventListener('input', ()=>{
+			checkConfirmPwd();
+			updateChangePwdBtn();
+		})
+		
+		cancelPwdBtn.addEventListener('click', ()=>{
+			if(newMemberPwd.value != '' || confirmNewMemberPwd.value != '') {
+				if(!confirm('입력된 비밀번호 정보가 저장되지 않습니다. 그래도 이동하시겠습니까?')){
+					return;
+				}
+			}
+			location.href = '/member/update';
+		})
+		
+		changePwdForm.addEventListener('submit', (e)=>{
+			e.preventDefault();
+			if(isChanging) return;
+			changePwdMessage.innerText = '';
+			checkNewPwd();
+			checkConfirmPwd();
+			if(!isPwdValid || !isPwdMatched) return;
+			isChanging = true;
+			updateChangePwdBtn();
+			fetch('/member/changePwd', {
+				method: 'POST',
+				headers: {'content-type' : 'application/json'},
+				body: JSON.stringify({'memberPwd' : newMemberPwd.value})
+			})
+			.then(res => {
+				if(!res.ok) throw new Error('HTTP 에러 발생');
+				return res.json();
+			})
+			.then(data => {
+				if(data == 1){
+					alert('비밀번호가 성공적으로 변경되었습니다. 안전한 계정 관리를 위해 다시 로그인해 주세요.');
+					location.href = '/member/login';
+				} else if(data == 0){
+					changePwdMessage.style.color = '#dc3545';
+					changePwdMessage.innerText = '비밀번호 변경에 실패했습니다. 다시 시도해 주세요.';
+				} else if(data == -1 || data == -2){
+					isPwdValid = false;
+					newMemberPwd.style.borderColor = '#dc3545';
+					newMemberPwd.style.backgroundColor = '';
+					newPwdMessage.style.color = '#dc3545';
+					newPwdMessage.innerText = data == -1 ? '비밀번호는 영문, 숫자, 특수문자를 포함한 8 ~ 16자로 입력해 주세요.' : '기존 비밀번호와 다른 비밀번호를 입력해 주세요.';
+					newMemberPwd.focus();
+				} else if(data == -3) {
+					alert('본인 확인 정보가 유효하지 않습니다. 비밀번호를 다시 확인해 주세요.');
+					location.href = '/member/checkPwd';
+				} else if(data == -4){
+					alert('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
+					location.href = '/member/login';
+				} else {
+					changePwdMessage.style.color = '#dc3545';
+					changePwdMessage.innerText = '비밀번호 변경 중 오류가 발생했습니다.';
+				}
+			})
+			.catch(err => {
+				console.log(err)
+				changePwdMessage.style.color = '#dc3545';
+				changePwdMessage.innerText = '비밀번호 변경 요청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+			})
+			.finally (()=>{
+				isChanging = false;
+				updateChangePwdBtn();
+			})
+		})
+	</script>
+</body>
+</html>

@@ -169,4 +169,49 @@ public class MemberService {
 	public int updateMember(Member member) {
 		return mapper.updateMember(member);
 	}
+
+	/** 로그인 회원의 비밀번호 변경 및 기존 비밀번호 재설정 토큰 폐기
+	 * 회원 행을 잠근 후 본인 확인 당시의 비밀번호와 현재 비밀번호를 비교하여 검증한다.
+	 * 비밀번호 변경과 재설정 토큰 폐기를 하나의 트랜잭션으로 처리한다.
+	 * @param memberNo 비밀번호를 변경할 회원 번호
+	 * @param memberPwd 변경할 새 비밀번호 원문
+	 * @param verifiedPwd 본인 확인 당시의 비밀번호 해시값
+	 * @return 1: 변경 성공, -2: 기존 비밀번호와 동일, -3: 본인 확인 이후 비밀번호 변경,
+	 * 			-4: 회원 또는 비밀번호 정보 없음
+	 * @throws IllegalStateException 비밀번호 변경 처리 결과가 1이 아닌 경우
+	 */
+	@Transactional
+	public int changePassword(int memberNo, String memberPwd, String verifiedPwd) {
+		// 동시에 비밀번호가 변경되는 것을 방지하기 위해 회원 행 잠금
+		Integer lockedMemberNo = mapper.lockMember(memberNo);
+		if(lockedMemberNo == null) return -4;
+		
+		// DB에 저장된 현재 비밀번호 해시값 조회
+		String encodedPwd = mapper.findMemberPwd(memberNo);
+		if(encodedPwd == null) return -4;
+		
+		// 본인 확인 이후 비밀번호가 변경되었는지 검증
+		if(!encodedPwd.equals(verifiedPwd)) return -3;
+		
+		// 새 비밀번호와 기존 비밀번호의 동일 여부 검증
+		if(bcrypt.matches(memberPwd, encodedPwd)) return -2;
+		
+		// 새 비밀번호 BCrypt 암호화
+		String newEncodedPwd = bcrypt.encode(memberPwd);
+		
+		// 비밀번호 변경에 필요한 회원 정보 설정
+		Member member = new Member();
+		member.setMemberNo(memberNo);
+		member.setMemberPwd(newEncodedPwd);
+		
+		// DB 비밀번호 변경
+		int updateResult = mapper.updatePassword(member);
+		
+		// 비밀번호 변경 실패 시 예외를 발생시켜 트랜잭션 롤백
+		if(updateResult != 1) throw new IllegalStateException("비밀번호 변경 처리 실패");
+		
+		// 기존에 발급된 유효한 비밀번호 재설정 토큰 폐기
+		mapper.revokeResetTokens(memberNo);
+		return 1;
+	}
 }

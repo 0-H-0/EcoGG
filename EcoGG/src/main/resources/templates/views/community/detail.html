@@ -215,7 +215,12 @@
                                                     class="form-control"
                                                     rows="3"
                                                     th:text="${reply.replyContent}"
+                                                    data-max-length="1000"
                                                     required></textarea>
+                                                    
+                                                <div class="char-count">
+													<span>0</span> / 1,000자                                                
+                                                </div>
                                                 <div class="d-flex justify-content-end gap-2 mt-2">
                                                     <button type="submit" class="btn btn-primary btn-sm">수정 완료</button>
                                                     <button type="button"
@@ -243,7 +248,11 @@
                                             class="form-control"
                                             rows="3"
                                             placeholder="댓글을 입력해주세요."
+                                            data-max-length="1000"
                                             required></textarea>
+                                        <div class="char-count">
+                                        	<span>0</span> / 1,000자
+                                        </div>
                                         <div class="text-end mt-2">
                                             <button type="submit" class="btn btn-success">댓글 등록</button>
                                         </div>
@@ -307,7 +316,11 @@
                         <input type="hidden" name="listCategoryNo" th:value="${search.listCategoryNo}">
                         <input type="hidden" name="condition" th:value="${search.condition}">
                         <input type="hidden" name="keyword" th:value="${search.keyword}">
-                        <textarea name="replyContent" class="form-control" rows="3" required></textarea>
+                        <textarea name="replyContent" class="form-control" rows="3" data-max-length="1000" required></textarea>
+                        <div class="char-count">
+                        	<span>0</span> / 1,000자
+                        </div>
+                        
                         <div class="d-flex justify-content-end gap-2 mt-2">
                             <button type="submit" class="btn btn-primary btn-sm">수정 완료</button>
                             <button type="button"
@@ -324,6 +337,7 @@
 
         <!-- Bootstrap JavaScript -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script th:src="@{/js/community-validation.js}"></script>
         <script>
             // 댓글 수정창 열기 및 닫기
             function toggleReplyEdit(button) {
@@ -475,7 +489,12 @@
 
                     if (replyInput.value.trim() === '') {
                         alert('댓글 내용을 입력해주세요.');
-
+                        replyInput.focus();
+                        return;
+                    }
+                    
+                    if (!updateCharCount(replyInput)) {
+                        alert('댓글은 1,000자 이하로 입력해주세요.');
                         replyInput.focus();
                         return;
                     }
@@ -527,6 +546,7 @@
                         replyCount.textContent = data.replyCount;
 
                         replyInput.value = '';
+                        updateCharCount(replyInput);
                     } catch (error) {
                         console.error(error);
 
@@ -595,9 +615,14 @@
                             'reply-edit-' + reply.replyNo;
 
                         // 댓글 수정창에 기존 내용 설정
-                        clone.querySelector('textarea[name="replyContent"]').value =
-                            reply.replyContent;
-
+                        const editInput = clone.querySelector('textarea[name="replyContent"]');
+                        
+                        editInput.value = reply.replyContent;
+                        
+                        // 기존 댓글 글자 수 표시
+                       	updateCharCount(editInput); 
+                       
+                        
                     } else {
                         // 다른 회원의 댓글 관리 영역 제거
                         ownerActions.remove();
@@ -653,9 +678,14 @@
                 const replyInput =
                     form.querySelector('textarea[name="replyContent"]');
 
-                // 댓글 공백 검사
                 if (replyInput.value.trim() === '') {
                     alert('댓글 내용을 입력해주세요.');
+                    replyInput.focus();
+                    return;
+                }
+                
+                if (!updateCharCount(replyInput)) {
+                    alert('댓글은 1,000자 이하로 입력해주세요.');
                     replyInput.focus();
                     return;
                 }
@@ -781,6 +811,28 @@
                     submitButton.disabled = false;
                 }
             });
+            
+     	    // 최초 댓글 입력창 글자 수 표시
+            document.querySelectorAll('textarea[name="replyContent"][data-max-length]')
+                .forEach(function (input) {
+
+                    updateCharCount(input);
+
+                });
+
+            // 댓글 입력 시 실시간 글자 수 갱신
+            document.addEventListener('input', function (event) {
+
+                const input = event.target;
+
+                if (input.matches('textarea[name="replyContent"][data-max-length]')) {
+
+                    updateCharCount(input);
+
+                }
+
+            });
+            
         </script>
     </body>
 </html>

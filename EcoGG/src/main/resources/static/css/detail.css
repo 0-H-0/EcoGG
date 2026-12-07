@@ -259,3 +259,31 @@
 		.detail-card textarea {
 		    resize: none;
 		}
+		
+		/* 댓글 글자 수 표시 */
+		.char-count {
+		    display: flex;
+		    justify-content: flex-end;
+		    gap: 4px;
+		    margin-top: 6px;
+		    font-size: 13px;
+		    font-weight: 500;
+		    color: #858585;
+		}
+		
+		/* 최대 글자 수 초과 시 글자 색상 변경 */
+		.char-count.is-over {
+		    color: #dc3545;
+		    font-weight: 600;
+		}
+		
+		/* 최대 글자 수 초과 시 입력창 테두리 변경 */
+		.form-control.is-over {
+		    border-color: #dc3545;
+		}
+		
+		/* 글자 수 초과 상태에서 입력창 선택 시 */
+		.form-control.is-over:focus {
+		    border-color: #dc3545;
+		    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+		}

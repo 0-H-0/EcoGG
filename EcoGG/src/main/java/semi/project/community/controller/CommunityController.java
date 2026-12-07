@@ -1,8 +1,17 @@
 package semi.project.community.controller;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
@@ -34,6 +43,11 @@ import semi.project.member.model.vo.Member;
 public class CommunityController {
 	private final CommunityService cService;
 	private final S3Service s3Service;
+	
+	// 이미지 첨부 제한
+	private static final int MAX_IMAGE_COUNT = 10;
+	private static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024L;
+	private static final long MAX_TOTAL_IMAGE_SIZE = 40 * 1024 * 1024L;
 
 	// 이미지 파일 저장 후 이미지 정보 반환
 	private BoardImage saveImageFile(MultipartFile image) {
@@ -273,6 +287,24 @@ public class CommunityController {
 		if (loginUser == null) {
 			return "redirect:/member/login";
 		}
+		
+		String errorMessage = validateBoard(board);
+		
+		if(errorMessage != null) {
+			
+			ra.addFlashAttribute("msg", errorMessage);
+			
+			return "redirect:/community/insert";
+		}
+		
+		String imageValidationMessage = validateImages(images, 0);
+		
+		if(imageValidationMessage != null) {
+			
+			ra.addFlashAttribute("msg", imageValidationMessage);
+			
+			return "redirect:/community/insert";
+		}
 
 		board.setMemberNo(loginUser.getMemberNo());
 
@@ -369,6 +401,63 @@ public class CommunityController {
 		if (loginUser == null) {
 			return "redirect:/member/login";
 		}
+		
+		// 게시글 존재 + 작성자 권한 확인
+		Board existingBoard = cService.selectBoardDetail(board.getBoardNo());
+		
+		if(existingBoard == null || existingBoard.getMemberNo() != loginUser.getMemberNo()) {
+			ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
+			
+			return "redirect:/community/list";
+		}
+		
+		// 게시글 입력값 유효성 검사
+		String validationMessage = validateBoard(board);
+		
+		// 게시글 검사 성공 시 이미지 검사
+		if(validationMessage == null) {
+			List<BoardImage> existingImages = cService.selectBoardImageList(board.getBoardNo());
+			
+			int remainingImageCount = existingImages.size();
+			
+			if(deleteImageNo != null) {
+				
+				for(BoardImage image : existingImages) {
+					
+					if(deleteImageNo.contains(image.getImageNo())) {
+						remainingImageCount--;
+					}
+					
+				}
+				
+				if(existingImages.size() - remainingImageCount != deleteImageNo.size()) {
+					validationMessage = "삭제할 이미지 정보가 올바르지 않습니다.";
+				}
+			}
+			
+			if(validationMessage == null) {
+				validationMessage = validateImages(images, remainingImageCount);
+			}
+			
+		}
+		
+		
+		// 유효성 검사 실패
+		if(validationMessage != null) {
+			
+			ra.addFlashAttribute("msg", validationMessage);
+			
+		    ra.addAttribute("boardNo", board.getBoardNo());
+		    ra.addAttribute("page", search.getPage());
+		    ra.addAttribute("listCategoryNo", search.getListCategoryNo());
+		    ra.addAttribute("condition", search.getCondition());
+		    ra.addAttribute("keyword", search.getKeyword());
+		    
+		    return "redirect:/community/update";
+		}
+		
+		
+		
 
 		board.setMemberNo(loginUser.getMemberNo());
 
@@ -498,9 +587,11 @@ public class CommunityController {
 
 		}
 
-		if (reply.getReplyContent() == null || reply.getReplyContent().trim().isEmpty()) {
+		String validationMessage = validateReply(reply);
+		
+		if (validationMessage != null) {
 
-			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "댓글 내용을 입력해주세요."));
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
 
 		}
 
@@ -529,9 +620,12 @@ public class CommunityController {
 		if (loginUser == null) {
 			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스 입니다."));
 		}
-
-		if (reply.getReplyContent() == null || reply.getReplyContent().trim().isEmpty()) {
-			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "댓글 내용을 입력해주세요."));
+		
+		String validationMessage = validateReply(reply);
+		
+		
+		if (validationMessage != null) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
 		}
 
 		reply.setMemberNo(loginUser.getMemberNo());
@@ -604,5 +698,245 @@ public class CommunityController {
 		return ResponseEntity.ok(
 				Map.of("success", true, "liked", like == 1, "likeCount", likeCount, "likeMemberList", likeMemberList));
 	}
+	
+	// 문자열 문자 수 계산 (UTF-8 기준)
+	private int getCharLength(String value) {
+		
+		if(value == null) {
+			return 0;
+		}
+		
+		return value.codePointCount(0, value.length());
+	}
+	
+	// 게시글 입력값 유효성 검사
+	private String validateBoard(Board board) {
 
+	    boolean validCategory = cService.selectCategoryList()
+	            .stream()
+	            .anyMatch(category ->
+	                    Objects.equals(category.getCategoryNo(), board.getCategoryNo()));
+
+	    if (!validCategory) {
+	        return "올바른 카테고리를 선택해주세요.";
+	    }
+
+	    if (board.getBoardTitle() == null
+	            || board.getBoardTitle().isBlank()) {
+
+	        return "게시글 제목을 입력해주세요.";
+	    }
+
+	    if (getCharLength(board.getBoardTitle()) > 200) {
+
+	        return "게시글 제목은 200자 이하로 입력해주세요.";
+	    }
+
+	    if (board.getBoardContent() == null
+	            || board.getBoardContent().isBlank()) {
+
+	        return "게시글 내용을 입력해주세요.";
+	    }
+
+	    if (getCharLength(board.getBoardContent()) > 20000) {
+
+	        return "게시글 내용은 20,000자 이하로 입력해주세요.";
+	    }
+
+	    return null;
+	}
+	
+	private String validateReply(Reply reply) {
+		
+		if(reply.getReplyContent() == null || reply.getReplyContent().isBlank()) {
+			return "댓글 내용을 입력해주세요.";
+		}
+		
+		if(getCharLength(reply.getReplyContent()) > 1000) {
+			return "댓글은 1,000자 이하로 입력해주세요.";
+		}
+		
+		return null;
+	}
+	
+	// 이미지 첨부 유효성 검사
+	private String validateImages(
+	        List<MultipartFile> images, int existingImageCount) {
+		
+	    int totalCount = existingImageCount;
+	    long totalSize = 0;
+	    
+	    Set<String> imageHashes = new HashSet<>();
+
+	    if (images != null) {
+
+	        for (MultipartFile image : images) {
+
+	            if (image == null) {
+	                continue;
+	            }
+	            
+	            // 빈 파일 검사
+	            if(image.isEmpty()) {
+	            	
+	            	String originName = image.getOriginalFilename();
+	            	
+	            	// 파일을 선택하지 않은 경우
+	            	if(originName == null || originName.isBlank()) {
+	            		continue;
+	            	}
+	            	
+	            	// 0바이트 파일인 경우
+	            	return "비어 있는 파일은 첨부할 수 없습니다.";
+	            }
+	            
+
+	            // 이미지 개수 및 전체 용량 계산
+	            totalCount++;
+	            totalSize += image.getSize();
+
+	            if (image.getSize() > MAX_IMAGE_SIZE) {
+	                return "이미지는 한 장당 5MB 이하로 첨부해주세요.";
+	            }
+	            
+	            String formatMessage = validateImageFormat(image);
+	            
+	            if(formatMessage != null) {
+	            	return formatMessage;
+	            }
+	            
+	            try {
+	            	
+	            	String imageHash = getImageHash(image);
+	            	
+	            	if(!imageHashes.add(imageHash)) {
+	            		
+	            		return "동일한 이미지는 중복 첨부할 수 없습니다.";
+	            	}
+	            } catch(IOException e) {
+	            	
+	            	return "이미지 파일을 읽을 수 없습니다.";
+	            	
+	            }
+	        }
+	    }
+
+	    if (totalCount > MAX_IMAGE_COUNT) {
+	        return "이미지는 최대 10개까지 첨부할 수 있습니다.";
+	    }
+	    
+	    if (totalSize > MAX_TOTAL_IMAGE_SIZE) {
+	        return "첨부 이미지의 전체 용량은 40MB 이하로 제한됩니다.";
+	    }
+
+	    return null;
+	}
+	
+	// 이미지 실제 파일 형식 검사
+	private String validateImageFormat(MultipartFile image) {
+		
+		String originName = image.getOriginalFilename();
+		
+		if(originName == null || originName.isBlank()) {
+			return "이미지 파일명이 올바르지 않습니다.";
+		}
+		
+		int dotIndex = originName.lastIndexOf(".");
+		
+		if(dotIndex == -1) {
+			return "이미지 확장자가 없습니다.";
+		}
+		
+		String extension = originName.substring(dotIndex)
+				.toLowerCase(Locale.ROOT);
+		
+		// 확장자에 해당하는 MIME Type
+		String expectedMime = switch (extension) {
+			case ".jpg", ".jpeg" -> "image/jpeg";
+			case ".png" -> "image/png";
+			case ".gif" -> "image/gif";
+			case ".webp" -> "image/webp";
+			default -> null;
+		};
+		
+		if(expectedMime == null) {
+			return "지원하지 않는 이미지 확장자입니다.";
+		}
+		
+		// Mime Type 일치 여부 검사
+		if(!expectedMime.equals(image.getContentType())) {
+			return "이미지 확장자와 파일 형식이 일치하지 않습니다.";
+		}
+		
+		// 실제 파일 앞부분 확인
+		try (InputStream input = image.getInputStream()) {
+			
+			byte[] header = input.readNBytes(16);
+			
+			if(header.length < 16) {
+				return "올바르지 않은 이미지 파일입니다.";
+			}
+			
+			boolean valid = switch (expectedMime) {
+				case "image/jpeg" -> matchesHeader(header, 0, 0xFF, 0xD8, 0XFF);
+				
+				case "image/png" -> matchesHeader(header, 0,
+										0x89, 0x50, 0x4E, 0x47,
+										0x0D, 0x0A, 0x1A, 0x0A);
+				
+				case "image/gif" -> matchesHeader(header, 0, 'G', 'I', 'F', '8', '7', 'a')
+									|| matchesHeader(header, 0, 'G', 'I', 'F', '8', '9', 'a');
+				
+				case "image/webp" -> matchesHeader(header, 0, 'R', 'I', 'F', 'F')
+									&& matchesHeader(header, 0, 'W', 'E', 'B', 'P');
+			
+					default -> false;
+			};
+			
+			if(!valid) {
+				return "실제 이미지 파일 형식이 올바르지 않습니다.";
+			}
+			
+			
+		} catch (IOException e) {
+		
+			return "이미지 파일을 읽을 수 없습니다.";
+			
+		}
+		
+		return null;
+	}
+	
+	private boolean matchesHeader(byte[] header, int offset, int... signature) {
+		if(header.length < offset + signature.length) {
+			return false;
+		}
+		
+		for(int i = 0; i < signature.length; i++) {
+			if((header[offset + i] & 0xFF) != signature[i]) {
+				return false;
+			}
+		}
+		
+		return true;
+		
+	}
+	
+	// 이미지 파일의 SHA-256 해시값 생성
+	private String getImageHash(MultipartFile image) throws IOException {
+		
+		try {
+			
+			MessageDigest digest = MessageDigest.getInstance("SHA-256");
+			
+			byte[] hash = digest.digest(image.getBytes());
+			
+			return HexFormat.of().formatHex(hash);
+			
+		} catch (NoSuchAlgorithmException e) {
+			
+			throw new IllegalStateException("이미지 해시 생성 실패", e);
+		}
+	}
+	
 }

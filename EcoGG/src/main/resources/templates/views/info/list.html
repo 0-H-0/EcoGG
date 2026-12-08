@@ -113,5 +113,13 @@
 <footer class="info-footer">
     EcoGG · 작은 실천이 만드는 지속 가능한 내일
 </footer>
+<script>
+    window.addEventListener('pageshow', (event) => {
+        const navigation = performance.getEntriesByType('navigation')[0];
+        if (event.persisted || navigation?.type === 'back_forward') {
+            window.location.reload();
+        }
+    });
+</script>
 </body>
 </html>

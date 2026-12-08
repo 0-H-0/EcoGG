@@ -5,3 +5,6 @@ main th {width: 35%;}
 main th, main td {padding: 15px 20px !important;}
 .inquiry-link {font-size: 14px; color: #6c757d;}
 .inquiry-link:hover {color: #14213d;}
+.inquiry-icon {width: 44px; height: 44px; background: #eaf5ff; color: #1261bd;}
+.inquiry-guide {background: #eaf5ff;}
+.buttons button {flex: 1;}

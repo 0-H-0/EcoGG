@@ -310,7 +310,8 @@ public class AdminController {
 	
 	// 게시글 관리 페이지 이동
 	@GetMapping("/board-management")
-	public String boardManagement(Model model) {
+	public String boardManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
+								  Model model) {
 		
 		// 전체 게시글 수 조회
 		int totalBoardCount =aService.getTotalBoardCount();
@@ -322,7 +323,7 @@ public class AdminController {
 		int deletedBoardCount = aService.getDeletedBoardCount();
 		
 		// 게시글 목록 조회
-		ArrayList<Board> adminBoardList = aService.getAdminBoardList();
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo);
 		
 		// HTML로 데이터 전달
 		// 전체 게시글 수 조회
@@ -333,6 +334,8 @@ public class AdminController {
 		model.addAttribute("deletedBoardCount", deletedBoardCount);
 		// 게시글 목록 조회
 		model.addAttribute("adminBoardList", adminBoardList);
+		// 선택한 카테고리 전달
+		model.addAttribute("categoryNo", categoryNo);
 		
 		
 		return "views/admin/board-management";

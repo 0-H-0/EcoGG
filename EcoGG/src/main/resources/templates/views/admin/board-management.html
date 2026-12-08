@@ -594,13 +594,13 @@
 
                 <div class="search-left">
 
-                    <select id="categoryFilter">
-                        <option value="all">전체 카테고리</option>
-                        <option value="1">자유게시판</option>
-                        <option value="2">자랑게시판</option>
-                        <option value="3">나눔게시판</option>
-                        <option value="4">실천공유게시판</option>
-                        <option value="6">실천가이드게시판</option>
+                    <select id="categoryFilter" name="categoryNo">
+                        <option value="">전체 카테고리</option>
+                        <option value="1" th:selected="${categoryNo == 1}">자유게시판</option>
+                        <option value="2" th:selected="${categoryNo == 2}">자랑게시판</option>
+                        <option value="3" th:selected="${categoryNo == 3}">나눔게시판</option>
+                        <option value="4" th:selected="${categoryNo == 4}">실천공유게시판</option>
+                        <option value="6" th:selected="${categoryNo == 6}">실천가이드게시판</option>
                     </select>
 
                     <select id="searchType">
@@ -614,7 +614,7 @@
                            class="search-input"
                            placeholder="게시글 정보를 입력하세요.">
 
-                    <button type="button" class="search-btn">
+                    <button type="button" class="search-btn" onclick="searchBoard()">
                         🔍 검색
                     </button>
 
@@ -807,15 +807,17 @@
                 }
 
             });
+        
+        // 게시글 검색
+        function searchBoard() {
+        	const categoryNo = document.getElementById('categoryFilter').value;
+        	
+        	location.href = '/admin/board-management?categoryNo=' + categoryNo;
+        }
 
         // 3. 검색 초기화
         function resetSearch() {
-
-            document.getElementById('categoryFilter').value = 'all';
-            document.getElementById('searchType').value = 'all';
-            document.getElementById('statusFilter').value = 'all';
-            document.getElementById('keyword').value = '';
-
+        	location.href = '/admin/board-management';
         }
 
         // 4. 오늘 날짜 표시

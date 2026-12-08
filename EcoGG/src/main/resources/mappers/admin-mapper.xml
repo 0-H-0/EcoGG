@@ -227,6 +227,9 @@
 	    	JOIN MEMBER M
 	        	ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    <if test="categoryNo != null">
+	    	AND B.CATEGORY_NO = #{categoryNo}
+	    </if>
 	    ORDER BY B.CREATE_DATE DESC, B.BOARD_NO DESC
 	</select>
 	

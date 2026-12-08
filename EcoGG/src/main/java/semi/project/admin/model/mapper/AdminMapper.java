@@ -77,8 +77,8 @@ public interface AdminMapper {
 	// 삭제 게시글 수 조회
 	int getDeletedBoardCount();
 	
-	// 게시글 목록 조회
-	ArrayList<Board> getAdminBoardList();
+	// 관리자 게시글 목록 조회
+	ArrayList<Board> getAdminBoardList(@Param("categoryNo") Integer categoryNo);
 	
 	
 

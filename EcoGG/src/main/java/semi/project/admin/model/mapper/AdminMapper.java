@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import semi.project.admin.model.vo.SanctionReason;
+import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
 
@@ -62,5 +63,8 @@ public interface AdminMapper {
 	
 	// 만료된 제재 이력 상태 변경
 	int expireSanctions(@Param("cutoff") Timestamp cutoff);
+	
+	// 탈퇴 회원 목록 조회
+	List<WithdrawMember> getWithdrawMemberList();
 
 }

@@ -708,6 +708,213 @@ td:nth-child(2) {
     background: #1c2939;
     transform: scale(0.96);
 }
+
+/* =========================
+   탈퇴 회원 관리 모달
+========================= */
+
+/* 모달 본체 */
+.withdraw-modal {
+    background: white;
+    width: 950px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* 모달 제목 */
+.withdraw-modal .modal-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.withdraw-modal .modal-header svg {
+    width: 24px;
+    height: 24px;
+    color: #34465b;
+}
+
+/* 모달 설명 */
+.withdraw-description {
+    color: #667085;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+/* 통계 카드 영역 */
+.withdraw-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+/* 통계 카드 공통 */
+.withdraw-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 15px;
+    border-radius: 12px;
+}
+
+.withdraw-stat svg {
+    width: 26px;
+    height: 26px;
+}
+
+.withdraw-stat span {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.withdraw-stat strong {
+    font-size: 28px;
+}
+
+/* 전체 탈퇴 회원 */
+.withdraw-stat.total {
+    background: #edf1f5;
+    color: #34465b;
+}
+
+/* 보관 기간 중 */
+.withdraw-stat.waiting {
+    background: #fff3df;
+    color: #b7791f;
+}
+
+/* 삭제 가능 회원 */
+.withdraw-stat.available {
+    background: #ffe9e9;
+    color: #c94c4c;
+}
+
+/* 안내 문구 */
+.withdraw-guide {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    background: #eef5ff;
+    color: #3975cf;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* 탈퇴 회원 테이블 */
+.withdraw-table-wrapper {
+    max-height: 350px;
+    overflow: auto;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.withdraw-table {
+    width: 100%;
+    min-width: 650px;
+}
+
+.withdraw-table th {
+    position: sticky;
+    top: 0;
+    background: #f1f4f7;
+    font-size: 14px;
+}
+
+.withdraw-table td {
+    font-size: 14px;
+    padding: 16px 10px;
+}
+
+/* 삭제 주의사항 */
+.withdraw-warning {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    background: #fff1f1;
+    color: #c94c4c;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.withdraw-guide svg,
+.withdraw-warning svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* 탈퇴 회원 보관 중 상태 */
+.withdraw-status-waiting {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    background: #fff3df;
+    color: #b7791f;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* 영구 삭제 버튼 */
+.withdraw-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 12px;
+    background: #c94c4c;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* 영구 삭제 버튼 마우스 효과 */
+.withdraw-delete-btn:hover:not(:disabled) {
+    background: #b33b3b;
+}
+
+/* 영구 삭제 버튼 클릭 효과 */
+.withdraw-delete-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* 비활성화 상태 */
+.withdraw-delete-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 관리 항목 아이콘 크기 */
+.withdraw-status-waiting svg,
+.withdraw-delete-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2;
+}
+
+@media (max-width: 600px) {
+    .withdraw-summary {
+        grid-template-columns: 1fr;
+    }
+}
         /* =========================
            11. 반응형 화면
         ========================= */
@@ -866,7 +1073,7 @@ td:nth-child(2) {
                 <div class="search-right">
                 	
                 	<!-- 탈퇴 회원 관리 버튼 -->
-                	<button type="button" class="withdraw-manage-btn">
+                	<button type="button" class="withdraw-manage-btn" onclick="openWithdrawModal()">
                 		<i data-lucide="user-round-minus"></i>
                 		탈퇴 회원 관리
                 	</button>
@@ -1008,6 +1215,93 @@ td:nth-child(2) {
         </div>
         </div>
         </div>
+        
+        <!-- 탈퇴 회원 관리 모달 -->
+        <div id="withdrawModal" class="modal-overlay" hidden>
+        	
+        	<div class="withdraw-modal">
+        		
+        		<!-- 모달 제목 -->
+        		<div class="modal-header">
+        			<h2>
+        				<i data-lucide="user-round-minus"></i>
+        				탈퇴 회원 관리
+        			</h2>
+        			
+        			<button type="button" class="modal-close" onclick="closeWithdrawModal()">
+        				&times;
+        			</button>
+        		</div>
+        		
+        		<p class="withdraw-description">
+        			탈퇴 회원의 개인정보 보관 및 삭제를 관리합니다.
+        		</p>
+        		
+        		<!-- 탈퇴 회원 통계 -->
+        		<div class="withdraw-summary">
+        		
+        			<div class="withdraw-stat total">
+	        			<i data-lucide="users"></i>
+	        			<span>전체 탈퇴 회원</span>
+	        			<strong id="withdrawTotal">0명</strong>
+        			</div>
+        			
+        			<div class="withdraw-stat waiting">
+        				<i data-lucide="clock"></i>
+        				<span>보관 기간 중</span>
+        				<strong id="withdrawWaiting">0명</strong>
+        			</div>
+        		
+	        		<div class="withdraw-stat available">
+	        			<i data-lucide="trash-2"></i>
+	        			<span>삭제 가능 회원</span>
+	        			<strong id="withdrawAvailable">0명</strong>
+	        		</div>
+        		</div>
+        	
+        	<!-- 안내 문구 -->
+        	<div class="withdraw-guide">
+        		<i data-lucide="info"></i>
+        		탈퇴일로부터 1년이 지난 회원만 영구 삭제할 수 있습니다.
+        	</div>
+        	
+        	<!-- 탈퇴 회원 테이블 -->
+        	<div class="withdraw-table-wrapper">
+        		<table class="withdraw-table">
+        			<thead>
+        				<tr>
+        					<th>회원 이름</th>
+        					<th>아이디</th>
+        					<th>탈퇴일</th>
+        					<th>삭제 가능일</th>
+        					<th>관리</th>
+        				</tr>
+        			</thead>
+        			
+        			<tbody id="withdrawMemberTable">
+        				<tr>
+        					<td colspan="5">
+        						탈퇴 회원 정보를 불러오기 전입니다.
+        					</td>
+        				</tr>
+        			</tbody>
+        		</table>
+        	</div>
+        	
+        	<!-- 삭제 주의사항 -->
+        	<div class="withdraw-warning">
+        		<i data-lucide="alert-triangle"></i>
+        		영구 삭제된 회원 정보는 복구할 수 없습니다.
+        	</div>
+        	
+        	<!-- 하단 버튼 -->
+        	<div class="modal-footer">
+        		<button type="button" class="modal-cancel" onclick="closeWithdrawModal()">
+        		닫기
+        		</button>
+        	</div>
+        </div>
+	</div>
 	
     <script th:inline="javascript">
 		// DB에서 조회한 회원 목록
@@ -1288,6 +1582,137 @@ td:nth-child(2) {
         // 회원 정지 모달 닫기
         function closeSuspendModal() {
         	document.getElementById('suspendModal').hidden = true;
+        }
+        
+        // 탈퇴 회원 관리 모달 열기
+        function openWithdrawModal() {
+        	document.getElementById('withdrawModal').hidden = false;
+        	
+        	loadWithdrawMembers();
+        }
+        
+        // 탈퇴 회원 조회
+        function loadWithdrawMembers() {
+        	
+        	document.getElementById('withdrawTotal').textContent = '-';
+        	document.getElementById('withdrawWaiting').textContent = '-';
+        	document.getElementById('withdrawAvailable').textContent ='-';
+        	
+        	document.getElementById('withdrawMemberTable').innerHTML = 
+        		'<tr><td colspan="5">불러오는 중입니다.</td></tr>';
+       		
+       		fetch('/admin/withdraw-members', {cache: 'no-store'})
+       			.then(res => {
+       				if(!res.ok) {
+       					throw new Error('탈퇴 회원 조회 실패');
+       				}
+       				
+       				return res.json();
+       			})
+       			.then(data => {
+       				console.log(data);
+       				
+       				renderWithdrawMembers(data);
+       			})
+       			
+       			.catch(err => {
+       				console.error(err);
+       				
+       				document.getElementById('withdrawMemberTable').innerHTML =
+       					'<tr><td colspan="5">탈퇴 회원 조회에 실패 했습니다.</td></tr>';
+       			});
+       			
+        }
+        
+        // 탈퇴 회원 목록 화면 출력
+        function renderWithdrawMembers(data) {
+        	
+        	// 전체 탈퇴 회원수
+        	const total = data.length;
+        	
+        	// 보관 기간 중인 회원 수
+        	const waiting = data.filter(member => member.deleteStatus === '보관 중').length;
+        	
+        	// 삭제 가능한 회원수
+        	const available = data.filter(member => member.deleteStatus === '삭제 가능').length;
+        	
+        	// 상단 카드 회원수 출력
+        	document.getElementById('withdrawTotal').textContent = total + '명';
+        	document.getElementById('withdrawWaiting').textContent = waiting + '명';
+        	document.getElementById('withdrawAvailable').textContent = available + '명';
+        	
+        	// 테이블 가져오기
+        	const tbody = document.getElementById('withdrawMemberTable');
+        	
+        	// 기존 테이블 내용 초기화
+        	tbody.innerHTML = '';
+        	
+        	// 탈퇴 회원이 없는 경우
+        	if(data.length === 0 ) {
+        		tbody.innerHTML = '<tr><td colspan="5">탈퇴 회원이 없습니다.</td></tr>';
+        		
+        		return;
+        	}
+        	
+        	// 탈퇴 회원 목록 출력
+        	data.forEach(member => {
+        		
+        		const tr = document.createElement('tr');
+        		
+        		const values = [
+        			member.memberName,
+        			member.memberId,
+        			member.withdrawDate?.substring(0, 10) ?? '-',
+        			member.deleteDate?.substring(0, 10) ?? '-'
+        		];
+        		
+        		values.forEach(value => {
+        			
+        			const td = document.createElement('td');
+        			td.textContent = value;
+        			tr.appendChild(td);
+        		});
+        		
+        		// 관리 항목 생성
+        		const manageTd = document.createElement('td');
+        		
+        		// 삭제 가능한 회원
+        		if(member.deleteStatus === '삭제 가능') {
+        			
+        			const deleteBtn = document.createElement('button');
+        			
+        			deleteBtn.type = 'button';
+        			deleteBtn.className = 'withdraw-delete-btn';
+        			deleteBtn.innerHTML =
+        				'<i data-lucide="trash-2"></i> 영구 삭제';
+        				
+       				// 삭제 기능 구현 전까지 비활성화
+       				deleteBtn.disabled = true;
+       				
+       				manageTd.appendChild(deleteBtn);
+        		} else {
+        			
+        			// 보관 중인 회원
+        			const status = document.createElement('span');
+        			
+        			status.className = 'withdraw-status-waiting';
+        			status.innerHTML = 
+        				'<i data-lucide="lock"></i> 보관 중';
+        				
+        				manageTd.appendChild(status);
+        		}
+        		
+        		tr.appendChild(manageTd);
+        		tbody.appendChild(tr);
+        	});
+        	
+        	// Lucide 아이콘 다시 생성
+        	lucide.createIcons();
+        }
+        
+        // 탈퇴 회원 관리 모달 닫기
+        function closeWithdrawModal() {
+        	document.getElementById('withdrawModal').hidden = true;
         }
         
         // 회원 정지 처리

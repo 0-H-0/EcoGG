@@ -31,6 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
 import semi.project.admin.model.vo.SanctionReason;
+import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
@@ -297,6 +298,14 @@ public class AdminController {
 		int result = aService.releaseMember(memberNo);
 		
 		return result;
+	}
+	
+	// 탈퇴 회원 목록 조회
+	@GetMapping("/withdraw-members")
+	@ResponseBody
+	public List<WithdrawMember> getWithdrawMemberList() {
+		
+		return aService.getWithdrawMemberList();
 	}
 	
 	

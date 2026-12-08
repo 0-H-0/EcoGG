@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.mapper.AdminMapper;
 import semi.project.admin.model.vo.SanctionReason;
+import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
 
@@ -115,9 +116,14 @@ public class AdminService {
 		int sanctionResult = mapper.expireSanctions(cutoff);
 		
 		// 4. 처리 결과 확인
-		if(memberResult > 0 || sanctionResult > 0) {
-			System.out.println("자동 정지 해제 회원 수 : " + memberResult);
-			System.out.println("만료된 제재 이력 수 : " + sanctionResult);
-		}
+//		if(memberResult > 0 || sanctionResult > 0) {
+//			System.out.println("자동 정지 해제 회원 수 : " + memberResult);
+//			System.out.println("만료된 제재 이력 수 : " + sanctionResult);
+//		}
+	}
+	
+	// 탈퇴 회원 목록 조회
+	public List<WithdrawMember> getWithdrawMemberList() {
+		return mapper.getWithdrawMemberList();
 	}
 }

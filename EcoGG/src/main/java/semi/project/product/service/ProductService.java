@@ -22,6 +22,10 @@ public class ProductService {
 		return mapper.insertProduct(product);
 	}
 
+	public int deleteProduct(Long productNo) {
+		return mapper.deleteProduct(productNo);
+	}
+
 	public ArrayList<ProductCategory> selectProductCategories() {
 		return mapper.selectProductCategories();
 	}

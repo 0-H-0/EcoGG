@@ -315,6 +315,17 @@ public class AdminController {
 		return "views/admin/product-management";
 	}
 
+	@PostMapping("/product/delete")
+	public String deleteProduct(@RequestParam("productNo") Long productNo,
+			RedirectAttributes redirectAttributes) {
+		if (productService.deleteProduct(productNo) > 0) {
+			redirectAttributes.addFlashAttribute("successMessage", "제품이 삭제되었습니다.");
+		} else {
+			redirectAttributes.addFlashAttribute("errorMessage", "이미 삭제되었거나 존재하지 않는 제품입니다.");
+		}
+		return "redirect:/admin/product";
+	}
+
 	private String getProductCategory(Product product) {
 		String name = product.getProductName() == null ? "" : product.getProductName();
 		if (name.contains("업사이클링")) return "패션용품";

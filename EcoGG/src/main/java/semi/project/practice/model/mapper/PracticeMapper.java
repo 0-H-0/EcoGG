@@ -53,5 +53,12 @@ public interface PracticeMapper {
 	// 실천활동 기록 삭제
 	int deletePractice(@Param("practiceNo") int[] practiceNo, @Param("memberNo") int memberNo);
 
+	// 월별 적립 포인트 조회
+	ArrayList<Practice> selectMonthlyPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);
+	
+	// 활동별 적립 포인트 조회
+	ArrayList<Practice> selectActivityPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);
+	
+
 	
 }

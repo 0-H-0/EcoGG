@@ -27,4 +27,7 @@ public class Practice {
 	//ACTIVITY 테이블 JOIN 조회용
 	private String activityCategory;
 	private String activityUnit;
+	
+	// 월별 적립 포인트 그래프용
+	private String practiceMonth;
 }

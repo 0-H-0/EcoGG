@@ -3,6 +3,7 @@ package semi.project.practice.model.service;
 import java.util.ArrayList;
 
 import org.apache.ibatis.session.RowBounds;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -253,6 +254,19 @@ public class PracticeService {
 		
 		// 실천활동 기록 삭제
 		return mapper.deletePractice(practiceNo, memberNo);
+	}
+	
+	// 월별 적립 포인트 조회
+	public ArrayList<Practice> selectMonthlyPointList(int memberNo, String startDate, String endDate, Integer activityNo) {
+		return mapper.selectMonthlyPointList(
+				memberNo, startDate, endDate, activityNo);
+	}
+	
+	// 활동별 적립 포인트 조회
+	public ArrayList<Practice> selectActivityPointList(
+			int memberNo, String startDate, String endDate, Integer activityNo) {
+		return mapper.selectActivityPointList(
+				memberNo, startDate, endDate, activityNo);
 	}
 
 }

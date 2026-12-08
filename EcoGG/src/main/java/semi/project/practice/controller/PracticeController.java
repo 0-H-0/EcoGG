@@ -86,6 +86,16 @@ public class PracticeController {
      // 검색 결과 건수
      model.addAttribute("searchCount", pi.getListCount());
      
+     // 월별 적립 포인트 그래프 데이터
+     model.addAttribute("monthlyPointList",
+    		 pService.selectMonthlyPointList(
+    				 memberNo, startDate, endDate, activityNo));
+     
+     // 활동별 적립 포인트 그래프 데이터
+     model.addAttribute("activityPointList",
+    		 pService.selectActivityPointList(
+    				 memberNo, startDate, endDate, activityNo));
+     
      // 현재 선택된 화면
      model.addAttribute("activeTab", "list");
      

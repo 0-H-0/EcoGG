@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,11 @@ public class MemberController {
 	 * @return 로그인 결과에 따른 페이지 경로
 	 */
 	@PostMapping("/login")
-	public String login(@ModelAttribute Member member, HttpSession session, Model model) {
+	public String login(@ModelAttribute Member member, HttpSession session, Model model, HttpServletRequest request) {
+		// 새로운 로그인 요청 시 기존 이용정지 회원 문의 인증 정보 제거
+		session.removeAttribute("suspendedMemberNo");
+		session.removeAttribute("suspendedVerifiedAt");
+		
 		// 회원 정보 조회
 		Member loginUser = mService.login(member);
 		
@@ -80,6 +85,13 @@ public class MemberController {
 				
 				// 기존 로그인 세션 무효화
 				session.invalidate();
+				
+				// 이용정지 회원 문의 접수 전용 세션 생성
+				HttpSession newSession = request.getSession();
+				
+				// 문의 접수를 위한 회원 번호 및 본인 확인 시각 저장
+				newSession.setAttribute("suspendedMemberNo", loginUser.getMemberNo());
+				newSession.setAttribute("suspendedVerifiedAt", System.currentTimeMillis());
 				
 				// 제재 안내 페이지 이동
 				return "views/member/suspended";

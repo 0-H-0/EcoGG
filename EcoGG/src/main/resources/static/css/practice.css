@@ -1,0 +1,322 @@
+/* 1. 실천활동 소개 영역 */
+
+.practice-hero {
+    background: linear-gradient(120deg,
+        var(--eco-light-blue), var(--eco-orange));
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 24px;
+}
+
+.practice-hero-label {
+    color: var(--eco-blue);
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.practice-hero h2 {
+    color: var(--eco-navy);
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.practice-hero h2 span {
+    color: var(--eco-blue);
+}
+
+.practice-hero p {
+    color: var(--eco-text);
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
+/* 2. 실천활동 화면 이동 버튼 */
+
+.practice-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.practice-tab {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: white;
+    color: var(--eco-blue);
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.practice-tab:hover {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-blue);
+}
+
+.practice-tab.active {
+    background-color: var(--eco-blue);
+    border-color: var(--eco-blue);
+    color: white;
+}
+
+/* 3. 실천활동 성과 카드 */
+
+.practice-section-title {
+    color: var(--eco-navy);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.practice-stat-card {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    padding: 24px;
+    height: 100%;
+    box-shadow: 0 4px 12px rgba(23, 35, 61, 0.04);
+}
+
+.practice-stat-card h6 {
+    color: var(--eco-muted);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.practice-stat-card h3 {
+    color: var(--eco-blue);
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+/* 4. 월간 적립 한도 */
+
+.practice-limit-card {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(23, 35, 61, 0.04);
+}
+
+.practice-limit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.practice-limit-header h6 {
+    color: var(--eco-navy);
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.practice-limit-header span {
+    color: var(--eco-blue);
+    font-weight: 600;
+}
+
+.practice-limit-card .progress {
+    background-color: var(--eco-light-blue);
+    height: 12px;
+    border-radius: 20px;
+}
+
+.practice-limit-card .progress-bar {
+    background-color: var(--eco-blue);
+    border-radius: 20px;
+}
+
+/* 5. 실천기록 검색 영역 */
+
+.practice-search {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(23, 35, 61, 0.04);
+}
+
+.practice-search .form-label {
+    color: var(--eco-text);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.practice-search .form-control,
+.practice-search .form-select {
+    border: 1px solid var(--eco-border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--eco-text);
+}
+
+.practice-search .form-control:focus,
+.practice-search .form-select:focus {
+    border-color: var(--eco-blue);
+    box-shadow: 0 0 0 3px var(--eco-light-blue);
+}
+
+/* 6. 실천활동 공통 버튼 */
+
+.practice-btn-primary {
+    background-color: var(--eco-blue);
+    border: 1px solid var(--eco-blue);
+    color: white;
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-weight: 600;
+}
+
+.practice-btn-primary:hover {
+    background-color: var(--eco-navy);
+    border-color: var(--eco-navy);
+    color: white;
+}
+
+.practice-btn-outline {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    color: var(--eco-text);
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-weight: 600;
+}
+
+.practice-btn-outline:hover {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-blue);
+}
+
+/* 7. 실천활동 성과 분석 그래프 */
+
+.practice-chart-card {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 4px 12px rgba(23, 35, 61, 0.04);
+}
+
+.practice-chart-card h6 {
+    color: var(--eco-navy);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* 8. 실천기록 테이블 */
+
+.practice-table {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.practice-table thead th {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-navy);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 16px 12px;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--eco-border);
+}
+
+.practice-table tbody td {
+    color: var(--eco-text);
+    font-size: 14px;
+    padding: 14px 12px;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--eco-border);
+}
+
+.practice-table tbody tr:hover td {
+    background-color: #f5faff;
+}
+
+/* 9. 페이지네이션 */
+
+.practice-pagination {
+    gap: 6px;
+    margin-top: 24px;
+}
+
+.practice-pagination .page-link {
+    background-color: white;
+    color: var(--eco-blue);
+    border: 1px solid var(--eco-border);
+    border-radius: 8px !important;
+    padding: 8px 14px;
+}
+
+.practice-pagination .page-link:hover {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-blue);
+}
+
+.practice-pagination .active .page-link {
+    background-color: var(--eco-blue);
+    border-color: var(--eco-blue);
+    color: white;
+}
+
+.practice-pagination .disabled .page-link {
+    background-color: #f5f7fa;
+    color: var(--eco-muted);
+}
+
+/* 10. 실천활동 등록 영역 */
+
+.practice-register {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(23, 35, 61, 0.04);
+}
+
+.practice-register .form-label {
+    color: var(--eco-text);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.practice-register .form-control,
+.practice-register .form-select {
+    border: 1px solid var(--eco-border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--eco-text);
+}
+
+.practice-register .form-control:focus,
+.practice-register .form-select:focus {
+    border-color: var(--eco-blue);
+    box-shadow: 0 0 0 3px var(--eco-light-blue);
+}
+
+.practice-expected-point {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-blue);
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 24px;
+    font-weight: 700;
+}

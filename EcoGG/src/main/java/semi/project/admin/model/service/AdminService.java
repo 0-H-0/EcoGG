@@ -1,6 +1,7 @@
 package semi.project.admin.model.service;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -126,4 +127,26 @@ public class AdminService {
 	public List<WithdrawMember> getWithdrawMemberList() {
 		return mapper.getWithdrawMemberList();
 	}
+	
+	// 전체 게시글 수 조회
+	public int getTotalBoardCount() {
+		return mapper.getTotalBoardCount();
+	}
+	
+	// 오늘 작성된 게시글 수 조회
+	public int getTodayBoardCount() {
+		return mapper.getTodayBoardCount();
+	}
+	
+	// 삭제 게시글 수 조회
+	public int getDeletedBoardCount() {
+		return mapper.getDeletedBoardCount();
+	}
+	
+	// 관리자 게시글 목록 조회 및 검색
+	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword) {
+		return mapper.getAdminBoardList(categoryNo, searchType, keyword);
+	}
+	
+	
 }

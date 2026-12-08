@@ -106,6 +106,7 @@
 			checkPwdError.innerText = ''; 
 			isChecking = true;
 			checkPwdBtn.disabled = true;
+			checkPwdBtn.style.cursor = 'wait';
 			
 			const data = {'memberPwd' : currentPwd.value};
 			fetch('/member/checkPwd', {
@@ -139,6 +140,7 @@
 			.finally(()=>{
 				isChecking = false;
 				checkPwdBtn.disabled = false;
+				checkPwdBtn.style.cursor = '';
 			})
 		});
 	</script>

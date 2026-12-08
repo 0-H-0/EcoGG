@@ -159,6 +159,7 @@
 		
 		const updateChangePwdBtn = () => {
 			updatePwdBtn.disabled = !(isPwdValid && isPwdMatched && !isChanging);
+			updatePwdBtn.style.cursor = isChanging ? 'wait' : '';
 		}
 		newMemberPwd.addEventListener('input', ()=>{
 			checkNewPwd();

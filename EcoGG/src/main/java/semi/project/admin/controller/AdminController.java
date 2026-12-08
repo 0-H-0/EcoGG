@@ -308,6 +308,43 @@ public class AdminController {
 		return aService.getWithdrawMemberList();
 	}
 	
+	// 게시글 관리 페이지 이동
+	@GetMapping("/board-management")
+	public String boardManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
+								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
+								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
+								  Model model) {
+		
+		// 전체 게시글 수 조회
+		int totalBoardCount =aService.getTotalBoardCount();
+		
+		// 오늘 작성된 게시글 수 조회
+		int todayBoardCount = aService.getTodayBoardCount();
+		
+		// 삭제 게시글 수 조회
+		int deletedBoardCount = aService.getDeletedBoardCount();
+		
+		// 게시글 목록 조회
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword);
+		
+		// HTML로 데이터 전달
+		// 전체 게시글 수 조회
+		model.addAttribute("totalBoardCount", totalBoardCount);
+		// 오늘 작성된 게시글 수 조회
+		model.addAttribute("todayBoardCount", todayBoardCount);
+		// 삭제 게시글 수 조회
+		model.addAttribute("deletedBoardCount", deletedBoardCount);
+		// 게시글 목록 조회
+		model.addAttribute("adminBoardList", adminBoardList);
+		// 선택한 카테고리 전달
+		model.addAttribute("categoryNo", categoryNo);
+		// 제목 및 작성자 검색
+		model.addAttribute("searchType", searchType);
+		model.addAttribute("keyword", keyword);
+		
+		return "views/admin/board-management";
+	}
+	
 	
 	
 	
@@ -319,7 +356,9 @@ public class AdminController {
 		List<Product> products = productService.selectAllProduct();
 		model.addAttribute("products", products);
 		model.addAttribute("productCategories", products.stream().collect(Collectors.toMap(
-				Product::getProductNo, this::getProductCategory, (first, second) -> first)));
+		        Product::getProductNo,
+		        this::productCategory,
+		        (first, second) -> first)));
 		model.addAttribute("categories", List.of("패션용품", "생활용품", "욕실용품", "주방용품"));
 		return "views/admin/product-management";
 	}
@@ -335,19 +374,27 @@ public class AdminController {
 		return "redirect:/admin/product";
 	}
 
-	private String getProductCategory(Product product) {
-		String name = product.getProductName() == null ? "" : product.getProductName();
-		if (name.contains("업사이클링")) return "패션용품";
-		if (name.contains("티슈") || name.contains("화장지")) return "생활용품";
-		if (name.contains("치간칫솔") || name.contains("칫솔") || name.contains("규조토")
-				|| name.contains("비누") || name.contains("고체샴푸")) return "욕실용품";
-		if (name.contains("커피") || name.contains("수세미") || name.contains("도마")
-				|| name.contains("키친타월") || name.contains("행주")) return "주방용품";
-		int categoryNo = product.getCategoryNo() == null ? 0 : product.getCategoryNo().intValue();
-		return categoryNo >= 1 && categoryNo <= 4
-				? List.of("패션용품", "생활용품", "욕실용품", "주방용품").get(categoryNo - 1)
-				: "기타";
+	private String productCategory(Product product) {
+		String category = "all";
+		
+		switch(product.getCategoryNo().intValue()) {
+		case 1:
+			category = "패션용품";
+			break;
+		case 2:
+			category = "생활용품";
+			break;
+		case 3:
+			category = "욕실용품";
+			break;
+		case 4:
+			category = "주방용품";
+			break;
+		}
+		
+		return category;
 	}
+
 
 	@PostMapping("/product")
 	public String addProduct(@RequestParam("categoryNo") Long categoryNo,

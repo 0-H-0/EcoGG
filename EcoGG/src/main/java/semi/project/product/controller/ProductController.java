@@ -28,26 +28,25 @@ public class ProductController {
 	private static final int PAGE_SIZE = 9;
 	private final List<String> categories = List.of("패션용품", "생활용품", "욕실용품", "주방용품");
 
-	private String categoryName(Long categoryNo) {
-		if (categoryNo == null) return "";
-		return switch (categoryNo.intValue()) {
-		case 1 -> "패션용품";
-		case 2 -> "생활용품";
-		case 3 -> "욕실용품";
-		case 4 -> "주방용품";
-		default -> "";
-		};
-	}
-
 	private String productCategory(Product product) {
-		String name = product.getProductName() == null ? "" : product.getProductName();
-		if (name.contains("업사이클링")) return "패션용품";
-		if (name.contains("티슈") || name.contains("화장지")) return "생활용품";
-		if (name.contains("치간칫솔") || name.contains("칫솔") || name.contains("규조토")
-				|| name.contains("비누") || name.contains("고체샴푸")) return "욕실용품";
-		if (name.contains("커피") || name.contains("수세미") || name.contains("도마")
-				|| name.contains("키친타월") || name.contains("행주")) return "주방용품";
-		return categoryName(product.getCategoryNo());
+		String category = "all";
+		
+		switch(product.getCategoryNo().intValue()) {
+		case 1:
+			category = "패션용품";
+			break;
+		case 2:
+			category = "생활용품";
+			break;
+		case 3:
+			category = "욕실용품";
+			break;
+		case 4:
+			category = "주방용품";
+			break;
+		}
+		
+		return category;
 	}
 
 	@PostMapping("/product/like")
@@ -93,8 +92,12 @@ public class ProductController {
 		model.addAttribute("likesAvailable", likesAvailable);
 		Map<Long, String> productCategories = products.stream().collect(Collectors.toMap(
 				Product::getProductNo, this::productCategory, (first, second) -> first));
-		
+
+		System.out.println(products);
+		System.out.println(productCategories);
 		String selectedCategory = categories.contains(category) ? category : "all";
+		System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+		System.out.println(selectedCategory);
 		String normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
 		String selectedSearchType = List.of("all", "name", "detail").contains(searchType) ? searchType : "all";
 		

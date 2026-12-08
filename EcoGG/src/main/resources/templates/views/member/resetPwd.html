@@ -120,6 +120,7 @@
 		
 		const updateResetPwdBtn = () => {
 			resetPwdBtn.disabled = !(isPwdValid && isPwdMatched && !isResetting);
+			resetPwdBtn.style.cursor = isResetting ? 'wait' : '';
 		}
 		
 		newMemberPwd.addEventListener('input', ()=>{

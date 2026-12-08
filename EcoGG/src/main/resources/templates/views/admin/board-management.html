@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/admin-common.css}"/>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <title>탄소중립 플랫폼 - 게시글 관리</title>
+
+    <style>
+        /* 1. 기본 설정 */
+        button, input, select {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* 2. 페이지 제목 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 29px;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: #667085;
+            font-size: 15px;
+        }
+
+        /* 3. 게시글 통계 카드 */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-height: 125px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-icon svg {
+            width: 26px;
+            height: 26px;
+            stroke-width: 1.8;
+        }
+
+        .icon-green {
+            background: #e1f3e8;
+            color: #23866b;
+        }
+
+        .icon-blue {
+            background: #e3edff;
+            color: #3975cf;
+        }
+
+        .icon-red {
+		    background: #fce5e5;
+		    color: #dc4444;
+		}
+
+        .icon-orange {
+            background: #ffeedb;
+            color: #d97706;
+        }
+
+        .card-info p {
+            color: #7b8490;
+            margin-bottom: 8px;
+        }
+
+        .card-info h2 {
+            font-size: 30px;
+        }
+
+        /* 4. 게시글 목록 영역 */
+        .board-section {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .section-title h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+        }
+
+        .section-title h2 svg {
+            width: 24px;
+            height: 24px;
+            color: #23866b;
+            stroke-width: 1.8;
+        }
+
+        .total-count {
+            font-size: 14px;
+            color: #7b8490;
+        }
+
+        /* 5. 검색 영역 */
+        .search-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-left,
+        .search-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        .search-input {
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #dce3e8;
+            border-radius: 7px;
+            background: white;
+            outline: none;
+            color: #243340;
+        }
+
+        .search-input {
+            width: 300px;
+            max-width: 100%;
+        }
+
+        select:focus,
+        .search-input:focus {
+            border-color: #2ca77e;
+        }
+
+        .search-btn {
+            height: 42px;
+            padding: 0 25px;
+            background: #2ca77e;
+            border: none;
+            border-radius: 7px;
+            color: white;
+        }
+
+        .search-btn:hover {
+            background: #21896a;
+        }
+
+        .reset-btn {
+            height: 42px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 7px;
+            background: #edf1f5;
+            color: #53616a;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background: #dce3e8;
+        }
+
+        /* 6. 게시글 테이블 */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        thead {
+            background: #f1f4f7;
+        }
+
+        th {
+            padding: 17px 10px;
+            font-weight: bold;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 10px;
+            border-bottom: 1px solid #edf0f2;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fcfa;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2ca77e;
+            cursor: pointer;
+        }
+
+        /* 게시글 제목 */
+        .board-title {
+            text-align: left;
+            max-width: 350px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .board-title a {
+            color: #243340;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .board-title a:hover {
+            color: #23866b;
+            text-decoration: underline;
+        }
+
+        /* 카테고리 */
+        .category {
+            display: inline-block;
+            padding: 5px 13px;
+            border-radius: 20px;
+            background: #e1f3e8;
+            color: #23866b;
+            font-size: 13px;
+        }
+
+        /* 7. 게시글 상태 */
+        .status {
+            display: inline-block;
+            min-width: 65px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-active {
+            background: #dcf5e6;
+            color: #20966a;
+        }
+
+        .status-deleted {
+            background: #ffe2e6;
+            color: #d64d61;
+        }
+
+        /* 8. 관리 버튼 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .manage-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 7px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            background: #e1f3e8;
+            color: #23866b;
+        }
+
+        .edit-btn:hover {
+            background: #ccebdd;
+        }
+
+        .delete-btn {
+            background: #ffe2e6;
+            color: #d64d61;
+        }
+
+        .delete-btn:hover {
+            background: #ffd0d6;
+        }
+
+        .restore-btn {
+            background: #2ca77e;
+            color: white;
+        }
+
+        .restore-btn:hover {
+            background: #21896a;
+        }
+
+        .manage-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 9. 정렬 */
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sortable svg {
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+            color: #98a2b3;
+        }
+
+        .sortable:hover,
+        .sortable:hover svg {
+            color: #23866b;
+        }
+
+        .sort-active svg {
+            color: #23866b;
+        }
+
+        /* 10. 하단 영역 */
+        .table-footer {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .bulk-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bulk-actions span {
+            font-size: 14px;
+            color: #667085;
+        }
+
+        .bulk-actions select {
+            height: 35px;
+        }
+
+        .apply-btn {
+            height: 35px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 7px;
+            background: #2ca77e;
+            color: white;
+        }
+
+        .apply-btn:hover {
+            background: #21896a;
+        }
+
+        /* 11. 페이지네이션 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pagination button {
+            min-width: 35px;
+            height: 35px;
+            padding: 0 8px;
+            background: white;
+            border: 1px solid #dce3e8;
+            border-radius: 7px;
+            color: #243340;
+        }
+
+        .pagination button.active,
+        .pagination button:hover:not(:disabled) {
+            background: #2ca77e;
+            border-color: #2ca77e;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .empty {
+            padding: 45px;
+            color: #7b8490;
+        }
+        
+     
+
+        /* 12. 반응형 */
+        @media (max-width: 1200px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-footer {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .board-section {
+                padding: 15px;
+            }
+
+            .page-header {
+                display: block;
+            }
+
+            .date {
+                display: inline-block;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 공통 관리자 사이드바 -->
+    <div th:replace="~{views/common/adminbar :: sidebar('board')}"></div>
+
+    <main class="main">
+
+        <!-- 상단 관리자 영역 -->
+        <header class="topbar">
+
+            <a th:href="@{/home}" class="home-btn">
+                홈으로
+            </a>
+
+            <div class="right">
+                <span class="admin">
+                    [[${session.loginUser.memberNickName}]]님
+                </span>
+
+                <span class="text-secondary d-none d-lg-inline">
+                    │
+                </span>
+
+                <a class="login-label fw-bold text-nowrap text-decoration-none"
+                   th:href="@{/member/logout}">
+                    로그아웃
+                </a>
+            </div>
+
+        </header>
+
+        <!-- 페이지 제목 -->
+        <div class="page-header">
+
+            <div>
+                <h1>게시글 관리</h1>
+                <p>커뮤니티의 게시글을 조회하고 관리할 수 있습니다.</p>
+            </div>
+
+            <div class="date" id="today"></div>
+
+        </div>
+
+        <!-- 게시글 통계 카드 -->
+        <div class="summary">
+
+            <!-- 전체 게시글 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-green">
+                    <i data-lucide="files"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>전체 게시글</p>
+                    <h2>[[${totalBoardCount}]]</h2>
+                </div>
+
+            </div>
+
+            <!-- 오늘 작성된 게시글 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-blue">
+                    <i data-lucide="file-plus"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>오늘 작성된 게시글</p>
+                    <h2>[[${todayBoardCount}]]</h2>
+                </div>
+
+            </div>
+
+            <!-- 신고된 게시글 수 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-red">
+                    <i data-lucide="flag"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>신고된 게시글</p>
+                    <h2>-</h2>
+                </div>
+
+            </div>
+
+            <!-- 삭제 게시글 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-orange">
+                    <i data-lucide="trash-2"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>삭제 게시글</p>
+                    <h2>[[${deletedBoardCount}]]</h2>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 게시글 목록 -->
+        <section class="board-section">
+
+            <div class="section-title">
+
+                <h2>
+                    <i data-lucide="list"></i>
+                    게시글 목록
+                </h2>
+
+                <span class="total-count" id="listCount">
+                    (TOTAL [[${adminBoardList.size()}]])
+                </span>
+
+            </div>
+
+            <!-- 검색 영역 -->
+            <div class="search-area">
+
+                <div class="search-left">
+
+                    <select id="categoryFilter" name="categoryNo">
+                        <option value="">전체 카테고리</option>
+                        <option value="1" th:selected="${categoryNo == 1}">자유게시판</option>
+                        <option value="2" th:selected="${categoryNo == 2}">자랑게시판</option>
+                        <option value="3" th:selected="${categoryNo == 3}">나눔게시판</option>
+                        <option value="4" th:selected="${categoryNo == 4}">실천공유게시판</option>
+                        <option value="6" th:selected="${categoryNo == 6}">실천가이드게시판</option>
+                    </select>
+
+                    <select id="searchType">
+                        <option value="all" th:selected="${searchType == 'all'}">전체 검색</option>
+                        <option value="title" th:selected="${searchType == 'title'}">제목</option>
+                        <option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+                    </select>
+
+                    <input type="text"
+                           id="keyword"
+                           class="search-input"
+                           th:value="${keyword}"
+                           placeholder="게시글 정보를 입력하세요.">
+
+                    <button type="button" class="search-btn" onclick="searchBoard()">
+                        🔍 검색
+                    </button>
+
+                    <button type="button" class="reset-btn"
+                            onclick="resetSearch()">
+                        초기화
+                    </button>
+
+                </div>
+
+                <div class="search-right">
+
+                    <select id="statusFilter">
+                        <option value="all">전체 상태</option>
+                        <option value="Y">정상 게시글</option>
+                        <option value="N">삭제 게시글</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- 게시글 테이블 -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+
+                            <th>
+                                <input type="checkbox"
+                                       id="checkAll"
+                                       onchange="selectAll(this)">
+                            </th>
+
+                            <th>번호</th>
+                            <th>제목</th>
+                            <th>카테고리</th>
+                            <th>작성자</th>
+
+                            <th class="sortable sort-active">
+                                작성일
+                                <i data-lucide="arrow-down"></i>
+                            </th>
+
+                            <th class="sortable">
+                                조회수
+                                <i data-lucide="chevrons-up-down"></i>
+                            </th>
+
+                            <th>상태</th>
+                            <th>관리</th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody id="boardTable">
+
+                        <tr th:each="b : ${adminBoardList}">
+                        	
+                        	<!-- 체크박스 -->
+                            <td>
+                                <input type="checkbox" class="board-check" th:value="${b.boardNo}">
+                            </td>
+							
+							<!-- 게시글 번호 -->
+                            <td>[[${b.boardNo}]]</td>
+							
+							<!-- 게시글 제목 -->
+                            <td class="board-title">[[${b.boardTitle}]]</td>
+							
+							<!-- 카테고리 -->
+                            <td>
+                                <span class="category">[[${b.categoryName}]]</span>
+                            </td>
+							
+							<!-- 작성자 -->
+                            <td>[[${b.memberNickname}]]</td>
+                            <!-- 작성일 -->
+                            <td>[[${b.createDate}]]</td>
+                            <!-- 조회수 -->
+                            <td>[[${b.boardCount}]]</td>
+							<!-- 게시글 상태 -->
+                            <td>
+                                <span class="status status-active" th:if="${b.boardStatus == 'Y'}">
+                                	정상
+                               	</span>
+                               	
+                               	<span class="status status-deleted" th:if="${b.boardStatus == 'N'}">
+                               		삭제
+                               	</span>
+                            </td>
+							<!-- 관리 버튼 -->
+                            <td>
+                                <div class="action-buttons">
+                                
+                                	<th:block th:if="${b.boardStatus == 'Y'}">
+	                                    <button class="manage-btn edit-btn" type="button">수정</button>
+	                                    <button class="manage-btn delete-btn" type="button">삭제</button>
+                                    </th:block>
+                                    
+                                    <th:block th:if="${b.boardStatus == 'N'}">
+                                    	<button class="manage-btn restore-btn" type="button">복구</button>
+                                    </th:block>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- 조회된 게시글이 없는 경우 -->
+                        <tr th:if="${#lists.isEmpty(adminBoardList)}">
+                        	<td colspan="9" class="empty">조회된 게시글이 없습니다.</td>
+                        </tr>
+                        
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- 하단 영역 -->
+            <div class="table-footer">
+
+                <!-- 선택 게시글 일괄 관리 -->
+                <div class="bulk-actions">
+
+                    <span>선택한 게시글</span>
+
+                    <select id="bulkAction">
+                        <option value="N">삭제하기</option>
+                        <option value="Y">복구하기</option>
+                    </select>
+
+                    <button type="button" class="apply-btn">
+                        적용
+                    </button>
+
+                </div>
+
+                <!-- 페이지네이션 -->
+                <div class="pagination" id="pagination">
+
+                    <button disabled>❮❮</button>
+                    <button disabled>❮</button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>4</button>
+                    <button>5</button>
+                    <button>❯</button>
+                    <button>❯❯</button>
+
+                </div>
+
+                <div></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        // 1. 전체 체크박스 선택
+        function selectAll(checkbox) {
+
+            document.querySelectorAll('.board-check')
+                .forEach(item => {
+                    item.checked = checkbox.checked;
+                });
+
+        }
+
+        // 2. 개별 체크박스 선택
+        document.getElementById('boardTable')
+            .addEventListener('change', function(event) {
+
+                if (event.target.matches('.board-check')) {
+
+                    const all =
+                        document.querySelectorAll('.board-check');
+
+                    const checked =
+                        document.querySelectorAll('.board-check:checked');
+
+                    document.getElementById('checkAll').checked =
+                        all.length > 0 && all.length === checked.length;
+
+                }
+
+            });
+        
+        // 게시글 검색
+        function searchBoard() {
+        	const categoryNo = document.getElementById('categoryFilter').value;
+        	const searchType = document.getElementById('searchType').value;
+        	const keyword = document.getElementById('keyword').value.trim();
+        	
+        	location.href = '/admin/board-management?categoryNo=' + categoryNo
+        					+ '&searchType=' + searchType
+        					+ '&keyword=' + encodeURIComponent(keyword); 
+        }
+
+        // 3. 검색 초기화
+        function resetSearch() {
+        	location.href = '/admin/board-management';
+        }
+
+        // 4. 오늘 날짜 표시
+        const today = new Date();
+
+        document.getElementById('today').innerText =
+            '📅 ' + today.getFullYear() + '년 ' +
+            (today.getMonth() + 1) + '월 ' +
+            today.getDate() + '일';
+
+        // 5. Lucide 아이콘 실행
+        lucide.createIcons();
+
+    </script>
+
+</body>
+</html>

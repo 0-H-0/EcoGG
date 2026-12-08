@@ -99,6 +99,7 @@ public class MemberController {
 		} else {
 			// 로그인 실패 메시지 전달 및 로그인 페이지 반환
 			model.addAttribute("loginError", "아이디 또는 비밀번호가 일치하지 않습니다.");
+			model.addAttribute("memberId", member.getMemberId());
 			
 			return "views/member/login";
 		}

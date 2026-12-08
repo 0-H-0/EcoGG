@@ -66,5 +66,16 @@ public interface AdminMapper {
 	
 	// 탈퇴 회원 목록 조회
 	List<WithdrawMember> getWithdrawMemberList();
+	
+	// 전체 게시글 수 조회
+	int getTotalBoardCount();
+	
+	// 오늘 작성된 게시글 수 조회
+	int getTodayBoardCount();
+	
+	// 삭제 게시글 수 조회
+	int getDeletedBoardCount();
+	
+	
 
 }

@@ -187,4 +187,25 @@
 	    ORDER BY UPDATE_DATE ASC, MEMBER_NO ASC
 	</select>
 	
+	<!-- 삭제 게시글을 포함한 전체 게시글 수 조회 -->
+	<select id="getTotalBoardCount" resultType="_int">
+		SELECT COUNT(*)
+    	FROM BOARD
+	</select>
+	
+	<!-- 오늘 작성된 게시글 수 조회 -->
+	<select id="getTodayBoardCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM BOARD
+	    WHERE CREATE_DATE >= TRUNC(SYSDATE)
+	    AND CREATE_DATE &lt; TRUNC(SYSDATE) + 1
+	</select>
+	
+	<!-- 삭제 게시글 수 조회 -->
+	<select id="getDeletedBoardCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM BOARD
+	    WHERE BOARD_STATUS = 'N'
+	</select>
+	
 </mapper>

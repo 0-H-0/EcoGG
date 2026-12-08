@@ -308,6 +308,33 @@ public class AdminController {
 		return aService.getWithdrawMemberList();
 	}
 	
+	// 게시글 관리 페이지 이동
+	@GetMapping("/board-management")
+	public String boardManagement(Model model) {
+		
+		// 전체 게시글 수 조회
+		int totalBoardCount =aService.getTotalBoardCount();
+		
+		// 오늘 작성된 게시글 수 조회
+		int todayBoardCount = aService.getTodayBoardCount();
+		
+		// 삭제 게시글 수 조회
+		int deletedBoardCount = aService.getDeletedBoardCount();
+		
+		
+		// HTML로 데이터 전달
+		// 전체 게시글 수 조회
+		model.addAttribute("totalBoardCount", totalBoardCount);
+		// 오늘 작성된 게시글 수 조회
+		model.addAttribute("todayBoardCount", todayBoardCount);
+		// 삭제 게시글 수 조회
+		model.addAttribute("deletedBoardCount", deletedBoardCount);
+		
+		
+		
+		return "views/admin/board-management";
+	}
+	
 	
 	
 	

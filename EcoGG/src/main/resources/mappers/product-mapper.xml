@@ -20,6 +20,12 @@
 			#{productUrl}, #{productImage}, SYSDATE, 'Y'
 		)
 	 </insert>
+	<select id="lockActiveProduct" resultType="java.lang.Long">
+		SELECT PRODUCT_NO FROM ECO_PRODUCT
+		WHERE PRODUCT_NO = #{productNo} AND PRODUCT_STATUS = 'Y'
+		FOR UPDATE
+	</select>
+
 	<update id="deleteProduct">
 		UPDATE ECO_PRODUCT
 		SET PRODUCT_STATUS = 'N'

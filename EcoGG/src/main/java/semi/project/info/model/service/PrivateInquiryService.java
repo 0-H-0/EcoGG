@@ -26,11 +26,29 @@ public class PrivateInquiryService {
     private final ObjectMapper objectMapper;
     private final S3Service s3Service;
 
+    /**
+     * 일반 문의 등록 및 기존 호출 방식 유지
+     * 문의 유형을 GENERAL로 지정하여 문의 생성 메서드 호출
+     */
     public synchronized PrivateInquiry create(
             int memberNo,
             String nickname,
             String title,
             String content) throws IOException {
+    	
+        return create(memberNo, nickname, title, content, "GENERAL");
+    }
+    
+    /** 문의 유형에 따른 1:1 문의 생성 및 저장
+     * @param memberNo 문의 작성자의 회원 번호
+     * @param nickname 문의 작성자의 닉네임
+     * @param title 문의 제목
+     * @param content 문의 내용
+     * @param inquiryType 문의 유형 (GENERAL, SUSPENDED)
+     * @return 생성된 문의 객체
+     * @throws IOException 문의 저장 중 입출력 오류 발생 시
+     */
+    public synchronized PrivateInquiry create(int memberNo, String nickname, String title, String content, String inquiryType) throws IOException {
 
         LocalDateTime now = LocalDateTime.now();
 
@@ -40,6 +58,7 @@ public class PrivateInquiryService {
         inquiry.setMemberNickname(nickname);
         inquiry.setTitle(title.trim());
         inquiry.setStatus("답변대기");
+        inquiry.setInquiryType(inquiryType);
         inquiry.setCreatedAt(now);
         inquiry.setUpdatedAt(now);
         inquiry.getMessages().add(

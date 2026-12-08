@@ -321,6 +321,8 @@ public class AdminController {
 		// 삭제 게시글 수 조회
 		int deletedBoardCount = aService.getDeletedBoardCount();
 		
+		// 게시글 목록 조회
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList();
 		
 		// HTML로 데이터 전달
 		// 전체 게시글 수 조회
@@ -329,7 +331,8 @@ public class AdminController {
 		model.addAttribute("todayBoardCount", todayBoardCount);
 		// 삭제 게시글 수 조회
 		model.addAttribute("deletedBoardCount", deletedBoardCount);
-		
+		// 게시글 목록 조회
+		model.addAttribute("adminBoardList", adminBoardList);
 		
 		
 		return "views/admin/board-management";

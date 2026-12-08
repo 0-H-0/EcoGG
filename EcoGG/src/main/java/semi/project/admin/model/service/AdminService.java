@@ -1,6 +1,7 @@
 package semi.project.admin.model.service;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -140,6 +141,11 @@ public class AdminService {
 	// 삭제 게시글 수 조회
 	public int getDeletedBoardCount() {
 		return mapper.getDeletedBoardCount();
+	}
+	
+	// 게시글 목록 조회
+	public ArrayList<Board> getAdminBoardList() {
+		return mapper.getAdminBoardList();
 	}
 	
 	

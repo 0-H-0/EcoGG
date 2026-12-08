@@ -584,7 +584,7 @@
                 </h2>
 
                 <span class="total-count" id="listCount">
-                    (TOTAL 1,352)
+                    (TOTAL [[${adminBoardList.size()}]])
                 </span>
 
             </div>
@@ -596,9 +596,11 @@
 
                     <select id="categoryFilter">
                         <option value="all">전체 카테고리</option>
-                        <option value="notice">공지사항</option>
-                        <option value="free">자유게시판</option>
-                        <option value="question">문의게시판</option>
+                        <option value="1">자유게시판</option>
+                        <option value="2">자랑게시판</option>
+                        <option value="3">나눔게시판</option>
+                        <option value="4">실천공유게시판</option>
+                        <option value="6">실천가이드게시판</option>
                     </select>
 
                     <select id="searchType">
@@ -672,133 +674,61 @@
 
                     <tbody id="boardTable">
 
-                        <!-- 예시 게시글 1 -->
-                        <tr>
+                        <tr th:each="b : ${adminBoardList}">
+                        	
+                        	<!-- 체크박스 -->
                             <td>
-                                <input type="checkbox" class="board-check">
+                                <input type="checkbox" class="board-check" th:value="${b.boardNo}">
                             </td>
-
-                            <td>1352</td>
-
-                            <td class="board-title">
-                                탄소중립 실천 방법 안내
-                            </td>
-
+							
+							<!-- 게시글 번호 -->
+                            <td>[[${b.boardNo}]]</td>
+							
+							<!-- 게시글 제목 -->
+                            <td class="board-title">[[${b.boardTitle}]]</td>
+							
+							<!-- 카테고리 -->
                             <td>
-                                <span class="category">공지사항</span>
+                                <span class="category">[[${b.categoryName}]]</span>
                             </td>
-
-                            <td>관리자</td>
-                            <td>2026-12-08</td>
-                            <td>432</td>
-
+							
+							<!-- 작성자 -->
+                            <td>[[${b.memberNickname}]]</td>
+                            <!-- 작성일 -->
+                            <td>[[${b.createDate}]]</td>
+                            <!-- 조회수 -->
+                            <td>[[${b.boardCount}]]</td>
+							<!-- 게시글 상태 -->
                             <td>
-                                <span class="status status-active">정상</span>
+                                <span class="status status-active" th:if="${b.boardStatus == 'Y'}">
+                                	정상
+                               	</span>
+                               	
+                               	<span class="status status-deleted" th:if="${b.boardStatus == 'N'}">
+                               		삭제
+                               	</span>
                             </td>
-
+							<!-- 관리 버튼 -->
                             <td>
                                 <div class="action-buttons">
-                                    <button class="manage-btn edit-btn">수정</button>
-                                    <button class="manage-btn delete-btn">삭제</button>
+                                
+                                	<th:block th:if="${b.boardStatus == 'Y'}">
+	                                    <button class="manage-btn edit-btn" type="button">수정</button>
+	                                    <button class="manage-btn delete-btn" type="button">삭제</button>
+                                    </th:block>
+                                    
+                                    <th:block th:if="${b.boardStatus == 'N'}">
+                                    	<button class="manage-btn restore-btn" type="button">복구</button>
+                                    </th:block>
                                 </div>
                             </td>
                         </tr>
-
-                        <!-- 예시 게시글 2 -->
-                        <tr>
-                            <td>
-                                <input type="checkbox" class="board-check">
-                            </td>
-
-                            <td>1351</td>
-
-                            <td class="board-title">
-                                오늘도 텀블러 사용했어요!
-                            </td>
-
-                            <td>
-                                <span class="category">자유게시판</span>
-                            </td>
-
-                            <td>초록나무</td>
-                            <td>2026-12-08</td>
-                            <td>125</td>
-
-                            <td>
-                                <span class="status status-active">정상</span>
-                            </td>
-
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="manage-btn edit-btn">수정</button>
-                                    <button class="manage-btn delete-btn">삭제</button>
-                                </div>
-                            </td>
+                        
+                        <!-- 조회된 게시글이 없는 경우 -->
+                        <tr th:if="${#lists.isEmpty(adminBoardList)}">
+                        	<td colspan="9" class="empty">조회된 게시글이 없습니다.</td>
                         </tr>
-
-                        <!-- 예시 게시글 3 -->
-                        <tr>
-                            <td>
-                                <input type="checkbox" class="board-check">
-                            </td>
-
-                            <td>1350</td>
-
-                            <td class="board-title">
-                                분리수거 방법이 궁금합니다.
-                            </td>
-
-                            <td>
-                                <span class="category">문의게시판</span>
-                            </td>
-
-                            <td>지구사랑</td>
-                            <td>2026-12-07</td>
-                            <td>87</td>
-
-                            <td>
-                                <span class="status status-active">정상</span>
-                            </td>
-
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="manage-btn edit-btn">수정</button>
-                                    <button class="manage-btn delete-btn">삭제</button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <!-- 예시 게시글 4 -->
-                        <tr>
-                            <td>
-                                <input type="checkbox" class="board-check">
-                            </td>
-
-                            <td>1349</td>
-
-                            <td class="board-title">
-                                친환경 제품 추천합니다.
-                            </td>
-
-                            <td>
-                                <span class="category">자유게시판</span>
-                            </td>
-
-                            <td>에코라이프</td>
-                            <td>2026-12-06</td>
-                            <td>251</td>
-
-                            <td>
-                                <span class="status status-deleted">삭제</span>
-                            </td>
-
-                            <td>
-                                <div class="action-buttons">
-                                    <button class="manage-btn restore-btn">복구</button>
-                                </div>
-                            </td>
-                        </tr>
-
+                        
                     </tbody>
 
                 </table>

@@ -20,4 +20,6 @@ public class Product {
 	private String productImage;
 	private Date regDate;
 	private String productStatus;
+	private long likeCount;
+	private boolean liked;
 }

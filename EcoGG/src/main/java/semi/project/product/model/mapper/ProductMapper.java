@@ -13,6 +13,8 @@ public interface ProductMapper {
 
 	ArrayList<Product> selectAllProduct();
 
+	Long lockActiveProduct(@Param("productNo") Long productNo);
+
 	int insertProduct(Product product);
 
 	int deleteProduct(@Param("productNo") Long productNo);

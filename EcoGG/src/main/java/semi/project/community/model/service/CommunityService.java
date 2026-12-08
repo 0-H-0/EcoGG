@@ -163,5 +163,9 @@ public class CommunityService {
 	public ArrayList<String> selectBoardLikeMember(int boardNo) {
 		return mapper.selectBoardLikeMember(boardNo);
 	}
+	
+	public int updateShareStatus(int boardNo, int memberNo, String shareStatus) {
+		return mapper.updateShareStatus(boardNo, memberNo, shareStatus);
+	}
 
 }

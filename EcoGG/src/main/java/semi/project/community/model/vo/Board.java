@@ -28,6 +28,7 @@ public class Board {
     private int boardCount;
     private String boardRegion;
     private String boardStatus;
+    private String shareStatus;
 
     
     private String memberNickname; // JOIN으로 가져오는 추가 정보

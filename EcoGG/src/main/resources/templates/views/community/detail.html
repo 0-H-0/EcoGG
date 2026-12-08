@@ -38,7 +38,22 @@
                     <div class="detail-card">
                         <div class="detail-card-body">
                             <!-- 카테고리 -->
-                            <div><span class="category-badge"> EcoGG COMMUNITY </span></div>
+                            <div class="detail-category-area">
+                            
+                            	<span class="category-badge"> EcoGG COMMUNITY </span>
+							    <span id="shareStatusBadge"
+							          th:if="${board.categoryNo == 3}"
+							          class="share-status"
+							          th:classappend="${board.shareStatus == 'AVAILABLE' ? 'share-available' :
+							                           board.shareStatus == 'RESERVED' ? 'share-reserved' :
+							                           board.shareStatus == 'COMPLETED' ? 'share-completed' : ''}"
+							          th:text="${board.shareStatus == 'AVAILABLE' ? '나눔 가능' :
+							                     board.shareStatus == 'RESERVED' ? '나눔 진행 중' :
+							                     board.shareStatus == 'COMPLETED' ? '나눔 완료' : '상태 미설정'}"
+							          aria-live="polite">
+							    </span>
+							    
+                            </div>
 
                             <!-- 게시글 제목 -->
                             <h2 class="board-title" th:text="${board.boardTitle}">게시글 제목</h2>
@@ -65,7 +80,57 @@
                                     <img th:src="${image.imageUrl}" class="board-image" alt="게시글 첨부 이미지">
                                 </div>
                             </div>
-
+							
+							<!-- 나눔 상태 변경 -->
+							<div class="share-control"
+							     th:if="${board.categoryNo == 3
+							          and session.loginUser != null
+							          and session.loginUser.memberNo == board.memberNo}">
+							
+							    <h3 class="share-control-title">나눔 상태 변경</h3>
+							
+							    <p>현재 나눔 진행 상태를 변경할 수 있습니다.</p>
+							
+							    <form id="shareStatusForm"
+							          th:action="@{/community/shareStatus}"
+							          th:attr="data-login-url=@{/member/login}"
+							          method="post">
+							
+							        <input type="hidden"
+							               name="boardNo"
+							               th:value="${board.boardNo}">
+							
+							        <div class="share-status-buttons">
+							
+							            <button type="submit"
+							                    name="shareStatus"
+							                    value="AVAILABLE"
+							                    class="share-option"
+							                    th:attr="aria-pressed=${board.shareStatus == 'AVAILABLE'}">
+							                나눔 가능
+							            </button>
+							
+							            <button type="submit"
+							                    name="shareStatus"
+							                    value="RESERVED"
+							                    class="share-option"
+							                    th:attr="aria-pressed=${board.shareStatus == 'RESERVED'}">
+							                나눔 진행 중
+							            </button>
+							
+							            <button type="submit"
+							                    name="shareStatus"
+							                    value="COMPLETED"
+							                    class="share-option"
+							                    th:attr="aria-pressed=${board.shareStatus == 'COMPLETED'}">
+							                나눔 완료
+							            </button>
+							
+							        </div>
+							
+							    </form>
+							
+							</div>
                             <!-- 게시글 수정 및 삭제 -->
                             <div class="d-flex justify-content-end gap-2 mt-4"
                                 th:if="${session.loginUser != null and session.loginUser.memberNo == board.memberNo}">
@@ -833,6 +898,155 @@
 
             });
             
+            
+         // 나눔 상태 관련 요소
+            const shareStatusForm =
+                document.getElementById('shareStatusForm');
+
+            const shareStatusBadge =
+                document.getElementById('shareStatusBadge');
+
+            // 나눔 상태별 표시 정보
+            const shareStatusInfo = {
+
+                AVAILABLE: {
+                    text: '나눔 가능',
+                    className: 'share-available'
+                },
+
+                RESERVED: {
+                    text: '나눔 진행 중',
+                    className: 'share-reserved'
+                },
+
+                COMPLETED: {
+                    text: '나눔 완료',
+                    className: 'share-completed'
+                }
+            };
+
+            // 나눔 상태 변경 (AJAX)
+            if (shareStatusForm && shareStatusBadge) {
+
+                const shareButtons =
+                    shareStatusForm.querySelectorAll('.share-option');
+
+                shareStatusForm.addEventListener('submit', async function (event) {
+
+                    event.preventDefault();
+
+                    // 클릭한 버튼 가져오기
+                    const selectedButton = event.submitter;
+
+                    if (!selectedButton || selectedButton.disabled) {
+                        return;
+                    }
+
+                    // 이미 선택된 상태라면 요청하지 않음
+                    if (selectedButton.getAttribute('aria-pressed') === 'true') {
+                        return;
+                    }
+
+                    // 변경할 상태값
+                    const shareStatus = selectedButton.value;
+
+                    // 서버에 전달할 데이터
+                    const formData = new FormData(shareStatusForm);
+
+                    formData.set('shareStatus', shareStatus);
+
+                    // 중복 요청 방지
+                    shareButtons.forEach(function (button) {
+                        button.disabled = true;
+                    });
+
+                    try {
+
+                        const response = await fetch(shareStatusForm.action, {
+
+                            method: 'POST',
+
+                            credentials: 'same-origin',
+
+                            headers: {
+                                'Accept': 'application/json'
+                            },
+
+                            body: new URLSearchParams(formData)
+
+                        });
+
+                        // 로그인 세션 만료
+                        if (response.status === 401 || response.redirected) {
+
+                            if (confirm('로그인이 필요합니다.\n로그인 페이지로 이동하시겠습니까?')) {
+
+                                location.href =
+                                    shareStatusForm.dataset.loginUrl;
+
+                            }
+
+                            return;
+                        }
+
+                        const data = await response.json().catch(() => null);
+
+                        // 상태 변경 실패
+                        if (!response.ok || !data || !data.success) {
+
+                            alert(data?.message || '나눔 상태 변경에 실패했습니다.');
+
+                            return;
+                        }
+
+                        // 변경된 나눔 상태 표시 정보
+                        const statusInfo = shareStatusInfo[data.shareStatus];
+
+                        if (!statusInfo) {
+                            alert('나눔 상태를 확인할 수 없습니다.');
+                            return;
+                        }
+
+                        // 기존 상태 클래스 제거
+                        shareStatusBadge.classList.remove(
+                            'share-available',
+                            'share-reserved',
+                            'share-completed'
+                        );
+
+                        // 변경된 상태 표시
+                        shareStatusBadge.classList.add(statusInfo.className);
+
+                        shareStatusBadge.textContent = statusInfo.text;
+
+                        // 선택된 버튼 디자인 갱신
+                        shareButtons.forEach(function (button) {
+
+                            button.setAttribute(
+                                'aria-pressed',
+                                String(button.value === data.shareStatus)
+                            );
+
+                        });
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        alert('서버와 통신 중 오류가 발생했습니다.');
+
+                    } finally {
+
+                        // 버튼 다시 활성화
+                        shareButtons.forEach(function (button) {
+                            button.disabled = false;
+                        });
+
+                    }
+
+                });
+
+            }
         </script>
     </body>
 </html>

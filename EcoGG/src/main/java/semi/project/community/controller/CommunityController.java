@@ -48,6 +48,11 @@ public class CommunityController {
 	private static final int MAX_IMAGE_COUNT = 10;
 	private static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024L;
 	private static final long MAX_TOTAL_IMAGE_SIZE = 40 * 1024 * 1024L;
+	
+	private static final int SHARE_CATEGORY_NO = 3;
+	
+	private static final Set<String> ALLOWED_SHARE_STATUS =
+			Set.of("AVAILABLE", "RESERVED", "COMPLETED");
 
 	// 이미지 파일 저장 후 이미지 정보 반환
 	private BoardImage saveImageFile(MultipartFile image) {
@@ -939,4 +944,78 @@ public class CommunityController {
 		}
 	}
 	
+	// 나눔 상태 변경
+	@PostMapping("/shareStatus")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> updateShareStatus(
+			@RequestParam("boardNo") int boardNo,
+			@RequestParam("shareStatus") String shareStatus,
+			@SessionAttribute(value = "loginUser",
+					required = false) Member loginUser) {
+		
+		if(loginUser == null) {
+			
+			return ResponseEntity.status(401).body(Map.of(
+					"success", false,
+					"message", "로그인이 필요합니다."
+			));
+		}
+		
+		if(shareStatus == null
+				|| !ALLOWED_SHARE_STATUS.contains(shareStatus)) {
+			
+			return ResponseEntity.badRequest().body(Map.of(
+					"success", false,
+					"message", "올바르지 않은 나눔 상태 입니다."
+			));
+		}
+		 // 게시글 조회
+	    Board board = cService.selectBoardDetail(boardNo);
+
+	    if (board == null) {
+
+	        return ResponseEntity.status(404).body(Map.of(
+	                "success", false,
+	                "message", "존재하지 않는 게시글입니다."
+	        ));
+	    }
+
+	    if (board.getMemberNo() != loginUser.getMemberNo()) {
+
+	        return ResponseEntity.status(403).body(Map.of(
+	                "success", false,
+	                "message", "게시글 작성자만 상태를 변경할 수 있습니다."
+	        ));
+	    }
+
+	    // 나눔게시판 여부 검사
+	    if (board.getCategoryNo() != SHARE_CATEGORY_NO) {
+
+	        return ResponseEntity.badRequest().body(Map.of(
+	                "success", false,
+	                "message", "나눔게시판에서만 상태를 변경할 수 있습니다."
+	        ));
+	    }
+
+	    // 나눔 상태 변경
+	    int result = cService.updateShareStatus(
+	            boardNo,
+	            loginUser.getMemberNo(),
+	            shareStatus
+	    );
+
+	    if (result <= 0) {
+
+	        return ResponseEntity.status(409).body(Map.of(
+	                "success", false,
+	                "message", "나눔 상태 변경에 실패했습니다."
+	        ));
+	    }
+
+	    return ResponseEntity.ok(Map.of(
+	            "success", true,
+	            "message", "나눔 상태가 변경되었습니다.",
+	            "shareStatus", shareStatus
+	    ));
+	}
 }

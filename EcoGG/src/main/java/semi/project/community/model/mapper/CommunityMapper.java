@@ -59,4 +59,6 @@ public interface CommunityMapper {
 
 	ArrayList<String> selectBoardLikeMember(@Param("boardNo") int boardNo);
 
+	int updateShareStatus(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo, @Param("shareStatus") String shareStatus);
+
 }

@@ -117,17 +117,26 @@
 
 							<td class="title-column">
 								<div class="title-content">
-									<span class="board-category" th:text="${board.categoryName}">
-										자유게시판 </span> <a class="board-title"
-										th:href="@{/community/detail(
-								        boardNo=${board.boardNo},
-								        page=${page},
-								        listCategoryNo=${categoryNo},
-								        condition=${condition},
-								        keyword=${keyword})}"
-										th:text="${board.boardTitle}"> 게시글 제목 </a> <small
-										class="reply-count" th:if="${board.replyCount > 0}"
-										th:text="|댓글 ${board.replyCount}개|"> 댓글 0개 </small>
+									<span class="board-category" th:text="${board.categoryName}">자유게시판</span>
+									
+									<!-- 나눔 상태 표시 -->
+									<th:block th:if="${board.categoryNo == 3}"
+											  th:switch="${board.shareStatus}">
+										<span th:case="'AVAILABLE'" class="share-status share-available">나눔 가능</span>  
+										<span th:case="'RESERVED'" class="share-status share-reserved">나눔 진행중</span>  
+										<span th:case="'COMPLETED'" class="share-status share-completed">나눔 가능</span> 
+									</th:block> 
+									
+									<a class="board-title"
+									th:href="@{/community/detail(
+							        boardNo=${board.boardNo},
+							        page=${page},
+							        listCategoryNo=${categoryNo},
+							        condition=${condition},
+							        keyword=${keyword})}"
+									th:text="${board.boardTitle}"> 게시글 제목 </a> <small
+									class="reply-count" th:if="${board.replyCount > 0}"
+									th:text="|댓글 ${board.replyCount}개|"> 댓글 0개 </small>
 								</div>
 							</td>
 

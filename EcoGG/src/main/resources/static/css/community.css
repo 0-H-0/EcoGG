@@ -540,3 +540,37 @@ textarea[name="replyContent"] {
     min-height: 120px;
     resize: none;
 }
+
+/* ==============================
+   나눔 상태 표시
+============================== */
+
+.share-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* 나눔 가능 */
+.share-available {
+    background-color: var(--eco-blue);
+    color: #ffffff;
+}
+
+/* 나눔 진행 중 */
+.share-reserved {
+    background-color: #fff3dc;
+    color: #a87320;
+}
+
+/* 나눔 완료 */
+.share-completed {
+    background-color: #edf0f4;
+    color: #78869a;
+}

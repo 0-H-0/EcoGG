@@ -287,3 +287,102 @@
 		    border-color: #dc3545;
 		    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
 		}
+		
+		/* ==============================
+		   나눔 상태 표시
+		============================== */
+		
+		.detail-category-area {
+		    display: flex;
+		    align-items: center;
+		    flex-wrap: wrap;
+		    gap: 8px;
+		    margin-bottom: 20px;
+		}
+		
+		.detail-category-area .category-badge {
+		    margin-bottom: 0;
+		}
+		
+		.share-status {
+		    display: inline-flex;
+		    align-items: center;
+		    padding: 8px 17px;
+		    border-radius: 30px;
+		    font-size: 13px;
+		    font-weight: 700;
+		    white-space: nowrap;
+		}
+		
+		.share-available {
+		    background-color: var(--eco-blue);
+		    color: #ffffff;
+		}
+		
+		.share-reserved {
+		    background-color: #fff3dc;
+		    color: #a87320;
+		}
+		
+		.share-completed {
+		    background-color: #edf0f4;
+		    color: #78869a;
+		}
+		
+		/* 나눔 상태 변경 영역 */
+		.share-control {
+		    margin-top: 25px;
+		    padding: 20px;
+		    border-radius: 14px;
+		    background-color: #f5f9fd;
+		    border: 1px solid #dce8f5;
+		}
+		
+		.share-control-title {
+		    font-size: 15px;
+		    font-weight: 800;
+		    color: var(--eco-navy);
+		    margin-bottom: 8px;
+		}
+		
+		.share-control p {
+		    font-size: 13px;
+		    color: var(--eco-gray);
+		    margin-bottom: 15px;
+		}
+		
+		.share-status-buttons {
+		    display: flex;
+		    flex-wrap: wrap;
+		    gap: 8px;
+		}
+		
+		.share-option {
+		    flex: 1;
+		    min-width: 90px;
+		    padding: 10px 12px;
+		    border: 1px solid #dce8f5;
+		    border-radius: 8px;
+		    background-color: #ffffff;
+		    color: var(--eco-text);
+		    font-size: 13px;
+		    font-weight: 700;
+		    transition: all 0.2s ease;
+		}
+		
+		.share-option:not(:disabled):hover {
+		    border-color: var(--eco-blue);
+		    color: var(--eco-blue);
+		}
+		
+		/* 현재 선택된 상태 */
+		.share-option[aria-pressed="true"] {
+		    background-color: var(--eco-blue);
+		    border-color: var(--eco-blue);
+		    color: #ffffff;
+		}
+		
+		.share-option:disabled {
+		    opacity: 0.6;
+		    cursor: not-allowed;
+		}

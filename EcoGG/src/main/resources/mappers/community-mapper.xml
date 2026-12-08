@@ -25,7 +25,8 @@
 		B.MEMBER_NO, B.CATEGORY_NO, B.BOARD_TITLE, B.BOARD_CONTENT,
 		B.CREATE_DATE,
 		B.UPDATE_DATE, B.BOARD_COUNT, B.BOARD_REGION,
-		B.BOARD_STATUS, M.MEMBER_NICKNAME,
+		B.BOARD_STATUS, B.SHARE_STATUS, 
+		M.MEMBER_NICKNAME,
 		C.CATEGORY_NAME,
 		(SELECT COUNT(*)
 		FROM REPLY R
@@ -123,16 +124,33 @@
 
 	<!-- 게시글 등록(게시글) -->
 	<insert id="insertBoard">
-		<selectKey keyProperty="boardNo" resultType="int"
-			order="BEFORE">
-			SELECT SEQ_BOARD.NEXTVAL FROM DUAL
-		</selectKey>
-		INSERT INTO BOARD
-		(BOARD_NO, MEMBER_NO, CATEGORY_NO, BOARD_TITLE,
-		BOARD_CONTENT)
-		VALUES
-		(#{boardNo}, #{memberNo}, #{categoryNo},
-		#{boardTitle}, #{boardContent})
+	    <selectKey keyProperty="boardNo" resultType="int"
+	        order="BEFORE">
+	        SELECT SEQ_BOARD.NEXTVAL FROM DUAL
+	    </selectKey>
+	
+	    INSERT INTO BOARD
+	    (
+	        BOARD_NO,
+	        MEMBER_NO,
+	        CATEGORY_NO,
+	        BOARD_TITLE,
+	        BOARD_CONTENT,
+	        SHARE_STATUS
+	    )
+	    VALUES
+	    (
+	        #{boardNo},
+	        #{memberNo},
+	        #{categoryNo},
+	        #{boardTitle},
+	        #{boardContent},
+	        CASE
+	            WHEN #{categoryNo} = 3 THEN 'AVAILABLE'
+	            ELSE NULL
+	        END
+	    )
+	
 	</insert>
 
 	<!-- 게시글 등록(이미지) -->
@@ -147,17 +165,23 @@
 
 	<!-- 게시글 수정(게시글) -->
 	<update id="updateBoard">
-		UPDATE BOARD
-		SET
-		CATEGORY_NO = #{categoryNo},
-		BOARD_TITLE = #{boardTitle},
-		BOARD_CONTENT = #{boardContent},
-		UPDATE_DATE = SYSDATE,
-		BOARD_REGION = #{boardRegion, jdbcType=VARCHAR}
-		WHERE BOARD_NO = #{boardNo}
-		AND MEMBER_NO = #{memberNo}
-		AND BOARD_STATUS
-		= 'Y'
+	    UPDATE BOARD
+	    SET
+	        CATEGORY_NO = #{categoryNo},
+	        BOARD_TITLE = #{boardTitle},
+	        BOARD_CONTENT = #{boardContent},
+	        UPDATE_DATE = SYSDATE,
+	        BOARD_REGION = #{boardRegion, jdbcType=VARCHAR},
+	
+	        SHARE_STATUS = CASE
+	            WHEN #{categoryNo} != 3 THEN NULL
+	            WHEN CATEGORY_NO != 3 THEN 'AVAILABLE'
+	            ELSE NVL(SHARE_STATUS, 'AVAILABLE')
+	        END
+	    WHERE BOARD_NO = #{boardNo}
+	    AND MEMBER_NO = #{memberNo}
+	    AND BOARD_STATUS = 'Y'
+	
 	</update>
 
 	<!-- 게시글 수정 시 삭제할 이미지 조회 -->
@@ -294,4 +318,21 @@
 		ORDER BY
 		M.MEMBER_NICKNAME ASC
 	</select>
+	
+	<!-- 나눔 상태 변경 -->
+	<update id="updateShareStatus">
+	
+	    UPDATE BOARD
+	
+	    SET SHARE_STATUS = #{shareStatus, jdbcType=VARCHAR},
+	        UPDATE_DATE = SYSDATE
+	
+	    WHERE BOARD_NO = #{boardNo}
+	    AND MEMBER_NO = #{memberNo}
+	    AND CATEGORY_NO = 3
+	    AND BOARD_STATUS = 'Y'
+	    AND #{shareStatus, jdbcType=VARCHAR}
+	        IN ('AVAILABLE', 'RESERVED', 'COMPLETED')
+	
+	</update>
 </mapper>

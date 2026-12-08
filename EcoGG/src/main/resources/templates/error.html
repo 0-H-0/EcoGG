@@ -6,7 +6,7 @@
 </head>
 <body>
 	<div th:replace="~{views/common/navbar :: navbar}"></div>
-	<img th:src="@{'/images/error-' + (${#lists.contains({400, 401, 403, 404, 405, 418, 500, 503}, status)} ? ${status} : 'default') + '.png'}" class="w-100" alt="오류 안내 이미지">
+	<img th:src="@{'/images/error/error-' + (${#lists.contains({400, 401, 403, 404, 405, 418, 500, 503}, status)} ? ${status} : 'default') + '.png'}" class="w-100" alt="오류 안내 이미지">
 	<div class="container text-center py-5" th:switch="${status}">
 		<th:block th:case="400">
 			<h2 class="fw-bold mb-3">요청 내용을 다시 확인해 주세요!</h2>

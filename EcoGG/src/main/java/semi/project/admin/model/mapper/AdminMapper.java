@@ -1,6 +1,7 @@
 package semi.project.admin.model.mapper;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -66,5 +67,21 @@ public interface AdminMapper {
 	
 	// 탈퇴 회원 목록 조회
 	List<WithdrawMember> getWithdrawMemberList();
+	
+	// 전체 게시글 수 조회
+	int getTotalBoardCount();
+	
+	// 오늘 작성된 게시글 수 조회
+	int getTodayBoardCount();
+	
+	// 삭제 게시글 수 조회
+	int getDeletedBoardCount();
+	
+	// 관리자 게시글 목록 조회
+	ArrayList<Board> getAdminBoardList(@Param("categoryNo") Integer categoryNo, 
+									   @Param("searchType")	String searchType, 
+									   @Param("keyword") String keyword);
+	
+	
 
 }

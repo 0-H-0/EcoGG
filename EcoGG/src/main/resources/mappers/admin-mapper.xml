@@ -168,4 +168,23 @@
 	    AND END_DATE IS NOT NULL
 	    AND END_DATE &lt;= #{cutoff}
 	</update>
+	
+	<!-- 탈퇴 회원 목록 조회 -->
+	<select id="getWithdrawMemberList" resultType="WithdrawMember">
+		SELECT MEMBER_NO,
+           MEMBER_NAME,
+           MEMBER_ID,
+           UPDATE_DATE AS WITHDRAW_DATE,
+           ADD_MONTHS(UPDATE_DATE, 12) AS DELETE_DATE,
+           CASE
+               WHEN ADD_MONTHS(UPDATE_DATE, 12) &lt;= SYSDATE
+               THEN '삭제 가능'
+               ELSE '보관 중'
+           END AS DELETE_STATUS
+	    FROM MEMBER
+	    WHERE MEMBER_STATUS = 'INACTIVE'
+	      	AND SEPARATE_MEM != 'Y'
+	    ORDER BY UPDATE_DATE ASC, MEMBER_NO ASC
+	</select>
+	
 </mapper>

@@ -16,6 +16,8 @@
         .product-form input,.product-form select,.product-form textarea{width:100%;padding:11px 12px;border:1px solid #dce4ed;border-radius:8px;font:inherit}
         .product-form textarea{min-height:92px;resize:vertical}.product-form .wide{grid-column:1/-1}
         .product-submit{border:0;border-radius:8px;padding:12px 20px;background:#23866b;color:#fff;font-weight:700;cursor:pointer}
+        .product-delete{border:1px solid #b42318;border-radius:8px;padding:7px 12px;background:#fff;color:#b42318;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+        .product-delete:hover{background:#b42318;color:#fff}
         .notice{padding:12px 15px;border-radius:8px;margin-bottom:16px}.success{background:#e6f4ec;color:#19734f}.error{background:#fff0ed;color:#b42318}
         .product-table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:12px 10px;border-bottom:1px solid #edf0f5;text-align:left}th{background:#f5f7fa;color:#65748b;font-size:13px}td img{width:58px;height:58px;object-fit:cover;border-radius:8px}
         @media(max-width:700px){.product-admin-content{padding:18px 12px}.product-form{grid-template-columns:1fr}.product-form .wide{grid-column:auto}.product-admin-header{align-items:flex-start;gap:12px;flex-direction:column}}
@@ -45,13 +47,21 @@
         </section>
         <section class="product-admin-card">
             <h2>등록된 제품 <span th:text="|(${#lists.size(products)})|">(0)</span></h2>
-            <div class="product-table-wrap"><table><thead><tr><th>이미지</th><th>번호</th><th>카테고리</th><th>제품명</th><th>설명</th><th>등록일</th></tr></thead>
+            <div class="product-table-wrap"><table><thead><tr><th>이미지</th><th>번호</th><th>카테고리</th><th>제품명</th><th>설명</th><th>등록일</th><th scope="col">관리</th></tr></thead>
                 <tbody><tr th:each="product : ${products}">
                     <td><img th:if="${product.productImage != null and !#strings.isEmpty(product.productImage)}" th:src="@{${product.productImage}}" th:alt="${product.productName}"></td>
                     <td th:text="${product.productNo}"></td>
                     <td th:text="${productCategories[product.productNo]}"></td>
                     <td th:text="${product.productName}"></td><td th:text="${product.productDetail}"></td><td th:text="${product.regDate}"></td>
-                </tr><tr th:if="${#lists.isEmpty(products)}"><td colspan="6" style="text-align:center;color:#718099">등록된 제품이 없습니다.</td></tr></tbody>
+                    <td>
+                        <form method="post" th:action="@{/admin/product/delete}"
+                              onsubmit="return confirm('이 제품을 삭제하시겠습니까?');">
+                            <input type="hidden" name="productNo" th:value="${product.productNo}">
+                            <button type="submit" class="product-delete"
+                                    th:attr="aria-label=|${product.productName} 삭제|">삭제</button>
+                        </form>
+                    </td>
+                </tr><tr th:if="${#lists.isEmpty(products)}"><td colspan="7" style="text-align:center;color:#718099">등록된 제품이 없습니다.</td></tr></tbody>
             </table></div>
         </section>
     </div>

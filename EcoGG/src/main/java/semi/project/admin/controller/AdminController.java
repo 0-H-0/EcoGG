@@ -31,6 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
 import semi.project.admin.model.vo.SanctionReason;
+import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
@@ -299,6 +300,14 @@ public class AdminController {
 		return result;
 	}
 	
+	// 탈퇴 회원 목록 조회
+	@GetMapping("/withdraw-members")
+	@ResponseBody
+	public List<WithdrawMember> getWithdrawMemberList() {
+		
+		return aService.getWithdrawMemberList();
+	}
+	
 	
 	
 	
@@ -313,6 +322,17 @@ public class AdminController {
 				Product::getProductNo, this::getProductCategory, (first, second) -> first)));
 		model.addAttribute("categories", List.of("패션용품", "생활용품", "욕실용품", "주방용품"));
 		return "views/admin/product-management";
+	}
+
+	@PostMapping("/product/delete")
+	public String deleteProduct(@RequestParam("productNo") Long productNo,
+			RedirectAttributes redirectAttributes) {
+		if (productService.deleteProduct(productNo) > 0) {
+			redirectAttributes.addFlashAttribute("successMessage", "제품이 삭제되었습니다.");
+		} else {
+			redirectAttributes.addFlashAttribute("errorMessage", "이미 삭제되었거나 존재하지 않는 제품입니다.");
+		}
+		return "redirect:/admin/product";
 	}
 
 	private String getProductCategory(Product product) {

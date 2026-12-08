@@ -598,3 +598,10 @@
 }
 
 .inquiry-attachment{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}.inquiry-attachment-preview{display:block;max-width:min(100%,420px);max-height:320px;object-fit:contain;border:1px solid #e3eaf3;border-radius:10px}.inquiry-attachment a{display:inline-flex}
+
+.detail-actions .back-btn:hover,
+.detail-actions .back-btn:focus-visible {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #fff;
+}

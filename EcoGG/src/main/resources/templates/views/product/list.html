@@ -12,7 +12,39 @@
 
     <style>
 body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:70vh}.product-hero{display:flex;align-items:center;justify-content:space-between;min-height:270px;margin-bottom:30px;padding:38px 48px;border-radius:26px;background:linear-gradient(110deg,#eaf5ff 0%,#f4f8f6 55%,#fff6e9 100%);animation:infoFadeUp .7s ease both}.product-hero h1{margin:8px 0 16px;font-size:clamp(2rem,4vw,2.8rem);font-weight:850;line-height:1.2}.product-hero h1 span{display:inline-block;color:#1769c2;animation:infoTitleFloat 3s ease-in-out infinite}.product-hero-copy>p:last-child{color:#62758e;line-height:1.8}.product-hero img{width:210px;max-height:220px;object-fit:contain;filter:drop-shadow(0 12px 15px #8298ad33);animation:infoCowFloat 3s ease-in-out infinite}.info-section-tabs{display:flex;animation:infoFadeUp .7s ease .08s both;gap:34px;align-items:center;margin:0 0 22px;padding:0 18px 14px;border-bottom:1px solid #e2e9f2}.info-section-tabs a{color:#53627a;text-decoration:none;font-weight:600}.info-section-tabs a.active{color:#1769c2}.product-heading{margin-bottom:28px;animation:infoFadeUp .7s ease both}.product-heading .eyebrow{color:#1769c2;font-size:.82rem;font-weight:700;letter-spacing:.12em}.product-heading h1{margin:8px 0;font-size:2.35rem;font-weight:800}.product-heading p{color:#78869b}.product-panel{animation:infoFadeUp .7s ease .15s both;padding:30px 36px;border:1px solid #e3eaf3;border-radius:22px;background:#fff;box-shadow:0 12px 38px rgba(24,48,80,.06)}.category-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}.category-tabs a{padding:9px 18px;border:1px solid #dce6f2;border-radius:999px;color:#63728a;text-decoration:none;font-size:.9rem}.category-tabs a.active,.product-write{background:#1769c2;color:white!important;border-color:#1769c2}.panel-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.panel-heading .eyebrow{color:#1769c2;font-size:.75rem;font-weight:700;letter-spacing:.14em}.panel-heading h2{margin:5px 0;font-size:1.55rem;font-weight:800}.product-count{color:#8492a6}.product-write{padding:12px 22px;border-radius:11px;text-decoration:none;font-weight:700}.product-search{display:grid;grid-template-columns:140px 1fr auto;gap:9px;margin-bottom:16px}.product-table{width:100%;border-collapse:collapse}.product-table th{padding:14px 12px;background:#f5f8fb;color:#718099;font-size:.84rem;font-weight:600;border-bottom:1px solid #dfe7f0}.product-table td{padding:18px 12px;border-bottom:1px solid #e7edf4;text-align:center}.product-table td.name{text-align:left;font-weight:700}.product-table td.detail{text-align:left;color:#697990;max-width:460px}.product-pagination{display:flex;justify-content:center;gap:8px;margin-top:28px}.product-pagination a{min-width:40px;padding:9px 12px;border:1px solid #dce6f2;border-radius:12px;text-align:center;color:#53627a;text-decoration:none}.product-pagination a.active{background:#1769c2;color:#fff;border-color:#1769c2}.empty-message{padding:48px;text-align:center;color:#78869b}@media(max-width:700px){.product-hero{min-height:230px;padding:28px 24px}.product-hero img{width:115px;opacity:.75}}@media(prefers-reduced-motion:reduce){.product-hero,.product-hero h1 span,.product-hero img{animation:none}.product-heading,.product-panel,.info-section-tabs{animation:none}}@media(max-width:700px){.product-panel{animation:infoFadeUp .7s ease .15s both;padding:20px 14px}.product-search{grid-template-columns:1fr}.product-table{min-width:680px}.table-scroll{overflow-x:auto}.panel-heading{align-items:start}}
-.product-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.product-card{overflow:hidden;border:1px solid #e3eaf3;border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(23,35,61,.05);transition:transform .2s ease,box-shadow .2s ease}.product-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(23,35,61,.1)}.product-card-image{height:250px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#edf6ff,#f4f8f5)}.product-card-image img{width:100%;height:100%;object-fit:cover}.product-card-image.no-image{background:linear-gradient(135deg,#edf6ff,#f4f8f5)}.image-placeholder{color:#1769c2;font-weight:800;letter-spacing:.14em}.product-card-body{padding:16px 20px}.product-category{display:inline-block;padding:5px 10px;border-radius:999px;background:#eaf5ff;color:#1469c3;font-size:12px;font-weight:700}.product-card h3{margin:9px 0 6px;font-size:1.1rem;font-weight:800}.product-card p{margin:0;color:#697990;line-height:1.6;font-size:.92rem}@media(max-width:900px){.product-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.product-cards{grid-template-columns:1fr}.product-card-image{height:230px}}</style>
+.product-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.product-card{overflow:hidden;border:1px solid #e3eaf3;border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(23,35,61,.05);transition:transform .2s ease,box-shadow .2s ease}.product-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(23,35,61,.1)}.product-card-image{height:250px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#edf6ff,#f4f8f5)}.product-card-image img{width:100%;height:100%;object-fit:cover}.product-card-image.no-image{background:linear-gradient(135deg,#edf6ff,#f4f8f5)}.image-placeholder{color:#1769c2;font-weight:800;letter-spacing:.14em}.product-card-body{padding:16px 20px}.product-category{display:inline-block;padding:5px 10px;border-radius:999px;background:#eaf5ff;color:#1469c3;font-size:12px;font-weight:700}.product-card h3{margin:9px 0 6px;font-size:1.1rem;font-weight:800}.product-card p{margin:0;color:#697990;line-height:1.6;font-size:.92rem}@media(max-width:900px){.product-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.product-cards{grid-template-columns:1fr}.product-card-image{height:230px}}
+    .product-card { position: relative; }
+    .product-rank { position: absolute; top: 12px; z-index: 1; }
+    .product-rank {
+        left: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #1769c2;
+        color: #fff;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+    .product-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .product-like-form { position: relative; z-index: 1; margin: 0; }
+    .product-card-link { color: inherit; text-decoration: none; }
+    .product-card-link::after { content: ""; position: absolute; inset: 0; }
+    .product-like {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid #e3eaf3;
+        border-radius: 999px;
+        background: #fff;
+        color: #263445;
+        font-size: .88rem;
+        font-weight: 700;
+    }
+    .product-like-heart { color: #b42350; font-size: 1.35rem; line-height: 1; }
+    .product-like:hover, .product-like[aria-pressed="true"] { background: #fff0f4; border-color: #f4bbcc; }
+    .product-like:focus-visible { outline: 2px solid #1769c2; outline-offset: 2px; }
+    </style>
 </head>
 
 <body>
@@ -29,10 +61,10 @@ body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:
     </section>
     <section class="product-panel">
         <nav class="category-tabs" aria-label="제품 카테고리">
-            <a th:href="@{/product/list(category='all', keyword=${keyword})}"
+            <a th:href="@{/product/list(category='all', keyword=${keyword},searchType=${searchType})}"
                th:classappend="${selectedCategory == 'all'} ? 'active'">전체</a>
             <a th:each="category : ${categories}"
-               th:href="@{/product/list(category=${category}, keyword=${keyword})}"
+               th:href="@{/product/list(category=${category}, keyword=${keyword},searchType=${searchType})}"
                th:text="${category}"
                th:classappend="${selectedCategory == category} ? 'active'">카테고리</a>
         </nav>
@@ -44,6 +76,9 @@ body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:
                 <span class="product-count">등록된 제품 <strong th:text="${productCount}">0</strong>개</span>
             </div>
         </div>
+
+        <p class="alert alert-info" role="status"
+           th:if="${!likesAvailable or productLikeUnavailable == true}">찜과 인기 순위를 현재 사용할 수 없습니다.</p>
 
         <form class="product-search" method="get" th:action="@{/product/list}">
             <input type="hidden" name="category" th:value="${selectedCategory}">
@@ -59,9 +94,8 @@ body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:
 
         <section class="product-cards" aria-label="친환경 제품 카드 목록">
             <article class="product-card" th:each="product, stat : ${products}">
-                <a th:if="${product.productUrl != null and !#strings.isEmpty(product.productUrl)}"
-                   th:href="${product.productUrl}" target="_blank" rel="noopener noreferrer"
-                   style="display:block;color:inherit;text-decoration:none">
+                <span class="product-rank" th:if="${likesAvailable and currentPage == 1 and stat.count <= 3}"
+                      th:text="|BEST ${stat.count}|">BEST 1</span>
                 <div class="product-card-image">
                     <img th:if="${product.productImage != null and !#strings.isEmpty(product.productImage)}"
                          th:src="@{${product.productImage}}" th:alt="${product.productName}"
@@ -69,34 +103,38 @@ body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:
                     <span th:if="${product.productImage == null or #strings.isEmpty(product.productImage)}" class="image-placeholder">EcoGG</span>
                 </div>
                 <div class="product-card-body">
-                    <span class="product-category" th:text="${productCategories[product.productNo] != null ? productCategories[product.productNo] : '기타'}">카테고리</span>
-                    <h3 th:text="${product.productName}">제품명</h3>
+                    <div class="product-card-meta">
+                        <span class="product-category" th:text="${productCategories[product.productNo] != null ? productCategories[product.productNo] : '기타'}">카테고리</span>
+                        <form class="product-like-form" th:if="${likesAvailable}" method="post" th:action="@{/product/like}">
+                            <input type="hidden" name="productNo" th:value="${product.productNo}">
+                            <input type="hidden" name="liked" th:value="${!product.liked}">
+                            <input type="hidden" name="page" th:value="${currentPage}">
+                            <input type="hidden" name="category" th:value="${selectedCategory}">
+                            <input type="hidden" name="keyword" th:value="${keyword}">
+                            <input type="hidden" name="searchType" th:value="${searchType}">
+                            <button type="submit" class="product-like"
+                                    th:attr="aria-pressed=${product.liked},aria-label=|${product.productName} 찜, 좋아요 ${product.likeCount}개|">
+                                <span class="product-like-heart" aria-hidden="true"
+                                      th:text="${product.liked} ? '♥' : '♡'">♡</span>
+                                <span th:text="${product.likeCount}">0</span>
+                            </button>
+                        </form>
+                    </div>
+                    <h3><a th:if="${!#strings.isEmpty(product.productUrl)}" class="product-card-link"
+                           th:href="${product.productUrl}" target="_blank" rel="noopener noreferrer" th:text="${product.productName}">제품명</a>
+                        <span th:unless="${!#strings.isEmpty(product.productUrl)}" th:text="${product.productName}">제품명</span></h3>
                     <p th:text="${product.productDetail}">제품 설명</p>
                 </div>
-                </a>
-                <th:block th:if="${product.productUrl == null or #strings.isEmpty(product.productUrl)}">
-                    <div class="product-card-image">
-                        <img th:if="${product.productImage != null and !#strings.isEmpty(product.productImage)}"
-                             th:src="@{${product.productImage}}" th:alt="${product.productName}"
-                             onerror="this.style.display='none'; this.parentElement.classList.add('no-image');">
-                        <span th:if="${product.productImage == null or #strings.isEmpty(product.productImage)}" class="image-placeholder">EcoGG</span>
-                    </div>
-                    <div class="product-card-body">
-                        <span class="product-category" th:text="${productCategories[product.productNo] != null ? productCategories[product.productNo] : '기타'}">카테고리</span>
-                        <h3 th:text="${product.productName}">제품명</h3>
-                        <p th:text="${product.productDetail}">제품 설명</p>
-                    </div>
-                </th:block>
             </article>
         </section>
         <nav class="info-pagination product-pagination" aria-label="제품 목록 페이지" th:if="${totalPages > 0}">
-            <a th:if="${currentPage > 1}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=1)}" aria-label="첫 페이지">«</a>
-            <a th:if="${currentPage > 1}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${currentPage - 1})}">이전</a>
+            <a th:if="${currentPage > 1}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},searchType=${searchType},page=1)}" aria-label="첫 페이지">«</a>
+            <a th:if="${currentPage > 1}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},searchType=${searchType},page=${currentPage - 1})}">이전</a>
             <a th:each="pageNumber : ${pageNumbers}"
-               th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${pageNumber})}"
+               th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},searchType=${searchType},page=${pageNumber})}"
                th:text="${pageNumber}" th:classappend="${currentPage == pageNumber} ? 'active'">1</a>
-            <a th:if="${currentPage < totalPages}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${currentPage + 1})}">다음</a>
-            <a th:if="${currentPage < totalPages}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},page=${totalPages})}" aria-label="다음 페이지">»</a>
+            <a th:if="${currentPage < totalPages}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},searchType=${searchType},page=${currentPage + 1})}">다음</a>
+            <a th:if="${currentPage < totalPages}" th:href="@{/product/list(category=${selectedCategory},keyword=${keyword},searchType=${searchType},page=${totalPages})}" aria-label="다음 페이지">»</a>
         </nav>
     </section>
 </main>

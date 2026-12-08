@@ -1,5 +1,6 @@
 package semi.project.fetch.controller;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HashMap;
@@ -26,6 +27,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.common.util.TokenUtil;
+import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.PasswordResetToken;
@@ -44,6 +46,7 @@ public class FetchController {
 	private final JavaMailSender mailSender;
 	private final SpringTemplateEngine templateEngine;
 	private final BCryptPasswordEncoder bcrypt;
+	private final PrivateInquiryService pService;
 	
 	@Value("${app.base-url}")
 	private String baseUrl;
@@ -497,6 +500,74 @@ public class FetchController {
 		HttpSession newSession = request.getSession(true);
 		newSession.setAttribute("withdrawSuccess", true);
 		
+		return 1;
+	}
+	
+	/** 이용정지 회원의 문의 접수 요청을 처리한다.
+	 * 문의 전용 인증 정보 및 유효시간, 회원 상태, 이메일 일치 여부를 검증한다.
+	 * 문의 제목과 내용의 유효성을 검증한 후 이용정지 회원 문의로 저장한다.
+	 * 문의 접수 성공 시 인증 정보 재사용 방지를 위해 세션 정보를 제거한다.
+	 * @param map 사용자가 입력한 이메일, 문의 제목 및 내용
+	 * @param session 이용정지 회원의 문의 전용 인증 정보를 관리하는 세션
+	 * @return 1: 문의 접수 성공, -1: 인증 정보 없음, -2: 인증시간 만료, -3:유효하지 않은 회원 정보 또는 회원 상태,
+	 * 			-4: 이메일 미입력 또는 불일치, -5: 제목 유효성 검사 실패, -6: 내용 유효성 검사 실패, -7: 문의 저장 실패
+	 */
+	@PostMapping("/suspendedInquiry")
+	public int suspendedInquiry (@RequestBody HashMap<String, String> map, HttpSession session) {
+		// 문의 접수 전용 인증 정보 조회
+		Integer suspendedMemberNo = (Integer)session.getAttribute("suspendedMemberNo");
+		Long suspendedVerifiedAt = (Long)session.getAttribute("suspendedVerifiedAt");
+		
+		// 인증 정보가 없거나 불완전한 경우 기존 인증 정보 제거
+		if(suspendedMemberNo == null || suspendedVerifiedAt == null) {
+			session.removeAttribute("suspendedMemberNo");
+			session.removeAttribute("suspendedVerifiedAt");
+			return -1;
+		}
+		
+		// 문의 접수 인증 유효시간 검증(10분)
+		if((System.currentTimeMillis() - suspendedVerifiedAt) >= 600000) {
+			session.removeAttribute("suspendedMemberNo");
+			session.removeAttribute("suspendedVerifiedAt");
+			return -2;
+		}
+		
+		// DB에서 이용정지 회원의 최신 정보 조회
+		Member dbMember = mService.findMemberByNo(suspendedMemberNo);
+		
+		// 회원 정보 존재 여부 및 이용정지 상태 확인
+		if(dbMember == null || !"SUSPENDED".equals(dbMember.getMemberStatus())) {
+			session.removeAttribute("suspendedMemberNo");
+			session.removeAttribute("suspendedVerifiedAt");
+			return -3;
+		}
+		
+		// 사용자가 입력한 문의 정보 조회
+		String memberEmail = map.get("memberEmail");
+		String title = map.get("title");
+		String content = map.get("content");
+		
+		// 입력한 이메일과 가입 시 등록한 이메일의 일치 여부 확인
+		if(memberEmail == null || memberEmail.trim().equals("") || !memberEmail.trim().equals(dbMember.getMemberEmail())) return -4;
+		
+		// 문의 제목 유효성 검사(필수 입력 및 최대 150자)
+		if(title == null || title.trim().equals("") || title.trim().length() > 150) return -5;
+		
+		// 문의 내용 유효성 검사(필수 입력 및 최대 5000자)
+		if(content == null || content.trim().equals("") || content.trim().length() > 5000) return -6;
+		
+		// 이용정지 회원의 문의 정보 저장
+		try {
+			pService.create(suspendedMemberNo, dbMember.getMemberNickName(), title.trim(), content.trim(), "SUSPENDED");
+		} catch(IOException e) {
+			// 문의 저장 실패 시 오류 반환
+			e.printStackTrace();
+			return -7;
+		}
+		
+		// 문의 접수 성공 후 인증 정보 재사용 방지를 위한 세션 초기화
+		session.removeAttribute("suspendedMemberNo");
+		session.removeAttribute("suspendedVerifiedAt");
 		return 1;
 	}
 }

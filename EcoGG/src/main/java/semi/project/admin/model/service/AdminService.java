@@ -143,9 +143,9 @@ public class AdminService {
 		return mapper.getDeletedBoardCount();
 	}
 	
-	// 관리자 게시글 목록 조회
-	public ArrayList<Board> getAdminBoardList(Integer categoryNo) {
-		return mapper.getAdminBoardList(categoryNo);
+	// 관리자 게시글 목록 조회 및 검색
+	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword) {
+		return mapper.getAdminBoardList(categoryNo, searchType, keyword);
 	}
 	
 	

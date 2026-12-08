@@ -658,6 +658,56 @@ td:nth-child(2) {
 .modal-submit:active {
     transform: scale(0.96);
 }
+
+/* 오른쪽 회원 관리 영역 */
+.search-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+/* 탈퇴 회원 관리 버튼 */
+.withdraw-manage-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    height: 42px;
+    padding: 0 18px;
+
+    background: #34465b;
+    color: #ffffff;
+    border: 1px solid #34465b;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* 버튼 아이콘 */
+.withdraw-manage-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
+}
+
+/* 마우스를 올렸을 때 */
+.withdraw-manage-btn:hover {
+    background: #253548;
+    color: #ffffff;
+    border-color: #253548;
+}
+
+/* 버튼 클릭 효과 */
+.withdraw-manage-btn:active {
+    background: #1c2939;
+    transform: scale(0.96);
+}
         /* =========================
            11. 반응형 화면
         ========================= */
@@ -811,7 +861,17 @@ td:nth-child(2) {
                     </button>
 
                 </div>
-
+                
+                <!-- 오른쪽 회원 관리 영역 -->
+                <div class="search-right">
+                	
+                	<!-- 탈퇴 회원 관리 버튼 -->
+                	<button type="button" class="withdraw-manage-btn">
+                		<i data-lucide="user-round-minus"></i>
+                		탈퇴 회원 관리
+                	</button>
+				
+				<!-- 회원 상태 필터 -->
                 <select id="statusFilter"
                         onchange="searchMembers()">
 
@@ -823,7 +883,7 @@ td:nth-child(2) {
                 </select>
 
             </div>
-
+		</div>
             <!-- 회원 테이블 -->
             <div class="table-wrapper">
 

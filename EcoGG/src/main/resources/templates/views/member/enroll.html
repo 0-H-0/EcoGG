@@ -20,7 +20,7 @@
 	            </div>
 	            <p class="text-end text-secondary small mb-4">모든 항목은 필수 입력 항목입니다.</p>
 	
-		        <form action="/member/enroll" method="POST" id="enrollForm">
+		        <form action="/member/enroll" method="POST" id="enrollForm" novalidate>
 		            <!-- 아이디 -->
 		            <div class="row mb-3">
 		                <label for="member_Id" class="col-md-3 col-form-label">아이디</label>
@@ -59,6 +59,7 @@
 		                <label for="name" class="col-md-3 col-form-label">이름</label>
 		                <div class="col-md-9">
 		                    <input type="text" class="form-control border-0" id="name" name="memberName" required>
+		                    <small id="nameMessage" class="signup-message"></small>
 		                </div>
 		            </div>
 		
@@ -86,6 +87,7 @@
 		                        </select>
 		                        <button type="button" class="btn check-btn" id="sendEmail">인증번호</button>
 		                    </div>
+		                    <small id="emailMessage" class="signup-message"></small>
 		                </div>
 		            </div>
 		
@@ -98,6 +100,7 @@
 		                        <span class="input-group-text border-0" id="emailTimer" style="color: red;"></span>
 		                        <button type="button" class="btn check-btn" id="verifyBtn">인증번호 확인</button>
 		                    </div>
+		                    <small id="verifyMessage" class="signup-message"></small>
 		                </div>
 		            </div>
 		            
@@ -115,6 +118,7 @@
 							<button type="button" class="terms-btn" data-bs-toggle="modal" data-bs-target="#privacyModal">내용 보기</button>
 						</div>
 					</div>
+                    <small id="termsMessage" class="signup-message"></small>
 					
 		            <!-- 회원가입 버튼 -->
 		            <button type="submit" class="btn signup-btn w-100 py-3 mt-4">SIGN UP</button>
@@ -268,16 +272,17 @@
 	<script>
 		let checkId = false;
 		let checkNickname = false;
+		
 		const checkValue = (obj) => { 
+			obj.classList.remove('input-error');
 			const resultLabel = obj.id == 'member_Id' ? document.querySelector('#idCheckResult') : obj.nextElementSibling;
 			obj.id == 'member_Id' ? checkId = false : checkNickname = false;
 			if(obj.value.trim() == ''){
-				resultLabel.innerText = `${obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임은 2~10글자로 입력해 주세요.'}`;
-				resultLabel.style.color = 'gray';
+				showMessage(resultLabel, obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임은 2~10글자로 입력해 주세요.', 'message-default');
 			} else {
 				if(obj.id == 'member_NickName' && obj.value.trim().length > 10){
-					resultLabel.innerText = '닉네임은 10글자 이하로 작성해 주세요.';
-					resultLabel.style.color = 'red';
+					showMessage(resultLabel, '닉네임은 10글자 이하로 작성해 주세요.', 'message-error');
+					obj.classList.add('input-error');
 					return;
 				}
 				if(obj.value.trim().length >= 2){
@@ -288,62 +293,69 @@
 						if(requestValue != obj.value.trim()) return;
 						if(data == 0){
 							obj.id == 'member_Id' ? checkId=true : checkNickname=true;
-							resultLabel.innerText = '사용 가능한 ' + (obj.id == 'member_Id' ? '아이디' : '닉네임') + '입니다.';
-							resultLabel.style.color = 'green';
+							showMessage(resultLabel, '사용 가능한 ' + (obj.id == 'member_Id' ? '아이디' : '닉네임') + '입니다.', 'message-info');
 						} else {
-							resultLabel.innerText = `사용할 수 없는 ${obj.id == 'member_Id' ? '아이디' : '닉네임'} 입니다.`;
-							resultLabel.style.color = 'red';
+							showMessage(resultLabel, `사용할 수 없는 ${obj.id == 'member_Id' ? '아이디' : '닉네임'} 입니다.`, 'message-error');
+							obj.classList.add('input-error');
 						}
 					})
 					.catch(err => console.log(err))
 				} else {
-					resultLabel.innerText = '2글자 이상 작성해 주세요';
-					resultLabel.style.color = 'red';
+					showMessage(resultLabel, '2글자 이상 작성해 주세요', 'message-error');
+					obj.classList.add('input-error');
 				}
 			}
 		}
+		
+		const showMessage = (element, message, type) => {
+			element.classList.remove('message-default', 'message-error', 'message-info');
+			element.classList.add(type);
+			element.innerText = message;
+		}
+		
+		
 		
 		window.onload = () => {
 			document.querySelector('#idCheckBtn').addEventListener('click', e => checkValue(e.target.previousElementSibling));
 			document.querySelector('#member_Id').addEventListener('input', () => {
 				checkId = false;
+				member_Id.classList.remove('input-error');
 				const idCheckResult = document.querySelector('#idCheckResult');
-				idCheckResult.innerText = '아이디 중복 확인을 해주세요.';
-				idCheckResult.style.color = 'gray';
+				showMessage(idCheckResult, '아이디 중복 확인을 해주세요.', 'message-default');
 			})
 			
 			document.getElementById('member_NickName').addEventListener('change', (e) =>checkValue(e.target));
 			document.querySelector('#member_NickName').addEventListener('input', () => {
 				checkNickname = false;
-				const nickNameCheckResult = document.querySelector('#nickNameCheckResult'); 
-				nickNameCheckResult.innerText = '닉네임을 확인 중입니다.';
-				nickNameCheckResult.style.color = 'gray';
+				member_NickName.classList.remove('input-error');
+				const nickNameCheckResult = document.querySelector('#nickNameCheckResult');
+				showMessage(nickNameCheckResult, '닉네임을 확인 중입니다', 'message-default');
 			})
 			
 			const checkPwd = () => {
 				const label = document.querySelector('#pwdConfirm').nextElementSibling;
+				pwdConfirm.classList.remove('input-error');
 				let check = true;
 				if(pwd.value.trim() == ''){
 					check = false;
-					label.innerText = '비밀번호를 입력해주세요.';
-					label.style.color = 'gray';
+					showMessage(label, '비밀번호를 입력해 주세요.', 'message-default');
 				} else {
 						if(pwd.value !== pwdConfirm.value){
 							check = false;
-							label.innerText = '비밀번호를 확인해 주세요';
-							label.style.color = 'red';
+							showMessage(label, '비밀번호가 일치하지 않습니다.', 'message-error');
+							pwdConfirm.classList.add('input-error');
 						} else {
-							label.innerText = '비밀번호가 확인되었습니다.';
-							label.style.color = 'green';
-						
+							showMessage(label, '비밀번호가 일치합니다.', 'message-info');
 						}
 				}
 				return check;
 			}
 			const checkPwdRule = () => {
 				const guide = document.querySelector('#pwd').nextElementSibling;
+				guide.classList.remove('message-default', 'message-error');
+				pwd.classList.remove('input-error');
 				if(pwd.value == ''){
-					guide.style.color = 'gray';
+					guide.classList.add('message-default');
 					return false;
 				}
 				let check = true;
@@ -353,9 +365,10 @@
 				const allowed = /^[A-Za-z0-9!?@#$%&*]{8,16}$/;
 				if (!eng.test(pwd.value) || !num.test(pwd.value) || !special.test(pwd.value) || !allowed.test(pwd.value)) {
 					check = false;
-					guide.style.color = 'red';
+					guide.classList.add('message-error');
+					pwd.classList.add('input-error');
 				} else {
-					guide.style.color = 'gray';
+					guide.classList.add('message-default');
 				}
 				return check;
 			}
@@ -373,7 +386,8 @@
 				emailId = document.querySelector('#emailId').value.trim();
 				resetEmailCheck();
 				if(emailId == ''){
-					alert('이메일이 입력되지 않았습니다.');
+					showMessage(emailMessage, '이메일을 입력해 주세요.', 'message-error');
+					document.querySelector('#emailId').classList.add('input-error');
 					document.querySelector('#emailId').focus();
 				} else {
 					e.target.disabled = true;
@@ -413,7 +427,7 @@
 								emailTimer.nextElementSibling.disabled = true;
 							}
 						}, 1000);
-						alert('성공적으로 메일이 발송되었습니다.');
+						showMessage(emailMessage, '성공적으로 메일이 발송되었습니다.', 'message-info');
 						e.target.innerText = '재발송';
 						e.target.disabled = false;
 						const confirmDiv = $('#emailConfirmRow'); 
@@ -422,7 +436,7 @@
 					})
 					.catch(err => {
 						console.log(err);
-						alert('메일 발송에 실패했습니다. 다시 시도해 주세요.');
+						showMessage(emailMessage, '메일 발송에 실패했습니다. 다시 시도해 주세요.', 'message-error');
 						e.target.innerText = '다시 발송';
 						e.target.disabled = false;
 					})
@@ -432,14 +446,15 @@
 				}
 			});
 			
-			
 			let emailCheck = false;
 			document.querySelector('#verifyBtn').addEventListener('click', (e) => {
 				const verifyNum = document.querySelector('#inputVerifyNum');
 				if(verifyNum.value.trim() == ''){
-					alert('인증번호를 입력해주세요')
+					showMessage(verifyMessage, '인증번호를 입력해 주세요.', 'message-error');
+					verifyNum.classList.add('input-error');
+					verifyNum.focus();
 				} else if(!emailSent) {
-					alert('유효한 인증번호가 없습니다. 인증번호를 발급받아 주세요.')
+					showMessage(verifyMessage, '유효한 인증번호가 없습니다. 인증번호를 발급받아 주세요.', 'message-error');
 				} else {
 					const resultEmail = email;
 					fetch('/member/verifyEmail', {
@@ -453,11 +468,12 @@
 					})
 					.then(data => {
 						if(resultEmail != (document.querySelector('#emailId').value.trim() + '@' + document.querySelector('select[name="emailDomain"]').value)){
-							alert('이메일이 변경되었습니다.');
+							 showMessage(emailMessage, '이메일이 변경되었습니다.', 'message-error');
 							return;
 						}
 						if(data == 1){
-							alert('이메일 인증을 성공했습니다.');
+							showMessage(verifyMessage, '이메일 인증이 완료되었습니다.', 'message-info');
+							verifyNum.classList.remove('input-error');
 							emailCheck = true;
 							e.target.disabled = true;
 							verifyNum.disabled = true;
@@ -465,26 +481,33 @@
 							document.querySelector('#emailTimer').style.display = 'none';
 						} else {
 							emailCheck = false;
-							if(data == 0) alert('인증번호가 일치하지 않습니다.');
-							else if (data == -1){
-								alert('인증번호 유효시간이 만료되었습니다. 다시 발송해주세요');
+							if(data == 0) {
+								showMessage(verifyMessage, '인증번호가 일치하지 않습니다.', 'message-error');
+								verifyNum.classList.add('input-error');
+								verifyNum.focus();
+							} else if (data == -1){
+								showMessage(verifyMessage, '인증시간이 만료되었습니다. 다시 발송해 주세요.', 'message-error');
 								emailSent = false;
 							} else if (data == -2){
-								alert('유효한 인증번호가 없습니다. 인증번호를 다시 발급받아주세요.');
+								showMessage(verifyMessage, '유효한 인증번호가 없습니다. 다시 발급받아 주세요.', 'message-error');
 								emailSent = false;
-							} else alert('이메일 인증을 실패했습니다.');
+							} else showMessage(verifyMessage, '이메일 인증에 실패했습니다.', 'message-error');
 						}
 					})
 					.catch(err => {
 						console.log(err);
-						alert('이메일 인증 요청에 실패했습니다. 다시 시도해 주세요.');
+						showMessage(verifyMessage, '이메일 인증 요청에 실패했습니다. 다시 시도해 주세요.', 'message-error');
 					})
 				}
-			})
+			});
 			
 			const resetEmailCheck = () => {
 				emailCheck = false;
 				emailSent = false;
+				document.querySelector('#emailId').classList.remove('input-error');
+				document.querySelector('#inputVerifyNum').classList.remove('input-error');
+				showMessage(emailMessage, '', 'message-default');
+				showMessage(verifyMessage, '', 'message-default');
 				const verifyBtn = document.querySelector('#verifyBtn');
 				verifyBtn.disabled = false;
 				document.querySelector('#inputVerifyNum').value = '';
@@ -497,51 +520,79 @@
 			}
 			document.querySelector('#emailId').addEventListener('input', resetEmailCheck);
 			document.querySelector('select[name=emailDomain]').addEventListener('change', resetEmailCheck);
-			
+			document.querySelector('#inputVerifyNum').addEventListener('input', e => {
+			    e.target.classList.remove('input-error');
+			    showMessage(verifyMessage, '', 'message-default');
+			});
 			
 			const agreeAll = document.querySelector('#agreeAll')
 			const agreeTerms = document.querySelector('#agreeTerms')
 			const agreePrivacy = document.querySelector('#agreePrivacy')
 			
 			const checkEvent = () => {
-				agreeAll.checked = agreeTerms.checked && agreePrivacy.checked
+				agreeAll.checked = agreeTerms.checked && agreePrivacy.checked;
+				if(agreeAll.checked) showMessage(termsMessage, '', 'message-default');
 			} 
 			
 			agreeAll.addEventListener('change', e => {
 				agreeTerms.checked= e.target.checked;
 				agreePrivacy.checked= e.target.checked;
-				
+				checkEvent();
 			})
 			agreeTerms.addEventListener('change', checkEvent)
 			agreePrivacy.addEventListener('change', checkEvent)
 			
-			
+			const nameInput = document.querySelector('#name');
+			const nameMessage = document.querySelector('#nameMessage');
+
+			nameInput.addEventListener('input', () => {
+				nameInput.classList.remove('input-error');
+			    showMessage(nameMessage, '', 'message-default');
+			});
 			
 			document.getElementById('enrollForm').addEventListener('submit', e => {
-// 				if(!checkPwd() || !emailCheck || !checkPwdRule() || !checkId || !checkNickname){
-// 					e.preventDefault();
-// 				}
-				if(!checkId){
-					e.preventDefault();
-					alert('아이디 중복 확인을 해주세요.');
+				if(member_Id.value.trim() == ''){
+					showMessage(document.querySelector('#idCheckResult'), '아이디를 입력해 주세요.', 'message-error');
+					member_Id.classList.add('input-error');
+					member_Id.focus();
+				} else if(!checkId){
+					showMessage(document.querySelector('#idCheckResult'), '아이디 중복 확인을 해주세요.', 'message-error');
+					member_Id.classList.add('input-error');
 					member_Id.focus();
 				} else if(!checkPwdRule()){
-					e.preventDefault();
-					alert('비밀번호를 확인해주세요');
+					pwd.nextElementSibling.classList.remove('message-default');
+				    pwd.nextElementSibling.classList.add('message-error');
+				    pwd.classList.add('input-error');
 					pwd.focus();
 				} else if(!checkPwd()){
-					e.preventDefault();
-					alert('비밀번호가 다릅니다.');
+					pwdConfirm.classList.add('input-error');
 					pwdConfirm.focus();
+				} else if(nameInput.value.trim() == ''){
+					showMessage(nameMessage, '이름을 입력해 주세요.', 'message-error');
+					nameInput.classList.add('input-error');
+				    nameInput.focus();
+				} else if(member_NickName.value.trim() == ''){
+			        showMessage(document.querySelector('#nickNameCheckResult'), '닉네임을 입력해 주세요.', 'message-error');
+			        member_NickName.classList.add('input-error');
+			        member_NickName.focus(); 
 				} else if(!checkNickname){
-					e.preventDefault();
-					alert('닉네임을 확인해주세요');
+					showMessage(document.querySelector('#nickNameCheckResult'), '닉네임을 확인해 주세요.', 'message-error');
+					member_NickName.classList.add('input-error');
 					member_NickName.focus();
+				} else if(document.querySelector('#emailId').value.trim() == ''){
+			        showMessage(emailMessage, '이메일을 입력해 주세요.', 'message-error');
+			        document.querySelector('#emailId').classList.add('input-error');
+			        document.querySelector('#emailId').focus();
 				} else if(!emailCheck){
-					e.preventDefault();
-					alert('이메일 인증을 완료해주세요');
+					showMessage(emailMessage, '이메일 인증을 완료해 주세요.', 'message-error');
+					document.querySelector('#emailId').classList.add('input-error');
 					document.querySelector('#emailId').focus();
-				}
+				} else if(!agreeTerms.checked || !agreePrivacy.checked){
+			        showMessage(termsMessage, '모든 필수 약관에 동의해 주세요.', 'message-error');
+			        agreeAll.focus();
+			    } else return;
+				
+				e.preventDefault();
 			})
 		}
 	</script>

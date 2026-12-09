@@ -42,6 +42,12 @@ dependencies {
 	implementation platform('software.amazon.awssdk:bom:2.59.15')
 	implementation 'software.amazon.awssdk:s3'
 	implementation 'software.amazon.awssdk:signin'
+	
+	// 에디터 HTML 정제 및 XSS 방지
+	implementation 'com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer:20261107.1'
+
+	// 에디터 HTML 분석 및 텍스트 추출
+	implementation 'org.jsoup:jsoup:1.24.1'
 }
 
 tasks.named('test') {

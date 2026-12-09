@@ -33,10 +33,9 @@ if (boardTitleInput && boardContentInput) {
 
     const boardForm = boardTitleInput.form;
 
-    const inputs = [
-        boardTitleInput,
-        boardContentInput
-    ];
+    const inputs = boardContentInput.dataset.richEditor === 'true'
+		? [boardTitleInput]
+        : [boardTitleInput, boardContentInput];
 
     inputs.forEach(function(input) {
 

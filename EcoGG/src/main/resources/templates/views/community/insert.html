@@ -13,6 +13,12 @@
 <!-- 게시글 등록 CSS -->
 <link rel="stylesheet" th:href="@{/css/common.css}">
 <link rel="stylesheet" th:href="@{/css/insert.css}">
+
+<!-- Jodit Editor CSS -->
+<link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.css">
+
+
 </head>
 
 <body>
@@ -95,61 +101,49 @@
 
 					<textarea id="boardContent" name="boardContent"
 						class="form-control content-input"
-						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요." data-max-length="20000" required>
-					</textarea>
+						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요." data-max-length="20000" data-rich-editor="true" required></textarea>
 					<div class="char-count">
 						<span id="boardContentCount">0</span> / 20,000자
 					</div>
 				</div>
 
-				<!-- 이미지 첨부 -->
-				<div class="form-group image-group">
-					<label for="images" class="form-label"> 이미지 첨부 <span
-						class="optional">(선택)</span>
-					</label>
-
-					<div class="file-upload-box">
-						<div class="file-upload-icon">📷</div>
-
-						<div class="file-upload-text">
-							<strong>이미지를 첨부해 주세요</strong>
-							<p>이미지 파일을 선택할 수 있습니다.</p>
-						</div>
-
-						<label for="images" class="file-select-btn"> 파일 선택 </label> <input
-							type="file" id="images" name="images" accept="image/*" multiple>
-					</div>
-
-					<p class="file-guide">
-					    * JPG, JPEG, PNG, GIF, WEBP 파일만 첨부 가능합니다.
-					    <br>
-					    * 최대 10개, 한 장당 5MB, 신규 첨부 전체 40MB
-					</p>
-					
-					<div class="image-upload-info">
-					
-					    <div class="image-info-row">
-					        <span>전체 이미지 개수</span>
-					        <strong id="imageCountText">0 / 10개</strong>
-					    </div>
-					
-					    <div class="image-progress">
-					        <div id="imageCountBar" class="image-progress-bar"></div>
-					    </div>
-					
-					    <div class="image-info-row">
-					        <span>신규 첨부 용량</span>
-					        <strong id="imageSizeText">0.00 / 40MB</strong>
-					    </div>
-					
-					    <div class="image-progress">
-					        <div id="imageSizeBar" class="image-progress-bar"></div>
-					    </div>
-					
-					</div>
-
-					<div id="imagePreview" class="image-preview"></div>
-
+				<!-- 에디터 이미지 서버 전송용 -->
+				<input type="file"
+				       id="images"
+				       name="images"
+				       multiple
+				       hidden>
+				
+				<!-- 이미지 첨부 안내 -->
+				<p class="file-guide">
+				    * JPG, JPEG, PNG, GIF, WEBP 파일만 첨부 가능합니다.
+				    <br>
+				    * 최대 10개, 한 장당 5MB, 전체 이미지 40MB
+				</p>
+				
+				<!-- 에디터 이미지 첨부 현황 -->
+				<div class="image-upload-info">
+				
+				    <div class="image-info-row">
+				        <span>전체 이미지 개수</span>
+				        <strong id="imageCountText">0 / 10개</strong>
+				    </div>
+				
+				    <div class="image-progress">
+				        <div id="imageCountBar"
+				             class="image-progress-bar"></div>
+				    </div>
+				
+				    <div class="image-info-row">
+				        <span>전체 이미지 용량</span>
+				        <strong id="imageSizeText">0.00 / 40MB</strong>
+				    </div>
+				
+				    <div class="image-progress">
+				        <div id="imageSizeBar"
+				             class="image-progress-bar"></div>
+				    </div>
+				
 				</div>
 
 				<!-- 버튼 -->
@@ -177,5 +171,10 @@
 
 <script th:src="@{/js/community-validation.js}"></script>
 <script th:src="@{/js/community-image.js}"></script>
+
+<!-- Jodit Editor -->
+<script src="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.js"></script>
+<script th:src="@{/js/community-editor.js}"></script>
+
 </body>
 </html>

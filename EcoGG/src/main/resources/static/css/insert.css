@@ -470,79 +470,6 @@ select.form-control {
     }
 }
 
-/* 이미지 미리보기 영역 */
-.image-preview {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 15px;
-}
-
-/* 개별 이미지 미리보기 */
-.preview-item {
-    position: relative;
-    width: 140px;
-    height: 140px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    overflow: hidden;
-    background-color: #f8fafc;
-}
-
-/* 미리보기 이미지 */
-.preview-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-/* 이미지 첨부 취소 버튼 */
-.preview-remove {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 24px;
-    height: 24px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.6);
-    color: white;
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-/* 첨부 취소 버튼 마우스 오버 */
-.preview-remove:hover {
-    background: #dc3545;
-}
-
-/* 기존 이미지 삭제 예정 상태 */
-.existing-preview-item.is-deleted img {
-    opacity: 0.3;
-}
-
-/* 삭제 취소 버튼 */
-.existing-preview-item.is-deleted .preview-remove {
-    background: #dc3545;
-}
-
-/* 삭제 예정 문구 */
-.delete-status {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: #dc3545;
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
-    pointer-events: none;
-}
-
 /* 게시글 내용 입력창 크기 제한 */
 .insert-card textarea.content-input {
     resize: vertical;
@@ -562,34 +489,6 @@ select.form-control {
 }
 
 /* 입력창 글자 수 표시 */
-.char-count {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-    margin-top: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #858585;
-}
-
-/* 최대 글자 수 초과 시 */
-.char-count.is-over {
-    color: #dc3545;
-    font-weight: 600;
-}
-
-/* 최대 글자 수 초과 입력창 */
-.form-control.is-over {
-    border-color: #dc3545;
-}
-
-/* 최대 글자 수 초과 입력창 포커스 */
-.form-control.is-over:focus {
-    border-color: #dc3545;
-    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
-}
-
-/* 댓글 글자 수 표시 */
 .char-count {
     display: flex;
     justify-content: flex-end;

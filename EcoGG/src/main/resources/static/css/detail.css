@@ -19,7 +19,7 @@
             font-size: 13px;
             font-weight: 800;
             letter-spacing: 2px;
-            margin-bottom: 15px;
+            margin-bottom: 15px;	
         }
 
         .page-title {
@@ -118,28 +118,6 @@
             word-break: break-word;
         }
 
-        /* 이미지 */
-        .image-section {
-            padding-top: 25px;
-            border-top: 1px solid #edf0f4;
-        }
-
-        .image-item {
-            padding: 15px;
-            margin-bottom: 15px;
-            background-color: #fafcff;
-            border: 1px solid #edf0f4;
-            border-radius: 15px;
-            text-align: center;
-        }
-
-        .board-image {
-            max-width: 100%;
-            max-height: 550px;
-            object-fit: contain;
-            border-radius: 10px;
-        }
-
         /* 하단 안내 */
         .detail-footer {
             margin-top: 30px;
@@ -165,32 +143,6 @@
             letter-spacing: 1px;
         }
 
-        /* 모바일 */
-        @media (max-width: 768px) {
-            .detail-section {
-                padding: 45px 15px 70px;
-            }
-
-            .page-title {
-                font-size: 28px;
-            }
-
-            .detail-card-body {
-                padding: 25px 20px;
-            }
-
-            .board-title {
-                font-size: 23px;
-            }
-
-            .board-info {
-                gap: 10px;
-            }
-
-            .content-area {
-                padding: 18px;
-            }
-        }
         /* 좋아요 영역 */
 		.like-area {
 		    display: flex;
@@ -385,4 +337,25 @@
 		.share-option:disabled {
 		    opacity: 0.6;
 		    cursor: not-allowed;
+		}
+		/* 에디터 HTML 본문 */
+		.content-area.rich-content {
+		    white-space: normal;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 에디터 문단 간격 */
+		.rich-content p {
+		    margin-bottom: 12px;
+		}
+		
+		/* 마지막 문단의 불필요한 여백 제거 */
+		.rich-content > :last-child {
+		    margin-bottom: 0;
+		}
+		
+		/* 에디터 본문 내부 이미지 */
+		.rich-content img {
+		    max-width: 100%;
+		    height: auto;
 		}

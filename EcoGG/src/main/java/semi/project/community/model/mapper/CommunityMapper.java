@@ -15,8 +15,6 @@ public interface CommunityMapper {
 
 	ArrayList<CommunityCategory> selectCategoryList();
 
-	ArrayList<Board> selectBoardList(@Param("categoryNo") Integer categoryNo);
-
 	Board selectBoardDetail(@Param("boardNo") int boardNo);
 
 	int insertBoard(Board board);
@@ -26,8 +24,6 @@ public interface CommunityMapper {
 	ArrayList<BoardImage> selectBoardImageList(@Param("boardNo") int boardNo);
 
 	int updateBoard(Board board);
-
-	BoardImage selectBoardImage(@Param("imageNo") int imageNo, @Param("boardNo") int boardNo);
 
 	int deleteBoardImage(@Param("imageNo") int imageNo, @Param("boardNo") int boardNo);
 
@@ -59,6 +55,9 @@ public interface CommunityMapper {
 
 	ArrayList<String> selectBoardLikeMember(@Param("boardNo") int boardNo);
 
-	int updateShareStatus(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo, @Param("shareStatus") String shareStatus);
+	int updateShareStatus(@Param("boardNo") int boardNo, @Param("memberNo") int memberNo,
+			@Param("shareStatus") String shareStatus);
+
+	BoardImage selectEditorImage(@Param("imageRename") String imageRename);
 
 }

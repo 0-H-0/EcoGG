@@ -20,16 +20,18 @@ public class CommunityService {
 
 	private final CommunityMapper mapper;
 
+	public static final int PAGE_SIZE = 10;
+
 	public ArrayList<CommunityCategory> selectCategoryList() {
 		return mapper.selectCategoryList();
 
 	}
 
 	public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword) {
-		int pageSize = 10;
 
-		int startRow = (page - 1) * pageSize + 1;
-		int endRow = page * pageSize;
+		int startRow = (page - 1) * PAGE_SIZE + 1;
+		int endRow = page * PAGE_SIZE;
+
 		return mapper.selectBoardList(categoryNo, startRow, endRow, condition, keyword);
 	}
 
@@ -48,28 +50,8 @@ public class CommunityService {
 		return mapper.updateBoardCount(board.getBoardNo());
 	}
 
-	public int insertBoard(Board board) {
-		return mapper.insertBoard(board);
-	}
-
-	public int insertBoardImage(BoardImage boardImage) {
-		return mapper.insertBoardImage(boardImage);
-	}
-
 	public ArrayList<BoardImage> selectBoardImageList(int boardNo) {
 		return mapper.selectBoardImageList(boardNo);
-	}
-
-	public int updateBoard(Board board) {
-		return mapper.updateBoard(board);
-	}
-
-	public BoardImage selectBoardImage(int imageNo, int boardNo) {
-		return mapper.selectBoardImage(imageNo, boardNo);
-	}
-
-	public int deleteBoardImage(int imageNo, int boardNo) {
-		return mapper.deleteBoardImage(imageNo, boardNo);
 	}
 
 	public int deleteBoard(int boardNo, int memberNo) {
@@ -163,9 +145,50 @@ public class CommunityService {
 	public ArrayList<String> selectBoardLikeMember(int boardNo) {
 		return mapper.selectBoardLikeMember(boardNo);
 	}
-	
+
 	public int updateShareStatus(int boardNo, int memberNo, String shareStatus) {
 		return mapper.updateShareStatus(boardNo, memberNo, shareStatus);
+	}
+
+	// 본문 이미지 조회
+	public BoardImage selectEditorImage(String imageRename) {
+		return mapper.selectEditorImage(imageRename);
+
+	}
+
+	@Transactional(rollbackFor = Exception.class)
+	public int updateBoardAndImages(Board board, List<BoardImage> newImages, List<BoardImage> deletedImages) {
+
+		// 게시글 수정
+		int result = mapper.updateBoard(board);
+
+		if (result != 1) {
+			throw new RuntimeException("게시글 수정에 실패했습니다.");
+		}
+
+		// 삭제된 기존 이미지 정보 제거
+		for (BoardImage image : deletedImages) {
+
+			int deleteResult = mapper.deleteBoardImage(image.getImageNo(), board.getBoardNo());
+
+			if (deleteResult != 1) {
+				throw new RuntimeException("이미지 정보 삭제에 실패했습니다.");
+			}
+		}
+
+		// 신규 이미지 정보 등록
+		for (BoardImage image : newImages) {
+
+			image.setBoardNo(board.getBoardNo());
+
+			int insertResult = mapper.insertBoardImage(image);
+
+			if (insertResult != 1) {
+				throw new RuntimeException("이미지 정보 등록에 실패했습니다.");
+			}
+		}
+		return result;
+
 	}
 
 }

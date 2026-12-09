@@ -49,7 +49,7 @@ public class CommunityUploadExceptionResolver
 		mav.setStatus(HttpStatus.CONTENT_TOO_LARGE);
 		
 		mav.addObject("message",
-				"이미지는 한 장당 5MB, 신규 첨부 전체 40MB 이하로 첨부해주세요.");
+		        "이미지는 최대 10개, 한 장당 5MB, 기존 이미지를 포함하여 전체 40MB 이하로 첨부해주세요.");
 		
 		return mav;
 		

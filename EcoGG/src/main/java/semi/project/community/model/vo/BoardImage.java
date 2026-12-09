@@ -18,4 +18,6 @@ public class BoardImage {
 	private String imageRename;
 	private String imagePath;
 	private String imageUrl;
+	private Long imageSize;
+	private String imageHash;
 }

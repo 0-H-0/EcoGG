@@ -681,7 +681,73 @@
 		.modal-btn[hidden] {
 		    display: none;
 		}
-		        
+		
+		/* 게시글 제목 수정 영역 */
+		#editTitleArea {
+		    margin-bottom: 22px;
+		}
+		
+		#editTitleArea label {
+		    display: block;
+		    margin-bottom: 10px;
+		    font-size: 15px;
+		    font-weight: 700;
+		    color: #333;
+		}
+		
+		/* 게시글 제목 입력창 */
+		.edit-title-input {
+		    width: 100%;
+		    padding: 13px 15px;
+		    border: 1px solid #dce3e8;
+		    border-radius: 8px;
+		    font-size: 16px;
+		    font-family: inherit;
+		    color: #333;
+		    outline: none;
+		    box-sizing: border-box;
+		    transition: border-color 0.2s;
+		}
+		
+		/* 게시글 내용 입력창 */
+		.edit-content-input {
+		    width: 100%;
+		    min-height: 250px;
+		    padding: 18px;
+		    border: 1px solid #dce3e8;
+		    border-radius: 10px;
+		    font-size: 14px;
+		    font-family: inherit;
+		    line-height: 1.9;
+		    color: #444;
+		    outline: none;
+		    resize: vertical;
+		    box-sizing: border-box;
+		    transition: border-color 0.2s;
+		}
+		
+		/* 입력창 선택 효과 */
+		.edit-title-input:focus,
+		.edit-content-input:focus {
+		    border-color: #23866b;
+		    box-shadow: 0 0 0 3px rgba(35, 134, 107, 0.1);
+		}
+		
+		/* 수정 저장 버튼 */
+		.modal-save-btn {
+		    background: #23866b;
+		    color: #ffffff;
+		}
+		
+		.modal-save-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 수정 영역 숨기기 */
+		#editTitleArea[hidden],
+		.edit-content-input[hidden] {
+		    display: none;
+		}        	
      
 
         /* 12. 반응형 */
@@ -1099,6 +1165,12 @@
 			 	
 			 	<!-- 게시글 제목 -->
 			 	<h2 id="detailTitle"></h2>
+			 	<!-- 게시글 제목 수정 -->
+			 	<div id="editTitleArea" hidden>
+			 		<label for="editBoardTitle">게시글 제목</label>
+			 		<input type="text" id="editBoardTitle" class="edit-title-input"
+			 			   maxlength="200" placeholder="게시글 제목을 입력하세요."/>
+			 	</div>
 			 	<!-- 게시글 기본 정보 -->
 			 	<div class="detail-info-grid">
 			 		<div class="detail-info-item">
@@ -1128,19 +1200,26 @@
 			 	
 			 		<h4>게시글 내용</h4>
 			 		
+			 		<!-- 기존 게시글 내용 -->
 			 		<div class="detail-content" id="detailContent"></div>
+			 		
+			 		<!-- 게시글 내용 수정 -->
+			 		<textarea id="editBoardContent" class="edit-content-input"
+			 				  aria-label="게시글 내용 수정"
+			 				  placeholder="게시글 내용을 입력하세요." hidden>
+			 		</textarea>
 			 		
 			 	</div>
 			 	
 			 	<!-- 모달창 하단 버튼 -->
 			 	<div class="board-modal-footer">
 			 		<button type="button" class="modal-btn modal-cancel-btn"
-			 				onclick="closeBoardDetail()">
+			 				id="detailCloseBtn" onclick="closeBoardDetail()">
 			 				닫기
 			 		</button>
 			 		
 			 		<button type="button" class="modal-btn modal-edit-btn"
-			 				id="detailEditBtn" disabled>
+			 				id="detailEditBtn" onclick="startBoardEdit()" disabled>
 			 				수정
 			 		</button>
 			 		
@@ -1154,6 +1233,18 @@
 			 				복구
 			 		</button>
 			 		
+			 		<!-- 수정 취소 버튼 -->
+			 		<button type="button" class="modal-btn modal-cancel-btn"
+			 				id="detailCancelEditBtn" onclick="cancelBoardEdit()" hidden>
+			 				취소
+			 		</button>
+			 		
+			 		<!-- 수정 저장 버튼 -->
+			 		<button type="button" class="modal-btn modal-save-btn"
+			 				id="detailSaveBtn" onclick="saveBoardEdit()" hidden>
+			 				저장
+			 		</button>
+			 		
 			 	</div>
 			 	
 			 </div>
@@ -1161,7 +1252,13 @@
 	</div>
 	
     <script>
-
+	// 현재 조회 중인 게시글 정보
+	let currentBoard = null;
+	// 게시글 수정 모드 여부
+	let isEditing = false;
+	// 저장 요청 진행 여부
+	let isSaving = false;
+	
         // 1. 전체 체크박스 선택
         function selectAll(checkbox) {
 
@@ -1223,7 +1320,11 @@
         	})
         	.then(data => {
         		
-        		//게시글 기본 정보
+        		// 현재 게시글 정보 저장
+        		currentBoard = data;
+        		// 상세 조회 모드로 초기화
+        		cancelBoardEdit();
+        		// 게시글 기본 정보
         		document.getElementById('detailBoardNo').textContent = data.boardNo;
         		document.getElementById('detailTitle').textContent = data.boardTitle;
         		document.getElementById('detailCategory').textContent = data.categoryName;
@@ -1248,6 +1349,7 @@
         			status.className = 'status status-active';
         			
         			editBtn.hidden = false;
+        			editBtn.disabled = false;
         			deleteBtn.hidden = false;
         			restoreBtn.hidden = true;
 				
@@ -1287,8 +1389,156 @@
         	});
         }
         
+        // 게시글 수정 모드
+        function startBoardEdit() {
+        	if(!currentBoard || currentBoard.boardStatus !== 'Y' || isSaving) {
+        		return;
+        	}
+        	
+        	isEditing = true;
+        	
+        	// 기존 게시글 정보 입력창에 전달
+        	document.getElementById('editBoardTitle').value = currentBoard.boardTitle ?? '';
+        	document.getElementById('editBoardContent').value = currentBoard.boardContent ?? '';
+        	
+        	// 기존 조회 영역 숨기기
+        	document.getElementById('detailTitle').hidden = true;
+        	document.getElementById('detailContent').hidden = true;
+        	
+        	// 수정 역역 표시
+        	document.getElementById('editTitleArea').hidden = false;
+        	document.getElementById('editBoardContent').hidden = false;
+        	
+        	// 기존 버튼 숨기기
+        	document.getElementById('detailCloseBtn').hidden = true;
+        	document.getElementById('detailEditBtn').hidden = true;
+        	document.getElementById('detailDeleteBtn').hidden = true;
+        	document.getElementById('detailRestoreBtn').hidden = true;
+        	
+        	// 수정 관련 버튼 표시
+        	document.getElementById('detailCancelEditBtn').hidden = false;
+        	document.getElementById('detailSaveBtn').hidden = false;
+        	
+        	// 제목 입력창에 포커스
+        	document.getElementById("editBoardTitle").focus();
+        	
+        }
+        
+        // 게시글 수정 취소
+        function cancelBoardEdit() {
+        	if(isSaving) {
+        		return;
+        	}
+        	
+        	isEditing = false;
+        	
+        	// 기존 조회 영역 표시
+        	document.getElementById('detailTitle').hidden = false;
+        	document.getElementById('detailContent').hidden = false;
+        	
+        	// 수정 영역 숨기기
+        	document.getElementById('editTitleArea').hidden = true;
+        	document.getElementById('editBoardContent').hidden = true;
+        	
+        	// 수정 관련 버튼 숨기기
+        	document.getElementById('detailCancelEditBtn').hidden = true;
+        	document.getElementById('detailSaveBtn').hidden = true;
+        	
+        	// 닫기 버튼 표시
+        	document.getElementById('detailCloseBtn').hidden = false;
+        	
+        	// 게시글 상태에 따른 버튼 표시
+        	const isActive = currentBoard?.boardStatus === 'Y';
+        	const isDeleted = currentBoard?.boardStatus === 'N';
+        	
+        	document.getElementById('detailEditBtn').hidden = !isActive;
+        	document.getElementById('detailDeleteBtn').hidden = !isActive;
+        	document.getElementById('detailRestoreBtn').hidden = !isDeleted;
+        	
+       	}
+        
+        // 관리자 게시글 수정 저장
+        function saveBoardEdit() {
+        	if(!currentBoard || !isEditing || isSaving) {
+        		return;
+        	}
+        	
+        	const boardNo = currentBoard.boardNo;
+        	const boardTitle = document.getElementById('editBoardTitle').value.trim();
+        	const boardContent = document.getElementById('editBoardContent').value;
+        	
+        	// 제목 검사
+        	if(boardTitle === '') {
+        		alert('게시글 제목을 입력해주세요.');
+        		return;
+        	}
+        	
+        	if(boardTitle.length > 200) {
+        		alert('게시글 제목은 200자 이하로 입력해주세요.');
+        		return;
+        	}
+        	
+        	// 내용 검사
+        	
+        	if(boardContent.trim() === '') {
+        		alert('디지기 싫으면 게시글 내용을 입력해주세요.');
+        		return;
+        	}
+        	
+        	// 수정 여부 확인
+        	if(!confirm('게시글을 수정하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 중복 저장 방지
+        	isSaving = true;
+        	const saveBtn = document.getElementById('detailSaveBtn');
+        	saveBtn.disabled = true;
+        	
+        	// Controller로 수정 요청
+        	fetch('/admin/board/' + boardNo, {
+        		
+        		method: 'PATCH',
+        		headers: {'Content-Type' : 'application/json'},
+        		body: JSON.stringify({
+        			boardTitle: boardTitle,
+        			boardContent:boardContent
+        		})
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 수정 실패 : ' + res.status);
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+        			alert('게시글이 수정되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('게시글 수정에 실패했습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 수정 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		saveBtn.disabled = false;
+        	});
+        }
+        
         // 게시글 상세 조회 모달창 닫기
         function closeBoardDetail() {
+        	
+        	// 저장 중에는 모달창 닫기 방지
+        	if(isSaving) {
+        		return;
+        	}
+        	
+        	// 수정 중인 경우
         	document.getElementById('boardDetailModal').hidden = true;
         	
         	// 배경 스크롤 복구

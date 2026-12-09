@@ -300,5 +300,16 @@
 	    AND B.CATEGORY_NO IN (1, 2, 3, 4, 6)
 	</select>
 	
+	<!-- 관리자 게시글 수정 -->
+	<update id="updateAdminBoard">
+		UPDATE BOARD
+	    SET BOARD_TITLE = #{boardTitle},
+	        BOARD_CONTENT = #{boardContent},
+	        UPDATE_DATE = SYSDATE
+	    WHERE BOARD_NO = #{boardNo}
+	    AND BOARD_STATUS = 'Y'
+	    AND CATEGORY_NO IN (1, 2, 3, 4, 6)
+	</update>
+	
 		
 </mapper>

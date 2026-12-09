@@ -11,6 +11,7 @@ import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
+import semi.project.practice.model.vo.PageInfo;
 
 @Mapper
 public interface AdminMapper {
@@ -81,7 +82,15 @@ public interface AdminMapper {
 	ArrayList<Board> getAdminBoardList(@Param("categoryNo") Integer categoryNo, 
 									   @Param("searchType")	String searchType, 
 									   @Param("keyword") String keyword, 
-									   @Param("boardStatus") String boardStatus);
+									   @Param("boardStatus") String boardStatus, 
+									   @Param("offset") int offset, 
+									   @Param("limit") int limit);
+	
+	// 검색 조건에 해당하는 전체 게시글 수 조회
+	int getAdminBoardListCount(@Param("categoryNo") Integer categoryNo, 
+							   @Param("searchType")	String searchType, 
+							   @Param("keyword") String keyword, 
+							   @Param("boardStatus") String boardStatus);
 	
 	
 

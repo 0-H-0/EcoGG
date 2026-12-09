@@ -36,6 +36,8 @@ import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.member.model.vo.Member;
+import semi.project.practice.common.Pagination;
+import semi.project.practice.model.vo.PageInfo;
 import semi.project.product.model.vo.Product;
 import semi.project.product.service.ProductService;
 
@@ -313,7 +315,8 @@ public class AdminController {
 	public String boardManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
 								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
 								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
-								  @RequestParam(value = "boardStatus", defaultValue = "all") String boardStatus, 
+								  @RequestParam(value = "boardStatus", defaultValue = "all") String boardStatus,
+								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
 								  Model model) {
 		
 		// 전체 게시글 수 조회
@@ -325,8 +328,14 @@ public class AdminController {
 		// 삭제 게시글 수 조회
 		int deletedBoardCount = aService.getDeletedBoardCount();
 		
+		// 검색 조건에 해당하는 전체 게시글 수 조회
+		int listCount = aService.getAdminBoardListCount(categoryNo, searchType, keyword, boardStatus);
+		
+		//페이징 정보 계산
+		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
+		
 		// 게시글 목록 조회
-		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, boardStatus);
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, pi);
 		
 		// HTML로 데이터 전달
 		// 전체 게시글 수 조회
@@ -344,6 +353,10 @@ public class AdminController {
 		model.addAttribute("keyword", keyword);
 		// 보드 상태에 검색
 		model.addAttribute("boardStatus", boardStatus);
+		// 페이징 정보 추가
+		model.addAttribute("pi", pi);
+		
+		
 		return "views/admin/board-management";
 	}
 	

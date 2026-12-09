@@ -584,7 +584,7 @@
                 </h2>
 
                 <span class="total-count" id="listCount">
-                    (TOTAL [[${adminBoardList.size()}]])
+                    (TOTAL [[${pi.listCount}]])
                 </span>
 
             </div>
@@ -757,17 +757,27 @@
 
                 <!-- 페이지네이션 -->
                 <div class="pagination" id="pagination">
-
-                    <button disabled>❮❮</button>
-                    <button disabled>❮</button>
-                    <button class="active">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>4</button>
-                    <button>5</button>
-                    <button>❯</button>
-                    <button>❯❯</button>
-
+					
+					<!-- 첫 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}" onclick="movePage(1)">❮❮</button>
+                    <!-- 이전 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}" th:onclick="|movePage(${pi.currentPage - 1})|">❮</button>
+                    <!-- 페이지 번호 -->
+				    <button type="button"
+				            th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+				            th:text="${p}"
+				            th:classappend="${p == pi.currentPage ? 'active' : ''}"
+				            th:onclick="|movePage(${p})|">
+				    </button>
+                    <!-- 다음 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage == pi.maxPage}"
+				            th:onclick="|movePage(${pi.currentPage + 1})|">❯</button>
+		            <!-- 마지막 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage == pi.maxPage}"
+				            th:onclick="|movePage(${pi.maxPage})|">❯❯</button>
+				            
                 </div>
 
                 <div></div>
@@ -822,6 +832,12 @@
         					+ '&boardStatus=' + boardStatus;
         }
         
+        // 게시글 페이지 이동
+        function movePage(page) {
+        	const params = new URLSearchParams(window.location.search);
+        	params.set('page', page);
+        	location.href = '/admin/board-management?' + params.toString();
+        }
         // 엔터키로 게시글 검색
         document.getElementById('keyword').addEventListener('keydown', function(event) {
         	if(event.key === 'Enter' && !event.isComposing) {

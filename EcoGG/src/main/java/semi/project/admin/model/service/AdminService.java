@@ -13,6 +13,7 @@ import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
+import semi.project.practice.model.vo.PageInfo;
 
 
 @Service
@@ -143,9 +144,18 @@ public class AdminService {
 		return mapper.getDeletedBoardCount();
 	}
 	
-	// 관리자 게시글 목록 조회 및 검색
-	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus) {
-		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus);
+	// 관리자 게시글 목록 조회 및 검색(페이징)
+	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus, PageInfo pi) {
+		
+		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+		int limit = pi.getBoardLimit();
+		
+		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, offset, limit);
+	}
+	
+	// 검색 조건에 해당하는 전체 게시글 수 조회
+	public int getAdminBoardListCount(Integer categoryNo, String searchType, String keyword, String boardStatus) {
+		return mapper.getAdminBoardListCount(categoryNo, searchType, keyword, boardStatus);
 	}
 	
 	

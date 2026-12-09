@@ -429,6 +429,259 @@
             color: #7b8490;
         }
         
+        /* 게시글 제목 클릭 버튼 */
+		.board-title-link {
+		    display: block;
+		    max-width: 100%;
+		    padding: 0;
+		    border: none;
+		    background: transparent;
+		    color: #333;
+		    font-family: inherit;
+		    font-size: inherit;
+		    text-align: left;
+		    cursor: pointer;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    white-space: nowrap;
+		    transition: color 0.2s;
+		}
+		
+		.board-title-link:hover {
+		    color: #23866b;
+		    text-decoration: underline;
+		}
+		
+		/* 게시글 상세 모달창 배경 */
+		.board-modal-overlay {
+		    position: fixed;
+		    inset: 0;
+		    background: rgba(0, 0, 0, 0.45);
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    padding: 20px;
+		    z-index: 9999;
+		}
+		
+		/* hidden 속성이 있으면 모달창 숨기기 */
+		.board-modal-overlay[hidden] {
+		    display: none;
+		}
+		
+		/* 게시글 상세 모달창 */
+		.board-modal {
+		    width: 720px;
+		    max-width: 100%;
+		    max-height: 90vh;
+		    background: #ffffff;
+		    border-radius: 16px;
+		    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+		    display: flex;
+		    flex-direction: column;
+		    overflow: hidden;
+		    box-sizing: border-box;
+		}
+		/* 모달창 상단 */
+		.board-modal-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    padding: 22px 26px;
+		    border-bottom: 1px solid #e5e7eb;
+		}
+		
+		.board-modal-header h3 {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    margin: 0;
+		    font-size: 19px;
+		    font-weight: 700;
+		    color: #23866b;
+		}
+		
+		.board-modal-header h3 svg {
+		    width: 22px;
+		    height: 22px;
+		}
+		
+		/* 모달창 X 버튼 */
+		.modal-close-btn {
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    width: 34px;
+		    height: 34px;
+		    border: none;
+		    border-radius: 8px;
+		    background: transparent;
+		    color: #777;
+		    cursor: pointer;
+		    transition: 0.2s;
+		}
+		
+		.modal-close-btn:hover {
+		    background: #f1f3f5;
+		    color: #333;
+		}
+		
+		.modal-close-btn svg {
+		    width: 20px;
+		    height: 20px;
+		}
+		
+		/* 모달창 본문 */
+		.board-modal-body {
+		    padding: 26px;
+		    overflow-y: auto;
+		    min-height: 0;
+		}
+		
+		/* 카테고리 및 게시글 상태 */
+		.detail-top {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    margin-bottom: 18px;
+		}
+		
+		/* 게시글 제목 */
+		#detailTitle {
+		    margin: 0 0 22px;
+		    font-size: 23px;
+		    font-weight: 700;
+		    color: #222;
+		    line-height: 1.5;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 게시글 기본 정보 */
+		.detail-info-grid {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		    padding: 20px;
+		    background: #f7f9f8;
+		    border: 1px solid #e7eeea;
+		    border-radius: 10px;
+		    margin-bottom: 26px;
+		}
+		
+		.detail-info-item {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 7px;
+		}
+		
+		.detail-info-item span {
+		    font-size: 13px;
+		    color: #888;
+		}
+		
+		.detail-info-item strong {
+		    font-size: 15px;
+		    font-weight: 600;
+		    color: #333;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 게시글 내용 영역 */
+		.detail-content-section h4 {
+		    margin: 0 0 12px;
+		    font-size: 15px;
+		    font-weight: 700;
+		    color: #333;
+		}
+		
+		/* 게시글 내용 */
+		.detail-content {
+		    min-height: 180px;
+		    padding: 20px;
+		    border: 1px solid #e5e7eb;
+		    border-radius: 10px;
+		    background: #ffffff;
+		    font-size: 14px;
+		    color: #444;
+		    line-height: 1.9;
+		    white-space: pre-wrap;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 모달창 하단 */
+		.board-modal-footer {
+		    display: flex;
+		    justify-content: flex-end;
+		    align-items: center;
+		    flex-wrap: wrap;
+		    gap: 10px;
+		    padding: 18px 26px;
+		    border-top: 1px solid #e5e7eb;
+		}
+		
+		/* 공통 버튼 */
+		.modal-btn {
+		    min-width: 76px;
+		    padding: 10px 18px;
+		    border: none;
+		    border-radius: 8px;
+		    font-size: 14px;
+		    font-weight: 600;
+		    cursor: pointer;
+		    transition: 0.2s;
+		}
+		
+		/* 닫기 버튼 */
+		.modal-cancel-btn {
+		    background: #f1f3f5;
+		    color: #555;
+		}
+		
+		.modal-cancel-btn:hover {
+		    background: #e5e7eb;
+		}
+		
+		/* 수정 버튼 */
+		.modal-edit-btn {
+		    background: #23866b;
+		    color: #ffffff;
+		}
+		
+		.modal-edit-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 삭제 버튼 */
+		.modal-delete-btn {
+		    background: #dc4444;
+		    color: #ffffff;
+		}
+		
+		.modal-delete-btn:hover {
+		    background: #c53030;
+		}
+		
+		/* 복구 버튼 */
+		.modal-restore-btn {
+		    background: #23866b;
+		    color: #ffffff;
+		}
+		
+		.modal-restore-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 비활성화 버튼 */
+		.modal-btn:disabled {
+		    opacity: 0.5;
+		    cursor: not-allowed;
+		}
+		
+		/* 숨겨진 버튼 */
+		.modal-btn[hidden] {
+		    display: none;
+		}
+		        
      
 
         /* 12. 반응형 */
@@ -466,6 +719,27 @@
                 margin-top: 15px;
             }
         }
+        
+        /* 모달창 반응형 디자인 */
+		@media (max-width: 600px) {
+		    .board-modal-overlay {
+		        padding: 12px;
+		    }
+		
+		    .board-modal-header,
+		    .board-modal-body,
+		    .board-modal-footer {
+		        padding: 18px;
+		    }
+		
+		    .detail-info-grid {
+		        grid-template-columns: 1fr;
+		    }
+		
+		    #detailTitle {
+		        font-size: 19px;
+		    }
+		}
     </style>
 </head>
 
@@ -793,7 +1067,99 @@
         </section>
 
     </main>
-
+	
+	<!-- 게시글 상세 조회 모달창 -->
+	<div class="board-modal-overlay" id="boardDetailModal" hidden>
+		<div class="board-modal" role="dialog" aria-modal="true" 
+			 aria-labelledby="boardModalTitle">
+			 
+			 <!-- 모달창 상단 -->
+			 <div class="board-modal-header">
+			 
+			 	<h3 id="boardModalTitle">
+			 		<i data-lucide="file-text"></i>
+			 		게시글 상세 정보
+			 	</h3>
+			 	
+			 	<button type="button" class="modal-close-btn" aria-label="닫기"
+			 			onclick="closeBoardDetail()">
+			 			<i data-lucide="x"></i>
+			 	</button>
+			 
+			 </div>
+			 
+			 <!-- 모달창 본문 -->
+			 <div class="board-modal-body">
+			 	
+			 	<!-- 카테고리 및 상태 -->
+			 	<div class="detail-top">
+			 		<span class="category" id="detailCategory"></span>
+			 		<span class="status" id="detailStatus"></span>
+			 	</div>
+			 	
+			 	<!-- 게시글 제목 -->
+			 	<h2 id="detailTitle"></h2>
+			 	<!-- 게시글 기본 정보 -->
+			 	<div class="detail-info-grid">
+			 		<div class="detail-info-item">
+			 			<span>게시글 번호</span>
+			 			<strong id="detailBoardNo"></strong>
+			 		</div>
+			 		
+			 		<div class="detail-info-item">
+			 			<span>작성자</span>
+			 			<strong id="detailWriter"></strong>
+			 		</div>
+			 		
+			 		<div class="detail-info-item">
+			 			<span>작성일</span>
+			 			<strong id="detailCreateDate"></strong>
+			 		</div>
+			 		
+			 		<div class="detail-info-item">
+			 			<span>조회수</span>
+			 			<strong id="detailBoardCount"></strong>
+			 		</div>
+			 		
+			 	</div>
+			 	
+			 	<!-- 게시글 내용 -->
+			 	<div class="detail-content-section">
+			 	
+			 		<h4>게시글 내용</h4>
+			 		
+			 		<div class="detail-content" id="detailContent"></div>
+			 		
+			 	</div>
+			 	
+			 	<!-- 모달창 하단 버튼 -->
+			 	<div class="board-modal-footer">
+			 		<button type="button" class="modal-btn modal-cancel-btn"
+			 				onclick="closeBoardDetail()">
+			 				닫기
+			 		</button>
+			 		
+			 		<button type="button" class="modal-btn modal-edit-btn"
+			 				id="detailEditBtn" disabled>
+			 				수정
+			 		</button>
+			 		
+			 		<button type="button" class="modal-btn modal-delete-btn"
+			 				id="detailDeleteBtn" disabled>
+			 				삭제
+			 		</button>
+			 		
+			 		<button type="button" class="modal-btn modal-restore-btn"
+			 				id="detailRestoreBtn" hidden disabled>
+			 				복구
+			 		</button>
+			 		
+			 	</div>
+			 	
+			 </div>
+		</div>
+	</div>
+	
     <script>
 
         // 1. 전체 체크박스 선택
@@ -844,6 +1210,107 @@
         	params.set('page', page);
         	location.href = '/admin/board-management?' + params.toString();
         }
+        
+        // 게시글 상세 조회
+        function openBoardDetail(boardNo) {
+        	fetch('/admin/board-detail/' + boardNo)
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 조회 실패');
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		
+        		//게시글 기본 정보
+        		document.getElementById('detailBoardNo').textContent = data.boardNo;
+        		document.getElementById('detailTitle').textContent = data.boardTitle;
+        		document.getElementById('detailCategory').textContent = data.categoryName;
+        		document.getElementById('detailWriter').textContent = data.memberNickname;
+        		document.getElementById('detailCreateDate').textContent = 
+        			data.createDate?.substring(0, 10) ?? '-';
+        		document.getElementById('detailBoardCount').textContent = data.boardCount;
+        		document.getElementById('detailContent').textContent = data.boardContent;
+        		
+        		// 게시글 상태
+        		const status = document.getElementById('detailStatus');
+        		
+        		// 관리 버튼
+        		const editBtn = document.getElementById('detailEditBtn');
+        		const deleteBtn = document.getElementById('detailDeleteBtn');
+        		const restoreBtn = document.getElementById('detailRestoreBtn');
+        		
+        		// 정상 게시글
+        		if(data.boardStatus === 'Y') {
+        			
+        			status.textContent = '정상';
+        			status.className = 'status status-active';
+        			
+        			editBtn.hidden = false;
+        			deleteBtn.hidden = false;
+        			restoreBtn.hidden = true;
+				
+       			// 삭제 게시글
+        		} else if(data.boardStatus === 'N') {
+        			
+        			status.textContent = '삭제';
+        			status.className = 'status status-deleted';
+        			
+        			editBtn.hidden = true;
+        			deleteBtn.hidden = true;
+        			restoreBtn.hidden = false;
+        			
+        		} else {
+        			
+        			status.textContent = '알 수 없음';
+        			status.className = 'status';
+        			
+        			editBtn.hidden = true;
+        			deleteBtn.hidden = true;
+        			restoreBtn.hidden = true;
+        		}
+        		
+        		// 모달창 열기
+        		document.getElementById('boardDetailModal').hidden = false;
+        		
+        		// 배경 스크롤 방지
+        		document.body.style.overflow = 'hidden';
+        		
+        		// 닫기 버튼에 포커스 이동
+        		document.querySelector('#boardDetailModal .modal-close-btn').focus();
+        		
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 상세 조회 중 오류가 발생했습니다.');
+        	});
+        }
+        
+        // 게시글 상세 조회 모달창 닫기
+        function closeBoardDetail() {
+        	document.getElementById('boardDetailModal').hidden = true;
+        	
+        	// 배경 스크롤 복구
+        	document.body.style.overflow = '';
+        }
+        
+        // 모달창 바깥 쪽 클릭 시 닫기
+        document.getElementById('boardDetailModal').addEventListener('click', function(event) {
+        	if(event.target === this) {
+        		closeBoardDetail();
+        	}
+        });
+        
+        // ESC 키로 모달창 닫기
+        document.addEventListener('keydown', function(event) {
+        	const modal = document.getElementById('boardDetailModal');
+        	
+        	if(event.key === 'Escape' && !modal.hidden) {
+        		closeBoardDetail();
+        	}
+        });
+        
         // 엔터키로 게시글 검색
         document.getElementById('keyword').addEventListener('keydown', function(event) {
         	if(event.key === 'Enter' && !event.isComposing) {

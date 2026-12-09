@@ -363,7 +363,7 @@ public class AdminController {
 	}
 	
 	// 관리자 게시글 상세 조회
-	@GetMapping("/board-detail/{}boardNo")
+	@GetMapping("/board-detail/{boardNo}")
 	@ResponseBody
 	public ResponseEntity<Board> getAdminBoardDetail(@PathVariable("boardNo") int boardNo) {
 		

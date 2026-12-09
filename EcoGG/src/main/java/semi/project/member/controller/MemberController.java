@@ -173,10 +173,13 @@ public class MemberController {
 		if(member.getMemberPwd() == null || member.getMemberPwd().isBlank()) throw new MemberException("비밀번호를 입력해주세요", "ENROLL");
 		if(!member.getMemberPwd().matches(".*[a-zA-Z].*") || !member.getMemberPwd().matches(".*[0-9].*") || !member.getMemberPwd().matches(".*[!?@#$%&*].*") || !member.getMemberPwd().matches("^[a-zA-Z0-9!?@#$%&*]{8,16}$")) throw new MemberException("비밀번호는 영문, 숫자, 특수문자를 포함하여 8~16자로 입력해 주세요.");
 		if(member.getMemberName() == null || member.getMemberName().isBlank()) throw new MemberException("이름을 입력해주세요", "ENROLL");
-		if(member.getMemberNickName() == null || member.getMemberNickName().isBlank() || member.getMemberNickName().trim().length() < 2) throw new MemberException("닉네임은 2자 이상 입력해 주세요", "ENROLL");
+		if(member.getMemberNickName() == null || member.getMemberNickName().isBlank() || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 10) throw new MemberException("닉네임은 2~10자로 입력해 주세요", "ENROLL");
 		if(emailId == null || emailId.trim().isBlank()) throw new MemberException("이메일 주소를 입력해주세요", "ENROLL");
 		if(!emailDomain.equals("naver.com") && !emailDomain.equals("gmail.com") && !emailDomain.equals("hanmail.net") && !emailDomain.equals("nate.com")) throw new MemberException("지원하지 않는 도메인 입니다.", "ENROLL");
 		if(!agreeTerms || !agreePrivacy) throw new MemberException("모든 필수 약관에 동의해 주세요", "ENROLL");
+		
+		// 닉네임 앞뒤 공백 제거
+		member.setMemberNickName(member.getMemberNickName().trim());
 		
 		// 이메일 주소 생성
 		member.setMemberEmail(emailId + "@" + emailDomain);
@@ -406,7 +409,7 @@ public class MemberController {
 		member.setMemberName(member.getMemberName().trim());
 		
 		// 닉네임 유효성 검사 및 앞뒤 공백 제거
-		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 12) throw new MemberException("닉네임은 2~12자로 입력해 주세요.", "UPDATE");
+		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 10) throw new MemberException("닉네임은 2~10자로 입력해 주세요.", "UPDATE");
 		member.setMemberNickName(member.getMemberNickName().trim());
 		
 		// 이메일 입력값 및 지원 도메인 검사

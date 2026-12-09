@@ -83,7 +83,7 @@
 							<label class="update-info-label" for="nickname">닉네임</label>
 							<div class="update-info-input-group">
 								<div class="update-nickname-group">
-									<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="12" required th:value="${session.loginUser.memberNickName}" th:readonly="${!canChangeNickname}"/>
+									<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="10" required th:value="${session.loginUser.memberNickName}" th:readonly="${!canChangeNickname}"/>
 									<button type="button" class="update-info-check-btn" id="nicknameCheckBtn" disabled>중복 확인</button>
 								</div>
 								<p class="update-nickname-guide">닉네임은 7일에 한 번 변경할 수 있습니다.<span class="update-nickname-limit" id="nicknameLimit" th:if="${!canChangeNickname}"> | 다음 변경 가능일: [[${#dates.format(nextNicknameUpdateDate, 'yyyy-MM-dd')}]]</span></p>
@@ -157,7 +157,7 @@
 			if(e.target.value == originalNickname){
 				isNicknameChecked = true;
 				nicknameCheckBtn.disabled = true;
-			} else if(e.target.value.trim().length < 2 || e.target.value.trim().length > 12) {
+			} else if(e.target.value.trim().length < 2 || e.target.value.trim().length > 10) {
 				isNicknameChecked = false;
 				nicknameCheckBtn.disabled = true;
 			} else {
@@ -201,7 +201,7 @@
 				isNicknameChecking = false;
 				if(originalNickname == nickname.value.trim()){
 					e.target.disabled = true;
-				} else if(nickname.value.trim().length < 2 || nickname.value.trim().length > 12){
+				} else if(nickname.value.trim().length < 2 || nickname.value.trim().length > 10){
 					e.target.disabled = true;
 				} else {
 					e.target.disabled = false;
@@ -430,7 +430,7 @@
 			if(isNicknameChecking || isEmailSending || isEmailVerifying) return alert('진행 중인 확인 작업이 완료된 후 저장해 주세요.');
 			if(!isInfoChanged()) return alert('변경된 회원 정보가 없습니다.');
 			if(memberName.value.trim() == '') return showError('이름을 입력해 주세요.', memberName);
-			if(nickname.value.trim().length < 2 || nickname.value.trim().length > 12) return showError('닉네임은 2~12자로 입력해 주세요.', nickname);
+			if(nickname.value.trim().length < 2 || nickname.value.trim().length > 10) return showError('닉네임은 2~10자로 입력해 주세요.', nickname);
 			if(emailId.value.trim() == '') return showError('이메일을 입력해 주세요.', emailId);
 			if(!isEmailVerified) return showError('이메일 인증을 진행해 주세요.', emailId);
 			if(!isNicknameChecked) return showError('닉네임 중복 확인을 진행해 주세요.', nickname);

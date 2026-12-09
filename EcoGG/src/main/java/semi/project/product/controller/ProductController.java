@@ -93,11 +93,11 @@ public class ProductController {
 		Map<Long, String> productCategories = products.stream().collect(Collectors.toMap(
 				Product::getProductNo, this::productCategory, (first, second) -> first));
 
-		System.out.println(products);
-		System.out.println(productCategories);
+		//System.out.println(products);
+		//System.out.println(productCategories);
 		String selectedCategory = categories.contains(category) ? category : "all";
-		System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-		System.out.println(selectedCategory);
+		//System.out.println("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+		//System.out.println(selectedCategory);
 		String normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
 		String selectedSearchType = List.of("all", "name", "detail").contains(searchType) ? searchType : "all";
 		

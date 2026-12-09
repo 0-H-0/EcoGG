@@ -66,8 +66,8 @@
 		            <div class="row mb-3">
 		                <label for="member_NickName" class="col-md-3 col-form-label">닉네임</label>
 		                <div class="col-md-9">
-		                    <input type="text" class="form-control border-0" id="member_NickName" name="memberNickName" required>
-		                    <small id="nickNameCheckResult">닉네임을 입력해 주세요.</small>
+		                    <input type="text" class="form-control border-0" id="member_NickName" name="memberNickName" minlength="2" maxlength="10" required>
+		                    <small id="nickNameCheckResult">닉네임은 2~10글자로 입력해 주세요.</small>
 		                </div>
 		            </div>
 		
@@ -272,9 +272,14 @@
 			const resultLabel = obj.id == 'member_Id' ? document.querySelector('#idCheckResult') : obj.nextElementSibling;
 			obj.id == 'member_Id' ? checkId = false : checkNickname = false;
 			if(obj.value.trim() == ''){
-				resultLabel.innerText = `${obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임을 입력해 주세요.'}`;
+				resultLabel.innerText = `${obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임은 2~10글자로 입력해 주세요.'}`;
 				resultLabel.style.color = 'gray';
 			} else {
+				if(obj.id == 'member_NickName' && obj.value.trim().length > 10){
+					resultLabel.innerText = '닉네임은 10글자 이하로 작성해 주세요.';
+					resultLabel.style.color = 'red';
+					return;
+				}
 				if(obj.value.trim().length >= 2){
 					const requestValue = obj.value.trim();
 					fetch(`/member/idNickname?column=${obj.id}&value=${encodeURIComponent(requestValue)}`)

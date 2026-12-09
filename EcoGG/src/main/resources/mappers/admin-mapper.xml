@@ -242,6 +242,12 @@
 	             AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%')
 	        )
 	    </if>
+	    
+	    <!-- 게시글 상태별 검색 (추가) -->
+	    <if test="boardStatus == 'Y'.toString() or boardStatus == 'N'.toString()">
+	        AND B.BOARD_STATUS = #{boardStatus}
+	    </if>
+	    
 	    ORDER BY B.CREATE_DATE DESC, B.BOARD_NO DESC
 	</select>
 	

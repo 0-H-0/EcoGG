@@ -80,7 +80,8 @@ public interface AdminMapper {
 	// 관리자 게시글 목록 조회
 	ArrayList<Board> getAdminBoardList(@Param("categoryNo") Integer categoryNo, 
 									   @Param("searchType")	String searchType, 
-									   @Param("keyword") String keyword);
+									   @Param("keyword") String keyword, 
+									   @Param("boardStatus") String boardStatus);
 	
 	
 

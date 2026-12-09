@@ -313,6 +313,7 @@ public class AdminController {
 	public String boardManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
 								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
 								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
+								  @RequestParam(value = "boardStatus", defaultValue = "all") String boardStatus, 
 								  Model model) {
 		
 		// 전체 게시글 수 조회
@@ -325,7 +326,7 @@ public class AdminController {
 		int deletedBoardCount = aService.getDeletedBoardCount();
 		
 		// 게시글 목록 조회
-		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword);
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, boardStatus);
 		
 		// HTML로 데이터 전달
 		// 전체 게시글 수 조회
@@ -341,7 +342,8 @@ public class AdminController {
 		// 제목 및 작성자 검색
 		model.addAttribute("searchType", searchType);
 		model.addAttribute("keyword", keyword);
-		
+		// 보드 상태에 검색
+		model.addAttribute("boardStatus", boardStatus);
 		return "views/admin/board-management";
 	}
 	

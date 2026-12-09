@@ -144,8 +144,8 @@ public class AdminService {
 	}
 	
 	// 관리자 게시글 목록 조회 및 검색
-	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword) {
-		return mapper.getAdminBoardList(categoryNo, searchType, keyword);
+	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus) {
+		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus);
 	}
 	
 	

@@ -628,10 +628,10 @@
 
                 <div class="search-right">
 
-                    <select id="statusFilter">
-                        <option value="all">전체 상태</option>
-                        <option value="Y">정상 게시글</option>
-                        <option value="N">삭제 게시글</option>
+                    <select id="statusFilter" onchange="searchBoard()">
+                        <option value="all" th:selected="${boardStatus == 'all'}">전체 상태</option>
+                        <option value="Y" th:selected="${boardStatus == 'Y'}">정상 게시글</option>
+                        <option value="N" th:selected="${boardStatus == 'N'}">삭제 게시글</option>
                     </select>
 
                 </div>
@@ -814,10 +814,12 @@
         	const categoryNo = document.getElementById('categoryFilter').value;
         	const searchType = document.getElementById('searchType').value;
         	const keyword = document.getElementById('keyword').value.trim();
+        	const boardStatus = document.getElementById('statusFilter').value;
         	
         	location.href = '/admin/board-management?categoryNo=' + categoryNo
         					+ '&searchType=' + searchType
-        					+ '&keyword=' + encodeURIComponent(keyword); 
+        					+ '&keyword=' + encodeURIComponent(keyword) 
+        					+ '&boardStatus=' + boardStatus;
         }
         
         // 엔터키로 게시글 검색

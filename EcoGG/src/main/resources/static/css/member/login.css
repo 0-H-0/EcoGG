@@ -23,6 +23,14 @@ body { color: #111c34; font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic
 .login-error small {line-height: 21px; background: #fef2f2; color: #b91c1c; font-size: 14px; font-weight: 500; padding: 10px 18px; border-radius: 8px; flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 6px; text-align: left;}
 .login-error small svg {flex-shrink: 0;}
 .login-card .form-floating label {color: #94a3b8;}
+
+/* 아이디 저장 */
+.remember-id-area {min-height: 32px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.remember-id-check input, .remember-id-check label {cursor: pointer;}
+.remember-id-check {display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 14px; color: #526278;}
+.remember-id-guide {position: relative; background: #eaf5ff; color: #1261bd; font-size: 12px; border-radius: 6px; padding: 6px 8px;}
+.remember-id-guide::before {content: ''; position: absolute; width: 10px; height: 10px; background: #eaf5ff; transform: translateY(-50%) rotate(45deg); left: -5px; top: 50%;}
+
 @media (max-width: 991px) {
     .login-character { width: 180px; }
 }

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -31,9 +33,18 @@ public class MemberController {
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
 
-	// 로그인 페이지 이동
+	/** 로그인 페이지 이동 및 저장된 아이디 불러오기
+	 * @param savedId Cookie에 저장된 회원 아이디
+	 * @param model 로그인 페이지에 전달할 데이터
+	 * @return 로그인 페이지
+	 */
 	@GetMapping("/login")
-	public String loginView() {
+	public String loginView(@CookieValue(value="rememberId", required=false) String savedId, Model model) {
+		// 저장된 아이디가 있는 경우 아이디 자동 입력 및 체크 상태 유지
+		if(savedId != null) {
+			model.addAttribute("memberId", savedId);
+			model.addAttribute("rememberId", true);
+		}
 		return "/views/member/login";
 	}
 	
@@ -42,10 +53,12 @@ public class MemberController {
 	 * @param member 로그인 시 입력한 회원 아이디와 비밀번호
 	 * @param session 로그인 회원 정보를 저장할 세션
 	 * @param model 로그인 실패 시 오류 메시지를 전달할 객체
+	 * @param response 아이디 저장 Cookie 생성 및 삭제를 위한 응답 객체
+	 * @param rememberId 아이디 저장 여부
 	 * @return 로그인 결과에 따른 페이지 경로
 	 */
 	@PostMapping("/login")
-	public String login(@ModelAttribute Member member, HttpSession session, Model model, HttpServletRequest request) {
+	public String login(@ModelAttribute Member member, HttpSession session, Model model, HttpServletRequest request, @RequestParam(value="rememberId", defaultValue="false") boolean rememberId, HttpServletResponse response) {
 		// 새로운 로그인 요청 시 기존 이용정지 회원 문의 인증 정보 제거
 		session.removeAttribute("suspendedMemberNo");
 		session.removeAttribute("suspendedVerifiedAt");
@@ -59,6 +72,26 @@ public class MemberController {
 			if(!loginUser.getMemberStatus().equals("SUSPENDED")) {
 				// 로그인 회원 정보 세션에 저장
 				session.setAttribute("loginUser", loginUser);
+				
+				// 아이디 저장을 위한 Cookie 생성
+				Cookie cookie = new Cookie("rememberId", loginUser.getMemberId());
+				if(rememberId) {
+					// 아이디 저장 선택 시 Cookie 유효기간 30일 설정
+					cookie.setMaxAge(2592000);
+				} else {
+					// 아이디 저장 미선택 시 기존 Cookie 삭제
+					cookie.setMaxAge(0);
+					cookie.setValue("");
+				}
+				
+				// Cookie 전송 경로를 로그인 URL로 제한 
+				cookie.setPath("/member/login");
+				// JavaScript를 통한 Cookie 접근 방지
+				cookie.setHttpOnly(true);
+				// HTTPS 환경에서만 Cookie 전송 (HTTPS 배포 시 적용)
+				//cookie.setSecure(true);  
+				// 응답에 Cookie를 추가하여 브라우저에 전달
+				response.addCookie(cookie);
 				
 				//로그인 이전 접근 경로 확인
 				String beforeLoginURL = (String)session.getAttribute("beforeLoginURL");
@@ -100,6 +133,8 @@ public class MemberController {
 			// 로그인 실패 메시지 전달 및 로그인 페이지 반환
 			model.addAttribute("loginError", "아이디 또는 비밀번호가 일치하지 않습니다.");
 			model.addAttribute("memberId", member.getMemberId());
+			// 로그인 실패 시 입력한 아이디 및 아이디 저장 선택 상태 유지 
+			model.addAttribute("rememberId", rememberId);
 			
 			return "views/member/login";
 		}

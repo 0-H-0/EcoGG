@@ -49,12 +49,20 @@
                                 <input type="text" class="form-control" id="floatingInput" name="memberId" placeholder="아이디를 입력하세요" aria-label="아이디" th:value="${memberId}" required>
                                 <label for="floatingInput">아이디</label>
                             </div>
-                            <div class="form-floating mb-4">
+                            <div class="form-floating mb-2">
                                 <input type="password" class="form-control" id="floatingPassword"
                                        name="memberPwd" placeholder="비밀번호를 입력하세요" required>
                                 <label for="floatingPassword">비밀번호</label>
                             </div>
-                            <div class="login-error text-center mb-3">
+                            <div class="remember-id-area">
+							    <div class="remember-id-check">
+							        <input type="checkbox" id="rememberId" name="rememberId" value="true" th:checked="${rememberId}">
+							        <label for="rememberId">아이디 저장</label>
+							    </div>
+							    <div class="remember-id-guide d-none" id="rememberIdGuide">공용 PC에서는 사용을 자제해 주세요.</div>
+							</div>
+                            <button class="w-100 btn btn-join rounded-pill py-3 fw-bold" type="submit">로그인</button>
+                            <div class="login-error text-center mt-3">
                             	<small id="loginError" th:if="${loginError != null}">
                             		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 									    <circle cx="12" cy="12" r="10"/>
@@ -64,7 +72,6 @@
                             		[[${loginError}]]
                            		</small>
                             </div>
-                            <button class="w-100 btn btn-join rounded-pill py-3 fw-bold" type="submit">로그인</button>
                             <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
                                 <a class="login-link" th:href="@{/member/enroll}">회원가입</a>
                                 <span class="text-secondary">│</span>
@@ -95,6 +102,21 @@
             if(loginError != null) {
             	document.querySelector('#floatingPassword').focus();
             }
+            
+            const rememberId = document.querySelector('#rememberId');
+            const rememberIdGuide = document.querySelector('#rememberIdGuide');
+            
+            const updateRememberIdGuide = () => {
+            	if(rememberId.checked){
+            		rememberIdGuide.classList.remove('d-none');
+            	} else {
+            		rememberIdGuide.classList.add('d-none');
+            	}
+            }
+            updateRememberIdGuide();
+            rememberId.addEventListener('change', ()=>{
+            	updateRememberIdGuide();
+            })
         }
     </script>
 

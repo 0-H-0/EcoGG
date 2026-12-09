@@ -1481,7 +1481,7 @@
         	// 내용 검사
         	
         	if(boardContent.trim() === '') {
-        		alert('디지기 싫으면 게시글 내용을 입력해주세요.');
+        		alert('게시글 내용을 입력해주세요.');
         		return;
         	}
         	
@@ -1539,10 +1539,22 @@
         	}
         	
         	// 수정 중인 경우
+        	if(isEditing) {
+        		if(!confirm('수정을 취소하시겠습니까?')) {
+        			return;
+        		}
+        		
+        		cancelBoardEdit();
+        	}
+        	
+        	// 모달창 닫기
         	document.getElementById('boardDetailModal').hidden = true;
         	
         	// 배경 스크롤 복구
         	document.body.style.overflow = '';
+        	
+        	// 현재 게시글 정보 초기화
+        	currentBoard = null;
         }
         
         // 모달창 바깥 쪽 클릭 시 닫기

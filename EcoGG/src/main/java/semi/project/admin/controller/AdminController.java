@@ -22,8 +22,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -374,6 +376,34 @@ public class AdminController {
 		}
 		
 		return ResponseEntity.ok(board);
+	}
+	
+	// 관리자 게시글 수정
+	@PatchMapping("/board/{boardNo}")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminBoard(@PathVariable("boardNo") int boardNo,
+													@RequestBody Board board) {
+		// 게시글 제목 및 내용 검사
+		if(board.getBoardTitle() == null
+				|| board.getBoardTitle().isBlank()
+				|| board.getBoardTitle().length() > 200
+				|| board.getBoardContent() == null
+				|| board.getBoardContent().isBlank()) {
+			
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 수정할 게시글 번호 설정
+		board.setBoardNo(boardNo);
+		
+		// 게시글 수정
+		int result = aService.updateAdminBoard(board);
+		
+		if(result == 1) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
 	}
 	
 	

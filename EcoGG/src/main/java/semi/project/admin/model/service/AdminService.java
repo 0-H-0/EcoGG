@@ -163,5 +163,10 @@ public class AdminService {
 		return mapper.getAdminBoardDetail(boardNo);
 	}
 	
+	// 관리자 게시글 수정
+	public int updateAdminBoard(Board board) {
+		return mapper.updateAdminBoard(board);
+	}
+	
 	
 }

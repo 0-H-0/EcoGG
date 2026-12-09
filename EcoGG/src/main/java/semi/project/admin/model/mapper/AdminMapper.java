@@ -94,6 +94,9 @@ public interface AdminMapper {
 	
 	// 관리자 게시글 상세 조회
 	Board getAdminBoardDetail(@Param("boardNo") int boardNo);
+
+	// 관리자 게시글 수정
+	int updateAdminBoard(Board board);
 	
 	
 

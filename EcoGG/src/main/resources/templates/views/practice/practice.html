@@ -123,7 +123,7 @@
 			
 			<!-- 누적 적립 포인트 그래프 -->
 			<div class="col-md-4">
-				<div class="card p-3">
+				<div class="practice-chart-card">
 					<h6 class="text-center">누적 적립 포인트</h6>
 					<canvas id="cumulativePointChart"></canvas>
 				</div>
@@ -131,7 +131,7 @@
 		
 			<!-- 활동별 적립 포인트 비중 그래프 -->
 			<div class="col-md-4">
-				<div class="card p-3">
+				<div class="practice-chart-card">
 					<h6 class="text-center">활동별 적립 포인트 비중</h6>
 					<canvas id="activityPointChart"></canvas>
 				</div>
@@ -246,88 +246,62 @@
         </form>
 
         <!-- 실천기록 페이징 -->
-        <nav th:if="${pi.listCount > 0}">
-
-            <ul class="pagination justify-content-center practice-pagination">
+        <nav>
+        	<div class="practice-pagination" th:if="${pi.maxPage > 0}">
 
                 <!-- 처음 페이지 -->
-                <li class="page-item"
-                    th:classappend="${pi.currentPage == 1} ? 'disabled' : ''">
-
-                    <a class="page-link"
-                       th:href="@{/data(cp=1,
-                       	   startDate=${startDate},
-                       	   endDate=${endDate},
-                       	   activityNo=${activityNo})}">&laquo;</a>
-
-                </li>
+                <a th:if="${pi.currentPage > 1}"
+                   th:href="@{/data(cp=1,
+                       	   	startDate=${startDate},
+                       	   	endDate=${endDate},
+                       	   	activityNo=${activityNo})}">«</a>
 
                 <!-- 이전 페이지 -->
-                <li class="page-item"
-                    th:classappend="${pi.currentPage == 1} ? 'disabled' : ''">
-
-                    <a class="page-link"
-                       th:href="@{/data(cp=${pi.currentPage - 1},
+                <a th:if="${pi.startPage > 1}"
+                   th:href="@{/data(cp=${pi.startPage - 1},
                        		startDate=${startDate},
                        		endDate=${endDate},
-                       		activityNo=${activityNo})}">&lt;</a>
-
-                </li>
+                       		activityNo=${activityNo})}">이전</a>
 
                 <!-- 페이지 번호 -->
-                <li class="page-item"
-                    th:each="page : ${#numbers.sequence(pi.startPage, pi.endPage)}"
-                    th:classappend="${page == pi.currentPage} ? 'active' : ''">
-
-                    <a class="page-link"
-                       th:href="@{/data(cp=${page},
+                <a th:each="page : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+                   th:href="@{/data(cp=${page},
                        		startDate=${startDate},
                        		endDate=${endDate},
                        		activityNo=${activityNo})}"
-                       th:text="${page}"></a>
-
-                </li>
+                   th:text="${page}"
+                   th:classappend="${page == pi.currentPage} ? 'active'"></a>
 
                 <!-- 다음 페이지 -->
-                <li class="page-item"
-                    th:classappend="${pi.currentPage == pi.maxPage} ? 'disabled' : ''">
-
-                    <a class="page-link"
-                       th:href="@{/data(cp=${pi.currentPage + 1},
-                       startDate=${startDate},
-                       endDate=${endDate},
-                       activityNo=${activityNo})}">&gt;</a>
-
-                </li>
-
-                <!-- 마지막 페이지 -->
-                <li class="page-item"
-                    th:classappend="${pi.currentPage == pi.maxPage} ? 'disabled' : ''">
-
-                    <a class="page-link"
-                       th:href="@{/data(cp=${pi.maxPage},
+                <a th:if="${pi.endPage < pi.maxPage}"
+                   th:href="@{/data(cp=${pi.endPage + 1},
                        		startDate=${startDate},
                        		endDate=${endDate},
-                       		activityNo=${activityNo})}">&raquo;</a>
+                       		activityNo=${activityNo})}">다음</a>
 
-                </li>
+                <!-- 마지막 페이지 -->
+                <a th:if="${pi.currentPage < pi.maxPage}"
+                   th:href="@{/data(cp=${pi.maxPage},
+                       		startDate=${startDate},
+                       		endDate=${endDate},
+                       		activityNo=${activityNo})}">»</a>
 
-            </ul>
-
+        	</div>
         </nav>
+        
+	</div>
 
-        </div>
         
         <!-- 실천기록 수정 팝업 -->
         <div class="modal fade" tabindex="-1" role="dialog" id="updateModal">
-        	<div class="modal-dialog" role="document">
-        		<div class="modal-content rounded-3 shadow">
+    		<div class="modal-dialog" role="document">
+        		<div class="modal-content practice-modal practice-update-modal">
         			
         			<form th:action="@{/data/update}" method="post">
         				
         				<div class="modal-body p-4">
         				
-        					<h4 class="mb-3">실천기록 수정</h4>
+        					<h4 class="practice-modal-title">실천기록 수정</h4>
         					
         					<!-- 실천기록 번호 -->
         						<input type="hidden"
@@ -411,11 +385,11 @@
         				
         				<div class="modal-footer">
         					<button type="button"
-        							class="btn btn-secondary"
+        							class="btn practice-btn-outline"
         							data-bs-dismiss="modal">취소</button>
         				
         					<button type="submit"
-        							class="btn btn-primary">수정 완료</button>
+        							class="btn practice-btn-primary">수정 완료</button>
         				</div>
         				
         			</form>
@@ -427,11 +401,11 @@
         <!-- 실천기록 삭제 확인 팝업 -->
         <div class="modal fade" tabindex="-1" role="dialog" id="deleteModal">
         	<div class="modal-dialog" role="document">
-        		<div class="modal-content rounded-3 shadow">
+        		<div class="modal-content practice-modal practice-delete-modal">
         			
         			<div class="modal-body p-4">
         			
-        				<h4 class="mb-3">실천기록 삭제</h4>
+        				<h4 class="practice-modal-title">실천기록 삭제</h4>
         				
         				<p>선택한 실천기록을 삭제하시겠습니까?</p>
         				
@@ -459,11 +433,11 @@
         			<div class="modal-footer">
         				
         				<button type="button"
-        						class="btn btn-secondary"
+        						class="btn practice-btn-outline"
         						data-bs-dismiss="modal">취소</button>
         				
         				<button type="button"
-        						class="btn btn-danger"
+        						class="btn btn-danger practice-btn-danger"
         						id="confirmDeleteBtn">삭제 완료</button>
         						
         			</div>

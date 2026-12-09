@@ -9,12 +9,12 @@
     color: #334155;
     font-family: 'Pretendard', 'Noto Sans KR',
                  'Malgun Gothic', sans-serif;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.4px;
     white-space: nowrap;
     line-height: 1.5;
-    padding: 10px 13px !important;
+    padding: 10px 25px !important;
     transition: color 0.2s ease;
     position: relative;
 }

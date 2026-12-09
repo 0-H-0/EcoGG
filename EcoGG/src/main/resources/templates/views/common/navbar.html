@@ -5,7 +5,7 @@
 <body>
 <nav class="navbar navbar-expand-lg site-nav sticky-top border-bottom py-0">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-1 text-nowrap col-lg-3 me-0" th:href="@{/home}" aria-label="EcoGG 메인으로 이동">
+        <a class="navbar-brand d-flex align-items-center gap-1 text-nowrap col-lg-2 me-0" th:href="@{/home}" aria-label="EcoGG 메인으로 이동">
             <img class="object-fit-contain" th:src="@{/images/cow/eco-logo-cow.png}" alt="EcoGG 송아지 로고">
             <img th:src="@{/images/eco-logo.png}" alt="EcoGG 로고" class="brand-logo object-fit-contain">
         </a>
@@ -22,9 +22,9 @@
             </ul>
             <div class="d-flex col-lg-4 justify-content-lg-end align-items-center gap-3 mt-3 mt-lg-0">
             <th:block  th:if="${session.loginUser == null}">
+                <a class="btn btn-join rounded-pill fw-bold" th:href="@{/member/enroll}">회원가입</a>
                 <span class="text-secondary d-none d-lg-inline">│</span>
                 <a class="login-label fw-bold text-nowrap text-decoration-none" th:href="@{/member/login}">♙ 로그인</a>
-                <a class="btn btn-join rounded-pill fw-bold" th:href="@{/member/enroll}">회원가입</a>
             </th:block>
             <th:block  th:unless="${session.loginUser == null}">
                 <a class="login-label fw-bold text-nowrap text-decoration-none" th:href="@{/member/mypage}"><b>[[${session.loginUser.memberNickName}]]</b> 님, 환영합니다.</a>

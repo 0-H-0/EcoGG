@@ -17,10 +17,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -359,6 +361,21 @@ public class AdminController {
 		
 		return "views/admin/board-management";
 	}
+	
+	// 관리자 게시글 상세 조회
+	@GetMapping("/board-detail/{}boardNo")
+	@ResponseBody
+	public ResponseEntity<Board> getAdminBoardDetail(@PathVariable("boardNo") int boardNo) {
+		
+		Board board = aService.getAdminBoardDetail(boardNo);
+		
+		if(board == null) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		return ResponseEntity.ok(board);
+	}
+	
 	
 	
 	

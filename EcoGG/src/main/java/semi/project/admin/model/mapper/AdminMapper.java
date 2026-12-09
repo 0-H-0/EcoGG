@@ -92,6 +92,9 @@ public interface AdminMapper {
 							   @Param("keyword") String keyword, 
 							   @Param("boardStatus") String boardStatus);
 	
+	// 관리자 게시글 상세 조회
+	Board getAdminBoardDetail(@Param("boardNo") int boardNo);
+	
 	
 
 }

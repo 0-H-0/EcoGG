@@ -158,5 +158,10 @@ public class AdminService {
 		return mapper.getAdminBoardListCount(categoryNo, searchType, keyword, boardStatus);
 	}
 	
+	// 관리자 게시글 상세 조회
+	public Board getAdminBoardDetail(int boardNo) {
+		return mapper.getAdminBoardDetail(boardNo);
+	}
+	
 	
 }

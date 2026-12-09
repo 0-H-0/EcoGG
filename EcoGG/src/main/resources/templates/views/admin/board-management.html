@@ -686,7 +686,13 @@
                             <td>[[${b.boardNo}]]</td>
 							
 							<!-- 게시글 제목 -->
-                            <td class="board-title">[[${b.boardTitle}]]</td>
+                            <td class="board-title">
+                            	<button type="button" class="board-title-link"
+                            			th:attr="data-board-no=${b.boardNo}"
+                            			onclick="openBoardDetail(this.dataset.boardNo)">
+                            			[[${b.boardTitle}]]
+                         		</button>
+                           	</td>
 							
 							<!-- 카테고리 -->
                             <td>

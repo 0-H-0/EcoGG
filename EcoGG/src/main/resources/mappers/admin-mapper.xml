@@ -275,5 +275,30 @@
 	    OFFSET #{offset} ROWS
 	    FETCH NEXT #{limit} ROWS ONLY
 	</select>
+	
+	<!-- 관리자 게시글 상세 조회 -->
+	<select id="getAdminBoardDetail" resultType="Board">
+		SELECT B.BOARD_NO AS boardNo,
+           B.BOARD_TITLE AS boardTitle,
+           B.BOARD_CONTENT AS boardContent,
+           B.MEMBER_NO AS memberNo,
+           B.CATEGORY_NO AS categoryNo,
+           C.CATEGORY_NAME AS categoryName,
+           M.MEMBER_NICKNAME AS memberNickname,
+           B.CREATE_DATE AS createDate,
+           B.UPDATE_DATE AS updateDate,
+           B.BOARD_COUNT AS boardCount,
+           B.BOARD_STATUS AS boardStatus
+
+	    FROM BOARD B
+	        JOIN COMMUNITY_CATEGORY C
+	            ON B.CATEGORY_NO = C.CATEGORY_NO
+	        JOIN MEMBER M
+	            ON B.MEMBER_NO = M.MEMBER_NO
+	
+	    WHERE B.BOARD_NO = #{boardNo}
+	    AND B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	</select>
+	
 		
 </mapper>

@@ -748,7 +748,18 @@
 		.edit-content-input[hidden] {
 		    display: none;
 		}        	
-     
+     	
+     	/* 좋아요 수 강조 */
+		.like-count {
+		    color: #23866b;
+		    font-weight: 600;
+		}
+		
+		/* 신고 수 강조 */
+		.report-count {
+		    color: #dc4444;
+		    font-weight: 600;
+		}
 
         /* 12. 반응형 */
         @media (max-width: 1200px) {
@@ -1006,9 +1017,10 @@
                                 조회수
                                 <i data-lucide="chevrons-up-down"></i>
                             </th>
-
+                            
+							<th>좋아요</th>
+							<th>신고</th>
                             <th>상태</th>
-                            <th>관리</th>
 
                         </tr>
                     </thead>
@@ -1045,6 +1057,11 @@
                             <td>[[${b.createDate}]]</td>
                             <!-- 조회수 -->
                             <td>[[${b.boardCount}]]</td>
+                            <!-- 좋아요 수 -->
+                            <td th:classappend="${b.likeCount > 0 ? 'like-count' : ''}">
+                            [[${b.likeCount}]]</td>
+                            <!-- 신고 수 -->
+                            <td class="report-count">-</td>
 							<!-- 게시글 상태 -->
                             <td>
                                 <span class="status status-active" th:if="${b.boardStatus == 'Y'}">
@@ -1055,25 +1072,11 @@
                                		삭제
                                	</span>
                             </td>
-							<!-- 관리 버튼 -->
-                            <td>
-                                <div class="action-buttons">
-                                
-                                	<th:block th:if="${b.boardStatus == 'Y'}">
-	                                    <button class="manage-btn edit-btn" type="button">수정</button>
-	                                    <button class="manage-btn delete-btn" type="button">삭제</button>
-                                    </th:block>
-                                    
-                                    <th:block th:if="${b.boardStatus == 'N'}">
-                                    	<button class="manage-btn restore-btn" type="button">복구</button>
-                                    </th:block>
-                                </div>
-                            </td>
                         </tr>
                         
                         <!-- 조회된 게시글이 없는 경우 -->
                         <tr th:if="${#lists.isEmpty(adminBoardList)}">
-                        	<td colspan="9" class="empty">조회된 게시글이 없습니다.</td>
+                        	<td colspan="10" class="empty">조회된 게시글이 없습니다.</td>
                         </tr>
                         
                     </tbody>

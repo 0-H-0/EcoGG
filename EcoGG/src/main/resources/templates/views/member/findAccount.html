@@ -10,7 +10,7 @@
 <main class="find-account-container">
 	<div class="find-account-card">
 		<div class="find-account-header">
-			<img class="find-account-logo" th:src="@{/images/eco-logo-cow.png}"/>
+			<img class="find-account-logo" th:src="@{/images/cow/eco-find-account-cow.png}"/>
 			<h2 class="find-account-title">계정 찾기</h2>
 			<p class="find-account-desc">아이디 또는 비밀번호를 찾을 수 있습니다.</p>
 		</div>
@@ -42,7 +42,7 @@
 						<button type="button" class="find-verify-btn" id="findIdCheckCode">인증번호 확인</button>
 					</div>
 				</div>
-				<button type="submit" class="find-submit-btn">아이디 찾기</button>
+				<button type="submit" id="findIdBtn" class="find-submit-btn">아이디 찾기</button>
 			</form>
 
 			<form class="find-form" id="findPwdForm">
@@ -184,6 +184,7 @@
 			resetVerification();
 			verifySendBtn.disabled = true;
 			verifySendBtn.innerText = '발송 중...';
+			verifySendBtn.style.cursor = 'wait';
 			isRequesting = true;
 			setInputDisabled('findId', true);
 			fetch(`/member/findId/email`, {
@@ -218,6 +219,7 @@
 			})
 			.finally(()=>{
 				verifySendBtn.disabled = false;
+				verifySendBtn.style.cursor = '';
 				isRequesting = false;
 				setInputDisabled('findId', false);
 			})
@@ -251,6 +253,8 @@
 		} else {
 			isRequesting = true;
 			setInputDisabled('findId', true);
+			checkCode.disabled = true;
+			checkCode.style.cursor = 'wait';
 			fetch(`/member/findId/verify`, {
 				method: 'POST',
 				headers: {'content-type' : 'application/x-www-form-urlencoded'},
@@ -289,6 +293,8 @@
 			.finally(()=>{
 				isRequesting = false;
 				setInputDisabled('findId', false);
+				checkCode.disabled = !isFindIdCodeSent;
+				checkCode.style.cursor = '';
 			});
 		}
 	}
@@ -313,6 +319,8 @@
 	document.querySelector('#findIdName').addEventListener('input', ()=>resetVerification());
 	document.querySelector('#findIdEmail').addEventListener('input', ()=>resetVerification());
 	
+	const findIdBtn = document.querySelector('#findIdBtn');
+	
 	findIdForm.addEventListener('submit', (e) => {
 		e.preventDefault();
 		if(isAnimating || isRequesting) return;
@@ -322,6 +330,8 @@
 		} 
 		isRequesting = true;
 		setInputDisabled('findId', true);
+		findIdBtn.disabled = true;
+		findIdBtn.style.cursor = 'wait';
 		fetch('/member/findId/result', {
 			method: 'POST'
 		})
@@ -341,6 +351,8 @@
 		.finally(()=>{
 			isRequesting = false;
 			setInputDisabled('findId', false);
+			findIdBtn.disabled = false;
+		    findIdBtn.style.cursor = '';
 		})
 	});
 	
@@ -364,6 +376,7 @@
 			isRequesting = true;
 			setInputDisabled('findPwd', true);
 			linkBtn.disabled = true;
+			linkBtn.style.cursor = 'wait';
 			linkBtn.innerText = '발송 중...';
 			fetch('/member/findPwd/email', {
 				method: 'POST',
@@ -385,6 +398,7 @@
 				isRequesting = false;
 				setInputDisabled('findPwd', false);
 				linkBtn.disabled = false;
+				linkBtn.style.cursor = '';
 				linkBtn.innerText = '재설정 링크 발송';
 			})
 		}

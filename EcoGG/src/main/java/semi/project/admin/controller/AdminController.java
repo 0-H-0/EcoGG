@@ -17,11 +17,15 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -36,6 +40,8 @@ import semi.project.community.model.vo.Board;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.member.model.vo.Member;
+import semi.project.practice.common.Pagination;
+import semi.project.practice.model.vo.PageInfo;
 import semi.project.product.model.vo.Product;
 import semi.project.product.service.ProductService;
 
@@ -308,6 +314,141 @@ public class AdminController {
 		return aService.getWithdrawMemberList();
 	}
 	
+	// 게시글 관리 페이지 이동
+	@GetMapping("/board-management")
+	public String boardManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
+								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
+								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
+								  @RequestParam(value = "boardStatus", defaultValue = "all") String boardStatus,
+								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
+								  Model model) {
+		
+		// 전체 게시글 수 조회
+		int totalBoardCount =aService.getTotalBoardCount();
+		
+		// 오늘 작성된 게시글 수 조회
+		int todayBoardCount = aService.getTodayBoardCount();
+		
+		// 삭제 게시글 수 조회
+		int deletedBoardCount = aService.getDeletedBoardCount();
+		
+		// 검색 조건에 해당하는 전체 게시글 수 조회
+		int listCount = aService.getAdminBoardListCount(categoryNo, searchType, keyword, boardStatus);
+		
+		//페이징 정보 계산
+		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
+		
+		// 게시글 목록 조회
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, pi);
+		
+		// HTML로 데이터 전달
+		// 전체 게시글 수 조회
+		model.addAttribute("totalBoardCount", totalBoardCount);
+		// 오늘 작성된 게시글 수 조회
+		model.addAttribute("todayBoardCount", todayBoardCount);
+		// 삭제 게시글 수 조회
+		model.addAttribute("deletedBoardCount", deletedBoardCount);
+		// 게시글 목록 조회
+		model.addAttribute("adminBoardList", adminBoardList);
+		// 선택한 카테고리 전달
+		model.addAttribute("categoryNo", categoryNo);
+		// 제목 및 작성자 검색
+		model.addAttribute("searchType", searchType);
+		model.addAttribute("keyword", keyword);
+		// 보드 상태에 검색
+		model.addAttribute("boardStatus", boardStatus);
+		// 페이징 정보 추가
+		model.addAttribute("pi", pi);
+		
+		
+		return "views/admin/board-management";
+	}
+	
+	// 관리자 게시글 상세 조회
+	@GetMapping("/board-detail/{boardNo}")
+	@ResponseBody
+	public ResponseEntity<Board> getAdminBoardDetail(@PathVariable("boardNo") int boardNo) {
+		
+		Board board = aService.getAdminBoardDetail(boardNo);
+		
+		if(board == null) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		return ResponseEntity.ok(board);
+	}
+	
+	// 관리자 게시글 수정
+	@PatchMapping("/board/{boardNo}")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminBoard(@PathVariable("boardNo") int boardNo,
+													@RequestBody Board board) {
+		// 게시글 제목 및 내용 검사
+		if(board.getBoardTitle() == null
+				|| board.getBoardTitle().isBlank()
+				|| board.getBoardTitle().length() > 200
+				|| board.getBoardContent() == null
+				|| board.getBoardContent().isBlank()) {
+			
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 수정할 게시글 번호 설정
+		board.setBoardNo(boardNo);
+		
+		// 게시글 수정
+		int result = aService.updateAdminBoard(board);
+		
+		if(result == 1) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
+	}
+	
+	// 관리자 게시글 삭제 및 복구
+	@PatchMapping("/board/{boardNo}/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminBoardStatus(@PathVariable("boardNo") int boardNo,
+														  @RequestParam("boardStatus") String boardStatus) {
+		
+		// 게시글 상태값 검사
+		if(!"Y".equals(boardStatus) && !"N".equals(boardStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 게시글 상태 변경
+		int result = aService.updateAdminBoardStatus(boardNo, boardStatus);
+		
+		if(result == 1) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
+		
+	}
+	
+	// 관리자 게시글 일괄 삭제 및 복구
+	@PatchMapping("/boards/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminBoardStatusList(@RequestParam("boardNos") ArrayList<Integer> boardNos,
+															  @RequestParam("boardStatus") String boardStatus) {
+		// 선택한 게시글 검사
+		if(boardNos == null || boardNos.isEmpty()) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 게시글 상태값 검사
+		if(!"Y".equals(boardStatus) && !"N".equals(boardStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 게시글 일괄 상태 변경
+		int result = aService.updateAdminBoardStatusList(boardNos, boardStatus);
+		return ResponseEntity.ok(result);
+	}
+	
+	
 	
 	
 	
@@ -319,7 +460,9 @@ public class AdminController {
 		List<Product> products = productService.selectAllProduct();
 		model.addAttribute("products", products);
 		model.addAttribute("productCategories", products.stream().collect(Collectors.toMap(
-				Product::getProductNo, this::getProductCategory, (first, second) -> first)));
+		        Product::getProductNo,
+		        this::productCategory,
+		        (first, second) -> first)));
 		model.addAttribute("categories", List.of("패션용품", "생활용품", "욕실용품", "주방용품"));
 		return "views/admin/product-management";
 	}
@@ -335,19 +478,27 @@ public class AdminController {
 		return "redirect:/admin/product";
 	}
 
-	private String getProductCategory(Product product) {
-		String name = product.getProductName() == null ? "" : product.getProductName();
-		if (name.contains("업사이클링")) return "패션용품";
-		if (name.contains("티슈") || name.contains("화장지")) return "생활용품";
-		if (name.contains("치간칫솔") || name.contains("칫솔") || name.contains("규조토")
-				|| name.contains("비누") || name.contains("고체샴푸")) return "욕실용품";
-		if (name.contains("커피") || name.contains("수세미") || name.contains("도마")
-				|| name.contains("키친타월") || name.contains("행주")) return "주방용품";
-		int categoryNo = product.getCategoryNo() == null ? 0 : product.getCategoryNo().intValue();
-		return categoryNo >= 1 && categoryNo <= 4
-				? List.of("패션용품", "생활용품", "욕실용품", "주방용품").get(categoryNo - 1)
-				: "기타";
+	private String productCategory(Product product) {
+		String category = "all";
+		
+		switch(product.getCategoryNo().intValue()) {
+		case 1:
+			category = "패션용품";
+			break;
+		case 2:
+			category = "생활용품";
+			break;
+		case 3:
+			category = "욕실용품";
+			break;
+		case 4:
+			category = "주방용품";
+			break;
+		}
+		
+		return category;
 	}
+
 
 	@PostMapping("/product")
 	public String addProduct(@RequestParam("categoryNo") Long categoryNo,

@@ -105,6 +105,7 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .withdraw-pwd-group label {width: 120px; font-size: 14px; font-weight: 600; color: var(--navy); flex-shrink: 0;}
 .withdraw-pwd-group input {flex: 1; min-width: 0; height: 46px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 14px; font-size: 14px; background: #fff;}
 .withdraw-pwd-group input:focus {outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(18, 97, 189, 0.12);}
+.withdraw-pwd-group input:disabled {background: #f1f5f9; cursor: not-allowed;}
 .withdraw-error {width: 100%; font-size: 13px; min-height: 20px; color: #dc2626; margin-top: 6px; padding-left: 120px; box-sizing: border-box;}
 
 /* 취소 및 회원 탈퇴 버튼 */

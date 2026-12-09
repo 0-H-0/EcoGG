@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 안내 | EcoGG</title>
+    <link rel="stylesheet" th:href="@{/css/loginRequired.css}">
+</head>
+<body>
+
+    <div th:replace="~{views/common/navbar :: navbar}"></div>
+
+    <main class="login-required-container">
+
+        <!-- 블러 배경 영역 -->
+		<div class="login-required-background" aria-hidden="true">
+		    <div class="mock-banner"></div>
+		    <div class="mock-layout">
+		        <div class="mock-sidebar"></div>
+		        <div class="mock-content">
+		            <div class="mock-cards">
+		                <div></div>
+		                <div></div>
+		                <div></div>
+		            </div>
+		            <div class="mock-chart">
+					    <div></div>
+					    <div></div>
+					    <div></div>
+					    <div></div>
+					    <div></div>
+					    <div></div>
+					    <div></div>
+					    <div></div>
+					</div>
+		        </div>
+		    </div>
+		</div>
+
+        <!-- 로그인 안내 영역 -->
+       <div class="login-required-content">
+
+		    <div class="login-required-character">
+				<img alt="자물쇠 송아지" th:src="@{/images/cow/eco-login-required-cow.png}"/>				
+		    </div>
+		
+		    <div class="login-required-guide">
+				<h4>
+					<img class="guide-title-logo" th:src="@{/images/eco-logo.png}" alt="EcoGG">
+					 / LOGIN REQUIRED
+				</h4>
+				<h1>로그인이 필요한 서비스입니다.</h1>
+				<p>
+					로그인 후 해당 서비스를 이용하실 수 있습니다.<br/>
+					<img class="guide-text-logo" th:src="@{/images/eco-logo.png}" alt="EcoGG">와 함께 탄소중립을 실천해 보세요!
+				</p>
+				<div class="login-required-actions">
+					<a class="required-login-btn" th:href="@{/member/login(keepTarget=true)}">로그인하기</a>
+					<a class="required-enroll-btn" th:href="@{/member/cancelLogin(target='enroll')}">회원가입</a>
+				</div>
+				<a class="login-required-home" th:href="@{/member/cancelLogin(target='home')}"> 홈으로 돌아가기 </a>
+		    </div>
+
+		</div>
+
+    </main>
+
+</body>
+</html>

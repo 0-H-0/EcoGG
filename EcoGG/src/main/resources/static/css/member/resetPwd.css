@@ -12,13 +12,14 @@ body.reset-pwd-page {margin: 0; min-height: 100vh; background-color: #fff; backg
 .reset-pwd-input-group label {display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px;}
 .reset-pwd-input {width: 100%; height: 44px; border-radius: 8px; padding: 0 12px; border: 1px solid #ddd; box-sizing: border-box; transition: border-color 0.2s ease, box-shadow 0.2s ease;}
 .reset-pwd-input:focus {border: 1px solid #1261bd; outline: none; box-shadow: 0 0 0 3px rgba(18, 97, 189, 0.1);}
+.reset-pwd-input:disabled {background: #f1f5f9; cursor: not-allowed;}
 
 .reset-pwd-guide {font-size: 12px; color: #888; margin: 6px 0 0;}
 .reset-pwd-message {font-size: 12px; font-weight: 500; margin: 6px 0 0; min-height: 18px; line-height: 18px;}
 
 .reset-pwd-submit-btn {width: 100%; height: 48px; background: #1261bd; color: white; font-size: 16px; font-weight: 700; border-radius: 8px; border: 0; cursor: pointer; transition: background-color 0.2s ease;}
 .reset-pwd-submit-btn:not(:disabled):hover {background: #0e4f9c;}
-.reset-pwd-submit-btn:disabled {background: gray; cursor: not-allowed;}
+.reset-pwd-submit-btn:disabled {background: #f1f5f9; color: #94a3b8; cursor: not-allowed;}
 
 .reset-pwd-result {text-align: center;}
 .reset-pwd-result-title {font-size: 24px; font-weight: 700; color: #111c34; margin: 0 0 8px;}

@@ -1,6 +1,7 @@
 package semi.project.admin.model.service;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
+import semi.project.practice.model.vo.PageInfo;
 
 
 @Service
@@ -126,4 +128,55 @@ public class AdminService {
 	public List<WithdrawMember> getWithdrawMemberList() {
 		return mapper.getWithdrawMemberList();
 	}
+	
+	// 전체 게시글 수 조회
+	public int getTotalBoardCount() {
+		return mapper.getTotalBoardCount();
+	}
+	
+	// 오늘 작성된 게시글 수 조회
+	public int getTodayBoardCount() {
+		return mapper.getTodayBoardCount();
+	}
+	
+	// 삭제 게시글 수 조회
+	public int getDeletedBoardCount() {
+		return mapper.getDeletedBoardCount();
+	}
+	
+	// 관리자 게시글 목록 조회 및 검색(페이징)
+	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus, PageInfo pi) {
+		
+		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+		int limit = pi.getBoardLimit();
+		
+		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, offset, limit);
+	}
+	
+	// 검색 조건에 해당하는 전체 게시글 수 조회
+	public int getAdminBoardListCount(Integer categoryNo, String searchType, String keyword, String boardStatus) {
+		return mapper.getAdminBoardListCount(categoryNo, searchType, keyword, boardStatus);
+	}
+	
+	// 관리자 게시글 상세 조회
+	public Board getAdminBoardDetail(int boardNo) {
+		return mapper.getAdminBoardDetail(boardNo);
+	}
+	
+	// 관리자 게시글 수정
+	public int updateAdminBoard(Board board) {
+		return mapper.updateAdminBoard(board);
+	}
+	
+	// 관리자 게시글 삭제 및 복구
+	public int updateAdminBoardStatus(int boardNo, String boardStatus) {
+		return mapper.updateAdminBoardStatus(boardNo, boardStatus);
+	}
+	
+	// 관리자 게시글 일괄 삭제 및 복구
+	public int updateAdminBoardStatusList(ArrayList<Integer> boardNos, String boardStatus) {
+		return mapper.updateAdminBoardStatusList(boardNos, boardStatus);
+	}
+	
+	
 }

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -30,9 +33,25 @@ public class MemberController {
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
 
-	// 로그인 페이지 이동
+	/** 로그인 페이지 이동 및 저장된 아이디 조회
+	 * @param savedId Cookie에 저장된 회원 아이디
+	 * @param model 로그인 페이지에 전달할 데이터
+	 * @param keepTarget 로그인 후 이동할 기존 목적지 유지 여부
+	 * @param session 로그인 목적지 정보 관리
+	 * @return 로그인 페이지
+	 */
 	@GetMapping("/login")
-	public String loginView() {
+	public String loginView(@CookieValue(value="rememberId", required=false) String savedId, Model model, @RequestParam(value="keepTarget", defaultValue="false") boolean keepTarget, HttpSession session) {
+		// 일반 로그인 페이지 진입 시 기존 로그인 목적지 제거
+		if(!keepTarget) {
+			session.removeAttribute("beforeLoginURL");
+		}
+		
+		// 저장된 아이디가 있는 경우 아이디 자동 입력 및 체크 상태 유지
+		if(savedId != null) {
+			model.addAttribute("memberId", savedId);
+			model.addAttribute("rememberId", true);
+		}
 		return "/views/member/login";
 	}
 	
@@ -41,10 +60,16 @@ public class MemberController {
 	 * @param member 로그인 시 입력한 회원 아이디와 비밀번호
 	 * @param session 로그인 회원 정보를 저장할 세션
 	 * @param model 로그인 실패 시 오류 메시지를 전달할 객체
+	 * @param response 아이디 저장 Cookie 생성 및 삭제를 위한 응답 객체
+	 * @param rememberId 아이디 저장 여부
 	 * @return 로그인 결과에 따른 페이지 경로
 	 */
 	@PostMapping("/login")
-	public String login(@ModelAttribute Member member, HttpSession session, Model model) {
+	public String login(@ModelAttribute Member member, HttpSession session, Model model, HttpServletRequest request, @RequestParam(value="rememberId", defaultValue="false") boolean rememberId, HttpServletResponse response) {
+		// 새로운 로그인 요청 시 기존 이용정지 회원 문의 인증 정보 제거
+		session.removeAttribute("suspendedMemberNo");
+		session.removeAttribute("suspendedVerifiedAt");
+		
 		// 회원 정보 조회
 		Member loginUser = mService.login(member);
 		
@@ -54,6 +79,26 @@ public class MemberController {
 			if(!loginUser.getMemberStatus().equals("SUSPENDED")) {
 				// 로그인 회원 정보 세션에 저장
 				session.setAttribute("loginUser", loginUser);
+				
+				// 아이디 저장을 위한 Cookie 생성
+				Cookie cookie = new Cookie("rememberId", loginUser.getMemberId());
+				if(rememberId) {
+					// 아이디 저장 선택 시 Cookie 유효기간 30일 설정
+					cookie.setMaxAge(2592000);
+				} else {
+					// 아이디 저장 미선택 시 기존 Cookie 삭제
+					cookie.setMaxAge(0);
+					cookie.setValue("");
+				}
+				
+				// Cookie 전송 경로를 로그인 URL로 제한 
+				cookie.setPath("/member/login");
+				// JavaScript를 통한 Cookie 접근 방지
+				cookie.setHttpOnly(true);
+				// HTTPS 환경에서만 Cookie 전송 (HTTPS 배포 시 적용)
+				//cookie.setSecure(true);  
+				// 응답에 Cookie를 추가하여 브라우저에 전달
+				response.addCookie(cookie);
 				
 				//로그인 이전 접근 경로 확인
 				String beforeLoginURL = (String)session.getAttribute("beforeLoginURL");
@@ -65,6 +110,8 @@ public class MemberController {
 					return "redirect:/admin/home";
 				} else if("/data".equals(beforeLoginURL)) {
 					return "redirect:/data";
+				} else if("/data/list".equals(beforeLoginURL)) {
+					return "redirect:/data/list";
 				} else if("/data/register".equals(beforeLoginURL)) {
 					return "redirect:/data/register";
 				} else if("/member/mypage".equals(beforeLoginURL)) {
@@ -81,12 +128,22 @@ public class MemberController {
 				// 기존 로그인 세션 무효화
 				session.invalidate();
 				
+				// 이용정지 회원 문의 접수 전용 세션 생성
+				HttpSession newSession = request.getSession();
+				
+				// 문의 접수를 위한 회원 번호 및 본인 확인 시각 저장
+				newSession.setAttribute("suspendedMemberNo", loginUser.getMemberNo());
+				newSession.setAttribute("suspendedVerifiedAt", System.currentTimeMillis());
+				
 				// 제재 안내 페이지 이동
 				return "views/member/suspended";
 			}
 		} else {
 			// 로그인 실패 메시지 전달 및 로그인 페이지 반환
 			model.addAttribute("loginError", "아이디 또는 비밀번호가 일치하지 않습니다.");
+			model.addAttribute("memberId", member.getMemberId());
+			// 로그인 실패 시 입력한 아이디 및 아이디 저장 선택 상태 유지 
+			model.addAttribute("rememberId", rememberId);
 			
 			return "views/member/login";
 		}
@@ -116,10 +173,13 @@ public class MemberController {
 		if(member.getMemberPwd() == null || member.getMemberPwd().isBlank()) throw new MemberException("비밀번호를 입력해주세요", "ENROLL");
 		if(!member.getMemberPwd().matches(".*[a-zA-Z].*") || !member.getMemberPwd().matches(".*[0-9].*") || !member.getMemberPwd().matches(".*[!?@#$%&*].*") || !member.getMemberPwd().matches("^[a-zA-Z0-9!?@#$%&*]{8,16}$")) throw new MemberException("비밀번호는 영문, 숫자, 특수문자를 포함하여 8~16자로 입력해 주세요.");
 		if(member.getMemberName() == null || member.getMemberName().isBlank()) throw new MemberException("이름을 입력해주세요", "ENROLL");
-		if(member.getMemberNickName() == null || member.getMemberNickName().isBlank() || member.getMemberNickName().trim().length() < 2) throw new MemberException("닉네임은 2자 이상 입력해 주세요", "ENROLL");
+		if(member.getMemberNickName() == null || member.getMemberNickName().isBlank() || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 10) throw new MemberException("닉네임은 2~10자로 입력해 주세요", "ENROLL");
 		if(emailId == null || emailId.trim().isBlank()) throw new MemberException("이메일 주소를 입력해주세요", "ENROLL");
 		if(!emailDomain.equals("naver.com") && !emailDomain.equals("gmail.com") && !emailDomain.equals("hanmail.net") && !emailDomain.equals("nate.com")) throw new MemberException("지원하지 않는 도메인 입니다.", "ENROLL");
 		if(!agreeTerms || !agreePrivacy) throw new MemberException("모든 필수 약관에 동의해 주세요", "ENROLL");
+		
+		// 닉네임 앞뒤 공백 제거
+		member.setMemberNickName(member.getMemberNickName().trim());
 		
 		// 이메일 주소 생성
 		member.setMemberEmail(emailId + "@" + emailDomain);
@@ -163,7 +223,7 @@ public class MemberController {
 		if(session.getAttribute("loginUser") == null) {
 			session.setAttribute("beforeLoginURL", "/member/mypage");
 			
-			return "redirect:/member/login";
+			return "views/common/loginRequired";
 		}
 		return "views/member/mypage";
 	}
@@ -349,7 +409,7 @@ public class MemberController {
 		member.setMemberName(member.getMemberName().trim());
 		
 		// 닉네임 유효성 검사 및 앞뒤 공백 제거
-		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 12) throw new MemberException("닉네임은 2~12자로 입력해 주세요.", "UPDATE");
+		if(member.getMemberNickName() == null || member.getMemberNickName().trim().length() < 2 || member.getMemberNickName().trim().length() > 10) throw new MemberException("닉네임은 2~10자로 입력해 주세요.", "UPDATE");
 		member.setMemberNickName(member.getMemberNickName().trim());
 		
 		// 이메일 입력값 및 지원 도메인 검사
@@ -480,5 +540,22 @@ public class MemberController {
 		
 		// 회원 탈퇴 완료 페이지 반환
 		return "views/member/withdrawResult";
+	}
+	
+	/**로그인 안내 페이지 이탈 시 기존 로그인 목적지 제거
+	 * @param target 이동할 페이지 구분
+	 * @param session 로그인 목적지 정보 관리
+	 * @return 회원가입 또는 메인 페이지로 리다이렉트
+	 */
+	@GetMapping("/cancelLogin")
+	public String cancelLoginRequired (@RequestParam("target") String target, HttpSession session) {
+		// 기존 로그인 목적지 제거
+		session.removeAttribute("beforeLoginURL");
+		
+		// 회원 가입 페이지 이동
+		if("enroll".equals(target))	return "redirect:/member/enroll";
+		
+		// 메인 페이지 이동
+		return "redirect:/home";
 	}
 }

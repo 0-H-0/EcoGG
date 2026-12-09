@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/admin-common.css}"/>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <title>탄소중립 플랫폼 - 게시글 관리</title>
+
+    <style>
+        /* 1. 기본 설정 */
+        button, input, select {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* 2. 페이지 제목 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 29px;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: #667085;
+            font-size: 15px;
+        }
+
+        /* 3. 게시글 통계 카드 */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-height: 125px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-icon svg {
+            width: 26px;
+            height: 26px;
+            stroke-width: 1.8;
+        }
+
+        .icon-green {
+            background: #e1f3e8;
+            color: #23866b;
+        }
+
+        .icon-blue {
+            background: #e3edff;
+            color: #3975cf;
+        }
+
+        .icon-red {
+		    background: #fce5e5;
+		    color: #dc4444;
+		}
+
+        .icon-orange {
+            background: #ffeedb;
+            color: #d97706;
+        }
+
+        .card-info p {
+            color: #7b8490;
+            margin-bottom: 8px;
+        }
+
+        .card-info h2 {
+            font-size: 30px;
+        }
+
+        /* 4. 게시글 목록 영역 */
+        .board-section {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .section-title h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+        }
+
+        .section-title h2 svg {
+            width: 24px;
+            height: 24px;
+            color: #23866b;
+            stroke-width: 1.8;
+        }
+
+        .total-count {
+            font-size: 14px;
+            color: #7b8490;
+        }
+
+        /* 5. 검색 영역 */
+        .search-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-left,
+        .search-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        .search-input {
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #dce3e8;
+            border-radius: 7px;
+            background: white;
+            outline: none;
+            color: #243340;
+        }
+
+        .search-input {
+            width: 300px;
+            max-width: 100%;
+        }
+
+        select:focus,
+        .search-input:focus {
+            border-color: #2ca77e;
+        }
+
+        .search-btn {
+            height: 42px;
+            padding: 0 25px;
+            background: #2ca77e;
+            border: none;
+            border-radius: 7px;
+            color: white;
+        }
+
+        .search-btn:hover {
+            background: #21896a;
+        }
+
+        .reset-btn {
+            height: 42px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 7px;
+            background: #edf1f5;
+            color: #53616a;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background: #dce3e8;
+        }
+
+        /* 6. 게시글 테이블 */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        thead {
+            background: #f1f4f7;
+        }
+
+        th {
+            padding: 17px 10px;
+            font-weight: bold;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 10px;
+            border-bottom: 1px solid #edf0f2;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fcfa;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2ca77e;
+            cursor: pointer;
+        }
+
+        /* 게시글 제목 */
+        .board-title {
+            text-align: left;
+            max-width: 350px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .board-title a {
+            color: #243340;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .board-title a:hover {
+            color: #23866b;
+            text-decoration: underline;
+        }
+
+        /* 카테고리 */
+        .category {
+            display: inline-block;
+            padding: 5px 13px;
+            border-radius: 20px;
+            background: #e1f3e8;
+            color: #23866b;
+            font-size: 13px;
+        }
+
+        /* 7. 게시글 상태 */
+        .status {
+            display: inline-block;
+            min-width: 65px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-active {
+            background: #dcf5e6;
+            color: #20966a;
+        }
+
+        .status-deleted {
+            background: #ffe2e6;
+            color: #d64d61;
+        }
+
+        /* 8. 관리 버튼 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .manage-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 7px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            background: #e1f3e8;
+            color: #23866b;
+        }
+
+        .edit-btn:hover {
+            background: #ccebdd;
+        }
+
+        .delete-btn {
+            background: #ffe2e6;
+            color: #d64d61;
+        }
+
+        .delete-btn:hover {
+            background: #ffd0d6;
+        }
+
+        .restore-btn {
+            background: #2ca77e;
+            color: white;
+        }
+
+        .restore-btn:hover {
+            background: #21896a;
+        }
+
+        .manage-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 9. 정렬 */
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sortable svg {
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+            color: #98a2b3;
+        }
+
+        .sortable:hover,
+        .sortable:hover svg {
+            color: #23866b;
+        }
+
+        .sort-active svg {
+            color: #23866b;
+        }
+
+        /* 10. 하단 영역 */
+        .table-footer {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .bulk-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bulk-actions span {
+            font-size: 14px;
+            color: #667085;
+        }
+
+        .bulk-actions select {
+            height: 35px;
+        }
+
+        .apply-btn {
+            height: 35px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 7px;
+            background: #2ca77e;
+            color: white;
+        }
+
+        .apply-btn:hover {
+            background: #21896a;
+        }
+
+        /* 11. 페이지네이션 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pagination button {
+            min-width: 35px;
+            height: 35px;
+            padding: 0 8px;
+            background: white;
+            border: 1px solid #dce3e8;
+            border-radius: 7px;
+            color: #243340;
+        }
+
+        .pagination button.active,
+        .pagination button:hover:not(:disabled) {
+            background: #2ca77e;
+            border-color: #2ca77e;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .empty {
+            padding: 45px;
+            color: #7b8490;
+        }
+        
+        /* 게시글 제목 클릭 버튼 */
+		.board-title-link {
+		    display: block;
+		    max-width: 100%;
+		    padding: 0;
+		    border: none;
+		    background: transparent;
+		    color: #333;
+		    font-family: inherit;
+		    font-size: inherit;
+		    text-align: left;
+		    cursor: pointer;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    white-space: nowrap;
+		    transition: color 0.2s;
+		}
+		
+		.board-title-link:hover {
+		    color: #23866b;
+		    text-decoration: underline;
+		}
+		
+		/* 게시글 상세 모달창 배경 */
+		.board-modal-overlay {
+		    position: fixed;
+		    inset: 0;
+		    background: rgba(0, 0, 0, 0.45);
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    padding: 20px;
+		    z-index: 9999;
+		}
+		
+		/* hidden 속성이 있으면 모달창 숨기기 */
+		.board-modal-overlay[hidden] {
+		    display: none;
+		}
+		
+		/* 게시글 상세 모달창 */
+		.board-modal {
+		    width: 720px;
+		    max-width: 100%;
+		    max-height: 90vh;
+		    background: #ffffff;
+		    border-radius: 16px;
+		    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+		    display: flex;
+		    flex-direction: column;
+		    overflow: hidden;
+		    box-sizing: border-box;
+		}
+		/* 모달창 상단 */
+		.board-modal-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    padding: 22px 26px;
+		    border-bottom: 1px solid #e5e7eb;
+		}
+		
+		.board-modal-header h3 {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    margin: 0;
+		    font-size: 19px;
+		    font-weight: 700;
+		    color: #23866b;
+		}
+		
+		.board-modal-header h3 svg {
+		    width: 22px;
+		    height: 22px;
+		}
+		
+		/* 모달창 X 버튼 */
+		.modal-close-btn {
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    width: 34px;
+		    height: 34px;
+		    border: none;
+		    border-radius: 8px;
+		    background: transparent;
+		    color: #777;
+		    cursor: pointer;
+		    transition: 0.2s;
+		}
+		
+		.modal-close-btn:hover {
+		    background: #f1f3f5;
+		    color: #333;
+		}
+		
+		.modal-close-btn svg {
+		    width: 20px;
+		    height: 20px;
+		}
+		
+		/* 모달창 본문 */
+		.board-modal-body {
+		    padding: 26px;
+		    overflow-y: auto;
+		    min-height: 0;
+		}
+		
+		/* 카테고리 및 게시글 상태 */
+		.detail-top {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    margin-bottom: 18px;
+		}
+		
+		/* 게시글 제목 */
+		#detailTitle {
+		    margin: 0 0 22px;
+		    font-size: 23px;
+		    font-weight: 700;
+		    color: #222;
+		    line-height: 1.5;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 게시글 기본 정보 */
+		.detail-info-grid {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		    padding: 20px;
+		    background: #f7f9f8;
+		    border: 1px solid #e7eeea;
+		    border-radius: 10px;
+		    margin-bottom: 26px;
+		}
+		
+		.detail-info-item {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 7px;
+		}
+		
+		.detail-info-item span {
+		    font-size: 13px;
+		    color: #888;
+		}
+		
+		.detail-info-item strong {
+		    font-size: 15px;
+		    font-weight: 600;
+		    color: #333;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 게시글 내용 영역 */
+		.detail-content-section h4 {
+		    margin: 0 0 12px;
+		    font-size: 15px;
+		    font-weight: 700;
+		    color: #333;
+		}
+		
+		/* 게시글 내용 */
+		.detail-content {
+		    min-height: 180px;
+		    padding: 20px;
+		    border: 1px solid #e5e7eb;
+		    border-radius: 10px;
+		    background: #ffffff;
+		    font-size: 14px;
+		    color: #444;
+		    line-height: 1.9;
+		    white-space: pre-wrap;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 모달창 하단 */
+		.board-modal-footer {
+		    display: flex;
+		    justify-content: flex-end;
+		    align-items: center;
+		    flex-wrap: wrap;
+		    gap: 10px;
+		    padding: 18px 26px;
+		    border-top: 1px solid #e5e7eb;
+		}
+		
+		/* 공통 버튼 */
+		.modal-btn {
+		    min-width: 76px;
+		    padding: 10px 18px;
+		    border: none;
+		    border-radius: 8px;
+		    font-size: 14px;
+		    font-weight: 600;
+		    cursor: pointer;
+		    transition: 0.2s;
+		}
+		
+		/* 닫기 버튼 */
+		.modal-cancel-btn {
+		    background: #f1f3f5;
+		    color: #555;
+		}
+		
+		.modal-cancel-btn:hover {
+		    background: #e5e7eb;
+		}
+		
+		/* 수정 버튼 */
+		.modal-edit-btn {
+		    background: #23866b;
+		    color: #ffffff;
+		}
+		
+		.modal-edit-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 삭제 버튼 */
+		.modal-delete-btn {
+		    background: #dc4444;
+		    color: #ffffff;
+		}
+		
+		.modal-delete-btn:hover {
+		    background: #c53030;
+		}
+		
+		/* 복구 버튼 */
+		.modal-restore-btn {
+		    background: #23866b;
+		    color: #ffffff;
+		}
+		
+		.modal-restore-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 비활성화 버튼 */
+		.modal-btn:disabled {
+		    opacity: 0.5;
+		    cursor: not-allowed;
+		}
+		
+		/* 숨겨진 버튼 */
+		.modal-btn[hidden] {
+		    display: none;
+		}
+		
+		/* 게시글 제목 수정 영역 */
+		#editTitleArea {
+		    margin-bottom: 22px;
+		}
+		
+		#editTitleArea label {
+		    display: block;
+		    margin-bottom: 10px;
+		    font-size: 15px;
+		    font-weight: 700;
+		    color: #333;
+		}
+		
+		/* 게시글 제목 입력창 */
+		.edit-title-input {
+		    width: 100%;
+		    padding: 13px 15px;
+		    border: 1px solid #dce3e8;
+		    border-radius: 8px;
+		    font-size: 16px;
+		    font-family: inherit;
+		    color: #333;
+		    outline: none;
+		    box-sizing: border-box;
+		    transition: border-color 0.2s;
+		}
+		
+		/* 게시글 내용 입력창 */
+		.edit-content-input {
+		    width: 100%;
+		    min-height: 250px;
+		    padding: 18px;
+		    border: 1px solid #dce3e8;
+		    border-radius: 10px;
+		    font-size: 14px;
+		    font-family: inherit;
+		    line-height: 1.9;
+		    color: #444;
+		    outline: none;
+		    resize: vertical;
+		    box-sizing: border-box;
+		    transition: border-color 0.2s;
+		}
+		
+		/* 입력창 선택 효과 */
+		.edit-title-input:focus,
+		.edit-content-input:focus {
+		    border-color: #23866b;
+		    box-shadow: 0 0 0 3px rgba(35, 134, 107, 0.1);
+		}
+		
+		/* 수정 저장 버튼 */
+		.modal-save-btn {
+		    background: #23866b;
+		    color: #ffffff;
+		}
+		
+		.modal-save-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 수정 영역 숨기기 */
+		#editTitleArea[hidden],
+		.edit-content-input[hidden] {
+		    display: none;
+		}        	
+     	
+     	/* 좋아요 수 강조 (목록 및 모달창) */
+		.like-count,
+		.detail-info-item strong.like-count {
+		    color: #1d4ed8;
+		    font-weight: 600;
+		}
+		
+		/* 신고 수 강조 (목록 및 모달창) */
+		.report-count,
+		.detail-info-item strong.report-count {
+		    color: #dc4444;
+		    font-weight: 600;
+		}
+
+        /* 12. 반응형 */
+        @media (max-width: 1200px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-footer {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .board-section {
+                padding: 15px;
+            }
+
+            .page-header {
+                display: block;
+            }
+
+            .date {
+                display: inline-block;
+                margin-top: 15px;
+            }
+        }
+        
+        /* 모달창 반응형 디자인 */
+		@media (max-width: 600px) {
+		    .board-modal-overlay {
+		        padding: 12px;
+		    }
+		
+		    .board-modal-header,
+		    .board-modal-body,
+		    .board-modal-footer {
+		        padding: 18px;
+		    }
+		
+		    .detail-info-grid {
+		        grid-template-columns: 1fr;
+		    }
+		
+		    #detailTitle {
+		        font-size: 19px;
+		    }
+		}
+    </style>
+</head>
+
+<body>
+
+    <!-- 공통 관리자 사이드바 -->
+    <div th:replace="~{views/common/adminbar :: sidebar('board')}"></div>
+
+    <main class="main">
+
+        <!-- 상단 관리자 영역 -->
+        <header class="topbar">
+
+            <a th:href="@{/home}" class="home-btn">
+                홈으로
+            </a>
+
+            <div class="right">
+                <span class="admin">
+                    [[${session.loginUser.memberNickName}]]님
+                </span>
+
+                <span class="text-secondary d-none d-lg-inline">
+                    │
+                </span>
+
+                <a class="login-label fw-bold text-nowrap text-decoration-none"
+                   th:href="@{/member/logout}">
+                    로그아웃
+                </a>
+            </div>
+
+        </header>
+
+        <!-- 페이지 제목 -->
+        <div class="page-header">
+
+            <div>
+                <h1>게시글 관리</h1>
+                <p>커뮤니티의 게시글을 조회하고 관리할 수 있습니다.</p>
+            </div>
+
+            <div class="date" id="today"></div>
+
+        </div>
+
+        <!-- 게시글 통계 카드 -->
+        <div class="summary">
+
+            <!-- 전체 게시글 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-green">
+                    <i data-lucide="files"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>전체 게시글</p>
+                    <h2>[[${totalBoardCount}]]</h2>
+                </div>
+
+            </div>
+
+            <!-- 오늘 작성된 게시글 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-blue">
+                    <i data-lucide="file-plus"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>오늘 작성된 게시글</p>
+                    <h2>[[${todayBoardCount}]]</h2>
+                </div>
+
+            </div>
+
+            <!-- 신고된 게시글 수 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-red">
+                    <i data-lucide="flag"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>신고된 게시글</p>
+                    <h2>-</h2>
+                </div>
+
+            </div>
+
+            <!-- 삭제 게시글 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-orange">
+                    <i data-lucide="trash-2"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>삭제 게시글</p>
+                    <h2>[[${deletedBoardCount}]]</h2>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 게시글 목록 -->
+        <section class="board-section">
+
+            <div class="section-title">
+
+                <h2>
+                    <i data-lucide="list"></i>
+                    게시글 목록
+                </h2>
+
+                <span class="total-count" id="listCount">
+                    (TOTAL [[${pi.listCount}]])
+                </span>
+
+            </div>
+
+            <!-- 검색 영역 -->
+            <div class="search-area">
+
+                <div class="search-left">
+
+                    <select id="categoryFilter" name="categoryNo">
+                        <option value="">전체 카테고리</option>
+                        <option value="1" th:selected="${categoryNo == 1}">자유게시판</option>
+                        <option value="2" th:selected="${categoryNo == 2}">자랑게시판</option>
+                        <option value="3" th:selected="${categoryNo == 3}">나눔게시판</option>
+                        <option value="4" th:selected="${categoryNo == 4}">실천공유게시판</option>
+                        <option value="6" th:selected="${categoryNo == 6}">실천가이드게시판</option>
+                    </select>
+
+                    <select id="searchType">
+                        <option value="all" th:selected="${searchType == 'all'}">전체 검색</option>
+                        <option value="title" th:selected="${searchType == 'title'}">제목</option>
+                        <option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+                    </select>
+
+                    <input type="text"
+                           id="keyword"
+                           class="search-input"
+                           th:value="${keyword}"
+                           placeholder="게시글 정보를 입력하세요.">
+
+                    <button type="button" class="search-btn" onclick="searchBoard()">
+                        🔍 검색
+                    </button>
+
+                    <button type="button" class="reset-btn"
+                            onclick="resetSearch()">
+                        초기화
+                    </button>
+
+                </div>
+
+                <div class="search-right">
+
+                    <select id="statusFilter" onchange="searchBoard()">
+                        <option value="all" th:selected="${boardStatus == 'all'}">전체 상태</option>
+                        <option value="Y" th:selected="${boardStatus == 'Y'}">정상 게시글</option>
+                        <option value="N" th:selected="${boardStatus == 'N'}">삭제 게시글</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- 게시글 테이블 -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+
+                            <th>
+                                <input type="checkbox"
+                                       id="checkAll"
+                                       onchange="selectAll(this)">
+                            </th>
+
+                            <th>번호</th>
+                            <th>제목</th>
+                            <th>카테고리</th>
+                            <th>작성자</th>
+
+                            <th class="sortable sort-active">
+                                작성일
+                                <i data-lucide="arrow-down"></i>
+                            </th>
+
+                            <th class="sortable">
+                                조회수
+                                <i data-lucide="chevrons-up-down"></i>
+                            </th>
+                            
+							<th>좋아요</th>
+							<th>신고</th>
+                            <th>상태</th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody id="boardTable">
+
+                        <tr th:each="b : ${adminBoardList}">
+                        	
+                        	<!-- 체크박스 -->
+                            <td>
+                                <input type="checkbox" class="board-check" th:value="${b.boardNo}">
+                            </td>
+							
+							<!-- 게시글 번호 -->
+                            <td>[[${b.boardNo}]]</td>
+							
+							<!-- 게시글 제목 -->
+                            <td class="board-title">
+                            	<button type="button" class="board-title-link"
+                            			th:attr="data-board-no=${b.boardNo}"
+                            			onclick="openBoardDetail(this.dataset.boardNo)">
+                            			[[${b.boardTitle}]]
+                         		</button>
+                           	</td>
+							
+							<!-- 카테고리 -->
+                            <td>
+                                <span class="category">[[${b.categoryName}]]</span>
+                            </td>
+							
+							<!-- 작성자 -->
+                            <td>[[${b.memberNickname}]]</td>
+                            <!-- 작성일 -->
+                            <td>[[${b.createDate}]]</td>
+                            <!-- 조회수 -->
+                            <td>[[${b.boardCount}]]</td>
+                            <!-- 좋아요 수 -->
+                            <td th:classappend="${b.likeCount > 0 ? 'like-count' : ''}">
+                            [[${b.likeCount}]]</td>
+                            <!-- 신고 수 -->
+                            <td class="report-count">-</td>
+							<!-- 게시글 상태 -->
+                            <td>
+                                <span class="status status-active" th:if="${b.boardStatus == 'Y'}">
+                                	정상
+                               	</span>
+                               	
+                               	<span class="status status-deleted" th:if="${b.boardStatus == 'N'}">
+                               		삭제
+                               	</span>
+                            </td>
+                        </tr>
+                        
+                        <!-- 조회된 게시글이 없는 경우 -->
+                        <tr th:if="${#lists.isEmpty(adminBoardList)}">
+                        	<td colspan="10" class="empty">조회된 게시글이 없습니다.</td>
+                        </tr>
+                        
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- 하단 영역 -->
+            <div class="table-footer">
+
+                <!-- 선택 게시글 일괄 관리 -->
+                <div class="bulk-actions">
+
+                    <span>선택한 게시글</span>
+
+                    <select id="bulkAction">
+                        <option value="N">삭제하기</option>
+                        <option value="Y">복구하기</option>
+                    </select>
+
+                    <button type="button" class="apply-btn"
+                    		id="bulkApplyBtn" onclick="updateBoardStatusList()">
+                        적용
+                    </button>
+
+                </div>
+
+                <!-- 페이지네이션 -->
+                <div class="pagination" id="pagination">
+					
+					<!-- 첫 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}" onclick="movePage(1)">❮❮</button>
+                    <!-- 이전 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}" th:onclick="|movePage(${pi.currentPage - 1})|">❮</button>
+                    <!-- 페이지 번호 -->
+				    <button type="button"
+				            th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+				            th:text="${p}"
+				            th:classappend="${p == pi.currentPage ? 'active' : ''}"
+				            th:onclick="|movePage(${p})|">
+				    </button>
+                    <!-- 다음 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage == pi.maxPage}"
+				            th:onclick="|movePage(${pi.currentPage + 1})|">❯</button>
+		            <!-- 마지막 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage == pi.maxPage}"
+				            th:onclick="|movePage(${pi.maxPage})|">❯❯</button>
+				            
+                </div>
+
+                <div></div>
+
+            </div>
+
+        </section>
+
+    </main>
+	
+	<!-- 게시글 상세 조회 모달창 -->
+	<div class="board-modal-overlay" id="boardDetailModal" hidden>
+		<div class="board-modal" role="dialog" aria-modal="true" 
+			 aria-labelledby="boardModalTitle">
+			 
+			 <!-- 모달창 상단 -->
+			 <div class="board-modal-header">
+			 
+			 	<h3 id="boardModalTitle">
+			 		<i data-lucide="file-text"></i>
+			 		게시글 상세 정보
+			 	</h3>
+			 	
+			 	<button type="button" class="modal-close-btn" aria-label="닫기"
+			 			onclick="closeBoardDetail()">
+			 			<i data-lucide="x"></i>
+			 	</button>
+			 
+			 </div>
+			 
+			 <!-- 모달창 본문 -->
+			 <div class="board-modal-body">
+			 	
+			 	<!-- 카테고리 및 상태 -->
+			 	<div class="detail-top">
+			 		<span class="category" id="detailCategory"></span>
+			 		<span class="status" id="detailStatus"></span>
+			 	</div>
+			 	
+			 	<!-- 게시글 제목 -->
+			 	<h2 id="detailTitle"></h2>
+			 	<!-- 게시글 제목 수정 -->
+			 	<div id="editTitleArea" hidden>
+			 		<label for="editBoardTitle">게시글 제목</label>
+			 		<input type="text" id="editBoardTitle" class="edit-title-input"
+			 			   maxlength="200" placeholder="게시글 제목을 입력하세요."/>
+			 	</div>
+			 	<!-- 게시글 기본 정보 -->
+			 	<div class="detail-info-grid">
+			 		
+			 		<!-- 게시글 번호 -->
+			 		<div class="detail-info-item">
+			 			<span>게시글 번호</span>
+			 			<strong id="detailBoardNo"></strong>
+			 		</div>
+			 		
+			 		<!-- 작성자 -->
+			 		<div class="detail-info-item">
+			 			<span>작성자</span>
+			 			<strong id="detailWriter"></strong>
+			 		</div>
+			 		
+			 		<!-- 작성일 -->
+			 		<div class="detail-info-item">
+			 			<span>작성일</span>
+			 			<strong id="detailCreateDate"></strong>
+			 		</div>
+			 		
+			 		<!-- 조회수 -->
+			 		<div class="detail-info-item">
+			 			<span>조회수</span>
+			 			<strong id="detailBoardCount"></strong>
+			 		</div>
+			 		
+			 		<!-- 좋아요 수 -->
+			 		<div class="detail-info-item">
+			 			<span>좋아요 수</span>
+			 			<strong id="detailLikeCount"></strong>
+			 		</div>
+			 		
+			 		<!-- 신고 수 -->
+			 		<div class="detail-info-item">
+			 			<span>신고 수</span>
+			 			<strong id="detailReportCount">-</strong>
+			 		</div>
+			 	</div>
+			 	
+			 	<!-- 게시글 내용 -->
+			 	<div class="detail-content-section">
+			 	
+			 		<h4>게시글 내용</h4>
+			 		
+			 		<!-- 기존 게시글 내용 -->
+			 		<div class="detail-content" id="detailContent"></div>
+			 		
+			 		<!-- 게시글 내용 수정 -->
+			 		<textarea id="editBoardContent" class="edit-content-input"
+			 				  aria-label="게시글 내용 수정"
+			 				  placeholder="게시글 내용을 입력하세요." hidden>
+			 		</textarea>
+			 		
+			 	</div>
+			 	
+			 	<!-- 모달창 하단 버튼 -->
+			 	<div class="board-modal-footer">
+			 		<button type="button" class="modal-btn modal-cancel-btn"
+			 				id="detailCloseBtn" onclick="closeBoardDetail()">
+			 				닫기
+			 		</button>
+			 		
+			 		<button type="button" class="modal-btn modal-edit-btn"
+			 				id="detailEditBtn" onclick="startBoardEdit()" disabled>
+			 				수정
+			 		</button>
+			 		
+			 		<button type="button" class="modal-btn modal-delete-btn"
+			 				id="detailDeleteBtn" onclick="updateBoardStatus('N')" disabled>
+			 				삭제
+			 		</button>
+			 		
+			 		<button type="button" class="modal-btn modal-restore-btn"
+			 				id="detailRestoreBtn" onclick="updateBoardStatus('Y')" hidden disabled>
+			 				복구
+			 		</button>
+			 		
+			 		<!-- 수정 취소 버튼 -->
+			 		<button type="button" class="modal-btn modal-cancel-btn"
+			 				id="detailCancelEditBtn" onclick="cancelBoardEdit()" hidden>
+			 				취소
+			 		</button>
+			 		
+			 		<!-- 수정 저장 버튼 -->
+			 		<button type="button" class="modal-btn modal-save-btn"
+			 				id="detailSaveBtn" onclick="saveBoardEdit()" hidden>
+			 				저장
+			 		</button>
+			 		
+			 	</div>
+			 	
+			 </div>
+		</div>
+	</div>
+	
+    <script>
+	// 현재 조회 중인 게시글 정보
+	let currentBoard = null;
+	// 게시글 수정 모드 여부
+	let isEditing = false;
+	// 저장 요청 진행 여부
+	let isSaving = false;
+	
+        // 1. 전체 체크박스 선택
+        function selectAll(checkbox) {
+
+            document.querySelectorAll('.board-check')
+                .forEach(item => {
+                    item.checked = checkbox.checked;
+                });
+
+        }
+
+        // 2. 개별 체크박스 선택
+        document.getElementById('boardTable')
+            .addEventListener('change', function(event) {
+
+                if (event.target.matches('.board-check')) {
+
+                    const all =
+                        document.querySelectorAll('.board-check');
+
+                    const checked =
+                        document.querySelectorAll('.board-check:checked');
+
+                    document.getElementById('checkAll').checked =
+                        all.length > 0 && all.length === checked.length;
+
+                }
+
+            });
+        
+        // 게시글 검색
+        function searchBoard() {
+        	const categoryNo = document.getElementById('categoryFilter').value;
+        	const searchType = document.getElementById('searchType').value;
+        	const keyword = document.getElementById('keyword').value.trim();
+        	const boardStatus = document.getElementById('statusFilter').value;
+        	
+        	location.href = '/admin/board-management?categoryNo=' + categoryNo
+        					+ '&searchType=' + searchType
+        					+ '&keyword=' + encodeURIComponent(keyword) 
+        					+ '&boardStatus=' + boardStatus;
+        }
+        
+        // 게시글 페이지 이동
+        function movePage(page) {
+        	const params = new URLSearchParams(window.location.search);
+        	params.set('page', page);
+        	location.href = '/admin/board-management?' + params.toString();
+        }
+        
+        // 게시글 상세 조회
+        function openBoardDetail(boardNo) {
+        	fetch('/admin/board-detail/' + boardNo)
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 조회 실패');
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		
+        		// 현재 게시글 정보 저장
+        		currentBoard = data;
+        		// 상세 조회 모드로 초기화
+        		cancelBoardEdit();
+        		// 게시글 기본 정보
+        		document.getElementById('detailBoardNo').textContent = data.boardNo;
+        		document.getElementById('detailTitle').textContent = data.boardTitle;
+        		document.getElementById('detailCategory').textContent = data.categoryName;
+        		document.getElementById('detailWriter').textContent = data.memberNickname;
+        		document.getElementById('detailCreateDate').textContent = 
+        			data.createDate?.substring(0, 10) ?? '-';
+        		document.getElementById('detailBoardCount').textContent = data.boardCount;
+        		
+        		// 좋아요 수 출력 및 색상 적용
+        		const likeCount = document.getElementById('detailLikeCount');
+        		likeCount.textContent = data.likeCount;
+        		likeCount.classList.toggle('like-count', data.likeCount > 0);
+        		
+        		document.getElementById('detailContent').textContent = data.boardContent;
+        		
+        		// 게시글 상태
+        		const status = document.getElementById('detailStatus');
+        		
+        		// 관리 버튼
+        		const editBtn = document.getElementById('detailEditBtn');
+        		const deleteBtn = document.getElementById('detailDeleteBtn');
+        		const restoreBtn = document.getElementById('detailRestoreBtn');
+        		
+        		// 정상 게시글
+        		if(data.boardStatus === 'Y') {
+        			
+        			status.textContent = '정상';
+        			status.className = 'status status-active';
+        			
+        			editBtn.hidden = false;
+        			editBtn.disabled = false;
+        			
+        			deleteBtn.hidden = false;
+        			deleteBtn.disabled = false;
+        			
+        			restoreBtn.hidden = true;
+        			restoreBtn.disabled = true;
+        			
+       			// 삭제 게시글
+        		} else if(data.boardStatus === 'N') {
+        			
+        			status.textContent = '삭제';
+        			status.className = 'status status-deleted';
+        			
+        			editBtn.hidden = true;
+        			editBtn.disabled = true;
+        			
+        			deleteBtn.hidden = true;
+        			deleteBtn.disabled = true;
+        			
+        			restoreBtn.hidden = false;
+        			restoreBtn.disabled = false;
+        			
+        		} else {
+        			
+        			status.textContent = '알 수 없음';
+        			status.className = 'status';
+        			
+        			editBtn.hidden = true;
+        			editBtn.disabled = true;
+        			
+        			deleteBtn.hidden = true;
+        			deleteBtn.disabled = true;
+        			
+        			restoreBtn.hidden = true;
+        			restoreBtn.disabled = true;
+        		}
+        		
+        		// 모달창 열기
+        		document.getElementById('boardDetailModal').hidden = false;
+        		
+        		// 배경 스크롤 방지
+        		document.body.style.overflow = 'hidden';
+        		
+        		// 닫기 버튼에 포커스 이동
+        		document.querySelector('#boardDetailModal .modal-close-btn').focus();
+        		
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 상세 조회 중 오류가 발생했습니다.');
+        	});
+        }
+        
+        // 게시글 수정 모드
+        function startBoardEdit() {
+        	if(!currentBoard || currentBoard.boardStatus !== 'Y' || isSaving) {
+        		return;
+        	}
+        	
+        	isEditing = true;
+        	
+        	// 기존 게시글 정보 입력창에 전달
+        	document.getElementById('editBoardTitle').value = currentBoard.boardTitle ?? '';
+        	document.getElementById('editBoardContent').value = currentBoard.boardContent ?? '';
+        	
+        	// 기존 조회 영역 숨기기
+        	document.getElementById('detailTitle').hidden = true;
+        	document.getElementById('detailContent').hidden = true;
+        	
+        	// 수정 역역 표시
+        	document.getElementById('editTitleArea').hidden = false;
+        	document.getElementById('editBoardContent').hidden = false;
+        	
+        	// 기존 버튼 숨기기
+        	document.getElementById('detailCloseBtn').hidden = true;
+        	document.getElementById('detailEditBtn').hidden = true;
+        	document.getElementById('detailDeleteBtn').hidden = true;
+        	document.getElementById('detailRestoreBtn').hidden = true;
+        	
+        	// 수정 관련 버튼 표시
+        	document.getElementById('detailCancelEditBtn').hidden = false;
+        	document.getElementById('detailSaveBtn').hidden = false;
+        	
+        	// 제목 입력창에 포커스
+        	document.getElementById("editBoardTitle").focus();
+        	
+        }
+        
+        // 게시글 수정 취소
+        function cancelBoardEdit() {
+        	if(isSaving) {
+        		return;
+        	}
+        	
+        	isEditing = false;
+        	
+        	// 기존 조회 영역 표시
+        	document.getElementById('detailTitle').hidden = false;
+        	document.getElementById('detailContent').hidden = false;
+        	
+        	// 수정 영역 숨기기
+        	document.getElementById('editTitleArea').hidden = true;
+        	document.getElementById('editBoardContent').hidden = true;
+        	
+        	// 수정 관련 버튼 숨기기
+        	document.getElementById('detailCancelEditBtn').hidden = true;
+        	document.getElementById('detailSaveBtn').hidden = true;
+        	
+        	// 닫기 버튼 표시
+        	document.getElementById('detailCloseBtn').hidden = false;
+        	
+        	// 게시글 상태에 따른 버튼 표시
+        	const isActive = currentBoard?.boardStatus === 'Y';
+        	const isDeleted = currentBoard?.boardStatus === 'N';
+        	
+        	document.getElementById('detailEditBtn').hidden = !isActive;
+        	document.getElementById('detailDeleteBtn').hidden = !isActive;
+        	document.getElementById('detailRestoreBtn').hidden = !isDeleted;
+        	
+       	}
+        
+        // 관리자 게시글 수정 저장
+        function saveBoardEdit() {
+        	if(!currentBoard || !isEditing || isSaving) {
+        		return;
+        	}
+        	
+        	const boardNo = currentBoard.boardNo;
+        	const boardTitle = document.getElementById('editBoardTitle').value.trim();
+        	const boardContent = document.getElementById('editBoardContent').value;
+        	
+        	// 제목 검사
+        	if(boardTitle === '') {
+        		alert('게시글 제목을 입력해주세요.');
+        		return;
+        	}
+        	
+        	if(boardTitle.length > 200) {
+        		alert('게시글 제목은 200자 이하로 입력해주세요.');
+        		return;
+        	}
+        	
+        	// 내용 검사
+        	
+        	if(boardContent.trim() === '') {
+        		alert('게시글 내용을 입력해주세요.');
+        		return;
+        	}
+        	
+        	// 수정 여부 확인
+        	if(!confirm('게시글을 수정하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 중복 저장 방지
+        	isSaving = true;
+        	const saveBtn = document.getElementById('detailSaveBtn');
+        	saveBtn.disabled = true;
+        	
+        	// Controller로 수정 요청
+        	fetch('/admin/board/' + boardNo, {
+        		
+        		method: 'PATCH',
+        		headers: {'Content-Type' : 'application/json'},
+        		body: JSON.stringify({
+        			boardTitle: boardTitle,
+        			boardContent:boardContent
+        		})
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 수정 실패 : ' + res.status);
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+        			alert('게시글이 수정되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('게시글 수정에 실패했습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 수정 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		saveBtn.disabled = false;
+        	});
+        }
+        
+        // 관리자 게시글 삭제 및 복구
+        function updateBoardStatus(boardStatus) {
+        	
+        	// 게시글 정보 및 중복 요청 검사
+        	if(!currentBoard || isEditing || isSaving) {
+        		return;
+        	}
+        	
+        	// 상태값 검사
+        	if(boardStatus !== 'Y' && boardStatus !== 'N') {
+        		return;
+        	}
+        	
+        	// 현재 상태와 동일한 경우
+        	if(currentBoard.boardStatus === boardStatus) {
+        		return;
+        	}
+        	
+        	const boardNo = currentBoard.boardNo;
+        	const action = boardStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 삭제 및 복구 여부 확인
+        	if(!confirm('게시글을 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	
+        	const editBtn = document.getElementById('detailEditBtn');
+        	const deleteBtn = document.getElementById('detailDeleteBtn');
+        	const restoreBtn = document.getElementById('detailRestoreBtn');
+        	
+        	editBtn.disabled = true;
+        	deleteBtn.disabled = true;
+        	restoreBtn.disabled = true;
+        	
+        	// Controller로 상태 변경 요청
+        	fetch('/admin/board/' + boardNo + '/status?boardStatus=' + boardStatus, {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 상태 변경 실패 :' + res.status);
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+        			alert('게시글이 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('게시글이 ' + action + '에 실패했습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 ' + action + '중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		
+        		editBtn.disabled = currentBoard?.boardStatus !== 'Y';
+        		deleteBtn.disabled = currentBoard?.boardStatus !== 'Y';
+        		restoreBtn.disabled = currentBoard?.boardStatus !== 'N';
+        	})
+        	
+        }
+        
+        // 게시글 일괄 삭제 및 복구
+        function updateBoardStatusList() {
+        	
+        	// 중복 요청 방지
+        	if(isSaving) return;
+        	
+        	// 선택한 체크박스 가져오기
+        	const checkedBoards = document.querySelectorAll('.board-check:checked');
+        	
+        	// 선택한 게시글 검사
+        	if(checkedBoards.length === 0) {
+        		alert('게시글을 선택해주세요.');
+        		return;
+        	}
+        	
+        	// 선택한 게시글 번호 가져오기
+        	const boardNos = Array.from(checkedBoards).map(check => check.value);
+        	
+        	// 변경할 상태값 가져오기
+        	const boardStatus = document.getElementById('bulkAction').value;
+        	const action = boardStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 확인창
+        	if(!confirm('선택한 게시글 ' + boardNos.length + '개를 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 요청 데이터 생성
+        	const params = new URLSearchParams();
+        	
+        	boardNos.forEach(boardNo => {
+        		params.append('boardNos', boardNo);
+        	});
+        	
+        	params.set('boardStatus', boardStatus);
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	
+        	const applyBtn = document.getElementById('bulkApplyBtn');
+        	applyBtn.disabled = true;
+        	
+        	// 서버 요청
+        	fetch('/admin/boards/status?' + params.toString(), {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 일괄 상태 변경 실패 : ' + res.status);
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data > 0) {
+        			alert(data + '개의 게시글이 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        		alert(action + '할 게시글이 없습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 일괄 ' + action + ' 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		applyBtn.disabled = false;
+        	});
+        	
+        }
+        
+        
+        // 게시글 상세 조회 모달창 닫기
+        function closeBoardDetail() {
+        	
+        	// 저장 중에는 모달창 닫기 방지
+        	if(isSaving) {
+        		return;
+        	}
+        	
+        	// 수정 중인 경우
+        	if(isEditing) {
+        		if(!confirm('수정을 취소하시겠습니까?')) {
+        			return;
+        		}
+        		
+        		cancelBoardEdit();
+        	}
+        	
+        	// 모달창 닫기
+        	document.getElementById('boardDetailModal').hidden = true;
+        	
+        	// 배경 스크롤 복구
+        	document.body.style.overflow = '';
+        	
+        	// 현재 게시글 정보 초기화
+        	currentBoard = null;
+        }
+        
+        // 모달창 바깥 쪽 클릭 시 닫기
+        document.getElementById('boardDetailModal').addEventListener('click', function(event) {
+        	if(event.target === this) {
+        		closeBoardDetail();
+        	}
+        });
+        
+        // ESC 키로 모달창 닫기
+        document.addEventListener('keydown', function(event) {
+        	const modal = document.getElementById('boardDetailModal');
+        	
+        	if(event.key === 'Escape' && !modal.hidden) {
+        		closeBoardDetail();
+        	}
+        });
+        
+        // 엔터키로 게시글 검색
+        document.getElementById('keyword').addEventListener('keydown', function(event) {
+        	if(event.key === 'Enter' && !event.isComposing) {
+        		event.preventDefault();
+        		searchBoard();
+        	}
+        });
+
+        // 3. 검색 초기화
+        function resetSearch() {
+        	location.href = '/admin/board-management';
+        }
+
+        // 4. 오늘 날짜 표시
+        const today = new Date();
+
+        document.getElementById('today').innerText =
+            '📅 ' + today.getFullYear() + '년 ' +
+            (today.getMonth() + 1) + '월 ' +
+            today.getDate() + '일';
+
+        // 5. Lucide 아이콘 실행
+        lucide.createIcons();
+
+    </script>
+
+</body>
+</html>

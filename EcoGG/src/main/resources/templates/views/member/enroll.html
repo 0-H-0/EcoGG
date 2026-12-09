@@ -14,7 +14,7 @@
 	        <div class="signup-card rounded-4 p-4 p-md-5">
 	            <div class="d-flex justify-content-center align-items-center gap-4 mb-4">
 	                <a href="/home">
-	                    <img src="/images/eco-logo-cow.png" width="130" alt="EcoGG">
+	                    <img src="/images/cow/eco-logo-cow.png" width="130" alt="EcoGG">
 	                </a>
 	                <h2 class="signup-title mb-0">Sign Up</h2>
 	            </div>
@@ -66,8 +66,8 @@
 		            <div class="row mb-3">
 		                <label for="member_NickName" class="col-md-3 col-form-label">닉네임</label>
 		                <div class="col-md-9">
-		                    <input type="text" class="form-control border-0" id="member_NickName" name="memberNickName" required>
-		                    <small id="nickNameCheckResult">닉네임을 입력해 주세요.</small>
+		                    <input type="text" class="form-control border-0" id="member_NickName" name="memberNickName" minlength="2" maxlength="10" required>
+		                    <small id="nickNameCheckResult">닉네임은 2~10글자로 입력해 주세요.</small>
 		                </div>
 		            </div>
 		
@@ -272,9 +272,14 @@
 			const resultLabel = obj.id == 'member_Id' ? document.querySelector('#idCheckResult') : obj.nextElementSibling;
 			obj.id == 'member_Id' ? checkId = false : checkNickname = false;
 			if(obj.value.trim() == ''){
-				resultLabel.innerText = `${obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임을 입력해 주세요.'}`;
+				resultLabel.innerText = `${obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임은 2~10글자로 입력해 주세요.'}`;
 				resultLabel.style.color = 'gray';
 			} else {
+				if(obj.id == 'member_NickName' && obj.value.trim().length > 10){
+					resultLabel.innerText = '닉네임은 10글자 이하로 작성해 주세요.';
+					resultLabel.style.color = 'red';
+					return;
+				}
 				if(obj.value.trim().length >= 2){
 					const requestValue = obj.value.trim();
 					fetch(`/member/idNickname?column=${obj.id}&value=${encodeURIComponent(requestValue)}`)
@@ -373,6 +378,7 @@
 				} else {
 					e.target.disabled = true;
 					e.target.innerText = '발송 중...';
+					e.target.style.cursor = 'wait';
 					email = emailId + '@' + document.querySelector('select[name=emailDomain]').value;
 					const resultEmail = email;
 					fetch('/member/email', {
@@ -419,6 +425,9 @@
 						alert('메일 발송에 실패했습니다. 다시 시도해 주세요.');
 						e.target.innerText = '다시 발송';
 						e.target.disabled = false;
+					})
+					.finally(()=>{
+						e.target.style.cursor = '';
 					})
 				}
 			});

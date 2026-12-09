@@ -25,9 +25,57 @@ public class PracticeController {
 
     private final PracticeService pService;
 
+    // 실천활동 기본 화면 조회
+    @GetMapping
+    public String selectPracticeHome(Model model, HttpSession session) {
+    	
+    	// 로그인 회원 정보 가져오기
+    	Member loginUser = (Member) session.getAttribute("loginUser");
+    	
+    	//로그인 여부 확인
+    	if (loginUser == null) {
+    		session.setAttribute("beforeLoginURL", "/data");
+    		return "views/common/loginRequired";
+    	}
+    	
+    	// 로그인 회원 번호 가져오기
+    	int memberNo = loginUser.getMemberNo();
+    	
+    	// 총 실천기록 수
+    	model.addAttribute("totalPracticeCount",
+    			pService.selectTotalPracticeCount(memberNo));
+    	
+    	// 이번 달 실천기록 수
+    	model.addAttribute("monthlyPracticeCount",
+    			pService.selectMonthlyPracticeCount(memberNo));
+    	
+    	// 총 적립 포인트
+    	model.addAttribute("totalPoint",
+    			pService.selectTotalPoint(memberNo));
+    	
+    	// 이번 달 적립 포인트
+    	model.addAttribute("monthlyPoint",
+    			pService.selectMonthlyPoint(memberNo));
+    	
+    	// 월별 적립 포인트 그래프 데이터
+    	model.addAttribute("monthlyPointList",
+    			pService.selectMonthlyPointList(
+    					memberNo, null, null, null));
+    	
+    	// 활동별 적립 포인트 그래프 데이터
+    	model.addAttribute("activityPointList",
+    			pService.selectActivityPointList(
+    					memberNo, null, null, null));
+    	
+    	//현재 선택된 화면
+    	model.addAttribute("activeTab", "home");
+    	
+    	return "views/practice/practiceHome";
+    	
+    }
 
- // 실천활동 페이지 조회
- @GetMapping
+ // 나의 실천기록 조회
+ @GetMapping("/list")
  public String selectActivityList(
 		 @RequestParam(value = "cp", defaultValue = "1") int cp,
 		 @RequestParam(value = "startDate", required = false) String startDate,
@@ -40,8 +88,8 @@ public class PracticeController {
 
      // 로그인 여부 확인
      if (loginUser == null) {
-    	 session.setAttribute("beforeLoginURL", "/data"); // 로그인 이전 접근경로 세션에 저장
-         return "redirect:/member/login";
+    	 session.setAttribute("beforeLoginURL", "/data/list"); // 로그인 이전 접근경로 세션에 저장
+         return "views/common/loginRequired";
      }
 
      // 로그인 회원 번호 가져오기
@@ -86,6 +134,16 @@ public class PracticeController {
      // 검색 결과 건수
      model.addAttribute("searchCount", pi.getListCount());
      
+     // 월별 적립 포인트 그래프 데이터
+     model.addAttribute("monthlyPointList",
+    		 pService.selectMonthlyPointList(
+    				 memberNo, startDate, endDate, activityNo));
+     
+     // 활동별 적립 포인트 그래프 데이터
+     model.addAttribute("activityPointList",
+    		 pService.selectActivityPointList(
+    				 memberNo, startDate, endDate, activityNo));
+     
      // 현재 선택된 화면
      model.addAttribute("activeTab", "list");
      
@@ -102,7 +160,7 @@ public class PracticeController {
  		// 로그인 여부 확인
  		if (loginUser == null) {
  			session.setAttribute("beforeLoginURL", "/data/register");
- 			return "redirect:/member/login";
+ 			return "views/common/loginRequired";
  		}
  		
  		// 로그인 회원 번호 가져오기
@@ -128,6 +186,16 @@ public class PracticeController {
  		// 이번 달 적립 포인트
  		model.addAttribute("monthlyPoint",
  				pService.selectMonthlyPoint(memberNo));
+ 		
+ 		// 월별 적립 포인트 그래프 데이터
+ 		model.addAttribute("monthlyPointList",
+ 				pService.selectMonthlyPointList(
+ 						memberNo, null, null, null));
+ 		
+ 		// 활동별 적립 포인트 그래프 데이터
+ 		model.addAttribute("activityPointList",
+ 				pService.selectActivityPointList(
+ 						memberNo, null, null, null));
  		
  		// 현재 선택된 화면
  		model.addAttribute("activeTab", "register");
@@ -212,7 +280,7 @@ public class PracticeController {
      				"실천활동 기록 수정에 실패했습니다.");
      	}
      			
-     	return "redirect:/data";
+     	return "redirect:/data/list";
      }
 
   // 실천활동 기록 삭제
@@ -234,7 +302,7 @@ public class PracticeController {
          if(practiceNo == null || practiceNo.length == 0) {
         	 ra.addFlashAttribute("errorMessage",
         			 "삭제할 실천활동 기록을 선택해 주세요.");
-        	 return "redirect:/data";
+        	 return "redirect:/data/list";
          }
 
          // 로그인 회원 번호 가져오기
@@ -255,7 +323,7 @@ public class PracticeController {
                      "실천활동 기록 삭제에 실패했습니다.");
          }
 
-         return "redirect:/data";
+         return "redirect:/data/list";
      }
  	
 }

@@ -1,6 +1,7 @@
 package semi.project.admin.model.mapper;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -10,6 +11,7 @@ import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.member.model.vo.Member;
+import semi.project.practice.model.vo.PageInfo;
 
 @Mapper
 public interface AdminMapper {
@@ -66,5 +68,44 @@ public interface AdminMapper {
 	
 	// 탈퇴 회원 목록 조회
 	List<WithdrawMember> getWithdrawMemberList();
+	
+	// 전체 게시글 수 조회
+	int getTotalBoardCount();
+	
+	// 오늘 작성된 게시글 수 조회
+	int getTodayBoardCount();
+	
+	// 삭제 게시글 수 조회
+	int getDeletedBoardCount();
+	
+	// 관리자 게시글 목록 조회
+	ArrayList<Board> getAdminBoardList(@Param("categoryNo") Integer categoryNo, 
+									   @Param("searchType")	String searchType, 
+									   @Param("keyword") String keyword, 
+									   @Param("boardStatus") String boardStatus, 
+									   @Param("offset") int offset, 
+									   @Param("limit") int limit);
+	
+	// 검색 조건에 해당하는 전체 게시글 수 조회
+	int getAdminBoardListCount(@Param("categoryNo") Integer categoryNo, 
+							   @Param("searchType")	String searchType, 
+							   @Param("keyword") String keyword, 
+							   @Param("boardStatus") String boardStatus);
+	
+	// 관리자 게시글 상세 조회
+	Board getAdminBoardDetail(@Param("boardNo") int boardNo);
+
+	// 관리자 게시글 수정
+	int updateAdminBoard(Board board);
+	
+	// 관리자 게시글 삭제 및 복구
+	int updateAdminBoardStatus(@Param("boardNo") int boardNo, 
+							   @Param("boardStatus") String boardStatus);
+	
+	// 관리자 게시글 일괄 삭제 및 복구
+	int updateAdminBoardStatusList(@Param("boardNos") ArrayList<Integer> boardNos, 
+								   @Param("boardStatus") String boardStatus);
+	
+	
 
 }

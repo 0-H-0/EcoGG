@@ -1,0 +1,26 @@
+main {width: 90%; max-width: 650px;}
+main img {width: 300px; height: auto; margin-bottom: -25px;}
+main h1 {font-size: 30px; color: #14213d;}
+main th {width: 35%;}
+main th, main td {padding: 15px 20px !important;}
+.inquiry-link {font-size: 14px; color: #6c757d;}
+.inquiry-link:hover {color: #14213d;}
+.inquiry-icon {width: 44px; height: 44px; background: #eaf5ff; color: #1261bd;}
+.inquiry-guide {background: #eaf5ff;}
+.buttons button {flex: 1;}
+#title {padding-right: 80px;}
+#titleCount {position: absolute; right: 12px; font-size: 12px; top: 50%; transform: translateY(-50%);}
+
+.inquiry-result {text-align: center; margin: 40px;}
+.inquiry-success-icon {width: 64px; height: 64px; border: 2px solid #1261bd; border-radius: 50%; margin: 0 auto 20px; position: relative;}
+.inquiry-success-icon::after {content: ""; width: 16px; height: 28px; position: absolute; border-right: 3px solid #1261bd; border-bottom: 3px solid #1261bd; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg);}
+
+.inquiry-result h2 {font-size: 24px; font-weight: 700; color: #111c34; margin-bottom: 12px;}
+.inquiry-result p {font-size: 14px; color: #777; line-height: 1.6; margin-bottom: 4px;}
+
+.inquiry-warning-icon {width: 64px; height: 64px; border: 2px solid #d97706; border-radius: 50%; margin: 0 auto 20px; position: relative;}
+.inquiry-warning-icon::before {content: ""; width: 4px; height: 23px; background: #d97706; border-radius: 2px; position: absolute; top: 12px; left: 50%; transform: translateX(-50%);}
+.inquiry-warning-icon::after {content: ""; width: 5px; height: 5px; background: #d97706; border-radius: 50%; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);}
+#inquiryError {min-height: 14px;}
+
+#submitInquiry:disabled {pointer-events: auto;}

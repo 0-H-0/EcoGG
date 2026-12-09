@@ -35,7 +35,7 @@ public class PracticeController {
     	//로그인 여부 확인
     	if (loginUser == null) {
     		session.setAttribute("beforeLoginURL", "/data");
-    		return "redirect:/member/login";
+    		return "views/common/loginRequired";
     	}
     	
     	// 로그인 회원 번호 가져오기
@@ -89,7 +89,7 @@ public class PracticeController {
      // 로그인 여부 확인
      if (loginUser == null) {
     	 session.setAttribute("beforeLoginURL", "/data/list"); // 로그인 이전 접근경로 세션에 저장
-         return "redirect:/member/login";
+         return "views/common/loginRequired";
      }
 
      // 로그인 회원 번호 가져오기
@@ -160,7 +160,7 @@ public class PracticeController {
  		// 로그인 여부 확인
  		if (loginUser == null) {
  			session.setAttribute("beforeLoginURL", "/data/register");
- 			return "redirect:/member/login";
+ 			return "views/common/loginRequired";
  		}
  		
  		// 로그인 회원 번호 가져오기

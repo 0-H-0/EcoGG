@@ -201,7 +201,7 @@
 			.then(data => {
 				if(data == 1){
 					alert('비밀번호가 성공적으로 변경되었습니다. 안전한 계정 관리를 위해 다시 로그인해 주세요.');
-					location.href = '/member/login';
+					location.href = '/member/login?keepTarget=true';
 				} else if(data == 0){
 					changePwdMessage.style.color = '#dc3545';
 					changePwdMessage.innerText = '비밀번호 변경에 실패했습니다. 다시 시도해 주세요.';

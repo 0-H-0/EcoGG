@@ -33,13 +33,20 @@ public class MemberController {
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
 
-	/** 로그인 페이지 이동 및 저장된 아이디 불러오기
+	/** 로그인 페이지 이동 및 저장된 아이디 조회
 	 * @param savedId Cookie에 저장된 회원 아이디
 	 * @param model 로그인 페이지에 전달할 데이터
+	 * @param keepTarget 로그인 후 이동할 기존 목적지 유지 여부
+	 * @param session 로그인 목적지 정보 관리
 	 * @return 로그인 페이지
 	 */
 	@GetMapping("/login")
-	public String loginView(@CookieValue(value="rememberId", required=false) String savedId, Model model) {
+	public String loginView(@CookieValue(value="rememberId", required=false) String savedId, Model model, @RequestParam(value="keepTarget", defaultValue="false") boolean keepTarget, HttpSession session) {
+		// 일반 로그인 페이지 진입 시 기존 로그인 목적지 제거
+		if(!keepTarget) {
+			session.removeAttribute("beforeLoginURL");
+		}
+		
 		// 저장된 아이디가 있는 경우 아이디 자동 입력 및 체크 상태 유지
 		if(savedId != null) {
 			model.addAttribute("memberId", savedId);
@@ -103,6 +110,8 @@ public class MemberController {
 					return "redirect:/admin/home";
 				} else if("/data".equals(beforeLoginURL)) {
 					return "redirect:/data";
+				} else if("/data/list".equals(beforeLoginURL)) {
+					return "redirect:/data/list";
 				} else if("/data/register".equals(beforeLoginURL)) {
 					return "redirect:/data/register";
 				} else if("/member/mypage".equals(beforeLoginURL)) {
@@ -211,7 +220,7 @@ public class MemberController {
 		if(session.getAttribute("loginUser") == null) {
 			session.setAttribute("beforeLoginURL", "/member/mypage");
 			
-			return "redirect:/member/login";
+			return "views/common/loginRequired";
 		}
 		return "views/member/mypage";
 	}
@@ -528,5 +537,22 @@ public class MemberController {
 		
 		// 회원 탈퇴 완료 페이지 반환
 		return "views/member/withdrawResult";
+	}
+	
+	/**로그인 안내 페이지 이탈 시 기존 로그인 목적지 제거
+	 * @param target 이동할 페이지 구분
+	 * @param session 로그인 목적지 정보 관리
+	 * @return 회원가입 또는 메인 페이지로 리다이렉트
+	 */
+	@GetMapping("/cancelLogin")
+	public String cancelLoginRequired (@RequestParam("target") String target, HttpSession session) {
+		// 기존 로그인 목적지 제거
+		session.removeAttribute("beforeLoginURL");
+		
+		// 회원 가입 페이지 이동
+		if("enroll".equals(target))	return "redirect:/member/enroll";
+		
+		// 메인 페이지 이동
+		return "redirect:/home";
 	}
 }

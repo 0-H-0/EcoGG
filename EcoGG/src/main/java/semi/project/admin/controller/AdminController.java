@@ -406,6 +406,48 @@ public class AdminController {
 		}
 	}
 	
+	// 관리자 게시글 삭제 및 복구
+	@PatchMapping("/board/{boardNo}/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminBoardStatus(@PathVariable("boardNo") int boardNo,
+														  @RequestParam("boardStatus") String boardStatus) {
+		
+		// 게시글 상태값 검사
+		if(!"Y".equals(boardStatus) && !"N".equals(boardStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 게시글 상태 변경
+		int result = aService.updateAdminBoardStatus(boardNo, boardStatus);
+		
+		if(result == 1) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
+		
+	}
+	
+	// 관리자 게시글 일괄 삭제 및 복구
+	@PatchMapping("/boards/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminBoardStatusList(@RequestParam("boardNos") ArrayList<Integer> boardNos,
+															  @RequestParam("boardStatus") String boardStatus) {
+		// 선택한 게시글 검사
+		if(boardNos == null || boardNos.isEmpty()) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 게시글 상태값 검사
+		if(!"Y".equals(boardStatus) && !"N".equals(boardStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 게시글 일괄 상태 변경
+		int result = aService.updateAdminBoardStatusList(boardNos, boardStatus);
+		return ResponseEntity.ok(result);
+	}
+	
 	
 	
 	

@@ -749,14 +749,16 @@
 		    display: none;
 		}        	
      	
-     	/* 좋아요 수 강조 */
-		.like-count {
-		    color: #23866b;
+     	/* 좋아요 수 강조 (목록 및 모달창) */
+		.like-count,
+		.detail-info-item strong.like-count {
+		    color: #1d4ed8;
 		    font-weight: 600;
 		}
 		
-		/* 신고 수 강조 */
-		.report-count {
+		/* 신고 수 강조 (목록 및 모달창) */
+		.report-count,
+		.detail-info-item strong.report-count {
 		    color: #dc4444;
 		    font-weight: 600;
 		}
@@ -1098,7 +1100,8 @@
                         <option value="Y">복구하기</option>
                     </select>
 
-                    <button type="button" class="apply-btn">
+                    <button type="button" class="apply-btn"
+                    		id="bulkApplyBtn" onclick="updateBoardStatusList()">
                         적용
                     </button>
 
@@ -1176,26 +1179,42 @@
 			 	</div>
 			 	<!-- 게시글 기본 정보 -->
 			 	<div class="detail-info-grid">
+			 		
+			 		<!-- 게시글 번호 -->
 			 		<div class="detail-info-item">
 			 			<span>게시글 번호</span>
 			 			<strong id="detailBoardNo"></strong>
 			 		</div>
 			 		
+			 		<!-- 작성자 -->
 			 		<div class="detail-info-item">
 			 			<span>작성자</span>
 			 			<strong id="detailWriter"></strong>
 			 		</div>
 			 		
+			 		<!-- 작성일 -->
 			 		<div class="detail-info-item">
 			 			<span>작성일</span>
 			 			<strong id="detailCreateDate"></strong>
 			 		</div>
 			 		
+			 		<!-- 조회수 -->
 			 		<div class="detail-info-item">
 			 			<span>조회수</span>
 			 			<strong id="detailBoardCount"></strong>
 			 		</div>
 			 		
+			 		<!-- 좋아요 수 -->
+			 		<div class="detail-info-item">
+			 			<span>좋아요 수</span>
+			 			<strong id="detailLikeCount"></strong>
+			 		</div>
+			 		
+			 		<!-- 신고 수 -->
+			 		<div class="detail-info-item">
+			 			<span>신고 수</span>
+			 			<strong id="detailReportCount">-</strong>
+			 		</div>
 			 	</div>
 			 	
 			 	<!-- 게시글 내용 -->
@@ -1227,12 +1246,12 @@
 			 		</button>
 			 		
 			 		<button type="button" class="modal-btn modal-delete-btn"
-			 				id="detailDeleteBtn" disabled>
+			 				id="detailDeleteBtn" onclick="updateBoardStatus('N')" disabled>
 			 				삭제
 			 		</button>
 			 		
 			 		<button type="button" class="modal-btn modal-restore-btn"
-			 				id="detailRestoreBtn" hidden disabled>
+			 				id="detailRestoreBtn" onclick="updateBoardStatus('Y')" hidden disabled>
 			 				복구
 			 		</button>
 			 		
@@ -1335,6 +1354,12 @@
         		document.getElementById('detailCreateDate').textContent = 
         			data.createDate?.substring(0, 10) ?? '-';
         		document.getElementById('detailBoardCount').textContent = data.boardCount;
+        		
+        		// 좋아요 수 출력 및 색상 적용
+        		const likeCount = document.getElementById('detailLikeCount');
+        		likeCount.textContent = data.likeCount;
+        		likeCount.classList.toggle('like-count', data.likeCount > 0);
+        		
         		document.getElementById('detailContent').textContent = data.boardContent;
         		
         		// 게시글 상태
@@ -1353,9 +1378,13 @@
         			
         			editBtn.hidden = false;
         			editBtn.disabled = false;
+        			
         			deleteBtn.hidden = false;
+        			deleteBtn.disabled = false;
+        			
         			restoreBtn.hidden = true;
-				
+        			restoreBtn.disabled = true;
+        			
        			// 삭제 게시글
         		} else if(data.boardStatus === 'N') {
         			
@@ -1363,8 +1392,13 @@
         			status.className = 'status status-deleted';
         			
         			editBtn.hidden = true;
+        			editBtn.disabled = true;
+        			
         			deleteBtn.hidden = true;
+        			deleteBtn.disabled = true;
+        			
         			restoreBtn.hidden = false;
+        			restoreBtn.disabled = false;
         			
         		} else {
         			
@@ -1372,8 +1406,13 @@
         			status.className = 'status';
         			
         			editBtn.hidden = true;
+        			editBtn.disabled = true;
+        			
         			deleteBtn.hidden = true;
+        			deleteBtn.disabled = true;
+        			
         			restoreBtn.hidden = true;
+        			restoreBtn.disabled = true;
         		}
         		
         		// 모달창 열기
@@ -1532,6 +1571,149 @@
         		saveBtn.disabled = false;
         	});
         }
+        
+        // 관리자 게시글 삭제 및 복구
+        function updateBoardStatus(boardStatus) {
+        	
+        	// 게시글 정보 및 중복 요청 검사
+        	if(!currentBoard || isEditing || isSaving) {
+        		return;
+        	}
+        	
+        	// 상태값 검사
+        	if(boardStatus !== 'Y' && boardStatus !== 'N') {
+        		return;
+        	}
+        	
+        	// 현재 상태와 동일한 경우
+        	if(currentBoard.boardStatus === boardStatus) {
+        		return;
+        	}
+        	
+        	const boardNo = currentBoard.boardNo;
+        	const action = boardStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 삭제 및 복구 여부 확인
+        	if(!confirm('게시글을 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	
+        	const editBtn = document.getElementById('detailEditBtn');
+        	const deleteBtn = document.getElementById('detailDeleteBtn');
+        	const restoreBtn = document.getElementById('detailRestoreBtn');
+        	
+        	editBtn.disabled = true;
+        	deleteBtn.disabled = true;
+        	restoreBtn.disabled = true;
+        	
+        	// Controller로 상태 변경 요청
+        	fetch('/admin/board/' + boardNo + '/status?boardStatus=' + boardStatus, {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 상태 변경 실패 :' + res.status);
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+        			alert('게시글이 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('게시글이 ' + action + '에 실패했습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 ' + action + '중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		
+        		editBtn.disabled = currentBoard?.boardStatus !== 'Y';
+        		deleteBtn.disabled = currentBoard?.boardStatus !== 'Y';
+        		restoreBtn.disabled = currentBoard?.boardStatus !== 'N';
+        	})
+        	
+        }
+        
+        // 게시글 일괄 삭제 및 복구
+        function updateBoardStatusList() {
+        	
+        	// 중복 요청 방지
+        	if(isSaving) return;
+        	
+        	// 선택한 체크박스 가져오기
+        	const checkedBoards = document.querySelectorAll('.board-check:checked');
+        	
+        	// 선택한 게시글 검사
+        	if(checkedBoards.length === 0) {
+        		alert('게시글을 선택해주세요.');
+        		return;
+        	}
+        	
+        	// 선택한 게시글 번호 가져오기
+        	const boardNos = Array.from(checkedBoards).map(check => check.value);
+        	
+        	// 변경할 상태값 가져오기
+        	const boardStatus = document.getElementById('bulkAction').value;
+        	const action = boardStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 확인창
+        	if(!confirm('선택한 게시글 ' + boardNos.length + '개를 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 요청 데이터 생성
+        	const params = new URLSearchParams();
+        	
+        	boardNos.forEach(boardNo => {
+        		params.append('boardNos', boardNo);
+        	});
+        	
+        	params.set('boardStatus', boardStatus);
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	
+        	const applyBtn = document.getElementById('bulkApplyBtn');
+        	applyBtn.disabled = true;
+        	
+        	// 서버 요청
+        	fetch('/admin/boards/status?' + params.toString(), {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('게시글 일괄 상태 변경 실패 : ' + res.status);
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data > 0) {
+        			alert(data + '개의 게시글이 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        		alert(action + '할 게시글이 없습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('게시글 일괄 ' + action + ' 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		applyBtn.disabled = false;
+        	});
+        	
+        }
+        
         
         // 게시글 상세 조회 모달창 닫기
         function closeBoardDetail() {

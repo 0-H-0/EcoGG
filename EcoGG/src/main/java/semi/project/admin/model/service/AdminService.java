@@ -168,5 +168,15 @@ public class AdminService {
 		return mapper.updateAdminBoard(board);
 	}
 	
+	// 관리자 게시글 삭제 및 복구
+	public int updateAdminBoardStatus(int boardNo, String boardStatus) {
+		return mapper.updateAdminBoardStatus(boardNo, boardStatus);
+	}
+	
+	// 관리자 게시글 일괄 삭제 및 복구
+	public int updateAdminBoardStatusList(ArrayList<Integer> boardNos, String boardStatus) {
+		return mapper.updateAdminBoardStatusList(boardNos, boardStatus);
+	}
+	
 	
 }

@@ -98,6 +98,14 @@ public interface AdminMapper {
 	// 관리자 게시글 수정
 	int updateAdminBoard(Board board);
 	
+	// 관리자 게시글 삭제 및 복구
+	int updateAdminBoardStatus(@Param("boardNo") int boardNo, 
+							   @Param("boardStatus") String boardStatus);
+	
+	// 관리자 게시글 일괄 삭제 및 복구
+	int updateAdminBoardStatusList(@Param("boardNos") ArrayList<Integer> boardNos, 
+								   @Param("boardStatus") String boardStatus);
+	
 	
 
 }

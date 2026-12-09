@@ -286,14 +286,13 @@
            B.CREATE_DATE AS createDate,
            B.UPDATE_DATE AS updateDate,
            B.BOARD_COUNT AS boardCount,
-           B.BOARD_STATUS AS boardStatus
-
+           B.BOARD_STATUS AS boardStatus,
+	           (SELECT COUNT(*)
+	            FROM BOARD_LIKE BL
+	            WHERE BL.BOARD_NO = B.BOARD_NO) AS likeCount
 	    FROM BOARD B
-	        JOIN COMMUNITY_CATEGORY C
-	            ON B.CATEGORY_NO = C.CATEGORY_NO
-	        JOIN MEMBER M
-	            ON B.MEMBER_NO = M.MEMBER_NO
-	
+	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
+	        JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_NO = #{boardNo}
 	    AND B.CATEGORY_NO IN (1, 2, 3, 4, 6)
 	</select>
@@ -309,5 +308,41 @@
 	    AND CATEGORY_NO IN (1, 2, 3, 4, 6)
 	</update>
 	
-		
+	<!-- 관리자 게시글 삭제 및 복구 -->
+	<update id="updateAdminBoardStatus">
+		UPDATE BOARD
+	    SET BOARD_STATUS = #{boardStatus},
+	        UPDATE_DATE = SYSDATE
+	    WHERE BOARD_NO = #{boardNo}
+	    AND CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    AND BOARD_STATUS IN ('Y', 'N')
+	    AND BOARD_STATUS != #{boardStatus}
+	</update>
+	
+	<!-- 관리자 게시글 일괄 삭제 및 복구 -->
+	<update id="updateAdminBoardStatusList">
+		UPDATE BOARD
+	    SET BOARD_STATUS = #{boardStatus},
+	        UPDATE_DATE = SYSDATE
+	    WHERE CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    AND BOARD_STATUS IN ('Y', 'N')
+	    AND BOARD_STATUS != #{boardStatus}
+	
+	    <choose>
+	        <when test="boardNos != null and boardNos.size() > 0">
+	            AND BOARD_NO IN
+	            <foreach collection="boardNos"
+	                     item="boardNo"
+	                     open="("
+	                     separator=","
+	                     close=")">
+	                #{boardNo}
+	            </foreach>
+	        </when>
+	        <otherwise>
+	            AND 1 = 0
+	        </otherwise>
+	    </choose>
+	</update>
+	
 </mapper>

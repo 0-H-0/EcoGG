@@ -1,0 +1,78 @@
+/* 전체 레이아웃 설정 */
+/* login-required-container */
+.login-required-container {display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 74px); position: relative; overflow: hidden;}
+.login-required-content {display: flex; position: relative; z-index: 1; max-width: 1200px; width: 90%; justify-content: center; align-items: center; gap: 10px;}
+
+/* 마스코트, 로고 이미지, 글 */
+.login-required-character {width: 520px; min-width: 0;}
+.login-required-character img {width: 100%; height: auto; display: block; transform: translateX(40px);}
+.login-required-guide {display: flex; flex-direction: column; justify-content: center; background: #fff; padding: 40px; border-radius: 20px; border: 1px solid #e2e8f0; min-height: 450px; box-shadow: 0 8px 32px rgba(17, 28, 52, 0.06);}
+.login-required-guide h4 {display: flex; font-size: 14px; color: #1261bd; font-weight: 600; justify-content: flex-start; align-items: center; margin-top: 15px; margin-bottom: 30px; gap: 8px;}
+.guide-title-logo {width: 80px; height: auto;}
+.login-required-guide h1 {font-size: 32px; font-weight: 700; color: #111c34; letter-spacing: -1px; line-height: 1.4; margin-bottom: 20px;}
+.login-required-guide p {font-size: 16px; color: #64748b; line-height: 1.8; margin-bottom: 32px;}
+.guide-text-logo {width: 65px; height: auto; vertical-align: middle;}
+
+/* 버튼 영역 디자인 */
+.login-required-actions {display: flex; justify-content: center; gap: 12px; margin-bottom: 24px;}
+.login-required-actions a {flex: 1; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;}
+.required-login-btn {background: #1261bd; color: #fff; border: 1px solid #1261bd;}
+.required-login-btn:hover {background: #0d4d99; color: #fff; border: 1px solid #0d4d99}
+.required-enroll-btn {background: #fff; color: #334155; border: 1px solid #cbd5e1;}
+.required-enroll-btn:hover {background: #eaf5ff; color: #1261bd; border: 1px solid #1261bd;}
+
+/* 홈으로 가기 */
+.login-required-home {margin-top : 20px; display: block; text-align: center; font-size: 14px; color: #64748b; font-weight: 500; text-decoration: none; transition: color 0.2s ease;}
+.login-required-home:hover {color: #1261bd; text-decoration: underline;}
+
+/* 블러 배경 영역 */
+/* 사이드 바와 콘텐츠 영역 */
+.login-required-background {position: absolute; inset: 0; z-index: 0; pointer-events: none; padding: 40px 5%; background: #f8fafc; filter: blur(8px); opacity: 0.4;}
+.mock-banner {width: 100%; height: 120px; background: #d6e8f8; border-radius: 16px; margin-bottom: 24px;}
+.mock-layout {display: flex; gap: 24px;}
+.mock-sidebar {width: 240px; min-height: 500px; background: #e2e8f0; border-radius: 16px; flex-shrink: 0;}
+.mock-content {display: flex; flex: 1; flex-direction: column; gap: 24px;}
+
+/* 가상의 카드 영역 */
+.mock-cards {display: flex; justify-content: center; gap: 24px;}
+.mock-cards > div {height: 140px; background: #d6e8f8; border-radius: 16px;}
+
+/* 가상의 그래프 영역 */
+.mock-chart {height: 336px; background: #e2e8f0; border-radius: 16px; padding: 32px; display: flex; justify-content: center; gap: 24px; align-items: flex-end;}
+.mock-chart > div {flex: 1; background: #a1c5e7; border-radius: 8px;}
+.mock-chart > div:nth-child(1) {height: 25%;}
+.mock-chart > div:nth-child(2) {height: 40%;}
+.mock-chart > div:nth-child(3) {height: 30%;}
+.mock-chart > div:nth-child(4) {height: 60%;}
+.mock-chart > div:nth-child(5) {height: 45%;}
+.mock-chart > div:nth-child(6) {height: 75%;}
+.mock-chart > div:nth-child(7) {height: 60%;}
+.mock-chart > div:nth-child(8) {height: 90%;}
+
+/* 반응형 */
+/* 태블릿 및 모바일 */
+@media (max-width: 991.98px) {
+    .login-required-container {padding: 40px 20px;}
+    .login-required-content {flex-direction: column; width: 100%; gap: 0;}
+    .login-required-character {width: 320px; max-width: 100%;}
+    .login-required-character img {transform: none;}
+    .login-required-guide {width: 100%; max-width: 560px; min-height: auto; padding: 32px;}
+    .login-required-guide h1 {font-size: 28px;}
+    .mock-sidebar {display: none;}
+    .mock-chart {gap: 12px; padding: 20px;}
+}
+
+/* 모바일 */
+@media (max-width: 575.98px) {
+    .login-required-container {padding: 24px 16px;}
+    .login-required-character {width: 260px;}
+    .login-required-guide {padding: 28px 20px; border-radius: 16px;}
+    .login-required-guide h4 {font-size: 12px; margin-bottom: 16px;}
+    .guide-title-logo {width: 70px;}
+    .login-required-guide h1 {font-size: 23px; margin-bottom: 16px; word-break: keep-all;}
+    .login-required-guide p {font-size: 14px; margin-bottom: 24px; word-break: keep-all;}
+    .login-required-actions {gap: 8px; margin-bottom: 20px;}
+    .login-required-actions a {font-size: 14px; padding: 12px 8px;}
+    .mock-cards {gap: 12px;}
+    .mock-chart {gap: 8px; padding: 16px;}
+}

@@ -10,12 +10,14 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <div th:replace="~{views/common/navbar :: navbar}"></div>
-    <main class="login-background flex-grow-1 d-flex align-items-center justify-content-center py-5">
+    <main class="login-background flex-grow-1 d-flex align-items-center justify-content-center py-5" th:classappend="${loginError != null ? 'login-fail-background' : ''}">
         <div class="container login-container">
             <div class="row align-items-center justify-content-center g-1">
                 <div class="col-lg-5 d-flex justify-content-center justify-content-lg-end">
-	                <div class="text-center">
-	                    <img class="login-character img-fluid mb-4" th:src="@{/images/cow/eco-earth.png}" alt="EcoGG 송아지">
+	                <div class="text-center" th:if="${loginError == null}">
+	                	<div class="login-character-area">
+	                    	<img class="login-character img-fluid mb-4" th:src="@{/images/cow/eco-earth.png}" alt="EcoGG 송아지">
+	                    </div>
 	                    <h1 class="intro-title fw-bold mb-3">
 	                        작은 실천이 만드는<br>
 	                        지구의 <span>변화.</span>
@@ -24,6 +26,15 @@
 	                        EcoGG와 함께하는 탄소중립 생활,<br>
 	                        오늘부터 시작해 보세요!
 	                    </p>
+                    </div>
+                    <div class="text-center" th:if="${loginError != null}">
+                    	<div class="login-character-area">
+	                    	<img class="login-character img-fluid mb-4" th:src="@{/images/cow/eco-login-fail.png}" alt="EcoGG 송아지">
+	                    </div>
+	                    <h1 class="intro-title fw-bold mb-3">
+	                       <span>앗!</span><br/>다시 확인해 주세요
+	                    </h1>
+	                    <p class="text-secondary mb-0">아이디와 비밀번호를<br/> 다시 한 번 확인해 주세요.</p>
                     </div>
                 </div>
                 <div class="col-lg-7">
@@ -44,7 +55,14 @@
                                 <label for="floatingPassword">비밀번호</label>
                             </div>
                             <div class="login-error text-center mb-3">
-                            	<small id="loginError" th:if="${loginError != null}" class="text-danger">[[${loginError}]]</small>
+                            	<small id="loginError" th:if="${loginError != null}">
+                            		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+									    <circle cx="12" cy="12" r="10"/>
+    									<path d="M12 7v6"/>
+    									<path d="M12 17h.01"/>
+									</svg>
+                            		[[${loginError}]]
+                           		</small>
                             </div>
                             <button class="w-100 btn btn-join rounded-pill py-3 fw-bold" type="submit">로그인</button>
                             <div class="d-flex justify-content-center align-items-center gap-3 mt-4">

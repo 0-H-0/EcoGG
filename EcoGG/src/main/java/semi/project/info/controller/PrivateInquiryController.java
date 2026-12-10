@@ -1,8 +1,7 @@
 package semi.project.info.controller;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -16,14 +15,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.thymeleaf.context.Context;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.MailService;
 import semi.project.common.service.S3Service;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.info.model.vo.PrivateInquiryAttachment;
 import semi.project.member.model.vo.Member;
+import semi.project.member.service.MemberService;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,6 +34,8 @@ public class PrivateInquiryController {
 
     private final PrivateInquiryService inquiryService;
     private final S3Service s3Service;
+    private final MemberService mService;
+    private final MailService mailService;
 
     @GetMapping("/write")
     public String writeForm(HttpSession session, RedirectAttributes ra) {
@@ -221,8 +225,51 @@ public class PrivateInquiryController {
                 isAdmin(user),
                 content,
                 uploadAttachments(files));
+        
+        // 관리자가 이용정지 문의에 답변한 경우에만 이메일 발송
+        if(isAdmin(user) && "SUSPENDED".equals(inquiry.getInquiryType())) {
+        	try {
+        		sendInquiryReplyMail(inquiry, content);
+        	} catch(RuntimeException e) {
+        		// 이메일 발송 실패 시 기존 답변은 유지하고 관리자에게 안내
+        		e.printStackTrace();
+        		ra.addFlashAttribute("mailError", "답변은 저장되었지만 이메일 발송에 실패했습니다.");
+        	}
+        }
 
         return "redirect:/info/inquiry/" + inquiryId;
+    }
+    
+    /** 이용정지 회원의 문의에 대한 관리자 답변 이메일 발송
+     * 탈퇴 회원 또는 이메일 정보가 없는 회원은 발송 대상에서 제외
+     * 문의 접수 당시의 제재 사유와 문의 내용, 관리자 답변을 이메일로 전달
+     * @param inquiry 문의 정보 객체
+     * @param content 관리자가 작성한 답변 내용
+     * @throws IllegalStateException 이메일 발송 실패 시 발생
+     */
+    private void sendInquiryReplyMail(PrivateInquiry inquiry, String content) {
+    	// 문의 작성자의 회원 정보 조회
+    	Member member = mService.findMemberByNo(inquiry.getMemberNo());
+    	
+    	// 회원 정보가 없거나 탈퇴한 회원, 이메일 정보가 없는 회원은 발송 제외
+    	if(member == null || "INACTIVE".equals(member.getMemberStatus()) || member.getMemberEmail() == null || member.getMemberEmail().isBlank()) return;
+    	
+    	// 문의 접수 당시의 제재 사유 조회
+    	String sanctionReason = mService.findInquirySanctionReason(inquiry.getMemberNo(), inquiry.getCreatedAt());
+    	
+    	// 이메일에 표시할 날짜 형식 지정
+    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
+    	
+    	// 이메일 템플릿에 전달할 문의 및 답변 정보 설정
+    	Context context = new Context();
+    	context.setVariable("sanctionReason", sanctionReason);
+    	context.setVariable("inquiryTitle", inquiry.getTitle());
+    	context.setVariable("inquiryContent", inquiry.getMessages().get(0).getContent());
+    	context.setVariable("inquiryDate", inquiry.getCreatedAt().format(formatter));
+    	context.setVariable("replyContent", content.trim());
+    	
+    	// 공통 이메일 발송 서비스를 이용하여 관리자 답변 발송
+    	mailService.sendMail(member.getMemberEmail(), "[EcoGG] 이용정지 문의 답변 안내", "views/member/mail/inquiryReplyMail", context);
     }
 
     private List<PrivateInquiryAttachment> uploadAttachments(List<MultipartFile> files) throws IOException {

@@ -22,76 +22,50 @@ function updateCharCount(input) {
     return !isOver;
 }
 
-
-// 게시글 입력창 가져오기
+// 게시글 제목 입력창 가져오기
 const boardTitleInput = document.getElementById('boardTitle');
-const boardContentInput = document.getElementById('boardContent');
-
 
 // 게시글 등록 및 수정 페이지
-if (boardTitleInput && boardContentInput) {
+if (boardTitleInput) {
 
     const boardForm = boardTitleInput.form;
 
-    const inputs = boardContentInput.dataset.richEditor === 'true'
-        ? [boardTitleInput]
-        : [boardTitleInput, boardContentInput];
+    // 최초 제목 글자 수 표시
+    updateCharCount(boardTitleInput);
 
-    inputs.forEach(function(input) {
+    // 제목 글자 수 실시간 표시
+    boardTitleInput.addEventListener('input', function() {
 
-        updateCharCount(input);
-
-        input.addEventListener('input', function() {
-
-            updateCharCount(input);
-
-        });
-
+        updateCharCount(boardTitleInput);
     });
 
-
-    // 게시글 등록 및 수정 전 유효성 검사
+    // 게시글 제목 유효성 검사
     boardForm.addEventListener('submit', function(event) {
 
-        for (const input of inputs) {
+        if (boardTitleInput.value.trim() === '') {
 
-            const fieldName =
-                input.id === 'boardTitle' ? '제목' : '내용';
+            event.preventDefault();
 
-            const maxLength = Number(input.dataset.maxLength);
+            alert('게시글 제목을 입력해주세요.');
 
-            if (input.value.trim() === '') {
+            boardTitleInput.focus();
 
-                event.preventDefault();
-
-                alert('게시글 ' + fieldName + '을 입력해주세요.');
-
-                input.focus();
-
-                return;
-            }
-
-            // 글자 수 검사
-            if (!updateCharCount(input)) {
-
-                event.preventDefault();
-
-                alert(
-                    '게시글 ' + fieldName + '은 '
-                    + maxLength.toLocaleString()
-                    + '자 이하로 입력해주세요.'
-                );
-
-                input.focus();
-
-                return;
-            }
-
+            return;
         }
 
-    });
+        if (!updateCharCount(boardTitleInput)) {
 
+            event.preventDefault();
+
+            alert('게시글 제목은 200자 이하로 입력해주세요.');
+
+            boardTitleInput.focus();
+
+            return;
+        }
+    });
 }
+
 
 // 나눔게시판 지역 선택창 표시 및 숨김
 {

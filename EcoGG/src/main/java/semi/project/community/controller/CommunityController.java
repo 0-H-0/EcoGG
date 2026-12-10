@@ -16,6 +16,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.MemoryCacheImageInputStream;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -59,6 +63,11 @@ public class CommunityController {
 	private static final int MAX_IMAGE_COUNT = 10;
 	private static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024L;
 	private static final long MAX_TOTAL_IMAGE_SIZE = 40 * 1024 * 1024L;
+
+	// 이미지 해상도 제한
+	private static final int MAX_IMAGE_WIDTH = 8192;
+	private static final int MAX_IMAGE_HEIGHT = 8192;
+	private static final long MAX_IMAGE_PIXELS = 40_000_000L;
 
 	// 에디터 HTML 최대 길이 제한
 	private static final int MAX_HTML_LENGTH = 250_000;
@@ -1037,182 +1046,162 @@ public class CommunityController {
 
 		return null;
 	}
-	
+
 	// 게시글 신고 (AJAX)
 	@PostMapping("/report/board")
 	@ResponseBody
-	public ResponseEntity<Map<String, Object>> reportBoard(
-	        @RequestParam("boardNo") int boardNo,
-	        @RequestParam("reportReason") String reportReason,
-	        @RequestParam(value = "reportDetail", required = false)
-	        String reportDetail,
-	        @SessionAttribute(value = "loginUser", required = false)
-	        Member loginUser) {
+	public ResponseEntity<Map<String, Object>> reportBoard(@RequestParam("boardNo") int boardNo,
+			@RequestParam("reportReason") String reportReason,
+			@RequestParam(value = "reportDetail", required = false) String reportDetail,
+			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
-	    // 로그인 여부 검사
-	    if (loginUser == null) {
+		// 로그인 여부 검사
+		if (loginUser == null) {
 
-	        return reportError(401, "로그인이 필요한 서비스입니다.");
-	    }
+			return reportError(401, "로그인이 필요한 서비스입니다.");
+		}
 
-	    // 신고 사유 검사
-	    String validationMessage =
-	            validateReport(reportReason, reportDetail);
+		// 신고 사유 검사
+		String validationMessage = validateReport(reportReason, reportDetail);
 
-	    if (validationMessage != null) {
+		if (validationMessage != null) {
 
-	        return reportError(400, validationMessage);
-	    }
+			return reportError(400, validationMessage);
+		}
 
-	    // 신고 대상 게시글 조회
-	    Board board = cService.selectBoardDetail(boardNo);
+		// 신고 대상 게시글 조회
+		Board board = cService.selectBoardDetail(boardNo);
 
-	    if (board == null
-	            || !ALLOWED_COMMUNITY_CATEGORIES.contains(
-	                    board.getCategoryNo())) {
+		if (board == null || !ALLOWED_COMMUNITY_CATEGORIES.contains(board.getCategoryNo())) {
 
-	        return reportError(404, "신고할 게시글을 찾을 수 없습니다.");
-	    }
+			return reportError(404, "신고할 게시글을 찾을 수 없습니다.");
+		}
 
-	    // 본인 게시글 신고 방지
-	    if (board.getMemberNo() == loginUser.getMemberNo()) {
+		// 본인 게시글 신고 방지
+		if (board.getMemberNo() == loginUser.getMemberNo()) {
 
-	        return reportError(400, "본인의 게시글은 신고할 수 없습니다.");
-	    }
+			return reportError(400, "본인의 게시글은 신고할 수 없습니다.");
+		}
 
-	    // 신고 정보 생성
-	    CommunityReport report = new CommunityReport();
+		// 신고 정보 생성
+		CommunityReport report = new CommunityReport();
 
-	    report.setReportType("BOARD");
-	    report.setBoardNo(boardNo);
-	    report.setTargetMemberNo(board.getMemberNo());
-	    report.setReporterNo(loginUser.getMemberNo());
-	    report.setReportReason(reportReason);
-	    report.setReportDetail(reportDetail);
+		report.setReportType("BOARD");
+		report.setBoardNo(boardNo);
+		report.setTargetMemberNo(board.getMemberNo());
+		report.setReporterNo(loginUser.getMemberNo());
+		report.setReportReason(reportReason);
+		report.setReportDetail(reportDetail);
 
-	    // 신고 당시 게시글 내용 저장
-	    report.setTargetTitle(board.getBoardTitle());
+		// 신고 당시 게시글 내용 저장
+		report.setTargetTitle(board.getBoardTitle());
 
-	    if ("HTML".equals(board.getBoardContentType())) {
+		if ("HTML".equals(board.getBoardContentType())) {
 
-	        report.setTargetContent(
-	                CommunityHtmlSanitizer.extractText(
-	                        CommunityHtmlSanitizer.sanitizeWithImages(
-	                                board.getBoardContent())));
+			report.setTargetContent(CommunityHtmlSanitizer
+					.extractText(CommunityHtmlSanitizer.sanitizeWithImages(board.getBoardContent())));
 
-	    } else {
+		} else {
 
-	        report.setTargetContent(board.getBoardContent());
-	    }
+			report.setTargetContent(board.getBoardContent());
+		}
 
-	    return saveCommunityReport(report);
+		return saveCommunityReport(report);
 	}
-	
+
 	// 댓글 신고 (AJAX)
 	@PostMapping("/report/reply")
 	@ResponseBody
-	public ResponseEntity<Map<String, Object>> reportReply(
-	        @RequestParam("boardNo") int boardNo,
-	        @RequestParam("replyNo") int replyNo,
-	        @RequestParam("reportReason") String reportReason,
-	        @RequestParam(value = "reportDetail", required = false)
-	        String reportDetail,
-	        @SessionAttribute(value = "loginUser", required = false)
-	        Member loginUser) {
+	public ResponseEntity<Map<String, Object>> reportReply(@RequestParam("boardNo") int boardNo,
+			@RequestParam("replyNo") int replyNo, @RequestParam("reportReason") String reportReason,
+			@RequestParam(value = "reportDetail", required = false) String reportDetail,
+			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
-	    // 로그인 여부 검사
-	    if (loginUser == null) {
+		// 로그인 여부 검사
+		if (loginUser == null) {
 
-	        return reportError(401, "로그인이 필요한 서비스입니다.");
-	    }
+			return reportError(401, "로그인이 필요한 서비스입니다.");
+		}
 
-	    // 신고 사유 검사
-	    String validationMessage =
-	            validateReport(reportReason, reportDetail);
+		// 신고 사유 검사
+		String validationMessage = validateReport(reportReason, reportDetail);
 
-	    if (validationMessage != null) {
+		if (validationMessage != null) {
 
-	        return reportError(400, validationMessage);
-	    }
+			return reportError(400, validationMessage);
+		}
 
-	    // 신고 대상 댓글 조회
-	    Reply reply = cService.selectReportReply(replyNo, boardNo);
+		// 신고 대상 댓글 조회
+		Reply reply = cService.selectReportReply(replyNo, boardNo);
 
-	    if (reply == null) {
+		if (reply == null) {
 
-	        return reportError(404, "신고할 댓글을 찾을 수 없습니다.");
-	    }
+			return reportError(404, "신고할 댓글을 찾을 수 없습니다.");
+		}
 
-	    // 본인 댓글 신고 방지
-	    if (reply.getMemberNo() == loginUser.getMemberNo()) {
+		// 본인 댓글 신고 방지
+		if (reply.getMemberNo() == loginUser.getMemberNo()) {
 
-	        return reportError(400, "본인의 댓글은 신고할 수 없습니다.");
-	    }
+			return reportError(400, "본인의 댓글은 신고할 수 없습니다.");
+		}
 
-	    // 신고 정보 생성
-	    CommunityReport report = new CommunityReport();
+		// 신고 정보 생성
+		CommunityReport report = new CommunityReport();
 
-	    report.setReportType("REPLY");
-	    report.setBoardNo(boardNo);
-	    report.setReplyNo(replyNo);
-	    report.setTargetMemberNo(reply.getMemberNo());
-	    report.setReporterNo(loginUser.getMemberNo());
-	    report.setReportReason(reportReason);
-	    report.setReportDetail(reportDetail);
+		report.setReportType("REPLY");
+		report.setBoardNo(boardNo);
+		report.setReplyNo(replyNo);
+		report.setTargetMemberNo(reply.getMemberNo());
+		report.setReporterNo(loginUser.getMemberNo());
+		report.setReportReason(reportReason);
+		report.setReportDetail(reportDetail);
 
-	    // 신고 당시 댓글 내용 저장
-	    report.setTargetTitle(reply.getBoardTitle());
-	    report.setTargetContent(reply.getReplyContent());
+		// 신고 당시 댓글 내용 저장
+		report.setTargetTitle(reply.getBoardTitle());
+		report.setTargetContent(reply.getReplyContent());
 
-	    return saveCommunityReport(report);
+		return saveCommunityReport(report);
 	}
-	
+
 	// 신고 저장 및 결과 응답
-	private ResponseEntity<Map<String, Object>> saveCommunityReport(
-	        CommunityReport report) {
+	private ResponseEntity<Map<String, Object>> saveCommunityReport(CommunityReport report) {
 
-	    try {
+		try {
 
-	        boolean result = reportService.saveReport(report);
+			boolean result = reportService.saveReport(report);
 
-	        // 중복 신고
-	        if (!result) {
+			// 중복 신고
+			if (!result) {
 
-	            return reportError(409, "이미 신고한 대상입니다.");
-	        }
+				return reportError(409, "이미 신고한 대상입니다.");
+			}
 
-	        return ResponseEntity.ok(Map.of(
-	                "success", true,
-	                "message", "신고가 정상적으로 접수되었습니다."
-	        ));
+			return ResponseEntity.ok(Map.of("success", true, "message", "신고가 정상적으로 접수되었습니다."));
 
-	    } catch (RuntimeException e) {
+		} catch (RuntimeException e) {
 
-	        e.printStackTrace();
+			e.printStackTrace();
 
-	        return reportError(500, "신고 접수에 실패했습니다.");
-	    }
+			return reportError(500, "신고 접수에 실패했습니다.");
+		}
 	}
-
 
 	// 공통 신고 오류 응답
-	private ResponseEntity<Map<String, Object>> reportError(
-	        int status, String message) {
+	private ResponseEntity<Map<String, Object>> reportError(int status, String message) {
 
-	    return ResponseEntity.status(status).body(Map.of(
-	            "success", false,
-	            "message", message
-	    ));
+		return ResponseEntity.status(status).body(Map.of("success", false, "message", message));
 	}
 
+	// 이미지 첨부 유효성 검사
 	private String validateImages(List<MultipartFile> images, int existingImageCount, long existingImageSize,
 			Set<String> existingImageHashes, Map<MultipartFile, String> validatedImageHashes) {
 
-		int totalCount = existingImageCount;
+		// 검사할 신규 이미지 목록
+		List<MultipartFile> filesToValidate = new ArrayList<>();
 
 		long totalSize = existingImageSize;
 
-		Set<String> imageHashes = new HashSet<>(existingImageHashes);
+		// 1차 검사: 빈 파일 및 용량 검사
 		if (images != null) {
 
 			for (MultipartFile image : images) {
@@ -1231,50 +1220,73 @@ public class CommunityController {
 						continue;
 					}
 
-					// 0바이트 파일인 경우
 					return "비어 있는 파일은 첨부할 수 없습니다.";
 				}
 
-				// 이미지 개수 및 전체 용량 계산
-				totalCount++;
-				totalSize += image.getSize();
-
+				// 개별 이미지 용량 검사
 				if (image.getSize() > MAX_IMAGE_SIZE) {
+
 					return "이미지는 한 장당 5MB 이하로 첨부해주세요.";
 				}
 
-				String formatMessage = validateImageFormat(image);
+				filesToValidate.add(image);
 
-				if (formatMessage != null) {
-					return formatMessage;
-				}
-
-				try {
-
-					String imageHash = getImageHash(image);
-
-					if (!imageHashes.add(imageHash)) {
-
-						return "동일한 이미지는 중복 첨부할 수 없습니다.";
-					}
-
-					// 검증을 통과한 이미지의 해시값 저장
-					validatedImageHashes.put(image, imageHash);
-
-				} catch (IOException e) {
-
-					return "이미지 파일을 읽을 수 없습니다.";
-
-				}
+				totalSize += image.getSize();
 			}
 		}
 
-		if (totalCount > MAX_IMAGE_COUNT) {
+		// 전체 이미지 개수 검사
+		if (existingImageCount + filesToValidate.size() > MAX_IMAGE_COUNT) {
+
 			return "이미지는 최대 10개까지 첨부할 수 있습니다.";
 		}
 
+		// 전체 이미지 용량 검사
 		if (totalSize > MAX_TOTAL_IMAGE_SIZE) {
+
 			return "첨부 이미지의 전체 용량은 40MB 이하로 제한됩니다.";
+		}
+
+		// 기존 이미지 해시값 가져오기
+		Set<String> imageHashes = new HashSet<>(existingImageHashes);
+
+		// 2차 검사: 파일 형식 및 중복 검사
+		for (MultipartFile image : filesToValidate) {
+
+			// 이미지 형식 검사
+			String formatMessage = validateImageFormat(image);
+
+			if (formatMessage != null) {
+
+				return formatMessage;
+			}
+
+			// 이미지 해상도 검사
+			String resolutionMessage = validateImageResolution(image);
+
+			if (resolutionMessage != null) {
+
+				return resolutionMessage;
+			}
+
+			try {
+
+				// SHA-256 해시값 계산
+				String imageHash = getImageHash(image);
+
+				// 중복 이미지 검사
+				if (!imageHashes.add(imageHash)) {
+
+					return "동일한 이미지는 중복 첨부할 수 없습니다.";
+				}
+
+				// 검증된 해시값 저장
+				validatedImageHashes.put(image, imageHash);
+
+			} catch (IOException e) {
+
+				return "이미지 파일을 읽을 수 없습니다.";
+			}
 		}
 
 		return null;
@@ -1477,6 +1489,131 @@ public class CommunityController {
 		}
 
 		return null;
+	}
+
+	// 이미지 해상도 검사
+	private String validateImageResolution(MultipartFile image) {
+
+		try {
+
+			int[] dimensions = getImageDimensions(image);
+
+			int width = dimensions[0];
+			int height = dimensions[1];
+
+			if (width <= 0 || height <= 0) {
+
+				return "올바르지 않은 이미지 해상도입니다.";
+			}
+
+			if (width > MAX_IMAGE_WIDTH || height > MAX_IMAGE_HEIGHT) {
+
+				return "이미지의 가로 및 세로 해상도는 8192px 이하로 제한됩니다.";
+			}
+
+			if ((long) width * height > MAX_IMAGE_PIXELS) {
+
+				return "이미지의 전체 픽셀 수는 4,000만 픽셀 이하로 제한됩니다.";
+			}
+
+			return null;
+
+		} catch (IOException | RuntimeException e) {
+
+			return "이미지의 해상도 정보를 읽을 수 없습니다.";
+		}
+	}
+
+	// 이미지 가로 및 세로 해상도 조회
+	private int[] getImageDimensions(MultipartFile image) throws IOException {
+
+		try (InputStream input = image.getInputStream()) {
+
+			// WebP 해상도 조회
+			if ("image/webp".equals(image.getContentType())) {
+
+				return getWebpDimensions(input);
+			}
+
+			// GIF 전체 캔버스 해상도 조회
+			if ("image/gif".equals(image.getContentType())) {
+
+				byte[] header = input.readNBytes(10);
+
+				if (header.length < 10) {
+
+					throw new IOException("잘못된 GIF 헤더");
+				}
+
+				return new int[] { readLittleEndian(header, 6, 2), readLittleEndian(header, 8, 2) };
+			}
+
+			// JPEG 및 PNG 해상도 조회
+			try (MemoryCacheImageInputStream stream = new MemoryCacheImageInputStream(input)) {
+
+				var readers = ImageIO.getImageReaders(stream);
+
+				if (!readers.hasNext()) {
+
+					throw new IOException("이미지 형식 확인 실패");
+				}
+
+				ImageReader reader = readers.next();
+
+				try {
+
+					reader.setInput(stream, true, true);
+
+					return new int[] { reader.getWidth(0), reader.getHeight(0) };
+
+				} finally {
+
+					reader.dispose();
+				}
+			}
+		}
+	}
+
+	// WebP 이미지 해상도 조회
+	private int[] getWebpDimensions(InputStream input) throws IOException {
+
+		byte[] header = input.readNBytes(30);
+
+		// 확장 WebP (VP8X)
+		if (header.length >= 30 && matchesHeader(header, 12, 'V', 'P', '8', 'X')) {
+
+			return new int[] { readLittleEndian(header, 24, 3) + 1, readLittleEndian(header, 27, 3) + 1 };
+		}
+
+		// 무손실 WebP (VP8L)
+		if (header.length >= 25 && matchesHeader(header, 12, 'V', 'P', '8', 'L') && matchesHeader(header, 20, 0x2F)) {
+
+			int bits = readLittleEndian(header, 21, 4);
+
+			return new int[] { (bits & 0x3FFF) + 1, ((bits >>> 14) & 0x3FFF) + 1 };
+		}
+
+		// 손실 WebP (VP8)
+		if (header.length >= 30 && matchesHeader(header, 12, 'V', 'P', '8', ' ')
+				&& matchesHeader(header, 23, 0x9D, 0x01, 0x2A)) {
+
+			return new int[] { readLittleEndian(header, 26, 2) & 0x3FFF, readLittleEndian(header, 28, 2) & 0x3FFF };
+		}
+
+		throw new IOException("잘못된 WebP 헤더");
+	}
+
+	// Little Endian 바이트 데이터를 정수로 변환
+	private int readLittleEndian(byte[] data, int offset, int length) {
+
+		int result = 0;
+
+		for (int i = 0; i < length; i++) {
+
+			result |= (data[offset + i] & 0xFF) << (8 * i);
+		}
+
+		return result;
 	}
 
 	private boolean matchesHeader(byte[] header, int offset, int... signature) {

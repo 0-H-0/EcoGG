@@ -3,6 +3,7 @@ package semi.project.community.model.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,33 +40,33 @@ public class CommunityService {
 	// 게시글 상세 조회
 	public Board selectBoardDetail(int boardNo) {
 
-	    return mapper.selectBoardDetail(boardNo);
+		return mapper.selectBoardDetail(boardNo);
 	}
 
 	// 게시글 이미지 목록 조회
 	public ArrayList<BoardImage> selectBoardImageList(int boardNo) {
 
-	    return mapper.selectBoardImageList(boardNo);
+		return mapper.selectBoardImageList(boardNo);
 	}
 
 	// 게시글 조회수 증가
 	public int updateBoardCount(Board board, Member loginUser) {
 
-	    // 작성자 본인의 조회는 제외
-	    if (loginUser != null
-	            && board.getMemberNo() == loginUser.getMemberNo()) {
+		// 작성자 본인의 조회는 제외
+		if (loginUser != null && board.getMemberNo() == loginUser.getMemberNo()) {
 
-	        return 0;
-	    }
+			return 0;
+		}
 
-	    return mapper.updateBoardCount(board.getBoardNo());
+		return mapper.updateBoardCount(board.getBoardNo());
 	}
 
 	// 게시글 삭제
 	public int deleteBoard(int boardNo, int memberNo) {
 
-	    return mapper.deleteBoard(boardNo, memberNo);
+		return mapper.deleteBoard(boardNo, memberNo);
 	}
+
 	public int selectBoardCount(Integer categoryNo, String condition, String keyword, String region) {
 		return mapper.selectBoardCount(categoryNo, condition, keyword, region);
 	}
@@ -75,7 +76,7 @@ public class CommunityService {
 	}
 
 	public Reply selectReportReply(int replyNo, int boardNo) {
-		return mapper.selectReportReply(replyNo, boardNo);	
+		return mapper.selectReportReply(replyNo, boardNo);
 	}
 
 	public int insertReply(Reply reply) {
@@ -130,7 +131,9 @@ public class CommunityService {
 		return mapper.deleteReply(replyNo, boardNo, memberNo);
 	}
 
+	// 게시글 좋아요 등록 및 취소
 	public int toggleBoardLike(int memberNo, int boardNo) {
+
 		Board board = mapper.selectBoardDetail(boardNo);
 
 		if (board == null) {
@@ -140,8 +143,19 @@ public class CommunityService {
 		int like = mapper.selectBoardLike(memberNo, boardNo);
 
 		if (like == 0) {
-			return mapper.insertBoardLike(memberNo, boardNo);
+
+			try {
+
+				return mapper.insertBoardLike(memberNo, boardNo);
+
+			} catch (DuplicateKeyException e) {
+
+				// 동시 요청으로 인한 좋아요 중복 등록 방지
+				return 0;
+			}
+
 		} else {
+
 			return mapper.deleteBoardLike(memberNo, boardNo);
 		}
 	}

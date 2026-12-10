@@ -335,27 +335,52 @@
             transform: scale(0.96);
         }
 
-        /* 9. 정렬 */
-        .sortable {
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .sortable svg {
-            width: 18px;
-            height: 18px;
-            vertical-align: middle;
-            color: #98a2b3;
-        }
-
-        .sortable:hover,
-        .sortable:hover svg {
-            color: #23866b;
-        }
-
-        .sort-active svg {
-            color: #23866b;
-        }
+        /* 정렬 버튼 */
+		.sort-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 5px;
+		    padding: 0;
+		    border: none;
+		    background: transparent;
+		    color: inherit;
+		    font-size: inherit;
+		    font-weight: inherit;
+		    font-family: inherit;
+		    cursor: pointer;
+		    white-space: nowrap;
+		}
+		
+		/* 정렬 아이콘 */
+		.sort-btn svg {
+		    width: 15px;
+		    height: 15px;
+		    color: #94a3b8;
+		    flex-shrink: 0;
+		}
+		
+		/* 마우스를 올렸을 때 */
+		.sort-btn:not(:disabled):hover {
+		    color: #23866b;
+		}
+		
+		/* 현재 정렬 중인 버튼 */
+		.sort-btn.sort-active {
+		    color: #23866b;
+		    font-weight: 600;
+		}
+		
+		/* 현재 정렬 중인 아이콘 */
+		.sort-btn.sort-active svg {
+		    color: #23866b;
+		}
+		
+		/* 비활성화된 정렬 버튼 */
+		.sort-btn:disabled {
+		    cursor: default;
+		    opacity: 0.6;
+		}
 
         /* 10. 하단 영역 */
         .table-footer {
@@ -1009,19 +1034,50 @@
                             <th>제목</th>
                             <th>카테고리</th>
                             <th>작성자</th>
-
-                            <th class="sortable sort-active">
-                                작성일
-                                <i data-lucide="arrow-down"></i>
-                            </th>
-
-                            <th class="sortable">
-                                조회수
-                                <i data-lucide="chevrons-up-down"></i>
+							
+							<!-- 작성일 정렬 -->
+                            <th>
+                            	<button type="button" class="sort-btn"
+                            			th:classappend="${sortBy == 'date' ? 'sort-active' : ''}"
+                            			onclick="sortBoard('date')">
+	                                작성일
+	                                <i th:attr="data-lucide=${sortBy == 'date' 
+	                                			? (sortOrder == 'asc' ? 'arrow-up' : 'arrow-down') 
+	                                			: 'chevrons-up-down'}"></i>
+                            	</button>
                             </th>
                             
-							<th>좋아요</th>
-							<th>신고</th>
+                            <!-- 조회수 정렬 -->
+                            <th>
+                            	<button type="button" class="sort-btn"
+							            th:classappend="${sortBy == 'views' ? 'sort-active' : ''}"
+							            onclick="sortBoard('views')">
+							        조회수
+							        <i th:attr="data-lucide=${sortBy == 'views'
+							                    ? (sortOrder == 'asc' ? 'arrow-up' : 'arrow-down')
+							                    : 'chevrons-up-down'}"></i>
+							    </button>
+                            </th>
+                            
+                            <!-- 좋아요 정렬 -->
+							<th>
+								<button type="button" class="sort-btn"
+										th:classappend="${sortBy == 'likes' ? 'sort-active' : ''}"
+										onclick="sortBoard('likes')">
+								좋아요
+								<i th:attr="data-lucide=${sortBy == 'likes'
+										 	? (sortOrder == 'asc' ? 'arrow-up' : 'arrow-down')
+										 	: 'chevrons-up-down'}"></i>
+								</button>
+							</th>
+							
+							<!-- 신고 정렬 (추후 구현) -->
+							<th>
+								<button type="button" class="sort-btn" disabled>
+								신고
+								<i data-lucide="chevrons-up-down"></i>
+								</button>
+							</th>
                             <th>상태</th>
 
                         </tr>
@@ -1317,10 +1373,15 @@
         	const keyword = document.getElementById('keyword').value.trim();
         	const boardStatus = document.getElementById('statusFilter').value;
         	
-        	location.href = '/admin/board-management?categoryNo=' + categoryNo
-        					+ '&searchType=' + searchType
-        					+ '&keyword=' + encodeURIComponent(keyword) 
-        					+ '&boardStatus=' + boardStatus;
+        	const params = new URLSearchParams(window.location.search);
+        	
+        	params.set('categoryNo', categoryNo);
+        	params.set('searchType', searchType);
+        	params.set('keyword', keyword);
+        	params.set('boardStatus', boardStatus);
+        	params.set('page', 1);
+        	
+        	location.href = '/admin/board-management?' + params.toString();
         }
         
         // 게시글 페이지 이동
@@ -1712,6 +1773,26 @@
         		applyBtn.disabled = false;
         	});
         	
+        }
+        
+        // 게시글 정렬
+        function sortBoard(sortBy) {
+        	const params = new URLSearchParams(window.location.search);
+        	const currentSortBy = params.get('sortBy') || 'date';
+        	const currentSortOrder = params.get('sortOrder') || 'desc';
+        	
+        	let sortOrder = 'desc';
+        	
+        	// 같은 정렬 버튼을 클릭했을 경우
+        	if(currentSortBy === sortBy) {
+        		sortOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
+        	}
+        	
+        	params.set('sortBy', sortBy);
+        	params.set('sortOrder', sortOrder);
+        	params.set('page', 1);
+        	
+        	location.href = '/admin/board-management?' + params.toString();
         }
         
         

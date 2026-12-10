@@ -83,6 +83,8 @@ public interface AdminMapper {
 									   @Param("searchType")	String searchType, 
 									   @Param("keyword") String keyword, 
 									   @Param("boardStatus") String boardStatus, 
+									   @Param("sortBy") String sortBy, 
+									   @Param("sortOrder") String sortOrder, 
 									   @Param("offset") int offset, 
 									   @Param("limit") int limit);
 	

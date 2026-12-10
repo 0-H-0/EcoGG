@@ -145,12 +145,12 @@ public class AdminService {
 	}
 	
 	// 관리자 게시글 목록 조회 및 검색(페이징)
-	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus, PageInfo pi) {
+	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus, String sortBy, String sortOrder, PageInfo pi) {
 		
 		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
 		int limit = pi.getBoardLimit();
 		
-		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, offset, limit);
+		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, sortBy, sortOrder, offset, limit);
 	}
 	
 	// 검색 조건에 해당하는 전체 게시글 수 조회

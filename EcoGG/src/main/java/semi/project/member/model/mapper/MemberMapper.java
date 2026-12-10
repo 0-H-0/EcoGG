@@ -1,5 +1,6 @@
 package semi.project.member.model.mapper;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
 
@@ -75,4 +76,7 @@ public interface MemberMapper {
 
 	// 회원 상태를 INACTIVE로 변경하여 논리적 삭제 처리
 	int withdrawMember(Member member);
+	
+	// 문의 접수 시점 이전의 가장 최근 회원 제재 사유 조회
+	String findInquirySanctionReason(@Param("memberNo") int memberNo, @Param("inquiryDate") LocalDateTime inquiryDate);
 }

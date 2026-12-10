@@ -1836,13 +1836,6 @@
         	currentBoard = null;
         }
         
-        // 모달창 바깥 쪽 클릭 시 닫기
-        document.getElementById('boardDetailModal').addEventListener('click', function(event) {
-        	if(event.target === this) {
-        		closeBoardDetail();
-        	}
-        });
-        
         // ESC 키로 모달창 닫기
         document.addEventListener('keydown', function(event) {
         	const modal = document.getElementById('boardDetailModal');

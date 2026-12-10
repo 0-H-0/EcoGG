@@ -1235,6 +1235,20 @@
         	location.href = '/admin/reply-management?' + params.toString();
         }
         
+        // 현재 조회 중인 댓글 정보
+        let currentReply = null;
+        
+        // 댓글 상세보기
+        function openReplyDetail(replyNo) {
+        	fetch('/admin/reply-detail/' + replyNo)
+        	.then(res => {
+        		
+        		if(!res.ok) {
+        			throw new Error('댓글 상세조회 실패');
+        		}
+        	})
+        }
+        
 
     </script>
 

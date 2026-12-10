@@ -28,13 +28,24 @@
                        B.BOARD_STATUS,
                        M.MEMBER_NICKNAME,
                        C.CATEGORY_NAME,
-                       (SELECT COUNT(*)
-                          FROM BOARD_IMAGE I
-                         WHERE I.BOARD_NO = B.BOARD_NO) AS ATTACHMENT_COUNT,
+                       NVL(A.ATTACHMENT_COUNT, 0) AS ATTACHMENT_COUNT,
+                       NVL(A.PHOTO_COUNT, 0) AS PHOTO_COUNT,
+                       A.FIRST_PHOTO_NO,
                        (SELECT COUNT(*)
                           FROM BOARD_LIKE L
                          WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
                 FROM BOARD B
+                LEFT JOIN (
+                    SELECT BOARD_NO, COUNT(*) AS ATTACHMENT_COUNT,
+                           COUNT(PHOTO_NO) AS PHOTO_COUNT, MIN(PHOTO_NO) AS FIRST_PHOTO_NO
+                    FROM (
+                        SELECT BOARD_NO, CASE WHEN REGEXP_LIKE(
+                            IMAGE_ORIGIN, '[.](png|jpe?g|gif|webp|bmp)$', 'i'
+                        ) THEN IMAGE_NO END AS PHOTO_NO
+                        FROM BOARD_IMAGE
+                    )
+                    GROUP BY BOARD_NO
+                ) A ON A.BOARD_NO = B.BOARD_NO
                 JOIN MEMBER M ON M.MEMBER_NO = B.MEMBER_NO
                 JOIN COMMUNITY_CATEGORY C ON C.CATEGORY_NO = B.CATEGORY_NO
                 WHERE B.BOARD_STATUS = 'Y'

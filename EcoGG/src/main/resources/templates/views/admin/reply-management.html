@@ -454,6 +454,272 @@
                 margin-top: 15px;
             }
         }
+        
+        /* 13. 댓글 상세보기 모달 */
+
+		/* 모달 배경 */
+		.reply-modal-overlay {
+		    position: fixed;
+		    inset: 0;
+		    background: rgba(0, 0, 0, 0.45);
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    padding: 20px;
+		    z-index: 9999;
+		}
+		
+		/* 모달 숨김 처리 */
+		.reply-modal-overlay[hidden] {
+		    display: none;
+		}
+		
+		/* 모달 전체 영역 */
+		.reply-modal {
+		    width: 720px;
+		    max-width: 100%;
+		    max-height: 90vh;
+		    background: white;
+		    border-radius: 16px;
+		    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+		    display: flex;
+		    flex-direction: column;
+		    overflow: hidden;
+		}
+		
+		/* 모달 상단 */
+		.reply-modal-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    padding: 22px 25px;
+		    border-bottom: 1px solid #edf0f2;
+		    flex-shrink: 0;
+		}
+		
+		.reply-modal-header h2 {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    margin: 0;
+		    font-size: 22px;
+		    color: #243340;
+		}
+		
+		.reply-modal-header h2 svg {
+		    width: 24px;
+		    height: 24px;
+		    color: #23866b;
+		}
+		
+		/* 우측 상단 닫기 버튼 */
+		.reply-modal-close {
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    width: 35px;
+		    height: 35px;
+		    border: none;
+		    border-radius: 8px;
+		    background: transparent;
+		    color: #667085;
+		}
+		
+		.reply-modal-close:hover {
+		    background: #edf1f5;
+		}
+		
+		.reply-modal-close svg {
+		    width: 22px;
+		    height: 22px;
+		}
+		
+		/* 모달 본문 */
+		.reply-modal-body {
+		    padding: 25px;
+		    overflow-y: auto;
+		    min-height: 0;
+		}
+		
+		/* 카테고리 및 상태 */
+		.reply-detail-top {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    margin-bottom: 20px;
+		}
+		
+		.reply-detail-top .status {
+		    text-align: center;
+		}
+		
+		/* 원본 게시글 제목 */
+		.reply-original-board {
+		    margin-bottom: 22px;
+		}
+		
+		.reply-original-board p {
+		    margin: 0 0 8px;
+		    font-size: 13px;
+		    color: #7b8490;
+		}
+		
+		.reply-original-board h2 {
+		    margin: 0;
+		    font-size: 21px;
+		    line-height: 1.5;
+		    color: #243340;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 댓글 상세정보 */
+		.reply-detail-info {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		    padding: 20px;
+		    background: #f5f7f8;
+		    border-radius: 10px;
+		    margin-bottom: 25px;
+		}
+		
+		/* 개별 정보 */
+		.reply-info-item {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 7px;
+		}
+		
+		.reply-info-item span {
+		    font-size: 13px;
+		    color: #7b8490;
+		}
+		
+		.reply-info-item strong {
+		    font-size: 15px;
+		    color: #243340;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 댓글 내용 영역 */
+		.reply-detail-content h3 {
+		    margin: 0 0 12px;
+		    font-size: 17px;
+		    color: #243340;
+		}
+		
+		/* 댓글 내용 박스 */
+		.reply-content-box {
+		    min-height: 140px;
+		    padding: 18px;
+		    border: 1px solid #dce3e8;
+		    border-radius: 8px;
+		    background: white;
+		    font-size: 15px;
+		    line-height: 1.8;
+		    color: #333;
+		    white-space: pre-wrap;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 모달 하단 */
+		.reply-modal-footer {
+		    display: flex;
+		    justify-content: flex-end;
+		    align-items: center;
+		    gap: 10px;
+		    padding: 18px 25px;
+		    border-top: 1px solid #edf0f2;
+		    flex-shrink: 0;
+		}
+		
+		/* 모달 하단 버튼 공통 */
+		.reply-modal-footer button {
+		    height: 40px;
+		    padding: 0 20px;
+		    border: none;
+		    border-radius: 7px;
+		    font-size: 14px;
+		    font-weight: 500;
+		    cursor: pointer;
+		}
+		
+		/* 닫기 버튼 */
+		.reply-close-btn {
+		    background: #edf1f5;
+		    color: #53616a;
+		}
+		
+		.reply-close-btn:hover {
+		    background: #dce3e8;
+		}
+		
+		/* 댓글 삭제 버튼 */
+		.reply-delete-btn {
+		    background: #dc4444;
+		    color: white;
+		}
+		
+		.reply-delete-btn:hover {
+		    background: #c73535;
+		}
+		
+		/* 댓글 복구 버튼 */
+		.reply-restore-btn {
+		    background: #23866b;
+		    color: white;
+		}
+		
+		.reply-restore-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 버튼 숨김 처리 */
+		.reply-modal-footer button[hidden] {
+		    display: none;
+		}
+		
+		/* 버튼 비활성화 */
+		.reply-modal-footer button:disabled {
+		    opacity: 0.5;
+		    cursor: not-allowed;
+		}
+		
+		
+		/* 14. 댓글 상세보기 모달 반응형 */
+		
+		@media (max-width: 600px) {
+		
+		    .reply-modal-overlay {
+		        padding: 12px;
+		    }
+		
+		    .reply-modal-header {
+		        padding: 18px;
+		    }
+		
+		    .reply-modal-header h2 {
+		        font-size: 19px;
+		    }
+		
+		    .reply-modal-body {
+		        padding: 18px;
+		    }
+		
+		    .reply-detail-info {
+		        grid-template-columns: 1fr;
+		        gap: 15px;
+		    }
+		
+		    .reply-original-board h2 {
+		        font-size: 18px;
+		    }
+		
+		    .reply-modal-footer {
+		        padding: 15px 18px;
+		    }
+		}
+        
 
     </style>
 </head>
@@ -703,7 +969,8 @@
                     		
                     		<!-- 댓글 내용 -->
                     		<td class="reply-content">
-                    			<button type="button" class="reply-content-link">
+                    			<button type="button" class="reply-content-link"
+                    					th:attr="data-reply-no=${r.replyNo}" onclick="openReplyDetail(this.dataset.replyNo)">
                     				[[${r.replyContent}]]
                     			</button>
                     		</td>
@@ -800,7 +1067,110 @@
         </section>
 
     </main>
-
+	
+	<!-- 댓글 상세보기 모달 -->
+	<div class="reply-modal-overlay" id="replyDetailModal" hidden>
+		<div class="reply-modal" role="dialog" aria-modal="true"
+			 aria-labelledby="replyModalTitle">
+			 
+			 <!-- 모달 상단 -->
+			 <div class="reply-modal-header">
+			 	<h2 id="replyModalTitle">
+			 		<i data-lucide="message-square"></i>
+			 		댓글 상세보기
+			 	</h2>
+			 	
+			 	<button type="button" class="reply-modal-close" aria-label="닫기"
+			 			onclick="closeReplyDetail()">
+			 			<i data-lucide="x"></i>
+			 	</button>
+			 
+			 </div>
+			 
+			 <!-- 모달 본문 -->
+			 <div class="reply-modal-body">
+			 	
+			 	<!-- 카테고리 및 상태 -->
+			 	<div class="reply-detail-top">
+			 		<span class="category" id="detailCategory"></span>
+			 		<span class="status" id="detailStatus"></span>
+			 	</div>
+			 	
+			 	<!-- 원본 게시글 제목 -->
+			 	<div class="reply-original-board">
+			 		
+			 		<p>원본 게시글</p>
+			 		
+			 		<h2 id="detailBoardTitle"></h2>
+			 	</div>
+			 	
+			 	<!-- 댓글 상세정보 -->
+			 	<div class="reply-detail-info">
+			 		
+			 		<div class="reply-info-item">
+			 			<span>댓글 번호</span>
+			 			<strong id="detailReplyNo"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>작성자</span>
+			 			<strong id="detailWriter"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>작성일</span>
+			 			<strong id="detailCreateDate"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>수정일</span>
+			 			<strong id="detailUpdateDate"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>원본 게시글 번호</span>
+			 			<strong id="detailBoardNo"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>신고 횟수</span>
+			 			<strong id="detailReportCount">-</strong>
+			 		</div>
+			 		
+			 	</div>
+			 	
+			 	<!-- 댓글 내용 -->
+			 	<div class="reply-detail-content">
+			 	
+			 		<h3>댓글 내용</h3>
+			 		
+			 		<div class="reply-content-box" id="detailReplyContent"></div>
+			 		
+			 	</div>
+			 	
+			 </div>
+			 
+			 <!-- 모달 하단 버튼 -->
+			 <div class="reply-modal-footer">
+			 
+			 	<button type="button" class="reply-close-btn" onclick="closeReplyDetail()">
+			 	닫기
+			 	</button>
+			 	
+			 	<button type="button" class="reply-delete-btn" id="deleteReplyBtn" hidden>
+			 	댓글 삭제
+			 	</button>
+			 	
+			 	<button type="button" class="reply-restore-btn" id="restoreReplyBtn" hidden>
+			 	댓글 복구
+			 	</button>
+			 	
+			 </div>
+		
+		</div>
+	
+	</div>
+	
     <script>
 
         // Lucide 아이콘 생성

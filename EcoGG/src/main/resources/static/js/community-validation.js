@@ -34,7 +34,7 @@ if (boardTitleInput && boardContentInput) {
     const boardForm = boardTitleInput.form;
 
     const inputs = boardContentInput.dataset.richEditor === 'true'
-		? [boardTitleInput]
+        ? [boardTitleInput]
         : [boardTitleInput, boardContentInput];
 
     inputs.forEach(function(input) {
@@ -91,4 +91,30 @@ if (boardTitleInput && boardContentInput) {
 
     });
 
+}
+
+// 나눔게시판 지역 선택창 표시 및 숨김
+{
+    const categoryInput = document.getElementById('categoryNo');
+    const regionGroup = document.getElementById('shareRegionGroup');
+    const regionInput = document.getElementById('boardRegion');
+
+    if (categoryInput && regionGroup && regionInput) {
+
+        function updateRegionVisibility() {
+
+            const isShareBoard = categoryInput.value === '3';
+
+            regionGroup.hidden = !isShareBoard;
+            regionInput.disabled = !isShareBoard;
+        }
+
+        // 카테고리 변경 시 실행
+        categoryInput.addEventListener(
+            'change', updateRegionVisibility
+        );
+
+        // 최초 화면 접속 시 실행
+        updateRegionVisibility();
+    }
 }

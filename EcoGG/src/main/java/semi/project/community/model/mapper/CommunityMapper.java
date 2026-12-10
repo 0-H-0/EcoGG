@@ -40,6 +40,8 @@ public interface CommunityMapper {
 
 	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo);
 
+	Reply selectReportReply(@Param("replyNo") int replyNo, @Param("boardNo") int boardNo);
+
 	int insertReply(Reply reply);
 
 	int updateReply(Reply reply);

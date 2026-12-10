@@ -36,11 +36,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.common.service.S3Service;
+import semi.project.community.model.service.CommunityReportService;
 import semi.project.community.model.service.CommunityService;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
 import semi.project.community.model.vo.BoardSearch;
 import semi.project.community.model.vo.CommunityCategory;
+import semi.project.community.model.vo.CommunityReport;
 import semi.project.community.model.vo.Reply;
 import semi.project.community.util.CommunityHtmlSanitizer;
 import semi.project.member.model.vo.Member;
@@ -51,6 +53,7 @@ import semi.project.member.model.vo.Member;
 public class CommunityController {
 	private final CommunityService cService;
 	private final S3Service s3Service;
+	private final CommunityReportService reportService;
 
 	// 이미지 첨부 제한
 	private static final int MAX_IMAGE_COUNT = 10;
@@ -61,6 +64,13 @@ public class CommunityController {
 	private static final int MAX_HTML_LENGTH = 250_000;
 
 	private static final int SHARE_CATEGORY_NO = 3;
+
+	// 신고 상세 내용 최대 글자 수
+	private static final int MAX_REPORT_DETAIL_LENGTH = 500;
+
+	// 허용 신고 사유
+	private static final Set<String> ALLOWED_REPORT_REASONS = Set.of("ABUSE", "SPAM", "AD", "FALSE_INFO", "PRIVACY",
+			"INAPPROPRIATE", "IMPERSONATION", "FRAUD", "DISRUPTION", "OTHER");
 
 	// 나눔게시판 허용 지역
 	private static final Set<String> ALLOWED_SHARE_REGIONS = Set.of("서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "대전광역시",
@@ -221,7 +231,7 @@ public class CommunityController {
 		model.addAttribute("keyword", keyword);
 		model.addAttribute("region", region);
 		model.addAttribute("shareRegions", ALLOWED_SHARE_REGIONS.stream().sorted().toList());
-		
+
 		return "views/community/list";
 	}
 
@@ -1005,6 +1015,194 @@ public class CommunityController {
 		}
 
 		return null;
+	}
+
+	// 신고 사유 및 상세 내용 유효성 검사
+	private String validateReport(String reportReason, String reportDetail) {
+
+		if (reportReason == null || !ALLOWED_REPORT_REASONS.contains(reportReason)) {
+
+			return "올바른 신고 사유를 선택해주세요.";
+		}
+
+		if (getCharLength(reportDetail) > MAX_REPORT_DETAIL_LENGTH) {
+
+			return "신고 상세 내용은 500자 이하로 입력해주세요.";
+		}
+
+		if ("OTHER".equals(reportReason) && (reportDetail == null || reportDetail.isBlank())) {
+
+			return "기타 신고 사유의 상세 내용을 입력해주세요.";
+		}
+
+		return null;
+	}
+	
+	// 게시글 신고 (AJAX)
+	@PostMapping("/report/board")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> reportBoard(
+	        @RequestParam("boardNo") int boardNo,
+	        @RequestParam("reportReason") String reportReason,
+	        @RequestParam(value = "reportDetail", required = false)
+	        String reportDetail,
+	        @SessionAttribute(value = "loginUser", required = false)
+	        Member loginUser) {
+
+	    // 로그인 여부 검사
+	    if (loginUser == null) {
+
+	        return reportError(401, "로그인이 필요한 서비스입니다.");
+	    }
+
+	    // 신고 사유 검사
+	    String validationMessage =
+	            validateReport(reportReason, reportDetail);
+
+	    if (validationMessage != null) {
+
+	        return reportError(400, validationMessage);
+	    }
+
+	    // 신고 대상 게시글 조회
+	    Board board = cService.selectBoardDetail(boardNo);
+
+	    if (board == null
+	            || !ALLOWED_COMMUNITY_CATEGORIES.contains(
+	                    board.getCategoryNo())) {
+
+	        return reportError(404, "신고할 게시글을 찾을 수 없습니다.");
+	    }
+
+	    // 본인 게시글 신고 방지
+	    if (board.getMemberNo() == loginUser.getMemberNo()) {
+
+	        return reportError(400, "본인의 게시글은 신고할 수 없습니다.");
+	    }
+
+	    // 신고 정보 생성
+	    CommunityReport report = new CommunityReport();
+
+	    report.setReportType("BOARD");
+	    report.setBoardNo(boardNo);
+	    report.setTargetMemberNo(board.getMemberNo());
+	    report.setReporterNo(loginUser.getMemberNo());
+	    report.setReportReason(reportReason);
+	    report.setReportDetail(reportDetail);
+
+	    // 신고 당시 게시글 내용 저장
+	    report.setTargetTitle(board.getBoardTitle());
+
+	    if ("HTML".equals(board.getBoardContentType())) {
+
+	        report.setTargetContent(
+	                CommunityHtmlSanitizer.extractText(
+	                        CommunityHtmlSanitizer.sanitizeWithImages(
+	                                board.getBoardContent())));
+
+	    } else {
+
+	        report.setTargetContent(board.getBoardContent());
+	    }
+
+	    return saveCommunityReport(report);
+	}
+	
+	// 댓글 신고 (AJAX)
+	@PostMapping("/report/reply")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> reportReply(
+	        @RequestParam("boardNo") int boardNo,
+	        @RequestParam("replyNo") int replyNo,
+	        @RequestParam("reportReason") String reportReason,
+	        @RequestParam(value = "reportDetail", required = false)
+	        String reportDetail,
+	        @SessionAttribute(value = "loginUser", required = false)
+	        Member loginUser) {
+
+	    // 로그인 여부 검사
+	    if (loginUser == null) {
+
+	        return reportError(401, "로그인이 필요한 서비스입니다.");
+	    }
+
+	    // 신고 사유 검사
+	    String validationMessage =
+	            validateReport(reportReason, reportDetail);
+
+	    if (validationMessage != null) {
+
+	        return reportError(400, validationMessage);
+	    }
+
+	    // 신고 대상 댓글 조회
+	    Reply reply = cService.selectReportReply(replyNo, boardNo);
+
+	    if (reply == null) {
+
+	        return reportError(404, "신고할 댓글을 찾을 수 없습니다.");
+	    }
+
+	    // 본인 댓글 신고 방지
+	    if (reply.getMemberNo() == loginUser.getMemberNo()) {
+
+	        return reportError(400, "본인의 댓글은 신고할 수 없습니다.");
+	    }
+
+	    // 신고 정보 생성
+	    CommunityReport report = new CommunityReport();
+
+	    report.setReportType("REPLY");
+	    report.setBoardNo(boardNo);
+	    report.setReplyNo(replyNo);
+	    report.setTargetMemberNo(reply.getMemberNo());
+	    report.setReporterNo(loginUser.getMemberNo());
+	    report.setReportReason(reportReason);
+	    report.setReportDetail(reportDetail);
+
+	    // 신고 당시 댓글 내용 저장
+	    report.setTargetTitle(reply.getBoardTitle());
+	    report.setTargetContent(reply.getReplyContent());
+
+	    return saveCommunityReport(report);
+	}
+	
+	// 신고 저장 및 결과 응답
+	private ResponseEntity<Map<String, Object>> saveCommunityReport(
+	        CommunityReport report) {
+
+	    try {
+
+	        boolean result = reportService.saveReport(report);
+
+	        // 중복 신고
+	        if (!result) {
+
+	            return reportError(409, "이미 신고한 대상입니다.");
+	        }
+
+	        return ResponseEntity.ok(Map.of(
+	                "success", true,
+	                "message", "신고가 정상적으로 접수되었습니다."
+	        ));
+
+	    } catch (RuntimeException e) {
+
+	        e.printStackTrace();
+
+	        return reportError(500, "신고 접수에 실패했습니다.");
+	    }
+	}
+
+
+	// 공통 신고 오류 응답
+	private ResponseEntity<Map<String, Object>> reportError(
+	        int status, String message) {
+
+	    return ResponseEntity.status(status).body(Map.of(
+	            "success", false,
+	            "message", message
+	    ));
 	}
 
 	private String validateImages(List<MultipartFile> images, int existingImageCount, long existingImageSize,

@@ -220,6 +220,15 @@
 								<h3 class="content-title mb-0">
 									댓글 (<span id="replyCount" th:text="${#lists.size(replyList)}">0</span>)
 								</h3>
+								<!-- 게시글 신고 버튼 -->
+								<button type="button"
+									class="btn btn-outline-danger btn-sm ms-auto"
+									th:if="${session.loginUser != null
+							            and session.loginUser.memberNo != board.memberNo
+							            and board.categoryNo >= 1
+							            and board.categoryNo <= 4}"
+									data-bs-toggle="modal" data-bs-target="#reportModal"
+									data-report-type="BOARD">게시글 신고</button>
 							</div>
 							<div id="replyList"
 								th:attr="data-admin-delete=${session.loginUser != null
@@ -244,6 +253,20 @@
 									<!-- 댓글 내용 -->
 									<div class="mt-2" style="white-space: pre-wrap;"
 										th:text="${reply.replyContent}">댓글 내용</div>
+
+									<!-- 댓글 신고 버튼 -->
+									<div class="text-end mt-2"
+										th:if="${session.loginUser != null
+									         and session.loginUser.memberNo != reply.memberNo
+									         and board.categoryNo >= 1
+									         and board.categoryNo <= 4}">
+
+										<button type="button" class="btn btn-outline-danger btn-sm"
+											data-bs-toggle="modal" data-bs-target="#reportModal"
+											data-report-type="REPLY"
+											th:attr="data-reply-no=${reply.replyNo}">신고</button>
+
+									</div>
 
 									<!-- 댓글 작성자 권한 확인 -->
 									<div
@@ -361,6 +384,19 @@
 			<!-- 댓글 내용 -->
 			<div class="mt-2 reply-content" style="white-space: pre-wrap;"></div>
 
+			<!-- AJAX 댓글 신고 버튼 -->
+			<div class="text-end mt-2"
+				th:if="${session.loginUser != null
+		        	 and board.categoryNo >= 1
+			   	     and board.categoryNo <= 4}">
+
+				<button type="button"
+					class="btn btn-outline-danger btn-sm reply-report-button d-none"
+					data-bs-toggle="modal" data-bs-target="#reportModal"
+					data-report-type="REPLY">신고</button>
+
+			</div>
+
 			<!-- 본인 댓글 관리 영역 -->
 			<div class="reply-owner-actions d-none">
 				<div class="d-flex justify-content-end gap-2 mt-2">
@@ -410,7 +446,101 @@
 			</div>
 		</div>
 	</template>
+	<!-- 게시글 및 댓글 공통 신고 모달 -->
+	<div class="modal fade" id="reportModal" tabindex="-1"
+		aria-labelledby="reportModalLabel" aria-hidden="true"
+		th:if="${session.loginUser != null
+         and board.categoryNo >= 1
+         and board.categoryNo <= 4}">
 
+		<div class="modal-dialog modal-dialog-centered">
+
+			<div class="modal-content">
+
+				<form id="reportForm" th:action="@{/community/report/board}"
+					th:attr="data-reply-url=@{/community/report/reply},
+                           data-login-url=@{/member/login}"
+					method="post">
+
+					<!-- 모달 제목 -->
+					<div class="modal-header">
+
+						<h5 class="modal-title" id="reportModalLabel">신고하기</h5>
+
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="닫기"></button>
+
+					</div>
+
+					<!-- 신고 내용 -->
+					<div class="modal-body">
+
+						<input type="hidden" name="boardNo" th:value="${board.boardNo}">
+
+						<input type="hidden" id="reportReplyNo" name="replyNo" disabled>
+
+						<!-- 신고 사유 -->
+						<div class="mb-3">
+
+							<label for="reportReason" class="form-label"> 신고 사유 * </label> <select
+								id="reportReason" name="reportReason" class="form-select"
+								required>
+
+								<option value="">신고 사유를 선택해주세요.</option>
+
+								<option value="ABUSE">욕설 및 비방</option>
+								<option value="SPAM">도배 및 스팸</option>
+								<option value="AD">광고 및 홍보</option>
+								<option value="FALSE_INFO">허위 정보 유포</option>
+								<option value="PRIVACY">개인정보 침해</option>
+								<option value="INAPPROPRIATE">불건전 콘텐츠</option>
+								<option value="IMPERSONATION">관리자 사칭</option>
+								<option value="FRAUD">사기 및 부정 거래</option>
+								<option value="DISRUPTION">서비스 운영 방해</option>
+								<option value="OTHER">기타 운영정책 위반</option>
+
+							</select>
+
+						</div>
+
+						<!-- 상세 신고 내용 -->
+						<div class="mb-3">
+
+							<label for="reportDetail" id="reportDetailLabel"
+								class="form-label"> 상세 신고 내용 (선택) </label>
+
+							<textarea id="reportDetail" name="reportDetail"
+								class="form-control" rows="4" data-max-length="500"
+								placeholder="신고 내용을 입력해주세요."></textarea>
+
+							<div class="char-count">
+								<span>0</span> / 500자
+							</div>
+
+						</div>
+
+						<p class="text-muted small mb-0">접수된 신고는 관리자의 검토 후 처리됩니다.</p>
+
+					</div>
+
+					<!-- 모달 버튼 -->
+					<div class="modal-footer">
+
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">취소</button>
+
+						<button type="submit" id="reportSubmitButton"
+							class="btn btn-danger" disabled>신고하기</button>
+
+					</div>
+
+				</form>
+
+			</div>
+
+		</div>
+
+	</div>
 	<!-- Footer -->
 	<footer class="footer text-center py-4">EcoGG · 작은 실천이 만드는 지속
 		가능한 내일</footer>

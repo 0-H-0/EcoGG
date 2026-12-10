@@ -27,7 +27,8 @@ public class CommunityService {
 
 	}
 
-	public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword, String region) {
+	public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword,
+			String region) {
 
 		int startRow = (page - 1) * PAGE_SIZE + 1;
 		int endRow = page * PAGE_SIZE;
@@ -35,35 +36,46 @@ public class CommunityService {
 		return mapper.selectBoardList(categoryNo, startRow, endRow, condition, keyword, region);
 	}
 
+	// 게시글 상세 조회
 	public Board selectBoardDetail(int boardNo) {
-		return mapper.selectBoardDetail(boardNo);
+
+	    return mapper.selectBoardDetail(boardNo);
 	}
 
-	public int updateBoardCount(Board board, Member loginUser) {
-		if (board == null) {
-			return 0;
-		}
-
-		if (loginUser != null && board.getMemberNo() == loginUser.getMemberNo()) {
-			return 0;
-		}
-		return mapper.updateBoardCount(board.getBoardNo());
-	}
-
+	// 게시글 이미지 목록 조회
 	public ArrayList<BoardImage> selectBoardImageList(int boardNo) {
-		return mapper.selectBoardImageList(boardNo);
+
+	    return mapper.selectBoardImageList(boardNo);
 	}
 
+	// 게시글 조회수 증가
+	public int updateBoardCount(Board board, Member loginUser) {
+
+	    // 작성자 본인의 조회는 제외
+	    if (loginUser != null
+	            && board.getMemberNo() == loginUser.getMemberNo()) {
+
+	        return 0;
+	    }
+
+	    return mapper.updateBoardCount(board.getBoardNo());
+	}
+
+	// 게시글 삭제
 	public int deleteBoard(int boardNo, int memberNo) {
-		return mapper.deleteBoard(boardNo, memberNo);
-	}
 
+	    return mapper.deleteBoard(boardNo, memberNo);
+	}
 	public int selectBoardCount(Integer categoryNo, String condition, String keyword, String region) {
 		return mapper.selectBoardCount(categoryNo, condition, keyword, region);
 	}
 
 	public ArrayList<Reply> selectReplyList(int boardNo) {
 		return mapper.selectReplyList(boardNo);
+	}
+
+	public Reply selectReportReply(int replyNo, int boardNo) {
+		return mapper.selectReportReply(replyNo, boardNo);	
 	}
 
 	public int insertReply(Reply reply) {

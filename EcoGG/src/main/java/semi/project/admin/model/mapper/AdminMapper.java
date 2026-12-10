@@ -108,6 +108,15 @@ public interface AdminMapper {
 	int updateAdminBoardStatusList(@Param("boardNos") ArrayList<Integer> boardNos, 
 								   @Param("boardStatus") String boardStatus);
 	
+	// 전체 댓글 수 조회
+	int getTotalReplyCount();
+	
+	// 오늘 작성된 댓글 수 조회
+	int getTodayReplyCount();
+	
+	// 삭제된 댓글 수 조회
+	int getDeletedReplyCount();
+	
 	
 
 }

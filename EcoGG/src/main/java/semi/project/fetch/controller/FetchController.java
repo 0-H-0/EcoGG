@@ -7,9 +7,6 @@ import java.util.HashMap;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,13 +16,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.MailService;
 import semi.project.common.util.TokenUtil;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.member.exception.MemberException;
@@ -43,10 +38,9 @@ import semi.project.member.service.MemberService;
 @RequestMapping("/member")
 public class FetchController {
 	private final MemberService mService;
-	private final JavaMailSender mailSender;
-	private final SpringTemplateEngine templateEngine;
 	private final BCryptPasswordEncoder bcrypt;
 	private final PrivateInquiryService pService;
+	private final MailService mailService;
 	
 	@Value("${app.base-url}")
 	private String baseUrl;
@@ -85,22 +79,10 @@ public class FetchController {
 		context.setVariable("description", description);
 		context.setVariable("verificationCode", random);
 		
-		// Thymeleaf 템플릿을 처리하여 HTML 이메일 본문 생성
-		String htmlContent = templateEngine.process("views/member/mail/verificationMail", context);
-		
-		// 이메일 메시지 객체 생성
-		MimeMessage mimeMessage = mailSender.createMimeMessage();
-		
-
-		// 이메일 정보 설정 및 발송
-		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, "UTF-8");
+		// 공통 이메일 서비스를 이용하여 인증 이메일 발송
 		try {
-			mimeMessageHelper.setFrom("ecogg.noreply@gmail.com");
-			mimeMessageHelper.setTo(email);
-			mimeMessageHelper.setSubject(subject);
-			mimeMessageHelper.setText(htmlContent, true);
-			mailSender.send(mimeMessage);
-		} catch (MessagingException | MailException e) {
+			mailService.sendMail(email, subject, "views/member/mail/verificationMail", context);
+		} catch(IllegalStateException e) {
 			e.printStackTrace();
 			throw new MemberException("이메일 발송에 실패했습니다.");
 		}
@@ -327,15 +309,11 @@ public class FetchController {
 		String resetUrl = baseUrl+"/member/resetPwd?token="+rawToken;
 		Context context = new Context();
 		context.setVariable("resetUrl", resetUrl);
-		String htmlContent = templateEngine.process("views/member/mail/resetPasswordMail", context);
-		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		
+		// 공통 이메일 서비스를 이용하여 비밀번호 재설정 이메일 발송
 		try {
-			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, "UTF-8");
-			mimeMessageHelper.setTo(member.getMemberEmail());
-			mimeMessageHelper.setSubject("[EcoGG] 비밀번호 재설정 안내");
-			mimeMessageHelper.setText(htmlContent, true);
-			mailSender.send(mimeMessage);
-		} catch (MessagingException | MailException e) {
+			mailService.sendMail(member.getMemberEmail(), "[EcoGG] 비밀번호 재설정 안내", "views/member/mail/resetPasswordMail", context);
+		} catch (IllegalStateException e) {
 			System.err.println("비밀번호 재설정 이메일 발송 실패");
 		}
 		

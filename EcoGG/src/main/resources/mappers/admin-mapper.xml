@@ -372,4 +372,30 @@
 	    </choose>
 	</update>
 	
+	<!-- 전체 댓글 수 조회 -->
+	<select id="getTotalReplyCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM REPLY R
+	    	JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	</select>
+	
+	<!-- 오늘 작성된 댓글 수 조회 -->
+	<select id="getTodayReplyCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM REPLY R
+	    	JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    AND R.CREATE_DATE >= TRUNC(SYSDATE)
+	    AND R.CREATE_DATE &lt; TRUNC(SYSDATE) + 1
+	</select>
+	
+	<!-- 삭제된 댓글 수 조회 -->
+	<select id="getDeletedReplyCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM REPLY R
+	    	JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    AND R.REPLY_STATUS = 'N'
+	</select>
 </mapper>

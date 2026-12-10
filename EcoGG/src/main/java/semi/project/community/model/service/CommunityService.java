@@ -27,12 +27,12 @@ public class CommunityService {
 
 	}
 
-	public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword) {
+	public ArrayList<Board> selectBoardList(Integer categoryNo, int page, String condition, String keyword, String region) {
 
 		int startRow = (page - 1) * PAGE_SIZE + 1;
 		int endRow = page * PAGE_SIZE;
 
-		return mapper.selectBoardList(categoryNo, startRow, endRow, condition, keyword);
+		return mapper.selectBoardList(categoryNo, startRow, endRow, condition, keyword, region);
 	}
 
 	public Board selectBoardDetail(int boardNo) {
@@ -58,8 +58,8 @@ public class CommunityService {
 		return mapper.deleteBoard(boardNo, memberNo);
 	}
 
-	public int selectBoardCount(Integer categoryNo, String condition, String keyword) {
-		return mapper.selectBoardCount(categoryNo, condition, keyword);
+	public int selectBoardCount(Integer categoryNo, String condition, String keyword, String region) {
+		return mapper.selectBoardCount(categoryNo, condition, keyword, region);
 	}
 
 	public ArrayList<Reply> selectReplyList(int boardNo) {

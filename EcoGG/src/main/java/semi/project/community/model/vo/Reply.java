@@ -27,5 +27,10 @@ public class Reply {
 	
 	private String memberNickname;
 	
+	// 관리자 댓글 관리 조회용
+	private String boardTitle;
+	private int categoryNo;
+	private String categoryName; 
+	
 
 }

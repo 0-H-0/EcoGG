@@ -253,6 +253,21 @@
 		BY R.REPLY_NO ASC
 	</select>
 
+	<!-- 신고 대상 댓글 조회 -->
+	<select id="selectReportReply" resultType="Reply">
+		SELECT R.*,
+		B.BOARD_TITLE,
+		B.CATEGORY_NO
+		FROM REPLY R
+		JOIN BOARD B
+		ON R.BOARD_NO = B.BOARD_NO
+		WHERE R.REPLY_NO = #{replyNo}
+		AND R.BOARD_NO = #{boardNo}
+		AND R.REPLY_STATUS = 'Y'
+		AND B.BOARD_STATUS = 'Y'
+		AND B.CATEGORY_NO IN (1, 2, 3, 4)
+	</select>
+
 	<!-- 댓글 등록 -->
 	<insert id="insertReply">
 		INSERT INTO REPLY (
@@ -292,7 +307,8 @@
 	<update id="deleteReply">
 		UPDATE REPLY
 		SET REPLY_STATUS = 'N'
-		WHERE REPLY_NO = #{replyNo}
+		WHERE REPLY_NO =
+		#{replyNo}
 		AND BOARD_NO = #{boardNo}
 		AND REPLY_STATUS = 'Y'
 		AND (
@@ -301,14 +317,16 @@
 		EXISTS (
 		SELECT 1
 		FROM MEMBER M
-		WHERE M.MEMBER_NO = #{memberNo}
+		WHERE
+		M.MEMBER_NO = #{memberNo}
 		AND M.SEPARATE_MEM = 'Y'
 		)
 		AND EXISTS (
 		SELECT 1
 		FROM BOARD B
 		WHERE B.BOARD_NO = #{boardNo}
-		AND B.CATEGORY_NO IN (1, 2, 3, 4)
+		AND B.CATEGORY_NO IN (1, 2,
+		3, 4)
 		AND B.BOARD_STATUS = 'Y'
 		)
 		)

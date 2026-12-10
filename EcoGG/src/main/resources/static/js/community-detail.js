@@ -210,6 +210,18 @@ function renderReplyList(replies, loginMemberNo) {
         clone.querySelector('.reply-content').textContent =
             reply.replyContent;
 
+        // 댓글 신고 버튼 설정
+        const reportButton =
+            clone.querySelector('.reply-report-button');
+
+        if (reportButton != null
+            && loginMemberNo != null
+            && Number(reply.memberNo) !== Number(loginMemberNo)) {
+
+            reportButton.classList.remove('d-none');
+
+            reportButton.dataset.replyNo = reply.replyNo;
+        }
         // 댓글 작성자 권한 확인
         const ownerActions =
             clone.querySelector('.reply-owner-actions');
@@ -599,4 +611,192 @@ async function requestCommunityPost(
     }
 
     return data;
+}
+// 게시글 및 댓글 신고
+{
+    const reportModal =
+        document.getElementById('reportModal');
+
+    const reportForm =
+        document.getElementById('reportForm');
+
+    if (reportModal && reportForm) {
+
+        const reportReason =
+            document.getElementById('reportReason');
+
+        const reportDetail =
+            document.getElementById('reportDetail');
+
+        const reportDetailLabel =
+            document.getElementById('reportDetailLabel');
+
+        const reportReplyNo =
+            document.getElementById('reportReplyNo');
+
+        const reportSubmitButton =
+            document.getElementById('reportSubmitButton');
+
+        const reportModalLabel =
+            document.getElementById('reportModalLabel');
+
+        // 게시글 및 댓글 신고 요청 주소
+        const boardReportUrl = reportForm.action;
+        const replyReportUrl = reportForm.dataset.replyUrl;
+
+        // 중복 요청 방지
+        let reportSubmitting = false;
+
+
+        // 신고 내용 실시간 유효성 검사
+        function updateReportValidation() {
+
+            const isOther = reportReason.value === 'OTHER';
+
+            const validLength = updateCharCount(reportDetail);
+
+            const validReason = reportReason.value !== '';
+
+            const validDetail =
+                !isOther || reportDetail.value.trim() !== '';
+
+            // 기타 사유인 경우 상세 내용 필수
+            reportDetail.required = isOther;
+
+            reportDetailLabel.textContent = isOther
+                ? '상세 신고 내용 (필수)'
+                : '상세 신고 내용 (선택)';
+
+            // 모든 조건을 만족하면 신고 버튼 활성화
+            reportSubmitButton.disabled =
+                reportSubmitting
+                || !validReason
+                || !validLength
+                || !validDetail;
+
+            return validReason && validLength && validDetail;
+        }
+
+
+        // 신고 모달 열기
+        reportModal.addEventListener('show.bs.modal', function(event) {
+
+            const button = event.relatedTarget;
+
+            if (!button || reportSubmitting) {
+
+                event.preventDefault();
+                return;
+            }
+
+            const reportType = button.dataset.reportType;
+
+            // 이전 신고 입력값 초기화
+            reportForm.reset();
+
+            if (reportType === 'REPLY') {
+
+                // 댓글 신고 설정
+                reportModalLabel.textContent = '댓글 신고';
+
+                reportForm.action = replyReportUrl;
+
+                reportReplyNo.disabled = false;
+
+                reportReplyNo.value = button.dataset.replyNo;
+
+            } else {
+
+                // 게시글 신고 설정
+                reportModalLabel.textContent = '게시글 신고';
+
+                reportForm.action = boardReportUrl;
+
+                reportReplyNo.disabled = true;
+
+                reportReplyNo.value = '';
+            }
+
+            updateReportValidation();
+        });
+
+
+        // 신고 사유 변경 시 검사
+        reportReason.addEventListener(
+            'change', updateReportValidation
+        );
+
+        // 신고 상세 내용 입력 시 검사
+        reportDetail.addEventListener(
+            'input', updateReportValidation
+        );
+
+
+        // 신고 처리 중 모달 닫기 방지
+        reportModal.addEventListener('hide.bs.modal', function(event) {
+
+            if (reportSubmitting) {
+
+                event.preventDefault();
+            }
+        });
+
+
+        // 신고 요청 (AJAX)
+        reportForm.addEventListener('submit', async function(event) {
+
+            event.preventDefault();
+
+            // 중복 요청 및 유효성 검사
+            if (reportSubmitting || !updateReportValidation()) {
+
+                return;
+            }
+
+            if (!confirm('해당 내용을 신고하시겠습니까?')) {
+
+                return;
+            }
+
+            reportSubmitting = true;
+
+            reportSubmitButton.disabled = true;
+
+            try {
+
+                // 공통 AJAX 함수 재사용
+                const data = await requestCommunityPost(
+                    reportForm,
+                    '신고 접수에 실패했습니다.'
+                );
+
+                if (data == null) {
+
+                    return;
+                }
+
+                // 신고 성공 안내
+                alert(data.message);
+
+                // 모달 닫기
+                reportSubmitting = false;
+
+                bootstrap.Modal
+                    .getOrCreateInstance(reportModal)
+                    .hide();
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert('서버와 통신 중 오류가 발생했습니다.');
+
+            } finally {
+
+                reportSubmitting = false;
+
+                updateReportValidation();
+            }
+        });
+    }
 }

@@ -132,6 +132,9 @@ public interface AdminMapper {
 							   @Param("keyword") String keyword,
 							   @Param("replyStatus") String replyStatus);
 	
+	// 관리자 댓글 상세보기
+	Reply getAdminReplyDetail(@Param("replyNo") int replyNo);
+	
 	
 
 }

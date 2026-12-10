@@ -510,6 +510,20 @@ public class AdminController {
 		return "views/admin/reply-management";
 	}
 	
+	// 관리자 댓글 상세보기
+	@GetMapping("/reply-detail/{replyNo}")
+	@ResponseBody
+	public ResponseEntity<Reply> getAdminReplyDetail(@PathVariable("replyNo") int replyNo) {
+		
+		Reply reply = aService.getAdminReplyDetail(replyNo);
+		
+		if(reply == null) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		return ResponseEntity.ok(reply);
+	}
+	
 	
 	
 	

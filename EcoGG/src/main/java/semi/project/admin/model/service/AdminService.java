@@ -207,5 +207,10 @@ public class AdminService {
 		return mapper.getAdminReplyListCount(categoryNo, searchType, keyword, replyStatus);
 	}
 	
+	// 관리자 댓글 상세보기
+	public Reply getAdminReplyDetail(int replyNo) {
+		return mapper.getAdminReplyDetail(replyNo);
+	}
+	
 	
 }

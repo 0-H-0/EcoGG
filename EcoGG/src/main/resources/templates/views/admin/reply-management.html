@@ -862,7 +862,7 @@
         function movePage(page) {
         	const params = new URLSearchParams(window.location.search);
         	params.set('page', page);
-        	location.href = '/admin'
+        	location.href = '/admin/reply-management?' + params.toString();
         }
         
 

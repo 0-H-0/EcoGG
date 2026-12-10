@@ -471,6 +471,7 @@ public class AdminController {
 								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
 								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
 								  @RequestParam(value = "replyStatus", defaultValue = "all") String replyStatus,
+								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
 								  Model model) {
 		
 		// 전체 댓글 수 조회
@@ -482,8 +483,14 @@ public class AdminController {
 		// 삭제된 댓글 수 조회
 		int deletedReplyCount = aService.getDeletedReplyCount();
 		
+		// 검색 조건에 해당하는 전체 댓글 수 조회
+		int listCount = aService.getAdminReplyListCount(categoryNo, searchType, keyword, replyStatus);
+		
+		// 페이지네이션 계산
+		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
+		
 		// 전체 댓글 목록 조회
-		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus);
+		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, pi);
 		
 		// 댓글 통계 데이터 전달
 		model.addAttribute("totalReplyCount", totalReplyCount);
@@ -492,6 +499,7 @@ public class AdminController {
 		
 		// 댓글 목록 데이터 전달
 		model.addAttribute("adminReplyList", adminReplyList);
+		model.addAttribute("pi", pi);
 		
 		// 검색 조건 유지
 		model.addAttribute("categoryNo", categoryNo);

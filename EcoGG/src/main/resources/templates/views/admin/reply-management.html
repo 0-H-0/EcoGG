@@ -575,60 +575,65 @@
                 </h2>
 
                 <span class="total-count" id="listCount">
-                    (TOTAL [[${#lists.size(adminReplyList)}]])
+                    (TOTAL [[${pi.listCount}]])
                 </span>
 
             </div>
 
             <!-- 검색 영역 -->
-            <div class="search-area">
-
-                <div class="search-left">
-
-                    <select id="categoryFilter">
-                        <option value="">전체 카테고리</option>
-                        <option value="1">자유게시판</option>
-                        <option value="2">자랑게시판</option>
-                        <option value="3">나눔게시판</option>
-                        <option value="4">실천공유게시판</option>
-                        <option value="6">실천가이드게시판</option>
-                    </select>
-
-                    <select id="searchType">
-                        <option value="all">전체 검색</option>
-                        <option value="content">댓글 내용</option>
-                        <option value="writer">작성자</option>
-                        <option value="title">게시글 제목</option>
-                    </select>
-
-                    <input type="text"
-                           id="keyword"
-                           class="search-input"
-                           placeholder="댓글 정보를 입력하세요.">
-
-                    <button type="button" class="search-btn">
-                        🔍 검색
-                    </button>
-
-                    <button type="button"
-                            class="reset-btn"
-                            onclick="resetSearch()">
-                        초기화
-                    </button>
-
-                </div>
-
-                <div class="search-right">
-
-                    <select id="statusFilter">
-                        <option value="all">전체 상태</option>
-                        <option value="Y">정상 댓글</option>
-                        <option value="N">삭제 댓글</option>
-                    </select>
-
-                </div>
-
-            </div>
+			<div class="search-area">
+			    <div class="search-left">
+			
+			        <!-- 카테고리 -->
+			        <select id="categoryFilter">
+			            <option value="" th:selected="${categoryNo == null}">전체 카테고리</option>
+			            <option value="1" th:selected="${categoryNo == 1}">자유게시판</option>
+			            <option value="2" th:selected="${categoryNo == 2}">자랑게시판</option>
+			            <option value="3" th:selected="${categoryNo == 3}">나눔게시판</option>
+			            <option value="4" th:selected="${categoryNo == 4}">실천공유게시판</option>
+			            <option value="6" th:selected="${categoryNo == 6}">실천가이드게시판</option>
+			        </select>
+			
+			        <!-- 검색 유형 -->
+			        <select id="searchType">
+			            <option value="all" th:selected="${searchType == 'all'}">전체 검색</option>
+			            <option value="content" th:selected="${searchType == 'content'}">댓글 내용</option>
+			            <option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+			            <option value="title" th:selected="${searchType == 'title'}">게시글 제목</option>
+			        </select>
+			
+			        <!-- 검색어 -->
+			        <input type="text"
+			               id="keyword"
+			               class="search-input"
+			               th:value="${keyword}"
+			               placeholder="댓글 정보를 입력하세요.">
+			
+			        <!-- 검색 버튼 -->
+			        <button type="button"
+			                class="search-btn"
+			                onclick="searchReply()">
+			            🔍 검색
+			        </button>
+			
+			        <!-- 초기화 버튼 -->
+			        <button type="button"
+			                class="reset-btn"
+			                onclick="resetSearch()">
+			            초기화
+			        </button>
+			
+			    </div>
+			
+			    <!-- 댓글 상태 필터 -->
+			    <div class="search-right">
+			        <select id="statusFilter" onchange="searchReply()">
+			            <option value="all" th:selected="${replyStatus == 'all'}">전체 상태</option>
+			            <option value="Y" th:selected="${replyStatus == 'Y'}">정상 댓글</option>
+			            <option value="N" th:selected="${replyStatus == 'N'}">삭제 댓글</option>
+			        </select>
+			    </div>
+			</div>
 
             <!-- 댓글 테이블 -->
             <div class="table-wrapper">
@@ -769,12 +774,22 @@
 
                 <!-- 페이지네이션 -->
                 <div class="pagination" id="pagination">
-
-                    <button type="button" disabled>❮❮</button>
-                    <button type="button" disabled>❮</button>
-                    <button type="button" class="active">1</button>
-                    <button type="button" disabled>❯</button>
-                    <button type="button" disabled>❯❯</button>
+                	<!-- 처음  페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}"
+                    		onclick="movePage(1)">❮❮</button>
+                    <!-- 이전 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}"
+                    		th:onclick="|movePage(${pi.currentPage - 1})|">❮</button>
+					<!-- 페이지 번호 -->
+                    <button type="button" th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+                    		th:text="${p}" th:classappend="${p == pi.currentPage ? 'active' : ''}"
+                    		th:onclick="|movePage(${p})|"></button>
+                    <!-- 다음 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == pi.maxPage}"
+                    		th:onclick="|movePage(${pi.currentPage + 1})|">❯</button>
+                  	<!-- 마지막 페이지 -->	
+                    <button type="button" th:disabled="${pi.currentPage == pi.maxPage}"
+                    		th:onclick="|movePage(${pi.maxPage})|">❯❯</button>
 
                 </div>
 
@@ -814,13 +829,42 @@
 
         // 검색 초기화
         function resetSearch() {
-
-            document.getElementById('categoryFilter').value = '';
-            document.getElementById('searchType').value = 'all';
-            document.getElementById('keyword').value = '';
-            document.getElementById('statusFilter').value = 'all';
-
+        	location.href = '/admin/reply-management';
         }
+        
+        // Enter 키 검색
+        document.getElementById('keyword').addEventListener('keydown', function(event) {
+        	if(event.key === 'Enter' && !event.isComposing) {
+        		event.preventDefault();
+        		searchReply();
+        	}
+        });
+        
+        // 댓글 검색
+        function searchReply() {
+        	const categoryNo = document.getElementById('categoryFilter').value;
+        	const searchType = document.getElementById('searchType').value;
+        	const keyword = document.getElementById('keyword').value.trim();
+        	const replyStatus = document.getElementById('statusFilter').value;
+        	
+        	const params = new URLSearchParams(window.location.search);
+        	
+        	params.set('categoryNo', categoryNo);
+        	params.set('searchType', searchType);
+        	params.set('keyword', keyword);
+        	params.set('replyStatus', replyStatus);
+        	params.set('page', 1);
+        	
+        	location.href = '/admin/reply-management?' + params.toString();
+        }
+        
+        // 댓글 페이지 이동
+        function movePage(page) {
+        	const params = new URLSearchParams(window.location.search);
+        	params.set('page', page);
+        	location.href = '/admin'
+        }
+        
 
     </script>
 

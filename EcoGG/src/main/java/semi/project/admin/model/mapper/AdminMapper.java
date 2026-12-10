@@ -122,7 +122,15 @@ public interface AdminMapper {
 	ArrayList<Reply> getAdminReplyList(@Param("categoryNo") Integer categoryNo,
 									   @Param("searchType") String searchType,
 									   @Param("keyword") String keyword,
-									   @Param("replyStatus") String replyStatus);
+									   @Param("replyStatus") String replyStatus,
+									   @Param("offset") int offset,
+									   @Param("limit") int limit);
+	
+	// 검색 조건에 해당하는 전체 댓글 수 조회
+	int getAdminReplyListCount(@Param("categoryNo") Integer categoryNo,
+							   @Param("searchType") String searchType,
+							   @Param("keyword") String keyword,
+							   @Param("replyStatus") String replyStatus);
 	
 	
 

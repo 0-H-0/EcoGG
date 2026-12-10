@@ -149,4 +149,35 @@ public class S3Service {
 
         return keys;
     }
+    
+ // 동일한 Key가 존재하지 않는 경우에만 파일 저장
+    public boolean uploadBytesIfAbsent(
+            String key, byte[] data, String contentType) {
+
+        PutObjectRequest request = PutObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .contentType(contentType)
+                .ifNoneMatch("*")
+                .build();
+
+        try {
+
+            s3Client.putObject(request,
+                    RequestBody.fromBytes(data));
+
+            return true;
+
+        } catch (S3Exception e) {
+
+            // 동일한 Key의 파일이 이미 존재하는 경우
+            if (e.statusCode() == 412) {
+
+                return false;
+            }
+
+            throw e;
+        }
+    }
 }
+

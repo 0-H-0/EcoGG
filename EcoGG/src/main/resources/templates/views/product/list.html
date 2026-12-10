@@ -58,7 +58,13 @@ body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:
             <h1>더 나은 선택이<br><span>초록빛 내일을 만들어요</span></h1>
             <p>일상에서 쓰기 좋은 친환경 제품을 살펴보고<br>작은 실천을 오늘부터 시작해 보세요.</p>
         </div>
-        <img th:src="@{/images/cow/eco-product-cart.png}" alt="친환경 제품을 담은 카트를 끄는 EcoGG 송아지">
+        <th:block th:switch="${selectedCategory}">
+            <img th:case="'패션용품'" th:src="@{/images/cow/eco-product-fashion.png}" alt="목도리를 두르고 가방을 멘 송아지">
+            <img th:case="'생활용품'" th:src="@{/images/cow/eco-product-living.png}" alt="다회용 청소 천을 든 송아지">
+            <img th:case="'욕실용품'" th:src="@{/images/cow/eco-product-bath.png}" alt="대나무 칫솔과 비누를 든 송아지">
+            <img th:case="'주방용품'" th:src="@{/images/cow/eco-product-kitchen.png}" alt="앞치마를 입고 주걱을 든 송아지">
+            <img th:case="*" th:src="@{/images/cow/eco-product-cart.png}" alt="초록색 텀블러를 안고 웃는 EcoGG 송아지">
+        </th:block>
     </section>
     <section class="product-panel">
         <nav class="category-tabs" aria-label="제품 카테고리">

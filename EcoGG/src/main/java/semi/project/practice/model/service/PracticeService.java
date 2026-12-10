@@ -3,8 +3,9 @@ package semi.project.practice.model.service;
 import java.util.ArrayList;
 
 import org.apache.ibatis.session.RowBounds;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.practice.common.Pagination;
@@ -267,6 +268,32 @@ public class PracticeService {
 			int memberNo, String startDate, String endDate, Integer activityNo) {
 		return mapper.selectActivityPointList(
 				memberNo, startDate, endDate, activityNo);
+	}
+
+	// 실천활동 기록 일괄 등록
+	@Transactional
+	public int insertPracticeList(ArrayList<Practice> practiceList) {
+
+	    int result = 0;
+
+	    // 활동별 실천기록 등록
+	    for (Practice p : practiceList) {
+
+	        int insertResult = insertPractice(p);
+
+	        // 실천기록 등록 실패 시 전체 등록 취소
+	        if (insertResult != 1) {
+
+	            TransactionAspectSupport.currentTransactionStatus()
+	                    .setRollbackOnly();
+
+	            return 0;
+	        }
+
+	        result += insertResult;
+	    }
+
+	    return result;
 	}
 
 }

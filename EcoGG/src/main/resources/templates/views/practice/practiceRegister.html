@@ -35,203 +35,593 @@
              th:text="${errorMessage}"
              class="alert alert-danger">
         </div>
+        
+		<!-- 실천활동 일괄 등록 -->
+		<form th:action="@{/data/insert}" method="post"
+      		  class="practice-register">
+      		
+      		<!-- 실천활동 선택 영역 -->
+      		<div class="practice-select-area">
+      		
+      			<div class="practice-select-header">
+      				<h5>실천활동 선택</h5>
+      				
+      				<button type="button"
+      						id="resetActivityBtn"
+      						class="btn practice-btn-outline">
+      					선택 초기화
+      				</button>
+      			</div>
+      			
+      			<!-- 실천활동 선택 안내 -->
+      			<p class="practice-select-guide">
+      				등록할 실천활동을 선택해 주세요.
+      				여러 활동을 동시에 등록할 수 있습니다.
+      			</p>
+      			
+      			<!-- 교통 및 에너지 절약 -->
+      			<div class="practice-activity-group">
+      				
+      				<h6 class="practice-group-title">
+      					🚲 교통 및 에너지 절약
+      				</h6>
+      				
+      				<div class="row g-2">
+      					
+      					<th:block th:each="a : ${list}">
+      						
+      						<div class="col-12 col-sm-6 col-lg-3"
+      							 th:if="${a.activityNo == 1
+      							 	   or a.activityNo == 7
+      							 	   or a.activityNo == 11
+      							 	   or a.activityNo == 16}">
+      							 	   
+      							<button type="button"
+      									class="practice-activity-select"
+      									th:data-no="${a.activityNo}">
+      									
+      									
+      								<span class="practice-select-icon">+</span>
+      								
+      								<span class="practice-select-name"
+      									  th:text="${a.activityNo == 1
+      									  		? '생활에너지'
+      									  		: a.activityCategory}">
+      								</span>
+      								
+      								<span class="practice-select-point"
+      									  th:text="${a.activityPoint
+      									  			+ 'P / ' + a.activityUnit}">
+      								</span>
+      								
+      							</button>
+      						
+      						</div>
+      						
+      					</th:block>
+      					
+      				</div>
+      				
+      			</div>
+      			
+      			<!-- 친환경 생활 -->
+      			<div class="practice-activity-group">
+      				
+      				<h6 class="practice-group-title">
+      					🌿 친환경 생활
+      				</h6>
+      				
+      				<div class="row g-2">
+      					
+      					<th:block th:each="a : ${list}">
+      					
+      						<div class="col-12 col-sm-6 col-lg-3"
+      							 th:if="${a.activityNo == 2
+      							 		or a.activityNo == 3
+      							 		or a.activityNo == 5
+      							 		or a.activityNo == 6
+      							 		or a.activityNo == 8
+      							 		or a.activityNo == 13
+      							 		or a.activityNo == 14
+      							 		or a.activityNo == 15}">
+      							 		
+      							<button type="button"
+      									class="practice-activity-select"
+      									th:data-no="${a.activityNo}">
+      									
+      									
+      								<span class="practice-select-icon">+</span>
+      								
+      								<span class="practice-select-name"
+      									  th:text="${a.activityCategory}">
+      								</span>
+      								
+      								<span class="practice-select-point"
+      									  th:text="${a.activityPoint
+      									  			+ 'P / ' + a.activityUnit}">
+      								</span>
+      								
+      							</button>
+      							
+      						</div>
+      						
+      					</th:block>
+      					
+      				</div>
+      				
+      			</div>
+      			
+      			<!-- 자원순환 및 환경보호 -->
+      			<div class="practice-activity-group">
+      			
+      				<h6 class="practice-group-title">
+      					♻️ 자원순환 및 환경보호
+      				</h6>
+      				
+      				<div class="row g-2">
+      				
+      					<th:block th:each="a : ${list}">
+      					
+      						<div class="col-12 col-sm-6 col-lg-3"
+      							 th:if="${a.activityNo == 4
+      							 		or a.activityNo == 9
+      							 		or a.activityNo == 10
+      							 		or a.activityNo == 12}">
+      						
+      							<button type="button"
+      									class="practice-activity-select"
+      									th:data-no="${a.activityNo}">
+      							
+      								<span class="practice-select-icon">+</span>
+      								
+      								<span class="practice-select-name"
+      									  th:text="${a.activityCategory}">
+      								</span>
+      								
+      								<span class="practice-select-point"
+      									  th:text="${a.activityPoint
+      									  			+ 'P / ' + a.activityUnit}">
+      								</span>
+      									  
+      							</button>
+      						
+      						</div>
+      					
+      					</th:block>
+      				
+      				</div>
+      				
+      			</div>
+      			
+      		  </div>
+      		  
+      		<!-- 선택한 실천활동 제목 -->
+      		<div class="practice-selected-header">
+      			<h5>선택한 실천활동</h5>
+      			
+      			<span id="selectedCardCount">0개</span>
+      		</div>
+      		
+      		<!-- 선택한 실천활동이 없을 때 안내 -->
+      		<div id="emptyActivityGuide"
+      			 class="practice-empty-guide">
+      			
+      			상단 목록에서 등록할 실천활동을 선택해 주세요.
+      				 
+      		</div>
 
-        <form th:action="@{/data/insert}" method="post"
-      class="practice-register">
+            <div class="row">
+            
+            	<!-- 실천활동별 입력 카드 -->
+            	<div class="col-12 col-sm-6 col-lg-3 mb-3 practice-card-wrapper d-none"
+            		 th:each="a : ${list}"
+            		 th:data-no="${a.activityNo}">
+            		 
+            		 <div class="practice-input-card">
+            		 	
+            		 	<!-- 실천활동 이름 및 선택 해제 버튼-->
+            		 	<div class="practice-card-header">
+            		 	
+            		 		<h5 th:text="${a.activityCategory}"></h5>
+            		 		
+            		 		<button type="button"
+            		 				class="practice-remove-activity"
+            		 				th:data-no="${a.activityNo}"
+            		 				aria-label="실천활동 선택 해제">
+            		 				
+            		 			×
+            		 			
+            		 		</button>
 
-            <div class="mb-3">
+            		 	</div>
+            		 	
+            		 	<!-- 기준 포인트 -->
+            		 	<div class="practice-base-point"
+            		 		 th:text="${'기준 포인트 : ' + a.activityPoint
+            		 		 + 'P / ' + a.activityUnit}">
+            		 	</div>
+            		 	
+            		 	<!-- 실천활동 번호 -->
+            		 <input type="hidden"
+            		 		name="activityNo"
+            		 		th:value="${a.activityNo}">
+            		 		
+					 <!-- 실천수량 -->
+            		 <div class="mb-2">
 
-                <label class="form-label">실천활동 종류</label>
+                		<label class="form-label">실천 수량</label>
 
-                <select name="activityNo" id="activityNo"
-                        class="form-select" required>
+                		<div class="input-group">
+                    		
+                    		<input type="number"
+                           		   name="practiceCount"
+                           		   class="form-control practice-count"
+                           		   th:data-unit="${a.activityUnit}"
+                           		   th:data-point="${a.activityPoint}"
+                           		   placeholder="0"
+                           		   min="0"
+                           		   step="1">
 
-                    <option value="">실천활동을 선택하세요.</option>
+                    		<span class="input-group-text practice-unit"
+                    			  th:text="${a.activityUnit}">
+                          	</span>
+                          	
+                		</div>
 
-                    <option th:each="a : ${list}"
-                            th:value="${a.activityNo}"
-                            th:text="${a.activityCategory}"
-                            th:data-unit="${a.activityUnit}"
-                            th:data-point="${a.activityPoint}">
-                    </option>
-
-                </select>
+            		 </div>
+            		
+            		<!-- 활동별 예상 적립 포인트 -->
+            		<div>
+            			<label class="form-label">예상 적립 포인트(한도 적용 전)</label>
+            			
+            			<div class="itemExpectedPoint">
+            				0P
+            			</div>
+            			
+            		</div>
+            		
+            	</div>
 
             </div>
+                
+		</div>
+		
+		<hr>
+		
+		<!-- 실천활동 등록 요약 -->
+		<div class="row g-3 mb-3">
+		
+			<!-- 등록할 실천활동 개수 -->
+			<div class="col-6">
+			
+				<div class="practice-register-summary">
+				
+					<label class="form-label">
+						등록할 실천활동
+					</label>
+			
+					<div id="selectedActivityCount">
+						0건
+					</div>
+				
+				</div>
+		
+			</div>
+		
 
-            <div class="mb-3">
+        	<!-- 전체 예상 적립 포인트 -->
+        	<div class="col-6">
+        
+        		<div class="practice-register-summary practice-point-summary">
+        	
+            		<label class="form-label">전체 예상 적립 포인트</label>
 
-                <label class="form-label">실천 수량</label>
+            		<div class="practice-expected-point"
+         		 		id="expectedPoint"
+         		 		th:data-monthly-point="${monthlyPoint}">
+                		0P
+            		</div>
+            
+        		</div>
 
-                <div style="position: relative;">
+        	</div>
+        	
+		</div>
+        
+        <!-- 일괄 등록 버튼 -->
+        <button type="submit"
+        		id="registerBtn"
+        		class="btn practice-btn-primary w-100"
+        		disabled>
 
-                    <input type="number"
-                           id="practiceCount"
-                           name="practiceCount"
-                           class="form-control"
-                           style="padding-right: 100px;"
-                           min="1"
-                           step="1"
-                           required>
-
-                    <span id="unitGuide"
-                          class="text-muted"
-                          style="position: absolute;
-                                 right: 35px;
-                                 top: 50%;
-                                 transform: translateY(-50%);
-                                 pointer-events: none;">
-                    </span>
-
-                </div>
-
-            </div>
-
-            <!-- 예상 적립 포인트 -->
-            <div class="mb-3">
-
-                <label class="form-label">예상 적립 포인트</label>
-
-                <div class="practice-expected-point"
-         			 id="expectedPoint"
-         			 th:data-monthly-point="${monthlyPoint}">
-                    0P
-                </div>
-
-            </div>
-
-            <button type="submit" class="btn practice-btn-primary w-100">
-                실천활동 등록
-            </button>
+        	실천활동 등록
+        </button>
 
         </form>
-
-        <hr>
-
-        <!-- 전체 실천활동 기준 정보 -->
-        <h4 class="practice-section-title">실천활동 목록</h4>
-
-        <table class="table table-hover practice-table">
-
-            <thead>
-                <tr>
-                    <th>활동 번호</th>
-                    <th>실천활동 종류</th>
-                    <th>기준 포인트</th>
-                    <th>단위</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <tr th:each="a : ${list}">
-
-                    <td th:text="${a.activityNo}"></td>
-                    <td th:text="${a.activityCategory}"></td>
-                    <td th:text="${a.activityPoint}"></td>
-                    <td th:text="${a.activityUnit}"></td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
 
     </div>
 
 	<!-- 공통 푸터 -->
 	<div th:replace="~{views/common/footer :: footer}"></div>
+	
+	<script>
+		
+		// 전체 실천활동 수량 입력란 가져오기
+		const practiceCounts = document.getElementsByClassName("practice-count");
+		
+		// 전체 실천활동 입력 카드
+		const practiceCards = document.getElementsByClassName("practice-input-card");
+		
+		// 실천활동 선택 버튼
+		const activitySelectBtns = document.getElementsByClassName("practice-activity-select");
+		
+		// 실천활동 입력 카드 바깥 영역
+		const practiceCardWrappers = document.getElementsByClassName("practice-card-wrapper");
+		
+		// 실천활동 선택 해제 버튼
+		const removeActivityBtns = document.getElementsByClassName("practice-remove-activity");
+		
+		// 선택 초기화 버튼
+		const resetActivityBtn = document.getElementById("resetActivityBtn");
+		
+		// 선택한 카드 개수
+		const selectedCardCount = document.getElementById("selectedCardCount");
+		
+		// 실천활동 선택 안내 문구
+		const emptyActivityGuide = document.getElementById("emptyActivityGuide");
+		
+		// 실천활동 등록 버튼
+		const registerBtn = document.getElementById("registerBtn");
+		
+		// 활동별 예상 적립 포인트
+		const itemExpectedPoints = document.getElementsByClassName("itemExpectedPoint");
+		
+		// 등록할 실천활동 개수
+		const selectedActivityCount = document.getElementById("selectedActivityCount");
+		
+		// 전체 예상 적립 포인트
+		const expectedPoint = document.getElementById("expectedPoint");
+		
+		// 이번 달 적립 포인트
+		const monthlyPoint = Number(expectedPoint.dataset.monthlyPoint);
 
-    <script>
+		// 활동별 수량 입력 조건 설정
+		for (const practiceCount of practiceCounts) {
+		
+			const unit = practiceCount.dataset.unit;
+		
+			practiceCount.min = 0;
+		
+			// 소수형 실천활동
+			if (unit == "km" || unit == "kWh"
+					|| unit == "m³" || unit == "kg") {
+			
+				practiceCount.step = 0.01;
+			
+			} else {
+			
+				//정수형 실천활동
+				practiceCount.step = 1;
+			
+			}
+		}
+		
+		//예상 적립 포인트 계산
+		function calculateExpectedPoint() {
+			
+			let totalPoint = 0;
+			let selectedCount = 0;
+			
+			for(let i = 0; i < practiceCounts.length; i++) {
+				
+				const count = Number(practiceCounts[i].value);
+				const activityPoint = Number(practiceCounts[i].dataset.point);
+				
+				let point = 0;
+				
+				// 실천활동 선택 여부 확인
+				const selected = !practiceCardWrappers[i].classList.contains("d-none");
+				
+				// 정상적인 수량이 입력된 경우
+				if(selected && count > 0 && practiceCounts[i].validity.valid) {
+					point = Math.floor(count * activityPoint);
+					
+					totalPoint += point;
+					selectedCount++;
+					
+					// 입력된 실천활동 카드 강조
+				    practiceCards[i].classList.add("active");
+					
+				} else {
+					
+					// 실천활동 카드 강조 해제
+				    practiceCards[i].classList.remove("active");
+				}
+				
+				// 활동별 예상 적립 포인트 출력
+				itemExpectedPoints[i].innerText = point + "P";
+				
+			}
+			
+			//월간 잔여 적립 포인트
+			let remainingPoint = 7000 - monthlyPoint;
+			
+			if(remainingPoint < 0) {
+			   remainingPoint = 0;
+			}
+			
+			// 월간 적립 한도 적용
+			if(totalPoint > remainingPoint) {
+			   totalPoint = remainingPoint;
+			}
+			
+			// 등록할 실천활동 개수 출력
+			selectedActivityCount.innerText = selectedCount + "건";
+			
+			// 전체 예상 적립 포인트 출력
+			expectedPoint.innerText = totalPoint + "P";
+			
+			// 실천활동 등록 버튼 제어
+			if (selectedCount > 0) {
 
-        document.getElementById('activityNo').addEventListener('change', (e) => {
+			    registerBtn.disabled = false;
 
-            const unit = e.target.options[e.target.selectedIndex].dataset.unit;
-            const practiceCount = document.getElementById('practiceCount');
-            const unitGuide = document.getElementById('unitGuide');
-            const expectedPoint = document.getElementById('expectedPoint');
+			} else {
 
-            // 실천활동 종류 변경 시 기존 수량 초기화
-            practiceCount.value = '';
+			    registerBtn.disabled = true;
 
-            // 예상 포인트 초기화
-            expectedPoint.innerText = '0P';
+			}
+		}
+		
+		// 선택한 실천활동 개수 및 안내 문구 제어
+		function updateSelectedCards() {
+			
+			let cardCount = 0;
+			
+			for (const wrapper of practiceCardWrappers) {
+				
+				if (!wrapper.classList.contains("d-none")) {
+					cardCount++;
+				}
+			}
+			
+			selectedCardCount.innerText = cardCount + "개";
+			
+			if (cardCount > 0) {
+				emptyActivityGuide.classList.add("d-none");
+			} else {
+				emptyActivityGuide.classList.remove("d-none");
+			}
+		}
+		
+		// 실천활동 선택 및 해제
+		function selectActivity(activityNo, selected) {
+			
+			// 상단 활동 선택 버튼 제어
+			for (const btn of activitySelectBtns) {
+				
+				if (btn.dataset.no == activityNo) {
+					
+					const icon = btn.getElementsByClassName("practice-select-icon")[0];
+					
+					if (selected) {
+						btn.classList.add("active");
+						icon.innerText = "✓";
+					} else {
+						btn.classList.remove("active");
+						icon.innerText = "+";
+					}
+				}
+			}
+			
+			// 하단 실천활동 입력 카드 제어
+			for (const wrapper of practiceCardWrappers) {
+				
+				if (wrapper.dataset.no == activityNo) {
+					
+					if (selected) {
+						
+						wrapper.classList.remove("d-none");
+						
+					} else {
+						
+						wrapper.classList.add("d-none");
+						
+						// 선택 해제한 활동의 수량 초기화
+						const count = wrapper.getElementsByClassName("practice-count")[0];
+						
+						count.value = "";
+					}
+				}
+			}
+			
+			// 선택한 카드 개수 갱신
+			updateSelectedCards();
+			
+			// 예상 적립포인트 다시 계산
+			calculateExpectedPoint();
+		}
+		
+		// 상단 실천활동 선택 버튼 클릭
+		for (const btn of activitySelectBtns) {
+			
+			btn.addEventListener("click", function() {
+				
+				const activityNo = btn.dataset.no;
+				
+				const selected = !btn.classList.contains("active");
+				
+				selectActivity(activityNo, selected);
+			});
+			
+		}
+		
+		// 입력 카드의 선택 해제 버튼 클릭
+		for (const btn of removeActivityBtns) {
+			
+			btn.addEventListener("click", function() {
+				
+				selectActivity(btn.dataset.no, false);
+			});
+		}
+		
+		// 선택 초기화 버튼 클릭
+		resetActivityBtn.addEventListener("click", function() {
+			
+			for (const btn of activitySelectBtns) {
+				
+				selectActivity(btn.dataset.no, false);
+			}
+		});
+		
+		// 최초 화면의 선택 상태 초기화
+		for (const btn of activitySelectBtns) {
+			
+			selectActivity(btn.dataset.no, false);
+			
+		}
+		
+		// 수량 변경 시 예상 적립 포인트 계산
+		for(const practiceCount of practiceCounts) {
+			
+		    practiceCount.addEventListener("input", function() {
 
-            // 소수점 입력이 가능한 실천활동
-            if (unit == 'km' || unit == 'kWh' || unit == 'm³' || unit == 'kg') {
+		        const count = Number(practiceCount.value);
+		        const unit = practiceCount.dataset.unit;
 
-                practiceCount.min = '0.01';
-                practiceCount.step = '0.01';
+		        // 음수 입력 제한
+		        if (count < 0) {
 
-                unitGuide.innerText = unit;
+		            alert("실천 수량은 0 이상으로 입력해 주십시오.");
+		            practiceCount.value = "";
 
-            } else if (e.target.value == '') {
+		        } else if (practiceCount.validity.stepMismatch) {
 
-                practiceCount.min = '1';
-                practiceCount.step = '1';
+		            // 소수형 실천활동
+		            if (unit == "km" || unit == "kWh"
+		                || unit == "m³" || unit == "kg") {
 
-                unitGuide.innerText = '';
+		                alert("실천 수량은 소수점 둘째 자리까지만 입력해 주십시오.");
 
-            } else {
+		            } else {
 
-                // 정수만 입력 가능한 실천활동
-                practiceCount.min = '1';
-                practiceCount.step = '1';
+		                // 정수형 실천활동
+		                alert("실천 수량은 정수로 입력해 주십시오.");
 
-                unitGuide.innerText = unit;
+		            }
 
-            }
+		            practiceCount.value = "";
 
-        });
+		        }
 
-        // 실천 수량 입력 시 예상 포인트 계산
-        document.getElementById('practiceCount').addEventListener('input', (e) => {
+		        // 예상 적립 포인트 다시 계산
+		        calculateExpectedPoint();
 
-            const activityNo = document.getElementById('activityNo');
-            const expectedPoint = document.getElementById('expectedPoint');
+		    });
 
-            // 선택한 실천활동의 기준 포인트
-            const activityPoint = Number(activityNo.options[activityNo.selectedIndex].dataset.point);
-
-            // 입력한 실천 수량
-            const practiceCount = Number(e.target.value);
-
-            // 이번 달 적립 포인트
-            const monthlyPoint = Number(expectedPoint.dataset.monthlyPoint);
-
-            // 실천 활동 및 수량 확인
-            if (activityNo.value == '' || practiceCount <= 0 || !e.target.validity.valid) {
-
-                expectedPoint.innerText = '0P';
-
-                return;
-
-            }
-
-            // 예상 적립 포인트 계산
-            let point = Math.floor(activityPoint * practiceCount);
-
-            // 남은 월간 적립 가능 포인트 계산
-            let remainingPoint = 7000 - monthlyPoint;
-
-            if (remainingPoint < 0) {
-
-                remainingPoint = 0;
-
-            }
-
-            if (point > remainingPoint) {
-
-                point = remainingPoint;
-
-            }
-
-            // 예상 적립 포인트 표시
-            expectedPoint.innerText = point.toLocaleString() + 'P';
-
-        });
-
-    </script>
+		}
+	
+	</script>
 
 </body>
 

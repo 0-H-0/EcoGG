@@ -363,6 +363,276 @@
     font-weight: 700;
 }
 
+/* 10-1. 실천활동 입력 카드 */
+
+.practice-input-card {
+    background-color: white;
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    padding: 14px;
+    height: 100%;
+    transition: all 0.2s ease;
+}
+
+.practice-input-card h5 {
+    color: var(--eco-navy);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.practice-base-point {
+    color: var(--eco-muted);
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.practice-input-card .form-label {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.practice-input-card .form-control {
+    font-size: 14px;
+    padding: 6px 10px;
+}
+
+.practice-unit {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-navy);
+    border: 1px solid var(--eco-border);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.itemExpectedPoint {
+    background-color: var(--eco-light-blue);
+    color: var(--eco-blue);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.practice-input-card.active {
+    background-color: #f5faff;
+    border-color: var(--eco-blue);
+    box-shadow: 0 0 0 1px var(--eco-blue);
+}
+
+#selectedActivityCount {
+    color: var(--eco-navy);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* 10-2. 실천활동 선택 영역*/
+
+/* 실천활동 선택 영역 */
+.practice-select-area {
+	margin-bottom: 24px;
+}
+
+/* 선택 영역 제목 및 초기화 버튼*/
+.practice-select-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+}
+
+.practice-select-header h5 {
+	color: var(--eco-navy);
+	font-size: 18px;
+	font-weight: 700;
+	margin-bottom: 0;
+}
+
+/*선택 초기회 버튼 */
+.practice-select-header .btn {
+	font-size: 12px;
+	padding: 6px 12px;
+}
+
+/*실천활동 선택 안내 문구*/
+.practice-select-guide {
+	color: var(--eco-muted);
+	font-size: 13px;
+	margin-bottom: 20px;
+}
+
+/*실천활동 분류 영역*/
+.practice-activity-group {
+	padding: 16px 0;
+	border-bottom: 1px solid var(--eco-border);
+}
+
+/*마지막 분류 영역*/
+.practice-activity-group:last-child {
+	color: var(--eco-navy);
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+/*실천활동 분류 제목*/
+.practice-group-title {
+	color: var(--eco-navy);
+	font-size: 15px;
+	font-weight: 700;
+	margin-bottom: 10px;
+}
+
+/*실천활동 선택 버튼*/
+.practice-activity-select{
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	background-color: white;
+	border: 1px solid var(--eco-border);
+	border-radius: 8px;
+	text-align: left;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+/*실천활동 선택 아이콘*/
+.practice-select-icon {
+	color: var(--eco-muted);
+	font-size: 16px;
+	font-weight: 700;
+	flex-shrink: 0;
+}
+
+/*실천활동 이름*/
+.practice-select-name {
+	color: var(--eco-navy);
+	font-size: 13px;
+	font-weight: 600;
+	flex: 1;
+}
+
+/*기준 포인트 및 단위*/
+.practice-select-point {
+	color: var(--eco-muted);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+/*마우스를 올렸을 때*/
+.practice-activity-select:hover {
+	background-color: var(--eco-light-blue);
+	border-color: var(--eco-blue);
+}
+
+/* 선택된 실천활동*/
+.practice-activity-select.active {
+	background-color: var(--eco-light-blue);
+	border-color: var(--eco-blue);
+}
+
+/*선택된 실천활동 아이콘*/
+.practice-activity-select.active .practice-select-icon {
+	color: var(--eco-blue);
+}
+
+/*선택된 실천활동 기준 포인트*/
+.practice-activity-select.active .practice-select-point {
+	color: var(--eco-blue);
+}
+
+/* 10-3. 선택한 실천활동 영역 */
+
+/* 선택한 실천활동 제목 */
+.practice-selected-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	border-top: 1px solid var(--eco-border);
+	padding-top: 20px;
+	margin-bottom: 16px;
+}
+
+.practice-selected-header h5 {
+	color: var(--eco-navy);
+	font-size: 18px;
+	font-weight: 700;
+	margin-bottom: 0;
+}
+
+/* 선태갛ㄴ 실천활동 개수 */
+#selectedCardCount {
+	color: var(--eco-blue);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* 선택한 실천활동이 없을 때 안내 */
+.practice-empty-guide {
+	background-color: #f7f9fc;
+	border: 1px dashed var(--eco-border);
+	border-radius: 10px;
+	padding: 32px 16px;
+	margin-bottom: 16px;
+	color: var(--eco-muted);
+	font-size: 14px;
+	text-align: center;
+}
+
+/* 입력 카드 제목 및 선택 해제 버튼 */
+.practice-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* 실천활동 선택 해제 버튼 */
+.practice-remove-activity {
+	background-color: transparent;
+	border: none;
+	color: var(--eco-muted);
+	font-size: 20px;
+	line-height: 1;
+	padding: 0 4px;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.practice-remove-activity:hover {
+	color: #dc3545;
+}
+
+/* 10-4. 실천활동 등록 요약 영역 */
+
+/* 등록 요약 카드 */
+.practice-register-summary {
+	background-color: #f5f7fa;
+	border-radius: 10px;
+	padding: 16px;
+	height: 100%;
+}
+
+/* 전체 예상 적립 포인트 카드 */
+.practice-point-summary {
+	background-color: var(--eco-light-blue);
+}
+
+/* 등록 요약 제목*/
+.practice-register-summary .form-label {
+	color: var(--eco-muted);
+	font-size: 13px;
+	margin-bottom: 8px;
+}
+
+/* 전체 예상 적립 포인트 */
+.practice-point-summary .practice-expected-point {
+	background-color: transparent;
+	padding: 0;
+}
+
 /* 11. 실천활동 공통 팝업 */
 
 .practice-modal {

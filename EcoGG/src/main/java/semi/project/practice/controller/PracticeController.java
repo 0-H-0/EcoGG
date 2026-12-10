@@ -205,41 +205,105 @@ public class PracticeController {
  	}
 
 
- 	// 실천활동 기록 등록
+ // 실천활동 기록 일괄 등록
  	@PostMapping("/insert")
  	public String insertPractice(
-         @RequestParam("activityNo") int activityNo,
-         @RequestParam("practiceCount") double practiceCount,
-         HttpSession session,
- 		 RedirectAttributes ra) {
+ 	        @RequestParam("activityNo") int[] activityNo,
+ 	        @RequestParam("practiceCount") String[] practiceCount,
+ 	        HttpSession session,
+ 	        RedirectAttributes ra) {
 
-     		// 로그인 회원 정보 가져오기
-     		Member loginUser = (Member) session.getAttribute("loginUser");
+ 	    // 로그인 회원 정보 가져오기
+ 	    Member loginUser = (Member) session.getAttribute("loginUser");
 
-     		// 로그인 여부 확인
-     		if (loginUser == null) {
-     			return "redirect:/member/login";
-     		}
+ 	    // 로그인 여부 확인
+ 	    if (loginUser == null) {
+ 	        return "redirect:/member/login";
+ 	    }
 
-     		// 실천활동 기록 객체 생성
-     		Practice p = new Practice();
+ 	    // 전달받은 활동 번호와 수량의 개수 확인
+ 	    if (activityNo.length != practiceCount.length) {
 
-     		p.setActivityNo(activityNo);
-     		p.setPracticeCount(practiceCount);
-     		p.setMemberNo(loginUser.getMemberNo());
+ 	        ra.addFlashAttribute("errorMessage",
+ 	                "실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
 
-     		// 실천활동 기록 등록
-     		int result = pService.insertPractice(p);
-     
-     		// 실천활동 등록 결과 확인
-     		if (result > 0) {
-     			ra.addFlashAttribute("successMessage",
-     					"실천활동이 정상적으로 등록되었습니다.");
-     		} else {
-     			ra.addFlashAttribute("errorMessage",
-     					"실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
-     		}
-     		return "redirect:/data/register";
+ 	        return "redirect:/data/register";
+ 	    }
+
+ 	    // 등록할 실천활동 기록 목록 생성
+ 	    ArrayList<Practice> practiceList = new ArrayList<>();
+
+ 	    // 활동별 실천기록 생성
+ 	    for (int i = 0; i < activityNo.length; i++) {
+
+ 	        // 수량을 입력하지 않은 활동 제외
+ 	        if (practiceCount[i] == null || practiceCount[i].isBlank()) {
+ 	            continue;
+ 	        }
+
+ 	        double count;
+
+ 	        // 실천 수량을 숫자로 변환
+ 	        try {
+ 	            count = Double.parseDouble(practiceCount[i]);
+ 	        } catch (NumberFormatException e) {
+
+ 	            ra.addFlashAttribute("errorMessage",
+ 	                    "실천 수량을 올바르게 입력해 주십시오.");
+
+ 	            return "redirect:/data/register";
+ 	        }
+
+ 	        // 잘못된 수량 확인
+ 	        if (!Double.isFinite(count) || count < 0) {
+
+ 	            ra.addFlashAttribute("errorMessage",
+ 	                    "실천 수량을 올바르게 입력해 주십시오.");
+
+ 	            return "redirect:/data/register";
+ 	        }
+
+ 	        // 수량이 0인 활동 제외
+ 	        if (count == 0) {
+ 	            continue;
+ 	        }
+
+ 	        // 실천활동 기록 객체 생성
+ 	        Practice p = new Practice();
+
+ 	        p.setActivityNo(activityNo[i]);
+ 	        p.setPracticeCount(count);
+ 	        p.setMemberNo(loginUser.getMemberNo());
+
+ 	        // 등록할 실천활동 목록에 추가
+ 	        practiceList.add(p);
+ 	    }
+
+ 	    // 등록할 실천활동이 없는 경우
+ 	    if (practiceList.isEmpty()) {
+
+ 	        ra.addFlashAttribute("errorMessage",
+ 	                "등록할 실천활동을 입력해 주십시오.");
+
+ 	        return "redirect:/data/register";
+ 	    }
+
+ 	    // 실천활동 기록 일괄 등록
+ 	    int result = pService.insertPracticeList(practiceList);
+
+ 	    // 실천활동 등록 결과 확인
+ 	    if (result == practiceList.size()) {
+
+ 	        ra.addFlashAttribute("successMessage",
+ 	                result + "건의 실천활동이 정상적으로 등록되었습니다.");
+
+ 	    } else {
+
+ 	        ra.addFlashAttribute("errorMessage",
+ 	                "실천활동 등록에 실패했습니다. 입력 내용을 확인해 주십시오.");
+ 	    }
+
+ 	    return "redirect:/data/register";
  	}
  	
      // 실천활동 기록 수정

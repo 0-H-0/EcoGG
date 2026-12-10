@@ -245,8 +245,24 @@ function renderReplyList(replies, loginMemberNo) {
             updateCharCount(editInput);
 
 
+        } else if (replyList.dataset.adminDelete === 'true') {
+
+            // 관리자 댓글 관리 영역 표시
+            ownerActions.classList.remove('d-none');
+
+            // 삭제할 댓글 번호 설정
+            ownerActions.querySelector(
+                '.reply-delete-form input[name="replyNo"]'
+            ).value = reply.replyNo;
+
+            // 관리자는 타인의 댓글 수정 불가
+            ownerActions.querySelector('.reply-edit-button').remove();
+
+            ownerActions.querySelector('.reply-edit-form').remove();
+
         } else {
-            // 다른 회원의 댓글 관리 영역 제거
+
+            // 일반 회원은 타인의 댓글 관리 영역 제거
             ownerActions.remove();
         }
 

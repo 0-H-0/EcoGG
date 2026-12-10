@@ -212,7 +212,20 @@
             min-width: 950px;
             border-collapse: collapse;
             text-align: center;
+            table-layout: fixed;
         }
+        
+        /* 게시글 테이블 열 너비 고정 */
+		thead th:nth-child(1) { width: 4%; }   /* 체크박스 */
+		thead th:nth-child(2) { width: 6%; }   /* 번호 */
+		thead th:nth-child(3) { width: 26%; }  /* 제목 */
+		thead th:nth-child(4) { width: 14%; }  /* 카테고리 */
+		thead th:nth-child(5) { width: 12%; }  /* 작성자 */
+		thead th:nth-child(6) { width: 12%; }  /* 작성일 */
+		thead th:nth-child(7) { width: 7%; }   /* 조회수 */
+		thead th:nth-child(8) { width: 7%; }   /* 좋아요 */
+		thead th:nth-child(9) { width: 6%; }   /* 신고 */
+		thead th:nth-child(10) { width: 6%; }  /* 상태 */
 
         thead {
             background: #f1f4f7;

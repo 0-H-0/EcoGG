@@ -51,7 +51,7 @@ import semi.project.member.model.vo.Member;
 public class CommunityController {
 	private final CommunityService cService;
 	private final S3Service s3Service;
-	
+
 	// 이미지 첨부 제한
 	private static final int MAX_IMAGE_COUNT = 10;
 	private static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024L;
@@ -59,92 +59,92 @@ public class CommunityController {
 
 	// 에디터 HTML 최대 길이 제한
 	private static final int MAX_HTML_LENGTH = 250_000;
-	
+
 	private static final int SHARE_CATEGORY_NO = 3;
-	
+
+	// 나눔게시판 허용 지역
+	private static final Set<String> ALLOWED_SHARE_REGIONS = Set.of("서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "대전광역시",
+			"광주광역시", "울산광역시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도");
+
 	// 커뮤니티 등록 및 수정 허용 카테고리
 	private static final Set<Integer> ALLOWED_COMMUNITY_CATEGORIES = Set.of(1, 2, 3, 4);
-	
-	private static final Set<String> ALLOWED_SHARE_STATUS =
-			Set.of("AVAILABLE", "RESERVED", "COMPLETED");
-	
+
+	private static final Set<String> ALLOWED_SHARE_STATUS = Set.of("AVAILABLE", "RESERVED", "COMPLETED");
+
 	// 허용 검색 조건
-	private static final Set<String> ALLOWED_SEARCH_CONDITIONS =
-	        Set.of("title", "content", "titleContent", "writer");
+	private static final Set<String> ALLOWED_SEARCH_CONDITIONS = Set.of("title", "content", "titleContent", "writer");
 
 	// 최대 검색어 길이
 	private static final int MAX_KEYWORD_LENGTH = 200;
 
 	// 유효성 검사를 통과한 이미지 S3 저장 (UUID 생성 · 해시값 생성 · S3 업로드 · BoardImage 생성)
-	private BoardImage saveImageFile(
-	        MultipartFile image, String imageHash) {
+	private BoardImage saveImageFile(MultipartFile image, String imageHash) {
 
-	    // 검증된 해시값 존재 여부 확인
-	    if (imageHash == null) {
+		// 검증된 해시값 존재 여부 확인
+		if (imageHash == null) {
 
-	        throw new IllegalStateException(
-	                "검증되지 않은 이미지입니다.");
-	    }
+			throw new IllegalStateException("검증되지 않은 이미지입니다.");
+		}
 
-	    // 원본 파일명 및 확장자 가져오기
-	    String originName = image.getOriginalFilename();
+		// 원본 파일명 및 확장자 가져오기
+		String originName = image.getOriginalFilename();
 
-	    int dotIndex = originName.lastIndexOf(".");
+		int dotIndex = originName.lastIndexOf(".");
 
-	    String extension = originName.substring(dotIndex)
-	            .toLowerCase(Locale.ROOT);
+		String extension = originName.substring(dotIndex).toLowerCase(Locale.ROOT);
 
-	    // 이미지 용량
-	    long imageSize = image.getSize();
+		// 이미지 용량
+		long imageSize = image.getSize();
 
-	    // UUID를 이용한 파일명 생성
-	    String rename = UUID.randomUUID().toString() + extension;
+		// UUID를 이용한 파일명 생성
+		String rename = UUID.randomUUID().toString() + extension;
 
-	    // AWS S3에 저장할 객체 Key 생성
-	    String key = "community/" + rename;
+		// AWS S3에 저장할 객체 Key 생성
+		String key = "community/" + rename;
 
-	    // AWS S3에 이미지 업로드
-	    s3Service.uploadImage(key, image);
+		// AWS S3에 이미지 업로드
+		s3Service.uploadImage(key, image);
 
-	    // DB에 저장할 이미지 정보
-	    BoardImage boardImage = new BoardImage();
+		// DB에 저장할 이미지 정보
+		BoardImage boardImage = new BoardImage();
 
-	    boardImage.setImageOrigin(originName);
-	    boardImage.setImageRename(rename);
-	    boardImage.setImagePath("s3");
-	    boardImage.setImageSize(imageSize);
-	    boardImage.setImageHash(imageHash);
+		boardImage.setImageOrigin(originName);
+		boardImage.setImageRename(rename);
+		boardImage.setImagePath("s3");
+		boardImage.setImageSize(imageSize);
+		boardImage.setImageHash(imageHash);
 
-	    return boardImage;
-	}	
+		return boardImage;
+	}
+
 	// S3 이미지 목록 삭제
 	private boolean deleteS3Images(List<BoardImage> images) {
 
-	    boolean success = true;
+		boolean success = true;
 
-	    for (BoardImage image : images) {
+		for (BoardImage image : images) {
 
-	        if (!"s3".equals(image.getImagePath())) {
-	            continue;
-	        }
+			if (!"s3".equals(image.getImagePath())) {
+				continue;
+			}
 
-	        String key = "community/" + image.getImageRename();
+			String key = "community/" + image.getImageRename();
 
-	        try {
+			try {
 
-	            s3Service.deleteImage(key);
+				s3Service.deleteImage(key);
 
-	        } catch (RuntimeException e) {
+			} catch (RuntimeException e) {
 
-	            System.err.println("S3 이미지 삭제 실패: " + key);
+				System.err.println("S3 이미지 삭제 실패: " + key);
 
-	            e.printStackTrace();
+				e.printStackTrace();
 
-	            success = false;
-	        }
-	    }
+				success = false;
+			}
+		}
 
-	    return success;
+		return success;
 	}
 
 	// 커뮤니티 게시글 목록
@@ -152,41 +152,46 @@ public class CommunityController {
 	public String selectBoardList(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
 			@RequestParam(value = "page", defaultValue = "1") int page,
 			@RequestParam(value = "condition", required = false) String condition,
-			@RequestParam(value = "keyword", required = false) String keyword, Model model) {
+			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "region", required = false) String region, Model model) {
 
 		if (page < 1) {
 			page = 1;
 		}
-		
-		// 허용되지 않는 검색 조건은 제목 검색으로 변경
-		if (condition == null
-		        || !ALLOWED_SEARCH_CONDITIONS.contains(condition)) {
 
-		    condition = "title";
+		// 허용되지 않는 검색 조건은 제목 검색으로 변경
+		if (condition == null || !ALLOWED_SEARCH_CONDITIONS.contains(condition)) {
+
+			condition = "title";
 		}
 
 		// 검색어 앞뒤 공백 제거
 		if (keyword != null) {
 
-		    keyword = keyword.strip();
+			keyword = keyword.strip();
 
-		    if (keyword.isEmpty()) {
+			if (keyword.isEmpty()) {
 
-		        keyword = null;
+				keyword = null;
 
-		    } else if (getCharLength(keyword) > MAX_KEYWORD_LENGTH) {
+			} else if (getCharLength(keyword) > MAX_KEYWORD_LENGTH) {
 
-		        model.addAttribute("msg",
-		                "검색어는 200자 이하로 입력해주세요.");
+				model.addAttribute("msg", "검색어는 200자 이하로 입력해주세요.");
 
-		        keyword = null;
-		        page = 1;
-		    }
+				keyword = null;
+				page = 1;
+			}
 		}
 
-		ArrayList<CommunityCategory> categoryList = selectWritableCategories();	
+		// 나눔게시판 지역 검색값 검증
+		if (!Objects.equals(categoryNo, SHARE_CATEGORY_NO) || region == null
+				|| !ALLOWED_SHARE_REGIONS.contains(region)) {
+			region = null;
+		}
 
-		int boardCount = cService.selectBoardCount(categoryNo, condition, keyword);
+		ArrayList<CommunityCategory> categoryList = selectWritableCategories();
+
+		int boardCount = cService.selectBoardCount(categoryNo, condition, keyword, region);
 
 		int maxPage = (int) Math.ceil((double) boardCount / CommunityService.PAGE_SIZE);
 
@@ -202,7 +207,7 @@ public class CommunityController {
 
 		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
 
-		ArrayList<Board> list = cService.selectBoardList(categoryNo, page, condition, keyword);
+		ArrayList<Board> list = cService.selectBoardList(categoryNo, page, condition, keyword, region);
 
 		model.addAttribute("maxPage", maxPage);
 		model.addAttribute("boardCount", boardCount);
@@ -214,7 +219,9 @@ public class CommunityController {
 		model.addAttribute("page", page);
 		model.addAttribute("condition", condition);
 		model.addAttribute("keyword", keyword);
-
+		model.addAttribute("region", region);
+		model.addAttribute("shareRegions", ALLOWED_SHARE_REGIONS.stream().sorted().toList());
+		
 		return "views/community/list";
 	}
 
@@ -241,12 +248,12 @@ public class CommunityController {
 			}
 		}
 		model.addAttribute("board", board);
-		
+
 		// HTML 본문인 경우 출력 전 HTML 정제
 		if ("HTML".equals(board.getBoardContentType())) {
-			
+
 			String safeBoardContent = CommunityHtmlSanitizer.sanitizeWithImages(board.getBoardContent());
-			
+
 			model.addAttribute("safeBoardContent", safeBoardContent);
 		}
 
@@ -286,7 +293,7 @@ public class CommunityController {
 
 		model.addAttribute("categoryList", categoryList);
 		model.addAttribute("selectedCategoryNo", categoryNo);
-
+		model.addAttribute("shareRegions", ALLOWED_SHARE_REGIONS.stream().sorted().toList());
 		return "views/community/insert";
 	}
 
@@ -298,47 +305,45 @@ public class CommunityController {
 		if (loginUser == null) {
 			return "redirect:/member/login";
 		}
-		
+
 		// 이미지 주소 변환을 위한 원본 HTML
 		String originalHtml = board.getBoardContent();
-		
+
 		String errorMessage = validateBoard(board);
-		
-		if(errorMessage != null) {
-			
+
+		if (errorMessage != null) {
+
 			ra.addFlashAttribute("msg", errorMessage);
-			
+
 			return "redirect:/community/insert";
 		}
-		
+
 		// 신규 이미지별 해시값 보관
 		Map<MultipartFile, String> validatedImageHashes = new HashMap<>();
 
-		String imageValidationMessage =
-		        validateEditorImages(images, List.of(), validatedImageHashes);
-		
-		if(imageValidationMessage != null) {
-			
+		String imageValidationMessage = validateEditorImages(images, List.of(), validatedImageHashes);
+
+		if (imageValidationMessage != null) {
+
 			ra.addFlashAttribute("msg", imageValidationMessage);
-			
+
 			return "redirect:/community/insert";
 		}
-		
+
 		// 본문 이미지와 실제 첨부 파일 연결 검사
 		Document editorDocument;
-		
+
 		try {
-		
+
 			editorDocument = validateEditorImageReferences(originalHtml, images);
-		
-		} catch (IllegalArgumentException e){
-			
+
+		} catch (IllegalArgumentException e) {
+
 			ra.addFlashAttribute("msg", e.getMessage());
-			
+
 			return "redirect:/community/insert";
 		}
-		
-		
+
 		board.setMemberNo(loginUser.getMemberNo());
 
 		// 저장된 이미지 정보 목록
@@ -355,19 +360,17 @@ public class CommunityController {
 						continue;
 					}
 
-					BoardImage boardImage = saveImageFile(
-					        image, validatedImageHashes.get(image));
+					BoardImage boardImage = saveImageFile(image, validatedImageHashes.get(image));
 
 					imageList.add(boardImage);
 				}
 			}
 
 			// 본문 이미지 주소 변환 및 최종 HTML 검증
-			String finalHtml =
-			        replaceEditorImageSources(editorDocument, imageList);
+			String finalHtml = replaceEditorImageSources(editorDocument, imageList);
 
 			board.setBoardContent(finalHtml);
-			
+
 			// 게시글 및 이미지 정보 DB 등록
 			int result = cService.insertBoardAndImages(board, imageList);
 
@@ -381,7 +384,7 @@ public class CommunityController {
 			throw new RuntimeException("게시글 등록에 실패했습니다.");
 
 		} catch (RuntimeException e) {
-			
+
 			deleteS3Images(imageList);
 
 			e.printStackTrace();
@@ -405,15 +408,14 @@ public class CommunityController {
 
 		Board board = cService.selectBoardDetail(boardNo);
 
-		if (board == null
-		        || board.getMemberNo() != loginUser.getMemberNo()
-		        || !ALLOWED_COMMUNITY_CATEGORIES.contains(board.getCategoryNo())) {
+		if (board == null || board.getMemberNo() != loginUser.getMemberNo()
+				|| !ALLOWED_COMMUNITY_CATEGORIES.contains(board.getCategoryNo())) {
 			ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
 			return "redirect:/community/list";
 		}
 
 		model.addAttribute("board", board);
-		
+
 		// 에디터 전달
 		String safeEditorContent = CommunityHtmlSanitizer.sanitizeWithImages(board.getBoardContent());
 		model.addAttribute("safeEditorContent", safeEditorContent);
@@ -422,9 +424,11 @@ public class CommunityController {
 
 		model.addAttribute("categoryList", categoryList);
 
+		// 나눔 지역 목록 전달
+		model.addAttribute("shareRegions", ALLOWED_SHARE_REGIONS.stream().sorted().toList());
+
 		// 기존 에디터 이미지 메타데이터 조회
-		ArrayList<BoardImage> imageList =
-		        cService.selectBoardImageList(boardNo);
+		ArrayList<BoardImage> imageList = cService.selectBoardImageList(boardNo);
 
 		// 기존 로컬 이미지 제외
 		imageList.removeIf(image -> !"s3".equals(image.getImagePath()));
@@ -437,173 +441,158 @@ public class CommunityController {
 
 	// 게시글 수정 기능
 	@PostMapping("/update")
-	public String updateBoard(
-	        Board board,
-	        BoardSearch search,
-	        @RequestParam(value = "images", required = false)
-	                List<MultipartFile> images,
-	        @SessionAttribute(value = "loginUser", required = false)
-	                Member loginUser,
-	        RedirectAttributes ra) {
+	public String updateBoard(Board board, BoardSearch search,
+			@RequestParam(value = "images", required = false) List<MultipartFile> images,
+			@SessionAttribute(value = "loginUser", required = false) Member loginUser, RedirectAttributes ra) {
 
-	    if (loginUser == null) {
-	        return "redirect:/member/login";
-	    }
+		if (loginUser == null) {
+			return "redirect:/member/login";
+		}
 
-	    // 게시글 존재 및 작성자 권한 검사
-	    Board existingBoard =
-	            cService.selectBoardDetail(board.getBoardNo());
-	    
-	    if (existingBoard == null
-	            || existingBoard.getMemberNo() != loginUser.getMemberNo()
-	            || !ALLOWED_COMMUNITY_CATEGORIES.contains(existingBoard.getCategoryNo())) {
+		// 게시글 존재 및 작성자 권한 검사
+		Board existingBoard = cService.selectBoardDetail(board.getBoardNo());
 
-	        ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
+		if (existingBoard == null || existingBoard.getMemberNo() != loginUser.getMemberNo()
+				|| !ALLOWED_COMMUNITY_CATEGORIES.contains(existingBoard.getCategoryNo())) {
 
-	        return "redirect:/community/list";
-	    }
+			ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
 
-	    // 기존 목록 정보 유지
-	    ra.addAttribute("boardNo", board.getBoardNo());
-	    ra.addAttribute("page", search.getPage());
-	    ra.addAttribute("listCategoryNo", search.getListCategoryNo());
-	    ra.addAttribute("condition", search.getCondition());
-	    ra.addAttribute("keyword", search.getKeyword());
+			return "redirect:/community/list";
+		}
 
-	    // 원본 HTML 보관
-	    String originalHtml = board.getBoardContent();
+		// 기존 목록 정보 유지
+		ra.addAttribute("boardNo", board.getBoardNo());
+		ra.addAttribute("page", search.getPage());
+		ra.addAttribute("listCategoryNo", search.getListCategoryNo());
+		ra.addAttribute("condition", search.getCondition());
+		ra.addAttribute("keyword", search.getKeyword());
+		ra.addAttribute("region", search.getRegion());
 
-	    // 게시글 입력값 검사
-	    String validationMessage = validateBoard(board);
+		// 원본 HTML 보관
+		String originalHtml = board.getBoardContent();
 
-	    if (validationMessage != null) {
+		// 게시글 입력값 검사
+		String validationMessage = validateBoard(board);
 
-	        ra.addFlashAttribute("msg", validationMessage);
+		if (validationMessage != null) {
 
-	        return "redirect:/community/update";
-	    }
+			ra.addFlashAttribute("msg", validationMessage);
 
-	    // 기존 이미지 목록 조회
-	    List<BoardImage> existingImages =
-	            cService.selectBoardImageList(board.getBoardNo());
+			return "redirect:/community/update";
+		}
 
-	    // 수정된 HTML 분석
-	    Document editorDocument =
-	            Jsoup.parseBodyFragment(originalHtml);
+		// 기존 이미지 목록 조회
+		List<BoardImage> existingImages = cService.selectBoardImageList(board.getBoardNo());
 
-	    editorDocument.outputSettings().prettyPrint(false);
+		// 수정된 HTML 분석
+		Document editorDocument = Jsoup.parseBodyFragment(originalHtml);
 
-	    // 유지할 기존 이미지 목록
-	    List<BoardImage> retainedImages;
+		editorDocument.outputSettings().prettyPrint(false);
 
-	    try {
+		// 유지할 기존 이미지 목록
+		List<BoardImage> retainedImages;
 
-	        retainedImages = getRetainedEditorImages(
-	                editorDocument, existingImages, images);
+		try {
 
-	    } catch (IllegalArgumentException e) {
+			retainedImages = getRetainedEditorImages(editorDocument, existingImages, images);
 
-	        ra.addFlashAttribute("msg", e.getMessage());
+		} catch (IllegalArgumentException e) {
 
-	        return "redirect:/community/update";
-	    }
+			ra.addFlashAttribute("msg", e.getMessage());
 
-	    // 신규 이미지별 해시값 보관
-	    Map<MultipartFile, String> validatedImageHashes = new HashMap<>();
+			return "redirect:/community/update";
+		}
 
-	    validationMessage =
-	            validateEditorImages(
-	                    images, retainedImages, validatedImageHashes);
+		// 신규 이미지별 해시값 보관
+		Map<MultipartFile, String> validatedImageHashes = new HashMap<>();
 
-	    if (validationMessage != null) {
+		validationMessage = validateEditorImages(images, retainedImages, validatedImageHashes);
 
-	        ra.addFlashAttribute("msg", validationMessage);
+		if (validationMessage != null) {
 
-	        return "redirect:/community/update";
-	    }
+			ra.addFlashAttribute("msg", validationMessage);
 
-	    // 삭제할 기존 이미지 식별
-	    Set<Integer> retainedImageNos = new HashSet<>();
+			return "redirect:/community/update";
+		}
 
-	    for (BoardImage image : retainedImages) {
+		// 삭제할 기존 이미지 식별
+		Set<Integer> retainedImageNos = new HashSet<>();
 
-	        retainedImageNos.add(image.getImageNo());
+		for (BoardImage image : retainedImages) {
 
-	    }
+			retainedImageNos.add(image.getImageNo());
 
-	    List<BoardImage> deletedImages = new ArrayList<>();
+		}
 
-	    for (BoardImage image : existingImages) {
+		List<BoardImage> deletedImages = new ArrayList<>();
 
-	        if (!retainedImageNos.contains(image.getImageNo())) {
+		for (BoardImage image : existingImages) {
 
-	            deletedImages.add(image);
+			if (!retainedImageNos.contains(image.getImageNo())) {
 
-	        }
-	    }
+				deletedImages.add(image);
 
-	    // 로그인 회원 번호 설정
-	    board.setMemberNo(loginUser.getMemberNo());
+			}
+		}
 
-	    // 신규 이미지 저장 목록
-	    List<BoardImage> newImages = new ArrayList<>();
+		// 로그인 회원 번호 설정
+		board.setMemberNo(loginUser.getMemberNo());
 
-	    try {
+		// 신규 이미지 저장 목록
+		List<BoardImage> newImages = new ArrayList<>();
 
-	        // 신규 이미지 S3 업로드
-	        if (images != null) {
+		try {
 
-	            for (MultipartFile image : images) {
+			// 신규 이미지 S3 업로드
+			if (images != null) {
 
-	                if (image == null || image.isEmpty()) {
-	                    continue;
-	                }
+				for (MultipartFile image : images) {
 
-	                BoardImage boardImage = saveImageFile(
-	                        image, validatedImageHashes.get(image));
+					if (image == null || image.isEmpty()) {
+						continue;
+					}
 
-	                newImages.add(boardImage);
-	            }
-	        }
+					BoardImage boardImage = saveImageFile(image, validatedImageHashes.get(image));
 
-	        // 신규 이미지 주소 변환 및 HTML 정제
-	        String finalHtml = replaceEditorImageSources(
-	                editorDocument, newImages);
+					newImages.add(boardImage);
+				}
+			}
 
-	        board.setBoardContent(finalHtml);
+			// 신규 이미지 주소 변환 및 HTML 정제
+			String finalHtml = replaceEditorImageSources(editorDocument, newImages);
 
-	        board.setBoardContentType("HTML");
+			board.setBoardContent(finalHtml);
 
-	        // 게시글 및 이미지 정보 DB 수정
-	        cService.updateBoardAndImages(
-	                board, newImages, deletedImages);
+			board.setBoardContentType("HTML");
 
-	    } catch (RuntimeException e) {
+			// 게시글 및 이미지 정보 DB 수정
+			cService.updateBoardAndImages(board, newImages, deletedImages);
 
-	        e.printStackTrace();
+		} catch (RuntimeException e) {
 
-	        deleteS3Images(newImages);
-	        
-	        ra.addFlashAttribute("msg", "게시글 수정에 실패했습니다.");
+			e.printStackTrace();
 
-	        return "redirect:/community/update";
-	    }
+			deleteS3Images(newImages);
 
-	    boolean imageDeleteSuccess = deleteS3Images(deletedImages);
+			ra.addFlashAttribute("msg", "게시글 수정에 실패했습니다.");
 
-	    // 최종 수정
-	    if (imageDeleteSuccess) {
+			return "redirect:/community/update";
+		}
 
-	        ra.addFlashAttribute("msg", "게시글이 수정되었습니다.");
+		boolean imageDeleteSuccess = deleteS3Images(deletedImages);
 
-	    } else {
+		// 최종 수정
+		if (imageDeleteSuccess) {
 
-	        ra.addFlashAttribute("msg",
-	                "게시글은 수정되었지만 일부 이미지 파일 정리에 실패했습니다.");
+			ra.addFlashAttribute("msg", "게시글이 수정되었습니다.");
 
-	    }
+		} else {
 
-	    return "redirect:/community/detail";
+			ra.addFlashAttribute("msg", "게시글은 수정되었지만 일부 이미지 파일 정리에 실패했습니다.");
+
+		}
+
+		return "redirect:/community/detail";
 	}
 
 	@PostMapping("/delete")
@@ -637,7 +626,7 @@ public class CommunityController {
 		}
 
 		String validationMessage = validateReply(reply);
-		
+
 		if (validationMessage != null) {
 
 			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
@@ -669,10 +658,9 @@ public class CommunityController {
 		if (loginUser == null) {
 			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스 입니다."));
 		}
-		
+
 		String validationMessage = validateReply(reply);
-		
-		
+
 		if (validationMessage != null) {
 			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
 		}
@@ -747,730 +735,656 @@ public class CommunityController {
 		return ResponseEntity.ok(
 				Map.of("success", true, "liked", like == 1, "likeCount", likeCount, "likeMemberList", likeMemberList));
 	}
-	
+
 	// 문자열 문자 수 계산 (UTF-8 기준)
 	private int getCharLength(String value) {
-		
-		if(value == null) {
+
+		if (value == null) {
 			return 0;
 		}
-		
+
 		return value.codePointCount(0, value.length());
 	}
-	
+
 	// 커뮤니티 작성 가능 카테고리 조회
 	private ArrayList<CommunityCategory> selectWritableCategories() {
 
-	    ArrayList<CommunityCategory> categoryList =
-	            new ArrayList<>(cService.selectCategoryList());
+		ArrayList<CommunityCategory> categoryList = new ArrayList<>(cService.selectCategoryList());
 
-	    categoryList.removeIf(category ->
-	            !ALLOWED_COMMUNITY_CATEGORIES.contains(
-	                    category.getCategoryNo()));
+		categoryList.removeIf(category -> !ALLOWED_COMMUNITY_CATEGORIES.contains(category.getCategoryNo()));
 
-	    return categoryList;
-	}	
-	
+		return categoryList;
+	}
+
 	// 게시글 등록 및 수정 유효성 검사
 	private String validateBoard(Board board) {
 
-	    // 카테고리 검사
-	    boolean validCategory = selectWritableCategories()
-	            .stream()
-	            .anyMatch(category ->
-	                    Objects.equals(category.getCategoryNo(),
-	                            board.getCategoryNo()));
+		// 카테고리 검사
+		boolean validCategory = selectWritableCategories().stream()
+				.anyMatch(category -> Objects.equals(category.getCategoryNo(), board.getCategoryNo()));
 
-	    if (!validCategory) {
-	        return "올바른 카테고리를 선택해주세요.";
-	    }
+		if (!validCategory) {
+			return "올바른 카테고리를 선택해주세요.";
+		}
 
-	    // 제목 필수 입력 검사
-	    if (board.getBoardTitle() == null
-	            || board.getBoardTitle().isBlank()) {
+		// 나눔게시판 지역 유효성 검사
+		if (board.getCategoryNo() == SHARE_CATEGORY_NO) {
 
-	        return "게시글 제목을 입력해주세요.";
-	    }
+			String region = board.getBoardRegion();
 
-	    // 제목 글자 수 검사
-	    if (getCharLength(board.getBoardTitle()) > 200) {
+			// 지역을 선택하지 않은 경우
+			if (region == null || region.isBlank()) {
 
-	        return "게시글 제목은 200자 이하로 입력해주세요.";
-	    }
+				board.setBoardRegion(null);
 
-	    // 에디터 본문 유효성 검사
-	    return validateEditorContent(board);
+			} else if (!ALLOWED_SHARE_REGIONS.contains(region)) {
+
+				return "올바른 나눔 지역을 선택해주세요.";
+			}
+
+		} else {
+
+			// 나눔게시판이 아닌 경우 지역 정보 제거
+			board.setBoardRegion(null);
+		}
+
+		// 제목 필수 입력 검사
+		if (board.getBoardTitle() == null || board.getBoardTitle().isBlank()) {
+
+			return "게시글 제목을 입력해주세요.";
+		}
+
+		// 제목 글자 수 검사
+		if (getCharLength(board.getBoardTitle()) > 200) {
+
+			return "게시글 제목은 200자 이하로 입력해주세요.";
+		}
+
+		// 에디터 본문 유효성 검사
+		return validateEditorContent(board);
 	}
-	
-	
+
 	// 에디터 HTML 본문 유효성 검사
 	private String validateEditorContent(Board board) {
-		
+
 		String html = board.getBoardContent();
-		
+
 		// 빈 문자열 검사
-		if(html == null || html.isBlank()) {
+		if (html == null || html.isBlank()) {
 			return "게시글 내용을 입력해주세요.";
 		}
-		
+
 		// 과도한 HTML 검사 (250_000)
-		if(getCharLength(html) > MAX_HTML_LENGTH) {
+		if (getCharLength(html) > MAX_HTML_LENGTH) {
 			return "게시글의 HTML 데이터가 너무 많습니다.";
 		}
-		
+
 		// 위험 HTML 차단
 		String safeHtml = CommunityHtmlSanitizer.sanitize(html);
-		
+
 		// 본문 텍스트 추출
 		String contentText = CommunityHtmlSanitizer.extractText(safeHtml);
-		
+
 		// 공백 및 보이지 않는 문자 제거
 		String emptyCheckText = contentText.replaceAll("(?U)[\\s\\u200B\\uFEFF]", "");
-		
+
 		// 원본 HTML에 이미지가 존재하는지 확인
-		boolean hasImage =
-		        !Jsoup.parseBodyFragment(html)
-		                .select("img").isEmpty();
+		boolean hasImage = !Jsoup.parseBodyFragment(html).select("img").isEmpty();
 
 		// 텍스트와 이미지가 모두 없는 경우
 		if (emptyCheckText.isEmpty() && !hasImage) {
 
-		    return "게시글 내용 또는 이미지를 첨부해주세요.";
+			return "게시글 내용 또는 이미지를 첨부해주세요.";
 
 		}
-		
+
 		// 텍스트 수 검사
-		if(getCharLength(contentText) > 20000) {
+		if (getCharLength(contentText) > 20000) {
 			return "게시글 내용은 20,000자 이하로 입력해주세요.";
 		}
-		
+
 		// 정제된 HTML 용량 제한
-		if(getCharLength(safeHtml) > MAX_HTML_LENGTH) {
+		if (getCharLength(safeHtml) > MAX_HTML_LENGTH) {
 			return "게시글의 HTML 데이터가 너무 많습니다.";
 		}
-		
+
 		// 검증 통과 HTML로 변경
 		board.setBoardContent(safeHtml);
-		
+
 		board.setBoardContentType("HTML");
-		
+
 		return null;
 	}
-	
+
 	// 신규 본문 이미지와 실제 첨부 파일 연결 검사
-	private Document validateEditorImageReferences(
-	        String html, List<MultipartFile> images) {
+	private Document validateEditorImageReferences(String html, List<MultipartFile> images) {
 
-	    Document document = Jsoup.parseBodyFragment(html);
+		Document document = Jsoup.parseBodyFragment(html);
 
-	    document.outputSettings().prettyPrint(false);
+		document.outputSettings().prettyPrint(false);
 
-	    Elements imageTags = document.select("img");
+		Elements imageTags = document.select("img");
 
-	    // 실제 첨부 파일 개수 계산
-	    int fileCount = 0;
+		// 실제 첨부 파일 개수 계산
+		int fileCount = 0;
 
-	    if (images != null) {
+		if (images != null) {
 
-	        for (MultipartFile image : images) {
+			for (MultipartFile image : images) {
 
-	            if (image != null && !image.isEmpty()) {
-	                fileCount++;
-	            }
+				if (image != null && !image.isEmpty()) {
+					fileCount++;
+				}
 
-	        }
-	    }
+			}
+		}
 
-	    // 본문 이미지와 실제 파일 개수 비교
-	    if (imageTags.size() != fileCount) {
+		// 본문 이미지와 실제 파일 개수 비교
+		if (imageTags.size() != fileCount) {
 
-	        throw new IllegalArgumentException(
-	                "본문 이미지와 첨부 파일 정보가 일치하지 않습니다.");
+			throw new IllegalArgumentException("본문 이미지와 첨부 파일 정보가 일치하지 않습니다.");
 
-	    }
+		}
 
-	    // 이미지 임시 주소 검사
-	    for (int i = 0; i < imageTags.size(); i++) {
+		// 이미지 임시 주소 검사
+		for (int i = 0; i < imageTags.size(); i++) {
 
-	        Element img = imageTags.get(i);
+			Element img = imageTags.get(i);
 
-	        String expectedSrc =
-	                "/community/pending-image/" + i;
+			String expectedSrc = "/community/pending-image/" + i;
 
-	        if (!expectedSrc.equals(img.attr("src"))) {
+			if (!expectedSrc.equals(img.attr("src"))) {
 
-	            throw new IllegalArgumentException(
-	                    "올바르지 않은 본문 이미지 주소입니다.");
+				throw new IllegalArgumentException("올바르지 않은 본문 이미지 주소입니다.");
 
-	        }
-	    }
+			}
+		}
 
-	    return document;
+		return document;
 	}
-	
+
 	// 본문 이미지 주소 변환 및 HTML 정제
-	private String replaceEditorImageSources(
-	        Document document,
-	        List<BoardImage> newImages) {
+	private String replaceEditorImageSources(Document document, List<BoardImage> newImages) {
 
-	    Elements imageTags = document.select("img");
+		Elements imageTags = document.select("img");
 
-	    // 신규 이미지 순서
-	    int pendingIndex = 0;
+		// 신규 이미지 순서
+		int pendingIndex = 0;
 
-	    // 최종 이미지 주소 목록
-	    List<String> expectedSources = new ArrayList<>();
+		// 최종 이미지 주소 목록
+		List<String> expectedSources = new ArrayList<>();
 
-	    for (Element img : imageTags) {
+		for (Element img : imageTags) {
 
-	        String src = img.attr("src");
+			String src = img.attr("src");
 
-	        // 신규 이미지인 경우에만 주소 변경
-	        if (src.startsWith("/community/pending-image/")) {
+			// 신규 이미지인 경우에만 주소 변경
+			if (src.startsWith("/community/pending-image/")) {
 
-	            String expectedSrc =
-	                    "/community/pending-image/" + pendingIndex;
+				String expectedSrc = "/community/pending-image/" + pendingIndex;
 
-	            if (!expectedSrc.equals(src)
-	                    || pendingIndex >= newImages.size()) {
+				if (!expectedSrc.equals(src) || pendingIndex >= newImages.size()) {
 
-	                throw new IllegalArgumentException(
-	                        "올바르지 않은 신규 이미지 정보입니다.");
-	            }
+					throw new IllegalArgumentException("올바르지 않은 신규 이미지 정보입니다.");
+				}
 
-	            BoardImage image = newImages.get(pendingIndex);
+				BoardImage image = newImages.get(pendingIndex);
 
-	            src = "/community/image/"
-	                    + image.getImageRename();
+				src = "/community/image/" + image.getImageRename();
 
-	            img.attr("src", src);
+				img.attr("src", src);
 
-	            pendingIndex++;
-	        }
+				pendingIndex++;
+			}
 
-	        // 최종 이미지 주소 저장
-	        expectedSources.add(src);
-	    }
+			// 최종 이미지 주소 저장
+			expectedSources.add(src);
+		}
 
-	    // 신규 이미지 개수 확인
-	    if (pendingIndex != newImages.size()) {
+		// 신규 이미지 개수 확인
+		if (pendingIndex != newImages.size()) {
 
-	        throw new IllegalArgumentException(
-	                "신규 이미지 정보가 일치하지 않습니다.");
-	    }
+			throw new IllegalArgumentException("신규 이미지 정보가 일치하지 않습니다.");
+		}
 
-	    // 이미지가 포함된 HTML 정제
-	    String safeHtml =
-	            CommunityHtmlSanitizer.sanitizeWithImages(
-	                    document.body().html());
+		// 이미지가 포함된 HTML 정제
+		String safeHtml = CommunityHtmlSanitizer.sanitizeWithImages(document.body().html());
 
-	    // 정제 후 이미지 태그 조회
-	    Elements safeImages =
-	            Jsoup.parseBodyFragment(safeHtml).select("img");
+		// 정제 후 이미지 태그 조회
+		Elements safeImages = Jsoup.parseBodyFragment(safeHtml).select("img");
 
-	    // 정제 전후 이미지 개수 비교
-	    if (safeImages.size() != expectedSources.size()) {
+		// 정제 전후 이미지 개수 비교
+		if (safeImages.size() != expectedSources.size()) {
 
-	        throw new IllegalArgumentException(
-	                "본문 이미지 정제에 실패했습니다.");
-	    }
+			throw new IllegalArgumentException("본문 이미지 정제에 실패했습니다.");
+		}
 
-	    // 정제 후 이미지 주소 및 순서 확인
-	    for (int i = 0; i < safeImages.size(); i++) {
+		// 정제 후 이미지 주소 및 순서 확인
+		for (int i = 0; i < safeImages.size(); i++) {
 
-	        if (!expectedSources.get(i)
-	                .equals(safeImages.get(i).attr("src"))) {
+			if (!expectedSources.get(i).equals(safeImages.get(i).attr("src"))) {
 
-	            throw new IllegalArgumentException(
-	                    "본문 이미지 주소가 올바르지 않습니다.");
-	        }
-	    }
+				throw new IllegalArgumentException("본문 이미지 주소가 올바르지 않습니다.");
+			}
+		}
 
-	    // 최종 HTML 길이 검사
-	    if (getCharLength(safeHtml) > MAX_HTML_LENGTH) {
+		// 최종 HTML 길이 검사
+		if (getCharLength(safeHtml) > MAX_HTML_LENGTH) {
 
-	        throw new IllegalArgumentException(
-	                "게시글의 HTML 데이터가 너무 많습니다.");
-	    }
-	    
-	    // 최종 HTML 본문 텍스트 추출
-	    String contentText =
-	            CommunityHtmlSanitizer.extractText(safeHtml);
+			throw new IllegalArgumentException("게시글의 HTML 데이터가 너무 많습니다.");
+		}
 
-	    // 공백 및 보이지 않는 문자 제거
-	    String emptyCheckText =
-	            contentText.replaceAll("(?U)[\\s\\u200B\\uFEFF]", "");
+		// 최종 HTML 본문 텍스트 추출
+		String contentText = CommunityHtmlSanitizer.extractText(safeHtml);
 
-	    // 정제 후 텍스트와 이미지가 모두 없는 경우
-	    if (emptyCheckText.isEmpty() && safeImages.isEmpty()) {
+		// 공백 및 보이지 않는 문자 제거
+		String emptyCheckText = contentText.replaceAll("(?U)[\\s\\u200B\\uFEFF]", "");
 
-	        throw new IllegalArgumentException(
-	                "게시글 내용 또는 이미지를 첨부해주세요.");
-	    }
+		// 정제 후 텍스트와 이미지가 모두 없는 경우
+		if (emptyCheckText.isEmpty() && safeImages.isEmpty()) {
 
-	    // 최종 본문 글자 수 검사
-	    if (getCharLength(contentText) > 20000) {
+			throw new IllegalArgumentException("게시글 내용 또는 이미지를 첨부해주세요.");
+		}
 
-	        throw new IllegalArgumentException(
-	                "게시글 내용은 20,000자 이하로 입력해주세요.");
-	    }
-	    return safeHtml;
+		// 최종 본문 글자 수 검사
+		if (getCharLength(contentText) > 20000) {
+
+			throw new IllegalArgumentException("게시글 내용은 20,000자 이하로 입력해주세요.");
+		}
+		return safeHtml;
 	}
-	
-	
-	
+
 	private String validateReply(Reply reply) {
-		
-		if(reply.getReplyContent() == null || reply.getReplyContent().isBlank()) {
+
+		if (reply.getReplyContent() == null || reply.getReplyContent().isBlank()) {
 			return "댓글 내용을 입력해주세요.";
 		}
-		
-		if(getCharLength(reply.getReplyContent()) > 1000) {
+
+		if (getCharLength(reply.getReplyContent()) > 1000) {
 			return "댓글은 1,000자 이하로 입력해주세요.";
 		}
-		
+
 		return null;
 	}
 
-	private String validateImages(
-	        List<MultipartFile> images,
-	        int existingImageCount,
-	        long existingImageSize,
-	        Set<String> existingImageHashes,
-	        Map<MultipartFile, String> validatedImageHashes) {
+	private String validateImages(List<MultipartFile> images, int existingImageCount, long existingImageSize,
+			Set<String> existingImageHashes, Map<MultipartFile, String> validatedImageHashes) {
 
-	    int totalCount = existingImageCount;
+		int totalCount = existingImageCount;
 
-	    long totalSize = existingImageSize;
+		long totalSize = existingImageSize;
 
-	    Set<String> imageHashes = new HashSet<>(existingImageHashes);
-	    if (images != null) {
+		Set<String> imageHashes = new HashSet<>(existingImageHashes);
+		if (images != null) {
 
-	        for (MultipartFile image : images) {
+			for (MultipartFile image : images) {
 
-	            if (image == null) {
-	                continue;
-	            }
-	            
-	            // 빈 파일 검사
-	            if(image.isEmpty()) {
-	            	
-	            	String originName = image.getOriginalFilename();
-	            	
-	            	// 파일을 선택하지 않은 경우
-	            	if(originName == null || originName.isBlank()) {
-	            		continue;
-	            	}
-	            	
-	            	// 0바이트 파일인 경우
-	            	return "비어 있는 파일은 첨부할 수 없습니다.";
-	            }
-	            
+				if (image == null) {
+					continue;
+				}
 
-	            // 이미지 개수 및 전체 용량 계산
-	            totalCount++;
-	            totalSize += image.getSize();
+				// 빈 파일 검사
+				if (image.isEmpty()) {
 
-	            if (image.getSize() > MAX_IMAGE_SIZE) {
-	                return "이미지는 한 장당 5MB 이하로 첨부해주세요.";
-	            }
-	            
-	            String formatMessage = validateImageFormat(image);
-	            
-	            if(formatMessage != null) {
-	            	return formatMessage;
-	            }
-	            
-	            try {
-	            	
-	            	String imageHash = getImageHash(image);
-	            	
-	            	if(!imageHashes.add(imageHash)) {
-	            		
-	            		return "동일한 이미지는 중복 첨부할 수 없습니다.";
-	            	}
-	            	
-	            	// 검증을 통과한 이미지의 해시값 저장
-	            	validatedImageHashes.put(image, imageHash);
-	            	
-	            } catch(IOException e) {
-	            	
-	            	return "이미지 파일을 읽을 수 없습니다.";
-	            	
-	            }
-	        }
-	    }
+					String originName = image.getOriginalFilename();
 
-	    if (totalCount > MAX_IMAGE_COUNT) {
-	        return "이미지는 최대 10개까지 첨부할 수 있습니다.";
-	    }
-	    
-	    if (totalSize > MAX_TOTAL_IMAGE_SIZE) {
-	        return "첨부 이미지의 전체 용량은 40MB 이하로 제한됩니다.";
-	    }
+					// 파일을 선택하지 않은 경우
+					if (originName == null || originName.isBlank()) {
+						continue;
+					}
 
-	    return null;
+					// 0바이트 파일인 경우
+					return "비어 있는 파일은 첨부할 수 없습니다.";
+				}
+
+				// 이미지 개수 및 전체 용량 계산
+				totalCount++;
+				totalSize += image.getSize();
+
+				if (image.getSize() > MAX_IMAGE_SIZE) {
+					return "이미지는 한 장당 5MB 이하로 첨부해주세요.";
+				}
+
+				String formatMessage = validateImageFormat(image);
+
+				if (formatMessage != null) {
+					return formatMessage;
+				}
+
+				try {
+
+					String imageHash = getImageHash(image);
+
+					if (!imageHashes.add(imageHash)) {
+
+						return "동일한 이미지는 중복 첨부할 수 없습니다.";
+					}
+
+					// 검증을 통과한 이미지의 해시값 저장
+					validatedImageHashes.put(image, imageHash);
+
+				} catch (IOException e) {
+
+					return "이미지 파일을 읽을 수 없습니다.";
+
+				}
+			}
+		}
+
+		if (totalCount > MAX_IMAGE_COUNT) {
+			return "이미지는 최대 10개까지 첨부할 수 있습니다.";
+		}
+
+		if (totalSize > MAX_TOTAL_IMAGE_SIZE) {
+			return "첨부 이미지의 전체 용량은 40MB 이하로 제한됩니다.";
+		}
+
+		return null;
 	}
-	
+
 	// 에디터 기존 이미지 및 신규 이미지 통합 검사
-	private String validateEditorImages(
-	        List<MultipartFile> images,
-	        List<BoardImage> retainedImages,
-	        Map<MultipartFile, String> validatedImageHashes) {
+	private String validateEditorImages(List<MultipartFile> images, List<BoardImage> retainedImages,
+			Map<MultipartFile, String> validatedImageHashes) {
 
-	    long existingImageSize = 0;
+		long existingImageSize = 0;
 
-	    Set<String> existingImageHashes = new HashSet<>();
+		Set<String> existingImageHashes = new HashSet<>();
 
-	    // 유지할 기존 이미지 정보 검사
-	    for (BoardImage image : retainedImages) {
+		// 유지할 기존 이미지 정보 검사
+		for (BoardImage image : retainedImages) {
 
-	        Long imageSize = image.getImageSize();
+			Long imageSize = image.getImageSize();
 
-	        String imageHash = image.getImageHash();
+			String imageHash = image.getImageHash();
 
-	        // 이미지 메타데이터 검사
-	        if (imageSize == null || imageSize <= 0
-	                || imageHash == null
-	                || !imageHash.matches("[0-9a-f]{64}")) {
+			// 이미지 메타데이터 검사
+			if (imageSize == null || imageSize <= 0 || imageHash == null || !imageHash.matches("[0-9a-f]{64}")) {
 
-	            return "기존 이미지 정보가 올바르지 않습니다.";
-	        }
+				return "기존 이미지 정보가 올바르지 않습니다.";
+			}
 
-	        // 기존 이미지 개별 용량 검사
-	        if (imageSize > MAX_IMAGE_SIZE) {
+			// 기존 이미지 개별 용량 검사
+			if (imageSize > MAX_IMAGE_SIZE) {
 
-	            return "이미지는 한 장당 5MB 이하로 첨부해주세요.";
-	        }
+				return "이미지는 한 장당 5MB 이하로 첨부해주세요.";
+			}
 
-	        // 기존 이미지 용량 합산
-	        existingImageSize += imageSize;
+			// 기존 이미지 용량 합산
+			existingImageSize += imageSize;
 
-	        // 기존 이미지 중복 검사
-	        if (!existingImageHashes.add(imageHash)) {
+			// 기존 이미지 중복 검사
+			if (!existingImageHashes.add(imageHash)) {
 
-	            return "동일한 이미지는 중복 첨부할 수 없습니다.";
-	        }
-	    }
+				return "동일한 이미지는 중복 첨부할 수 없습니다.";
+			}
+		}
 
-	    // 기존 이미지 정보를 포함하여 신규 이미지 검사
-	    return validateImages(
-	            images,
-	            retainedImages.size(),
-	            existingImageSize,
-	            existingImageHashes,
-	            validatedImageHashes
-	    );
+		// 기존 이미지 정보를 포함하여 신규 이미지 검사
+		return validateImages(images, retainedImages.size(), existingImageSize, existingImageHashes,
+				validatedImageHashes);
 	}
-	
+
 	// 수정 후 본문에 남아 있는 기존 이미지 조회
-	private List<BoardImage> getRetainedEditorImages(
-	        Document document,
-	        List<BoardImage> existingImages,
-	        List<MultipartFile> images) {
+	private List<BoardImage> getRetainedEditorImages(Document document, List<BoardImage> existingImages,
+			List<MultipartFile> images) {
 
-	    // 기존 이미지 주소와 DB 이미지 정보 연결
-	    Map<String, BoardImage> existingImageMap = new HashMap<>();
+		// 기존 이미지 주소와 DB 이미지 정보 연결
+		Map<String, BoardImage> existingImageMap = new HashMap<>();
 
-	    for (BoardImage image : existingImages) {
+		for (BoardImage image : existingImages) {
 
-	        if ("s3".equals(image.getImagePath())) {
+			if ("s3".equals(image.getImagePath())) {
 
-	            String src = "/community/image/"
-	                    + image.getImageRename();
+				String src = "/community/image/" + image.getImageRename();
 
-	            existingImageMap.put(src, image);
-	        }
-	    }
+				existingImageMap.put(src, image);
+			}
+		}
 
-	    // 유지할 기존 이미지 목록
-	    List<BoardImage> retainedImages = new ArrayList<>();
+		// 유지할 기존 이미지 목록
+		List<BoardImage> retainedImages = new ArrayList<>();
 
-	    // 동일한 이미지 주소의 중복 사용 방지
-	    Set<String> usedSources = new HashSet<>();
+		// 동일한 이미지 주소의 중복 사용 방지
+		Set<String> usedSources = new HashSet<>();
 
-	    // 신규 이미지 번호
-	    int pendingIndex = 0;
+		// 신규 이미지 번호
+		int pendingIndex = 0;
 
-	    // 수정된 HTML의 이미지 검사
-	    for (Element img : document.select("img")) {
+		// 수정된 HTML의 이미지 검사
+		for (Element img : document.select("img")) {
 
-	        String src = img.attr("src");
+			String src = img.attr("src");
 
-	        // 동일한 이미지 주소 중복 검사
-	        if (!usedSources.add(src)) {
+			// 동일한 이미지 주소 중복 검사
+			if (!usedSources.add(src)) {
 
-	            throw new IllegalArgumentException(
-	                    "동일한 이미지는 중복 첨부할 수 없습니다.");
-	        }
+				throw new IllegalArgumentException("동일한 이미지는 중복 첨부할 수 없습니다.");
+			}
 
-	        // 신규 이미지인 경우
-	        if (src.startsWith("/community/pending-image/")) {
+			// 신규 이미지인 경우
+			if (src.startsWith("/community/pending-image/")) {
 
-	            String expectedSrc =
-	                    "/community/pending-image/" + pendingIndex;
+				String expectedSrc = "/community/pending-image/" + pendingIndex;
 
-	            if (!expectedSrc.equals(src)) {
+				if (!expectedSrc.equals(src)) {
 
-	                throw new IllegalArgumentException(
-	                        "올바르지 않은 신규 이미지 정보입니다.");
-	            }
+					throw new IllegalArgumentException("올바르지 않은 신규 이미지 정보입니다.");
+				}
 
-	            pendingIndex++;
+				pendingIndex++;
 
-	            continue;
-	        }
+				continue;
+			}
 
-	        // 기존 이미지인 경우
-	        BoardImage existingImage = existingImageMap.get(src);
+			// 기존 이미지인 경우
+			BoardImage existingImage = existingImageMap.get(src);
 
-	        if (existingImage == null) {
+			if (existingImage == null) {
 
-	            throw new IllegalArgumentException(
-	                    "해당 게시글에 등록된 이미지가 아닙니다.");
-	        }
+				throw new IllegalArgumentException("해당 게시글에 등록된 이미지가 아닙니다.");
+			}
 
-	        retainedImages.add(existingImage);
-	    }
+			retainedImages.add(existingImage);
+		}
 
-	    // 실제 신규 첨부 파일 개수
-	    int fileCount = 0;
+		// 실제 신규 첨부 파일 개수
+		int fileCount = 0;
 
-	    if (images != null) {
+		if (images != null) {
 
-	        for (MultipartFile image : images) {
+			for (MultipartFile image : images) {
 
-	            if (image != null && !image.isEmpty()) {
+				if (image != null && !image.isEmpty()) {
 
-	                fileCount++;
-	            }
-	        }
-	    }
+					fileCount++;
+				}
+			}
+		}
 
-	    // HTML 신규 이미지와 실제 파일 개수 비교
-	    if (pendingIndex != fileCount) {
+		// HTML 신규 이미지와 실제 파일 개수 비교
+		if (pendingIndex != fileCount) {
 
-	        throw new IllegalArgumentException(
-	                "본문 이미지와 첨부 파일 정보가 일치하지 않습니다.");
-	    }
+			throw new IllegalArgumentException("본문 이미지와 첨부 파일 정보가 일치하지 않습니다.");
+		}
 
-	    return retainedImages;
+		return retainedImages;
 	}
-	
+
 	// 파일명 · 확장자 · MIME Type · 시그니처 검사
 	private String validateImageFormat(MultipartFile image) {
-		
+
 		String originName = image.getOriginalFilename();
-		
-		if(originName == null || originName.isBlank()) {
+
+		if (originName == null || originName.isBlank()) {
 			return "이미지 파일명이 올바르지 않습니다.";
 		}
-		
+
 		int dotIndex = originName.lastIndexOf(".");
-		
-		if(dotIndex == -1) {
+
+		if (dotIndex == -1) {
 			return "이미지 확장자가 없습니다.";
 		}
-		
-		String extension = originName.substring(dotIndex)
-				.toLowerCase(Locale.ROOT);
-		
+
+		String extension = originName.substring(dotIndex).toLowerCase(Locale.ROOT);
+
 		// 확장자에 해당하는 MIME Type
 		String expectedMime = switch (extension) {
-			case ".jpg", ".jpeg" -> "image/jpeg";
-			case ".png" -> "image/png";
-			case ".gif" -> "image/gif";
-			case ".webp" -> "image/webp";
-			default -> null;
+		case ".jpg", ".jpeg" -> "image/jpeg";
+		case ".png" -> "image/png";
+		case ".gif" -> "image/gif";
+		case ".webp" -> "image/webp";
+		default -> null;
 		};
-		
-		if(expectedMime == null) {
+
+		if (expectedMime == null) {
 			return "지원하지 않는 이미지 확장자입니다.";
 		}
-		
+
 		// Mime Type 일치 여부 검사
-		if(!expectedMime.equals(image.getContentType())) {
+		if (!expectedMime.equals(image.getContentType())) {
 			return "이미지 확장자와 파일 형식이 일치하지 않습니다.";
 		}
-		
+
 		// 실제 파일 앞부분 확인
 		try (InputStream input = image.getInputStream()) {
-			
+
 			byte[] header = input.readNBytes(16);
-			
-			if(header.length < 16) {
+
+			if (header.length < 16) {
 				return "올바르지 않은 이미지 파일입니다.";
 			}
-			
+
 			boolean valid = switch (expectedMime) {
-				case "image/jpeg" -> matchesHeader(header, 0, 0xFF, 0xD8, 0XFF);
-				
-				case "image/png" -> matchesHeader(header, 0,
-										0x89, 0x50, 0x4E, 0x47,
-										0x0D, 0x0A, 0x1A, 0x0A);
-				
-				case "image/gif" -> matchesHeader(header, 0, 'G', 'I', 'F', '8', '7', 'a')
-									|| matchesHeader(header, 0, 'G', 'I', 'F', '8', '9', 'a');
-				
-				case "image/webp" -> matchesHeader(header, 0, 'R', 'I', 'F', 'F')
-									&& matchesHeader(header, 8, 'W', 'E', 'B', 'P');
-			
-					default -> false;
+			case "image/jpeg" -> matchesHeader(header, 0, 0xFF, 0xD8, 0XFF);
+
+			case "image/png" -> matchesHeader(header, 0, 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A);
+
+			case "image/gif" -> matchesHeader(header, 0, 'G', 'I', 'F', '8', '7', 'a')
+					|| matchesHeader(header, 0, 'G', 'I', 'F', '8', '9', 'a');
+
+			case "image/webp" ->
+				matchesHeader(header, 0, 'R', 'I', 'F', 'F') && matchesHeader(header, 8, 'W', 'E', 'B', 'P');
+
+			default -> false;
 			};
-			
-			if(!valid) {
+
+			if (!valid) {
 				return "실제 이미지 파일 형식이 올바르지 않습니다.";
 			}
-			
-			
+
 		} catch (IOException e) {
-		
+
 			return "이미지 파일을 읽을 수 없습니다.";
-			
+
 		}
-		
+
 		return null;
 	}
-	
+
 	private boolean matchesHeader(byte[] header, int offset, int... signature) {
-		if(header.length < offset + signature.length) {
+		if (header.length < offset + signature.length) {
 			return false;
 		}
-		
-		for(int i = 0; i < signature.length; i++) {
-			if((header[offset + i] & 0xFF) != signature[i]) {
+
+		for (int i = 0; i < signature.length; i++) {
+			if ((header[offset + i] & 0xFF) != signature[i]) {
 				return false;
 			}
 		}
-		
+
 		return true;
-		
+
 	}
-	
+
 	// 이미지 파일의 SHA-256 해시값 생성
 	private String getImageHash(MultipartFile image) throws IOException {
-		
+
 		try {
-			
+
 			MessageDigest digest = MessageDigest.getInstance("SHA-256");
-			
+
 			byte[] hash = digest.digest(image.getBytes());
-			
+
 			return HexFormat.of().formatHex(hash);
-			
+
 		} catch (NoSuchAlgorithmException e) {
-			
+
 			throw new IllegalStateException("이미지 해시 생성 실패", e);
 		}
 	}
-	
+
 	// 나눔 상태 변경
 	@PostMapping("/shareStatus")
 	@ResponseBody
-	public ResponseEntity<Map<String, Object>> updateShareStatus(
-			@RequestParam("boardNo") int boardNo,
+	public ResponseEntity<Map<String, Object>> updateShareStatus(@RequestParam("boardNo") int boardNo,
 			@RequestParam("shareStatus") String shareStatus,
-			@SessionAttribute(value = "loginUser",
-					required = false) Member loginUser) {
-		
-		if(loginUser == null) {
-			
-			return ResponseEntity.status(401).body(Map.of(
-					"success", false,
-					"message", "로그인이 필요합니다."
-			));
+			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
+
+		if (loginUser == null) {
+
+			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요합니다."));
 		}
-		
-		if(shareStatus == null
-				|| !ALLOWED_SHARE_STATUS.contains(shareStatus)) {
-			
-			return ResponseEntity.badRequest().body(Map.of(
-					"success", false,
-					"message", "올바르지 않은 나눔 상태 입니다."
-			));
+
+		if (shareStatus == null || !ALLOWED_SHARE_STATUS.contains(shareStatus)) {
+
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "올바르지 않은 나눔 상태 입니다."));
 		}
-		 // 게시글 조회
-	    Board board = cService.selectBoardDetail(boardNo);
+		// 게시글 조회
+		Board board = cService.selectBoardDetail(boardNo);
 
-	    if (board == null) {
+		if (board == null) {
 
-	        return ResponseEntity.status(404).body(Map.of(
-	                "success", false,
-	                "message", "존재하지 않는 게시글입니다."
-	        ));
-	    }
+			return ResponseEntity.status(404).body(Map.of("success", false, "message", "존재하지 않는 게시글입니다."));
+		}
 
-	    if (board.getMemberNo() != loginUser.getMemberNo()) {
+		if (board.getMemberNo() != loginUser.getMemberNo()) {
 
-	        return ResponseEntity.status(403).body(Map.of(
-	                "success", false,
-	                "message", "게시글 작성자만 상태를 변경할 수 있습니다."
-	        ));
-	    }
+			return ResponseEntity.status(403).body(Map.of("success", false, "message", "게시글 작성자만 상태를 변경할 수 있습니다."));
+		}
 
-	    // 나눔게시판 여부 검사
-	    if (board.getCategoryNo() != SHARE_CATEGORY_NO) {
+		// 나눔게시판 여부 검사
+		if (board.getCategoryNo() != SHARE_CATEGORY_NO) {
 
-	        return ResponseEntity.badRequest().body(Map.of(
-	                "success", false,
-	                "message", "나눔게시판에서만 상태를 변경할 수 있습니다."
-	        ));
-	    }
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "나눔게시판에서만 상태를 변경할 수 있습니다."));
+		}
 
-	    // 나눔 상태 변경
-	    int result = cService.updateShareStatus(
-	            boardNo,
-	            loginUser.getMemberNo(),
-	            shareStatus
-	    );
+		// 나눔 상태 변경
+		int result = cService.updateShareStatus(boardNo, loginUser.getMemberNo(), shareStatus);
 
-	    if (result <= 0) {
+		if (result <= 0) {
 
-	        return ResponseEntity.status(409).body(Map.of(
-	                "success", false,
-	                "message", "나눔 상태 변경에 실패했습니다."
-	        ));
-	    }
+			return ResponseEntity.status(409).body(Map.of("success", false, "message", "나눔 상태 변경에 실패했습니다."));
+		}
 
-	    return ResponseEntity.ok(Map.of(
-	            "success", true,
-	            "message", "나눔 상태가 변경되었습니다.",
-	            "shareStatus", shareStatus
-	    ));
+		return ResponseEntity.ok(Map.of("success", true, "message", "나눔 상태가 변경되었습니다.", "shareStatus", shareStatus));
 	}
-	
+
 	// 에디터 본문 이미지 조회
 	@GetMapping("/image/{imageRename}")
-	public ResponseEntity<Void> selectEditorImage(
-	        @PathVariable("imageRename") String imageRename) {
+	public ResponseEntity<Void> selectEditorImage(@PathVariable("imageRename") String imageRename) {
 
-	    // 이미지 파일명 형식 검사
-	    if (!imageRename.matches(
-	            "[0-9a-f]{8}-[0-9a-f]{4}-"
-	            + "[0-9a-f]{4}-[0-9a-f]{4}-"
-	            + "[0-9a-f]{12}\\.(jpg|jpeg|png|gif|webp)")) {
+		// 이미지 파일명 형식 검사
+		if (!imageRename.matches(
+				"[0-9a-f]{8}-[0-9a-f]{4}-" + "[0-9a-f]{4}-[0-9a-f]{4}-" + "[0-9a-f]{12}\\.(jpg|jpeg|png|gif|webp)")) {
 
-	        return ResponseEntity.notFound().build();
-	    }
+			return ResponseEntity.notFound().build();
+		}
 
-	    // DB에 등록된 이미지인지 확인
-	    BoardImage image = cService.selectEditorImage(imageRename);
+		// DB에 등록된 이미지인지 확인
+		BoardImage image = cService.selectEditorImage(imageRename);
 
-	    if (image == null) {
+		if (image == null) {
 
-	        return ResponseEntity.notFound().build();
+			return ResponseEntity.notFound().build();
 
-	    }
+		}
 
-	    // 실제 S3 이미지 주소 생성
-	    String key = "community/" + image.getImageRename();
+		// 실제 S3 이미지 주소 생성
+		String key = "community/" + image.getImageRename();
 
-	    String imageUrl = s3Service.getImageUrl(key);
+		String imageUrl = s3Service.getImageUrl(key);
 
-	    // S3 이미지 주소로 이동
-	    return ResponseEntity.status(302)
-	            .location(URI.create(imageUrl))
-	            .header("Cache-Control", "no-store")
-	            .build();
+		// S3 이미지 주소로 이동
+		return ResponseEntity.status(302).location(URI.create(imageUrl)).header("Cache-Control", "no-store").build();
 	}
 }

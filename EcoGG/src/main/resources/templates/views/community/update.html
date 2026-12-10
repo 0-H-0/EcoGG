@@ -12,7 +12,7 @@
 
 <!-- Jodit Editor CSS -->
 <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.css">
+	href="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.css">
 
 
 <!-- 게시글 등록 CSS -->
@@ -21,14 +21,14 @@
 </head>
 
 <body>
-	
+
 	<!-- 서버 응답 메시지 -->
 	<script th:if="${msg}" th:inline="javascript">
-	    const msg = /*[[${msg}]]*/ null;
-	
-	    if (msg != null) {
-	        alert(msg);
-	    }
+		const msg = /*[[${msg}]]*/null;
+
+		if (msg != null) {
+			alert(msg);
+		}
 	</script>
 	<!-- 공통 네비게이션 -->
 	<div th:replace="~{views/common/navbar :: navbar}"></div>
@@ -66,9 +66,10 @@
 				<input type="hidden" name="page" th:value="${search.page}">
 
 				<input type="hidden" name="listCategoryNo"
-					th:value="${search.listCategoryNo}"> <input type="hidden"
-					name="condition" th:value="${search.condition}"> <input
-					type="hidden" name="keyword" th:value="${search.keyword}">
+					th:value="${search.listCategoryNo}"> 
+					<input type="hidden" name="condition" th:value="${search.condition}"> 
+					<input type="hidden" name="keyword" th:value="${search.keyword}">
+					<input type="hidden" name="region" th:value='${search.region}'>
 
 				<!-- 카테고리 -->
 				<div class="form-group">
@@ -87,17 +88,33 @@
 					</select>
 				</div>
 
+				<!-- 나눔 지역 선택 -->
+				<div class="form-group" id="shareRegionGroup" hidden>
+
+					<label for="boardRegion" class="form-label"> 나눔 지역 (선택) </label> <select
+						id="boardRegion" name="boardRegion" class="form-control">
+
+						<option value="">지역 미설정</option>
+
+						<option th:each="region : ${shareRegions}" th:value="${region}"
+							th:text="${region}" th:selected="${region == board.boardRegion}">
+						</option>
+
+					</select>
+
+				</div>
+
 				<!-- 제목 -->
 				<div class="form-group">
 					<label for="boardTitle" class="form-label"> 제목 <span
 						class="required">*</span>
-					</label>
+					</label> 
 					<input type="text" id="boardTitle" name="boardTitle"
-						class="form-control" placeholder="제목을 입력하세요" data-max-length="200" required
-						th:value="${board.boardTitle}">
-				<div class="char-count">
-					<span id="boardTitleCount">0</span> / 200자
-				</div>
+						class="form-control" placeholder="제목을 입력하세요" data-max-length="200"
+						required th:value="${board.boardTitle}">
+					<div class="char-count">
+						<span id="boardTitleCount">0</span> / 200자
+					</div>
 				</div>
 
 				<!-- 내용 -->
@@ -108,62 +125,56 @@
 
 					<textarea id="boardContent" name="boardContent"
 						class="form-control content-input"
-						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요." data-max-length="20000" data-rich-editor ="true" required
+						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요."
+						data-max-length="20000" data-rich-editor="true" required
 						th:text="${safeEditorContent}">
                    	</textarea>
-                   	<div class="char-count">
-                   		<span id="boardContentCount">0</span> / 20,000자
-                   	</div>
+					<div class="char-count">
+						<span id="boardContentCount">0</span> / 20,000자
+					</div>
 				</div>
 
 				<!-- 에디터 기존 이미지 메타데이터 -->
 				<div id="editorExistingImageData" hidden>
-				
-				    <span th:each="image : ${imageList}"
-				          th:attr="data-src=${'/community/image/' + image.imageRename},
+
+					<span th:each="image : ${imageList}"
+						th:attr="data-src=${'/community/image/' + image.imageRename},
 				                   data-size=${image.imageSize},
 				                   data-hash=${image.imageHash}">
-				    </span>
-				
+					</span>
+
 				</div>
 
 				<!-- 에디터 이미지 서버 전송용 -->
-				<input type="file"
-				       id="images"
-				       name="images"
-				       multiple
-				       hidden>
-				
+				<input type="file" id="images" name="images" multiple hidden>
+
 				<!-- 이미지 첨부 안내 -->
 				<p class="file-guide">
-				    * JPG, JPEG, PNG, GIF, WEBP 파일만 첨부 가능합니다.
-				    <br>
-				    * 최대 10개, 한 장당 5MB, 전체 이미지 40MB
+					* JPG, JPEG, PNG, GIF, WEBP 파일만 첨부 가능합니다. <br> * 최대 10개, 한 장당
+					5MB, 전체 이미지 40MB
 				</p>
-				
+
 				<!-- 에디터 이미지 첨부 현황 -->
 				<div class="image-upload-info">
-				
-				    <div class="image-info-row">
-				        <span>전체 이미지 개수</span>
-				        <strong id="imageCountText">0 / 10개</strong>
-				    </div>
-				
-				    <div class="image-progress">
-				        <div id="imageCountBar"
-				             class="image-progress-bar"></div>
-				    </div>
-				
-				    <div class="image-info-row">
-				        <span>전체 이미지 용량</span>
-				        <strong id="imageSizeText">0.00 / 40MB</strong>
-				    </div>
-				
-				    <div class="image-progress">
-				        <div id="imageSizeBar"
-				             class="image-progress-bar"></div>
-				    </div>
-				
+
+					<div class="image-info-row">
+						<span>전체 이미지 개수</span> <strong id="imageCountText">0 /
+							10개</strong>
+					</div>
+
+					<div class="image-progress">
+						<div id="imageCountBar" class="image-progress-bar"></div>
+					</div>
+
+					<div class="image-info-row">
+						<span>전체 이미지 용량</span> <strong id="imageSizeText">0.00 /
+							40MB</strong>
+					</div>
+
+					<div class="image-progress">
+						<div id="imageSizeBar" class="image-progress-bar"></div>
+					</div>
+
 				</div>
 
 				<!-- 버튼 -->
@@ -174,7 +185,8 @@
 						    page=${search.page},
 						    listCategoryNo=${search.listCategoryNo},
 						    condition=${search.condition},
-						    keyword=${search.keyword})}"
+						    keyword=${search.keyword},
+						    region=${search.region})}"
 						class="btn-cancel"> 취소 </a>
 
 					<button type="submit" class="btn-submit">
@@ -196,13 +208,14 @@
 	<footer class="insert-footer">
 		<p>EcoGG · 작은 실천이 만드는 지속 가능한 내일</p>
 	</footer>
-	
-<script th:src="@{/js/community-validation.js}"></script>
-<script th:src="@{/js/community-image.js}"></script>
 
-<!-- Jodit Editor -->
-<script src="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.js"></script>
-<script th:src="@{/js/community-editor.js}"></script>
+	<script th:src="@{/js/community-validation.js}"></script>
+	<script th:src="@{/js/community-image.js}"></script>
+
+	<!-- Jodit Editor -->
+	<script
+		src="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.js"></script>
+	<script th:src="@{/js/community-editor.js}"></script>
 
 
 </body>

@@ -81,7 +81,29 @@
 						</option>
 					</select>
 				</div>
-
+				
+				<!-- 나눔 지역 선택 -->
+				<div class="form-group" id="shareRegionGroup" hidden>
+				
+				    <label for="boardRegion" class="form-label">
+				        나눔 지역 (선택)
+				    </label>
+				
+				    <select id="boardRegion"
+				            name="boardRegion"
+				            class="form-control">
+				
+				        <option value="">지역 미설정</option>
+				
+				        <option th:each="region : ${shareRegions}"
+				                th:value="${region}"
+				                th:text="${region}">
+				        </option>
+				
+				    </select>
+				
+				</div>
+				
 				<!-- 제목 -->
 				<div class="form-group">
 					<label for="boardTitle" class="form-label"> 제목 <span

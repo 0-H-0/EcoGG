@@ -73,6 +73,19 @@
 							<div>
 								조회수 : <strong th:text="${board.boardCount}"> 조회수 </strong>
 							</div>
+							
+							<!-- 나눔 지역 표시 -->
+							<th:block th:if="${board.categoryNo == 3
+							                  and board.boardRegion != null}">
+							
+							    <div class="info-divider"></div>
+							
+							    <div>
+							        나눔 지역 :
+							        <strong th:text="${board.boardRegion}"></strong>
+							    </div>
+							
+							</th:block>
 						</div>
 
 						<!-- 게시글 내용 -->
@@ -134,7 +147,7 @@
 
 							<!-- 게시글 수정 -->
 							<a
-								th:href="@{/community/update( boardNo=${board.boardNo}, page=${search.page}, listCategoryNo=${search.listCategoryNo}, condition=${search.condition}, keyword=${search.keyword})}"
+								th:href="@{/community/update( boardNo=${board.boardNo}, page=${search.page}, listCategoryNo=${search.listCategoryNo}, condition=${search.condition}, keyword=${search.keyword}, region=${search.region})}"
 								class="btn btn-primary">게시글 수정</a>
 
 							<!-- 게시글 삭제 -->
@@ -314,7 +327,7 @@
 						<!-- 목록으로 돌아가기 -->
 						<div class="text-start mt-3">
 							<a
-								th:href="@{/community/list( page=${search.page}, categoryNo=${search.listCategoryNo}, condition=${search.condition}, keyword=${search.keyword})}"
+								th:href="@{/community/list( page=${search.page}, categoryNo=${search.listCategoryNo}, condition=${search.condition}, keyword=${search.keyword}, region=${search.region})}"
 								class="btn btn-outline-primary">목록으로</a>
 						</div>
 					</div>

@@ -17,5 +17,6 @@ public class BoardSearch {      // 목록으로 돌아갈때 이전 페이지에
     private Integer listCategoryNo;
     private String condition;
     private String keyword;
+    private String region;
 
 }

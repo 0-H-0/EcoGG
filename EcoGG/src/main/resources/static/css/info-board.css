@@ -499,6 +499,30 @@
     align-items: center;
     gap: 10px;
 }
+
+.inquiry-contact-actions .back-btn:hover,
+.inquiry-contact-actions .back-btn:focus-visible {
+    background-color: #1469c3;
+    border-color: #1469c3;
+    color: #fff;
+}
+
+.detail-panel .admin-actions a:hover,
+.detail-panel .admin-actions a:focus-visible {
+    background-color: #1469c3;
+    border-color: #1469c3;
+    color: #fff;
+}
+
+.detail-panel .admin-actions button:hover,
+.detail-panel .admin-actions button:focus-visible,
+.editor-panel .form-actions .back-btn:hover,
+.editor-panel .form-actions .back-btn:focus-visible {
+    background-color: #c62828;
+    border-color: #c62828;
+    color: #fff;
+}
+
 @keyframes infoFadeUp {
     from {
         opacity: 0;

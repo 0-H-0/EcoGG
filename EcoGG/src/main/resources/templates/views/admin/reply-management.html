@@ -685,7 +685,34 @@
                     </thead>
 
                     <tbody id="replyTable">
-
+                    	
+                    	<tr th:each="r : ${adminReplyList}">
+                    		<!-- 체크박스 -->
+                    		<td>
+                    			<input type="checkbox" class="reply-check"
+                    				   th:value="${r.replyNo}"/>
+                    		</td>
+                    		
+                    		<!-- 댓글 번호 -->
+                    		<td>[[${r.replyNo}]]</td>
+                    		
+                    		<!-- 댓글 내용 -->
+                    		<td class="reply-content">
+                    			<button type="button" class="reply-content-link">
+                    				[[${r.replyContent}]]
+                    			</button>
+                    		</td>
+                    		
+                    		<!-- 원본 게시글 -->
+                    		<td class="board-title">[[${r.boardTitle}]]</td>
+                    		
+                    		<!-- 카테고리 -->
+                    		<td>
+                    		
+                    		</td>
+                    	</tr>
+                    	
+		
                         <tr>
                             <td colspan="9" class="empty">
                                 조회된 댓글이 없습니다.

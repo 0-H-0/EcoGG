@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.model.vo.PageInfo;
 
@@ -116,6 +117,9 @@ public interface AdminMapper {
 	
 	// 삭제된 댓글 수 조회
 	int getDeletedReplyCount();
+	
+	// 전체 댓글 목록 조회
+	ArrayList<Reply> getAdminReplyList();
 	
 	
 

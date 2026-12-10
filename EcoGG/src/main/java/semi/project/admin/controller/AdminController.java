@@ -37,6 +37,7 @@ import semi.project.admin.model.service.AdminService;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.Reply;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.member.model.vo.Member;
@@ -477,10 +478,16 @@ public class AdminController {
 		// 삭제된 댓글 수 조회
 		int deletedReplyCount = aService.getDeletedReplyCount();
 		
+		// 전체 댓글 목록 조회
+		ArrayList<Reply> adminReplyList = aService.getAdminReplyList();
+		
 		// 댓글 통계 데이터 전달
 		model.addAttribute("totalReplyCount", totalReplyCount);
 		model.addAttribute("todayReplyCount", todayReplyCount);
 		model.addAttribute("deletedReplyCount", deletedReplyCount);
+		
+		// 댓글 목록 데이터 전달
+		model.addAttribute("adminReplyList", adminReplyList);
 		
 		return "views/admin/reply-management";
 	}

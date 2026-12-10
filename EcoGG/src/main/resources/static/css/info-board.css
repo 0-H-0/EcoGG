@@ -1,4 +1,31 @@
 .info-wrap{max-width:1100px;padding-top:48px;padding-bottom:72px}.info-hero{position:relative;overflow:hidden;min-height:270px;padding:42px 50px;margin-bottom:26px;border:1px solid #dceaf7;background-color:#fbfdff;background-image:linear-gradient(rgba(20,105,195,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(20,105,195,.075) 1px,transparent 1px);background-size:32px 32px}.eyebrow{color:#1469c3;font-size:12px;font-weight:800;letter-spacing:2px;margin:0 0 14px}.info-hero h1{font-size:clamp(30px,4vw,48px);font-weight:850;letter-spacing:-1.8px;line-height:1.25;margin:0 0 12px;color:#17233d}.info-hero h1 span{color:#1469c3}.info-hero>p:last-of-type{color:#596a80;margin:0}.hero-leaf{position:absolute;right:9%;bottom:14px;font-size:112px;filter:drop-shadow(0 12px 12px #bdd8ee)}.info-tabs{display:flex;gap:8px;margin-bottom:22px;border-bottom:1px solid #e4ebf2}.info-tabs a{padding:12px 20px;color:#69788d;text-decoration:none;font-weight:700;border-bottom:3px solid transparent}.info-tabs a:hover,.info-tabs a.active{color:#1469c3;border-color:#1469c3}.info-panel{padding:28px 30px;border:1px solid #e8edf3;border-radius:18px;background:#fff;box-shadow:0 12px 34px rgba(23,35,61,.055)}.panel-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.panel-heading .eyebrow{margin-bottom:5px}.panel-heading h2{font-size:25px;font-weight:800;margin:0 0 7px}.panel-heading p:last-child{margin:0;color:#8793a5;font-size:13px}.panel-heading strong{color:#1469c3}.write-btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 17px;background:#1469c3;color:#fff;text-decoration:none;font-weight:700}.write-btn:hover{background:#0e56a3;color:white}.info-table{margin-bottom:0}.info-table thead th{padding:14px 10px;background:#f6f9fc;color:#63748a;font-size:12px;text-align:center;white-space:nowrap}.info-table tbody td{padding:16px 10px;text-align:center;border-color:#edf1f5;color:#647288;font-size:13px}.info-table .title-cell{min-width:300px}.title-cell a{color:#17233d;text-decoration:none;font-size:14px;font-weight:700}.title-cell a:hover{color:#1469c3}.file-mark{margin-left:8px}.empty-row{height:145px;color:#8793a5!important}.info-pagination{display:flex;justify-content:center;gap:7px;margin-top:24px}.info-pagination a{display:grid;place-items:center;min-width:36px;height:36px;padding:0 9px;border:1px solid #dce8f5;border-radius:10px;color:#24334d;text-decoration:none;font-size:13px;font-weight:700}.info-pagination a:hover,.info-pagination a.active{background:#1469c3;border-color:#1469c3;color:#fff}.detail-hero{padding:14px 4px 24px}.detail-hero h1{font-size:34px;font-weight:800}.detail-panel{padding:34px 40px}.type-pill{display:inline-block;padding:6px 11px;border-radius:999px;background:#eaf5ff;color:#1469c3;font-size:12px;font-weight:800}.detail-title{margin:15px 0;font-size:27px;font-weight:800;line-height:1.4}.detail-meta{display:flex;gap:18px;padding-bottom:18px;border-bottom:1px solid #e9eef4;color:#8390a1;font-size:12px}.detail-content{min-height:220px;padding:28px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;color:#35445c}.attachments{padding:18px 0;border-top:1px solid #edf0f4}.attachments h3,.existing-files p{font-size:14px;font-weight:800}.attachments a{display:block;padding:6px 0;color:#1469c3;text-decoration:none}.like-form{display:flex;align-items:center;gap:12px;padding:18px 0;border-top:1px solid #edf0f4}.like-form button{border:1px solid #f1d9de;border-radius:999px;padding:9px 16px;background:#fff7f8;color:#ce5671;font-weight:800}.like-form button.liked{background:#ce5671;color:#fff}.like-form button span{font-size:18px}.like-form small{color:#8793a5}.detail-actions,.form-actions{display:flex;align-items:center;justify-content:space-between;margin-top:22px}.back-btn,.admin-actions a,.admin-actions button{border:1px solid #dce5ee;border-radius:9px;padding:9px 14px;background:#fff;color:#45546a;text-decoration:none;font-size:13px}.admin-actions{display:flex;gap:8px}.admin-actions form{margin:0}.admin-actions button{color:#bd4055}.editor-panel{max-width:880px;margin:auto}.content-box{min-height:260px;resize:vertical}.existing-files{padding:12px 0}.existing-files label{display:block;margin:6px 0;color:#617087;font-size:13px}.form-actions{justify-content:flex-end;gap:10px}.info-footer{padding:24px;text-align:center;color:#98a2b1;border-top:1px solid #edf0f4;background:#fff;font-size:12px}@media(max-width:700px){.info-wrap{padding-top:24px}.info-hero{min-height:230px;padding:30px 24px}.hero-leaf{right:6%;bottom:8px;font-size:66px;opacity:.7}.info-panel{padding:20px 15px}.panel-heading h2{font-size:21px}.info-tabs a{padding:11px 12px;font-size:13px}.detail-panel{padding:24px 18px}.detail-title{font-size:22px}.detail-meta{flex-wrap:wrap;gap:10px}.detail-content{min-height:160px}}
+.attachment-photo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+    color: #465c73;
+    font-size: 12px;
+}
+.attachment-photo img {
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.info-table .file-mark {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eaf5ff;
+    color: #165a99;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
 .attachment-item {
     margin-bottom: 16px;
 }
@@ -499,6 +526,30 @@
     align-items: center;
     gap: 10px;
 }
+
+.inquiry-contact-actions .back-btn:hover,
+.inquiry-contact-actions .back-btn:focus-visible {
+    background-color: #1469c3;
+    border-color: #1469c3;
+    color: #fff;
+}
+
+.detail-panel .admin-actions a:hover,
+.detail-panel .admin-actions a:focus-visible {
+    background-color: #1469c3;
+    border-color: #1469c3;
+    color: #fff;
+}
+
+.detail-panel .admin-actions button:hover,
+.detail-panel .admin-actions button:focus-visible,
+.editor-panel .form-actions .back-btn:hover,
+.editor-panel .form-actions .back-btn:focus-visible {
+    background-color: #c62828;
+    border-color: #c62828;
+    color: #fff;
+}
+
 @keyframes infoFadeUp {
     from {
         opacity: 0;

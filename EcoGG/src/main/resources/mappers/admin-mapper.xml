@@ -416,7 +416,35 @@
 	        JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
 	        JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
-	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    <include refid="adminReplySearchConditions"/>
 	    ORDER BY R.CREATE_DATE DESC, R.REPLY_NO DESC
 	</select>
+	
+	<!-- 관리자 댓글 검색 조건 -->
+	<sql id="adminReplySearchConditions">
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	
+	    <if test="categoryNo != null">
+	        AND B.CATEGORY_NO = #{categoryNo}
+	    </if>
+	
+	    <if test="keyword != null and keyword.trim() != ''">
+	        AND (
+	            (#{searchType} IN ('all', 'content')
+	             AND R.REPLY_CONTENT LIKE '%' || #{keyword} || '%')
+	            OR
+	            (#{searchType} IN ('all', 'writer')
+	             AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%')
+	            OR
+	            (#{searchType} IN ('all', 'title')
+	             AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%')
+	        )
+	    </if>
+	
+	    <if test="replyStatus == 'Y'.toString() or replyStatus == 'N'.toString()">
+	        AND R.REPLY_STATUS = #{replyStatus}
+	    </if>
+	</sql>
+	
+	
 </mapper>

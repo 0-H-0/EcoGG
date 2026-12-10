@@ -194,9 +194,9 @@ public class AdminService {
 		return mapper.getDeletedReplyCount();
 	}
 	
-	// 전체 댓글 목록 조회
-	public ArrayList<Reply> getAdminReplyList() {
-		return mapper.getAdminReplyList();
+	// 검색 조건에 따른 댓글 목록 조회
+	public ArrayList<Reply> getAdminReplyList(Integer categoryNo, String searchType, String keyword, String replyStatus) {
+		return mapper.getAdminReplyList(categoryNo, searchType, keyword, replyStatus);
 	}
 	
 	

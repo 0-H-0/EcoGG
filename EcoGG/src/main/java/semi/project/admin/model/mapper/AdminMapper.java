@@ -118,8 +118,11 @@ public interface AdminMapper {
 	// 삭제된 댓글 수 조회
 	int getDeletedReplyCount();
 	
-	// 전체 댓글 목록 조회
-	ArrayList<Reply> getAdminReplyList();
+	// 검색 조건에 따른 댓글 목록 조회
+	ArrayList<Reply> getAdminReplyList(@Param("categoryNo") Integer categoryNo,
+									   @Param("searchType") String searchType,
+									   @Param("keyword") String keyword,
+									   @Param("replyStatus") String replyStatus);
 	
 	
 

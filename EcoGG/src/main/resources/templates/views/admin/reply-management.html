@@ -575,7 +575,7 @@
                 </h2>
 
                 <span class="total-count" id="listCount">
-                    (TOTAL 0)
+                    (TOTAL [[${#lists.size(adminReplyList)}]])
                 </span>
 
             </div>
@@ -708,12 +708,33 @@
                     		
                     		<!-- 카테고리 -->
                     		<td>
+                    			<span class="category">[[${r.categoryName}]]</span>
+                    		</td>
                     		
+                    		<!-- 작성자 -->
+                    		<td>[[${r.memberNickname}]]</td>
+                    		
+                    		<!-- 작성일 -->
+                    		<td>[[${r.createDate}]]</td>
+                    		
+                    		<!-- 신고 횟수 (추후 구현) -->
+                    		<td>-</td>
+                    		
+                    		<!-- 댓글 상태 -->
+                    		<td>
+                    			<span class="status status-active"
+                    				  th:if="${r.replyStatus == 'Y'}">
+                    				  정상
+                    			</span>
+								
+								<span class="status status-deleted"
+									  th:if="${r.replyStatus == 'N'}">
+									  삭제
+								</span>                    		
                     		</td>
                     	</tr>
-                    	
-		
-                        <tr>
+                    	<!-- 조회된 댓글이 없는 경우 -->
+                        <tr th:if="${#lists.isEmpty(adminReplyList)}">
                             <td colspan="9" class="empty">
                                 조회된 댓글이 없습니다.
                             </td>

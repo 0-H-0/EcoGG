@@ -467,7 +467,11 @@ public class AdminController {
 	
 	// 댓글 관리 페이지 이동
 	@GetMapping("/reply-management")
-	public String replyManagement(Model model) {
+	public String replyManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
+								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
+								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
+								  @RequestParam(value = "replyStatus", defaultValue = "all") String replyStatus,
+								  Model model) {
 		
 		// 전체 댓글 수 조회
 		int totalReplyCount = aService.getTotalReplyCount();
@@ -479,7 +483,7 @@ public class AdminController {
 		int deletedReplyCount = aService.getDeletedReplyCount();
 		
 		// 전체 댓글 목록 조회
-		ArrayList<Reply> adminReplyList = aService.getAdminReplyList();
+		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus);
 		
 		// 댓글 통계 데이터 전달
 		model.addAttribute("totalReplyCount", totalReplyCount);
@@ -488,6 +492,12 @@ public class AdminController {
 		
 		// 댓글 목록 데이터 전달
 		model.addAttribute("adminReplyList", adminReplyList);
+		
+		// 검색 조건 유지
+		model.addAttribute("categoryNo", categoryNo);
+		model.addAttribute("searchType", searchType);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("replyStatus", replyStatus);
 		
 		return "views/admin/reply-management";
 	}

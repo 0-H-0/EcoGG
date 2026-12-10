@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>EcoGG 이메일 인증</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif;">
+
+    <table style="width: 100%; background: #f1f5f9;" cellspacing="0" cellpadding="0" role="presentation">
+        <tr>
+            <td align="center" style="padding: 40px 16px;">
+                <table style="width: 100%; max-width: 600px; background: white; border-radius: 12px;" cellspacing="0" cellpadding="0" role="presentation">
+
+                    <!-- 로고 및 브랜드 소개 -->
+					<tr>
+					    <td align="center" style="padding: 32px 24px; background-color: #111c34; border-radius: 12px 12px 0 0;">
+					        <span style="font-size: 32px; font-weight: 900; color: #ffffff;">ECO</span><span style="font-size: 32px; font-weight: 900; color: #8cc8ff;">GG</span>
+					        <p style="font-size: 13px; color: #cbd5e1; margin: 8px 0 0;">작은 실천으로 만드는 더 나은 지구</p>
+					    </td>
+					</tr>
+
+                    <!-- 제목 및 안내 문구 -->
+					<tr>
+					    <td align="center" style="padding: 32px 24px 20px;">
+					        <div style="width: 64px; height: 64px; line-height: 64px; background-color: #eaf5ff; border-radius: 50%; font-size: 30px; margin: 0 auto 20px;">✉️</div>
+					        <h1 th:text="${title}" style="font-size: 26px; color: #111c34; margin: 0 0 24px;">이메일 인증</h1>
+					        <p style="font-size: 15px; color: #475569; line-height: 1.8; margin: 0;">
+					            안녕하세요, EcoGG입니다.<br>
+					            <span th:text="${description}">이메일 인증을 위해 아래 인증번호를 입력해 주세요.</span>
+					        </p>
+					    </td>
+					</tr>
+
+                    <!-- 인증번호 및 유효시간 -->
+					<tr>
+					    <td align="center" style="padding: 16px 32px 32px;">
+					        <div style="background-color: #eaf5ff; border-radius: 8px; padding: 24px;">
+					            <p style="font-size: 14px; font-weight: 700; color: #1261bd; margin: 0 0 12px;">인증번호</p>
+					            <p th:text="${verificationCode}" style="font-size: 36px; font-weight: 700; letter-spacing: 8px; color: #1261bd; margin: 0;">38152</p>
+					            <p style="font-size: 13px; color: #64748b; margin: 12px 0 0;">⏱ 인증번호 유효시간 3분</p>
+					        </div>
+					    </td>
+					</tr>
+
+                    <!-- 계정 보호 및 보안 안내 -->
+					<tr>
+					    <td style="padding: 0 32px 32px;">
+					        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
+					            <p style="font-size: 14px; font-weight: 700; color: #111c34; margin: 0 0 12px;">🛡️ 계정 보호를 위한 안내</p>
+					            <p style="font-size: 13px; color: #64748b; line-height: 1.8; margin: 0;">
+								    · 인증번호는 타인에게 공유하지 마세요.<br>
+								    · 본인이 요청하지 않은 경우 이 이메일을 무시해 주세요.
+								</p>
+					        </div>
+					    </td>
+					</tr>
+
+                   <!-- Footer -->
+					<tr>
+					    <td align="center" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; border-radius: 0 0 12px 12px; padding: 24px;">
+					        <p style="font-size: 12px; color: #64748b; line-height: 1.8; margin: 0;">본 메일은 발신 전용으로 회신이 불가능합니다.</p>
+					        <p style="font-size: 12px; color: #94a3b8; margin: 8px 0 0;">© 2026 EcoGG. All rights reserved.</p>
+					    </td>
+					</tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

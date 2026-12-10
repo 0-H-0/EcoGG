@@ -63,12 +63,15 @@ public class FetchController {
 	}
 
 	/**
-	 * 인증번호를 생성하고 인증 이메일을 발송하는 공통 메소드
+	 * 인증번호를 생성하고 Thymeleaf 템플릿을 이용하여 인증 이메일을 발송하는 공통 메소드
+	 * 회원가입, 회원정보 수정, 아이디 찾기의 발송 목적에 따라 제목과 안내 문구를 설정한다.
 	 * @param email 수신자 이메일 주소
 	 * @param subject 이메일 제목
+	 * @param title 이메일 본문에 표시되는 제목
+	 * @param description 발송 목적에 따른 안내 문구
 	 * @return 발송한 5자리 인증번호
 	 */
-	private String sendVerificationEmail(String email, String subject) {
+	private String sendVerificationEmail(String email, String subject, String title, String description) {
 		// 예측하기 어려운 5자리 인증번호 생성
 		SecureRandom secureRandom = new SecureRandom();
 		String random = "";
@@ -76,14 +79,18 @@ public class FetchController {
 			random += secureRandom.nextInt(10);
 		}
 
-		// 인증 이메일 본문 작성
+		// 이메일 템플릿에 전달할 변수 설정
+		Context context = new Context();
+		context.setVariable("title", title);
+		context.setVariable("description", description);
+		context.setVariable("verificationCode", random);
+		
+		// Thymeleaf 템플릿을 처리하여 HTML 이메일 본문 생성
+		String htmlContent = templateEngine.process("views/member/mail/verificationMail", context);
+		
+		// 이메일 메시지 객체 생성
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
-		String body = "<h1 align='center'>EcoGG 이메일 확인</h1><br/>";
-		body += "<div style='border: 3px solid skyblue; text-align: center; font-size: 15px'>";
-		body += "본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다.<br/>";
-		body += "아래 숫자를 인증번호 확인란에 작성하여 확인해주시기 바랍니다. <br/><br/>";
-		body += "<span style='font-size: 30px; text-decoration: underline;'><b>" + random;
-		body += "</b></span><br/></div>";
+		
 
 		// 이메일 정보 설정 및 발송
 		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, "UTF-8");
@@ -91,7 +98,7 @@ public class FetchController {
 			mimeMessageHelper.setFrom("ecogg.noreply@gmail.com");
 			mimeMessageHelper.setTo(email);
 			mimeMessageHelper.setSubject(subject);
-			mimeMessageHelper.setText(body, true);
+			mimeMessageHelper.setText(htmlContent, true);
 			mailSender.send(mimeMessage);
 		} catch (MessagingException | MailException e) {
 			e.printStackTrace();
@@ -125,20 +132,29 @@ public class FetchController {
 	}
 
 	/**
-	 * 회원가입을 위한 이메일 인증번호를 발송한다.
+	 * 회원가입 및 이메일 변경을 위한 인증번호를 발송한다.
+	 * 로그인 여부에 따라 인증 이메일의 제목과 안내 문구를 구분한다.
 	 * @param email 사용자가 입력한 이메일 주소
 	 * @param session 회원가입 이메일 인증정보를 저장할 세션
 	 * @return 이메일 발송 성공 여부
 	 */
 	@PostMapping("email")
 	public boolean sendEmail(@RequestParam("email") String email, HttpSession session) {
-		// 재발송 시 기존 회원가입 인증정보 초기화
+		// 재발송 시 기존 이메일 인증정보 초기화
 		session.removeAttribute("email");
 		session.removeAttribute("random");
 		session.removeAttribute("verifyEmail");
 		session.removeAttribute("emailSentTime");
 
-		String random = sendVerificationEmail(email, "[EcoGG] 회원가입 이메일 확인");
+		// 로그인 여부에 따라 인증 이메일의 발송 목적 구분
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		String random;
+		
+		if(loginUser == null) {
+			random = sendVerificationEmail(email, "[EcoGG] 회원가입 이메일 인증", "회원가입 이메일 인증", "회원가입을 완료하려면 아래 인증번호를 입력해 주세요.");
+		} else {
+			random = sendVerificationEmail(email, "[EcoGG] 이메일 변경 인증", "이메일 변경 인증", "이메일 주소를 변경하려면 아래 인증번호를 입력해 주세요.");
+		}
 
 		// 인증번호 검증에 필요한 정보를 세션에 저장
 		session.setAttribute("email", email);
@@ -149,7 +165,7 @@ public class FetchController {
 	}
 
 	/**
-	 * 회원가입 시 사용자가 입력한 이메일 인증번호를 검증한다.
+	 * 회원가입 및 이메일 변경 시 사용자가 입력한 이메일 인증번호를 검증한다.
 	 * @param verifyNum 사용자가 입력한 인증번호
 	 * @param session 회원가입 이메일 인증정보가 저장된 세션
 	 * @return -2: 인증정보 없음, -1: 시간 만료, 0: 불일치, 1: 인증 성공
@@ -193,9 +209,9 @@ public class FetchController {
 
 		// 이름과 이메일이 일치하는 회원에게만 인증번호 발송
 		if(result == 1) {
-			String findIdCode = sendVerificationEmail(member.getMemberEmail(), "[EcoGG] 아이디 확인");
+			String findIdCode = sendVerificationEmail(member.getMemberEmail(), "[EcoGG] 아이디 찾기 인증", "아이디 찾기 인증", "아이디를 확인하려면 아래 인증번호를 입력해 주세요.");
 
-			// 회원가입 인증정보와 구분하여 세션에 저장
+			// 일반 이메일 인증정보와 구분하여 아이디 찾기 인증정보를 세션에 저장
 			session.setAttribute("findIdName", member.getMemberName());
 			session.setAttribute("findIdEmail", member.getMemberEmail());
 			session.setAttribute("findIdCode", findIdCode);

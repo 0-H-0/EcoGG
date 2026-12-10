@@ -1,5 +1,6 @@
 package semi.project.member.service;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
 
@@ -245,5 +246,10 @@ public class MemberService {
 		mapper.revokeResetTokens(member.getMemberNo());
 		
 		return withdrawResult;
+	}
+	
+	// 문의 접수 시점을 기준으로 가장 최근 회원 제재 사유 조회
+	public String findInquirySanctionReason(int memberNo, LocalDateTime inquiryDate) {
+		return mapper.findInquirySanctionReason(memberNo, inquiryDate);
 	}
 }

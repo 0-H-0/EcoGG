@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.model.vo.PageInfo;
 
@@ -116,6 +117,27 @@ public interface AdminMapper {
 	
 	// 삭제된 댓글 수 조회
 	int getDeletedReplyCount();
+	
+	// 검색 조건에 따른 댓글 목록 조회
+	ArrayList<Reply> getAdminReplyList(@Param("categoryNo") Integer categoryNo,
+									   @Param("searchType") String searchType,
+									   @Param("keyword") String keyword,
+									   @Param("replyStatus") String replyStatus,
+									   @Param("offset") int offset,
+									   @Param("limit") int limit);
+	
+	// 검색 조건에 해당하는 전체 댓글 수 조회
+	int getAdminReplyListCount(@Param("categoryNo") Integer categoryNo,
+							   @Param("searchType") String searchType,
+							   @Param("keyword") String keyword,
+							   @Param("replyStatus") String replyStatus);
+	
+	// 관리자 댓글 상세보기
+	Reply getAdminReplyDetail(@Param("replyNo") int replyNo);
+	
+	// 관리자 댓글 개별 삭제 및 복구
+	int updateAdminReplyStatus(@Param("replyNo") int replyNo,
+							   @Param("replyStatus") String replyStatus);
 	
 	
 

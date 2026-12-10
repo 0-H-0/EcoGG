@@ -133,6 +133,15 @@
 	    FETCH FIRST 1 ROW ONLY
 	</select>
 	
+	<!-- 문의 접수 당시의 회원 제재 사유 조회 -->
+	<select id="findInquirySanctionReason" resultType="string">
+	    SELECT R.REASON_NAME
+	    FROM SANCTION S JOIN SANCTION_REASON R ON S.REASON_NO = R.REASON_NO
+	    WHERE S.MEMBER_NO = #{memberNo} AND S.SANCTION_TYPE = 'MEMBER' AND S.START_DATE <![CDATA[<]]>= #{inquiryDate}
+	    ORDER BY S.START_DATE DESC, S.SANCTION_NO DESC
+	    FETCH FIRST 1 ROW ONLY
+	</select>
+	
 	<!-- 회원 번호를 기준으로 현재 비밀번호 해시 조회 -->
 	<select id="findMemberPwd" resultType="String">
 		select member_pwd

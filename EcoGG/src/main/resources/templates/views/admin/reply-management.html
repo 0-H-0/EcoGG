@@ -454,6 +454,272 @@
                 margin-top: 15px;
             }
         }
+        
+        /* 13. 댓글 상세보기 모달 */
+
+		/* 모달 배경 */
+		.reply-modal-overlay {
+		    position: fixed;
+		    inset: 0;
+		    background: rgba(0, 0, 0, 0.45);
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    padding: 20px;
+		    z-index: 9999;
+		}
+		
+		/* 모달 숨김 처리 */
+		.reply-modal-overlay[hidden] {
+		    display: none;
+		}
+		
+		/* 모달 전체 영역 */
+		.reply-modal {
+		    width: 720px;
+		    max-width: 100%;
+		    max-height: 90vh;
+		    background: white;
+		    border-radius: 16px;
+		    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+		    display: flex;
+		    flex-direction: column;
+		    overflow: hidden;
+		}
+		
+		/* 모달 상단 */
+		.reply-modal-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    padding: 22px 25px;
+		    border-bottom: 1px solid #edf0f2;
+		    flex-shrink: 0;
+		}
+		
+		.reply-modal-header h2 {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    margin: 0;
+		    font-size: 22px;
+		    color: #243340;
+		}
+		
+		.reply-modal-header h2 svg {
+		    width: 24px;
+		    height: 24px;
+		    color: #23866b;
+		}
+		
+		/* 우측 상단 닫기 버튼 */
+		.reply-modal-close {
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    width: 35px;
+		    height: 35px;
+		    border: none;
+		    border-radius: 8px;
+		    background: transparent;
+		    color: #667085;
+		}
+		
+		.reply-modal-close:hover {
+		    background: #edf1f5;
+		}
+		
+		.reply-modal-close svg {
+		    width: 22px;
+		    height: 22px;
+		}
+		
+		/* 모달 본문 */
+		.reply-modal-body {
+		    padding: 25px;
+		    overflow-y: auto;
+		    min-height: 0;
+		}
+		
+		/* 카테고리 및 상태 */
+		.reply-detail-top {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    margin-bottom: 20px;
+		}
+		
+		.reply-detail-top .status {
+		    text-align: center;
+		}
+		
+		/* 원본 게시글 제목 */
+		.reply-original-board {
+		    margin-bottom: 22px;
+		}
+		
+		.reply-original-board p {
+		    margin: 0 0 8px;
+		    font-size: 13px;
+		    color: #7b8490;
+		}
+		
+		.reply-original-board h2 {
+		    margin: 0;
+		    font-size: 21px;
+		    line-height: 1.5;
+		    color: #243340;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 댓글 상세정보 */
+		.reply-detail-info {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		    padding: 20px;
+		    background: #f5f7f8;
+		    border-radius: 10px;
+		    margin-bottom: 25px;
+		}
+		
+		/* 개별 정보 */
+		.reply-info-item {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 7px;
+		}
+		
+		.reply-info-item span {
+		    font-size: 13px;
+		    color: #7b8490;
+		}
+		
+		.reply-info-item strong {
+		    font-size: 15px;
+		    color: #243340;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 댓글 내용 영역 */
+		.reply-detail-content h3 {
+		    margin: 0 0 12px;
+		    font-size: 17px;
+		    color: #243340;
+		}
+		
+		/* 댓글 내용 박스 */
+		.reply-content-box {
+		    min-height: 140px;
+		    padding: 18px;
+		    border: 1px solid #dce3e8;
+		    border-radius: 8px;
+		    background: white;
+		    font-size: 15px;
+		    line-height: 1.8;
+		    color: #333;
+		    white-space: pre-wrap;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 모달 하단 */
+		.reply-modal-footer {
+		    display: flex;
+		    justify-content: flex-end;
+		    align-items: center;
+		    gap: 10px;
+		    padding: 18px 25px;
+		    border-top: 1px solid #edf0f2;
+		    flex-shrink: 0;
+		}
+		
+		/* 모달 하단 버튼 공통 */
+		.reply-modal-footer button {
+		    height: 40px;
+		    padding: 0 20px;
+		    border: none;
+		    border-radius: 7px;
+		    font-size: 14px;
+		    font-weight: 500;
+		    cursor: pointer;
+		}
+		
+		/* 닫기 버튼 */
+		.reply-close-btn {
+		    background: #edf1f5;
+		    color: #53616a;
+		}
+		
+		.reply-close-btn:hover {
+		    background: #dce3e8;
+		}
+		
+		/* 댓글 삭제 버튼 */
+		.reply-delete-btn {
+		    background: #dc4444;
+		    color: white;
+		}
+		
+		.reply-delete-btn:hover {
+		    background: #c73535;
+		}
+		
+		/* 댓글 복구 버튼 */
+		.reply-restore-btn {
+		    background: #23866b;
+		    color: white;
+		}
+		
+		.reply-restore-btn:hover {
+		    background: #176d59;
+		}
+		
+		/* 버튼 숨김 처리 */
+		.reply-modal-footer button[hidden] {
+		    display: none;
+		}
+		
+		/* 버튼 비활성화 */
+		.reply-modal-footer button:disabled {
+		    opacity: 0.5;
+		    cursor: not-allowed;
+		}
+		
+		
+		/* 14. 댓글 상세보기 모달 반응형 */
+		
+		@media (max-width: 600px) {
+		
+		    .reply-modal-overlay {
+		        padding: 12px;
+		    }
+		
+		    .reply-modal-header {
+		        padding: 18px;
+		    }
+		
+		    .reply-modal-header h2 {
+		        font-size: 19px;
+		    }
+		
+		    .reply-modal-body {
+		        padding: 18px;
+		    }
+		
+		    .reply-detail-info {
+		        grid-template-columns: 1fr;
+		        gap: 15px;
+		    }
+		
+		    .reply-original-board h2 {
+		        font-size: 18px;
+		    }
+		
+		    .reply-modal-footer {
+		        padding: 15px 18px;
+		    }
+		}
+        
 
     </style>
 </head>
@@ -575,60 +841,65 @@
                 </h2>
 
                 <span class="total-count" id="listCount">
-                    (TOTAL 0)
+                    (TOTAL [[${pi.listCount}]])
                 </span>
 
             </div>
 
             <!-- 검색 영역 -->
-            <div class="search-area">
-
-                <div class="search-left">
-
-                    <select id="categoryFilter">
-                        <option value="">전체 카테고리</option>
-                        <option value="1">자유게시판</option>
-                        <option value="2">자랑게시판</option>
-                        <option value="3">나눔게시판</option>
-                        <option value="4">실천공유게시판</option>
-                        <option value="6">실천가이드게시판</option>
-                    </select>
-
-                    <select id="searchType">
-                        <option value="all">전체 검색</option>
-                        <option value="content">댓글 내용</option>
-                        <option value="writer">작성자</option>
-                        <option value="title">게시글 제목</option>
-                    </select>
-
-                    <input type="text"
-                           id="keyword"
-                           class="search-input"
-                           placeholder="댓글 정보를 입력하세요.">
-
-                    <button type="button" class="search-btn">
-                        🔍 검색
-                    </button>
-
-                    <button type="button"
-                            class="reset-btn"
-                            onclick="resetSearch()">
-                        초기화
-                    </button>
-
-                </div>
-
-                <div class="search-right">
-
-                    <select id="statusFilter">
-                        <option value="all">전체 상태</option>
-                        <option value="Y">정상 댓글</option>
-                        <option value="N">삭제 댓글</option>
-                    </select>
-
-                </div>
-
-            </div>
+			<div class="search-area">
+			    <div class="search-left">
+			
+			        <!-- 카테고리 -->
+			        <select id="categoryFilter">
+			            <option value="" th:selected="${categoryNo == null}">전체 카테고리</option>
+			            <option value="1" th:selected="${categoryNo == 1}">자유게시판</option>
+			            <option value="2" th:selected="${categoryNo == 2}">자랑게시판</option>
+			            <option value="3" th:selected="${categoryNo == 3}">나눔게시판</option>
+			            <option value="4" th:selected="${categoryNo == 4}">실천공유게시판</option>
+			            <option value="6" th:selected="${categoryNo == 6}">실천가이드게시판</option>
+			        </select>
+			
+			        <!-- 검색 유형 -->
+			        <select id="searchType">
+			            <option value="all" th:selected="${searchType == 'all'}">전체 검색</option>
+			            <option value="content" th:selected="${searchType == 'content'}">댓글 내용</option>
+			            <option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+			            <option value="title" th:selected="${searchType == 'title'}">게시글 제목</option>
+			        </select>
+			
+			        <!-- 검색어 -->
+			        <input type="text"
+			               id="keyword"
+			               class="search-input"
+			               th:value="${keyword}"
+			               placeholder="댓글 정보를 입력하세요.">
+			
+			        <!-- 검색 버튼 -->
+			        <button type="button"
+			                class="search-btn"
+			                onclick="searchReply()">
+			            🔍 검색
+			        </button>
+			
+			        <!-- 초기화 버튼 -->
+			        <button type="button"
+			                class="reset-btn"
+			                onclick="resetSearch()">
+			            초기화
+			        </button>
+			
+			    </div>
+			
+			    <!-- 댓글 상태 필터 -->
+			    <div class="search-right">
+			        <select id="statusFilter" onchange="searchReply()">
+			            <option value="all" th:selected="${replyStatus == 'all'}">전체 상태</option>
+			            <option value="Y" th:selected="${replyStatus == 'Y'}">정상 댓글</option>
+			            <option value="N" th:selected="${replyStatus == 'N'}">삭제 댓글</option>
+			        </select>
+			    </div>
+			</div>
 
             <!-- 댓글 테이블 -->
             <div class="table-wrapper">
@@ -685,8 +956,57 @@
                     </thead>
 
                     <tbody id="replyTable">
-
-                        <tr>
+                    	
+                    	<tr th:each="r : ${adminReplyList}">
+                    		<!-- 체크박스 -->
+                    		<td>
+                    			<input type="checkbox" class="reply-check"
+                    				   th:value="${r.replyNo}"/>
+                    		</td>
+                    		
+                    		<!-- 댓글 번호 -->
+                    		<td>[[${r.replyNo}]]</td>
+                    		
+                    		<!-- 댓글 내용 -->
+                    		<td class="reply-content">
+                    			<button type="button" class="reply-content-link"
+                    					th:attr="data-reply-no=${r.replyNo}" onclick="openReplyDetail(this.dataset.replyNo)">
+                    				[[${r.replyContent}]]
+                    			</button>
+                    		</td>
+                    		
+                    		<!-- 원본 게시글 -->
+                    		<td class="board-title">[[${r.boardTitle}]]</td>
+                    		
+                    		<!-- 카테고리 -->
+                    		<td>
+                    			<span class="category">[[${r.categoryName}]]</span>
+                    		</td>
+                    		
+                    		<!-- 작성자 -->
+                    		<td>[[${r.memberNickname}]]</td>
+                    		
+                    		<!-- 작성일 -->
+                    		<td>[[${r.createDate}]]</td>
+                    		
+                    		<!-- 신고 횟수 (추후 구현) -->
+                    		<td>-</td>
+                    		
+                    		<!-- 댓글 상태 -->
+                    		<td>
+                    			<span class="status status-active"
+                    				  th:if="${r.replyStatus == 'Y'}">
+                    				  정상
+                    			</span>
+								
+								<span class="status status-deleted"
+									  th:if="${r.replyStatus == 'N'}">
+									  삭제
+								</span>                    		
+                    		</td>
+                    	</tr>
+                    	<!-- 조회된 댓글이 없는 경우 -->
+                        <tr th:if="${#lists.isEmpty(adminReplyList)}">
                             <td colspan="9" class="empty">
                                 조회된 댓글이 없습니다.
                             </td>
@@ -721,12 +1041,22 @@
 
                 <!-- 페이지네이션 -->
                 <div class="pagination" id="pagination">
-
-                    <button type="button" disabled>❮❮</button>
-                    <button type="button" disabled>❮</button>
-                    <button type="button" class="active">1</button>
-                    <button type="button" disabled>❯</button>
-                    <button type="button" disabled>❯❯</button>
+                	<!-- 처음  페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}"
+                    		onclick="movePage(1)">❮❮</button>
+                    <!-- 이전 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == 1}"
+                    		th:onclick="|movePage(${pi.currentPage - 1})|">❮</button>
+					<!-- 페이지 번호 -->
+                    <button type="button" th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+                    		th:text="${p}" th:classappend="${p == pi.currentPage ? 'active' : ''}"
+                    		th:onclick="|movePage(${p})|"></button>
+                    <!-- 다음 페이지 -->
+                    <button type="button" th:disabled="${pi.currentPage == pi.maxPage}"
+                    		th:onclick="|movePage(${pi.currentPage + 1})|">❯</button>
+                  	<!-- 마지막 페이지 -->	
+                    <button type="button" th:disabled="${pi.currentPage == pi.maxPage}"
+                    		th:onclick="|movePage(${pi.maxPage})|">❯❯</button>
 
                 </div>
 
@@ -737,7 +1067,112 @@
         </section>
 
     </main>
-
+	
+	<!-- 댓글 상세보기 모달 -->
+	<div class="reply-modal-overlay" id="replyDetailModal" hidden>
+		<div class="reply-modal" role="dialog" aria-modal="true"
+			 aria-labelledby="replyModalTitle">
+			 
+			 <!-- 모달 상단 -->
+			 <div class="reply-modal-header">
+			 	<h2 id="replyModalTitle">
+			 		<i data-lucide="message-square"></i>
+			 		댓글 상세보기
+			 	</h2>
+			 	
+			 	<button type="button" class="reply-modal-close" aria-label="닫기"
+			 			onclick="closeReplyDetail()">
+			 			<i data-lucide="x"></i>
+			 	</button>
+			 
+			 </div>
+			 
+			 <!-- 모달 본문 -->
+			 <div class="reply-modal-body">
+			 	
+			 	<!-- 카테고리 및 상태 -->
+			 	<div class="reply-detail-top">
+			 		<span class="category" id="detailCategory"></span>
+			 		<span class="status" id="detailStatus"></span>
+			 	</div>
+			 	
+			 	<!-- 원본 게시글 제목 -->
+			 	<div class="reply-original-board">
+			 		
+			 		<p>원본 게시글</p>
+			 		
+			 		<h2 id="detailBoardTitle"></h2>
+			 	</div>
+			 	
+			 	<!-- 댓글 상세정보 -->
+			 	<div class="reply-detail-info">
+			 		
+			 		<div class="reply-info-item">
+			 			<span>댓글 번호</span>
+			 			<strong id="detailReplyNo"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>작성자</span>
+			 			<strong id="detailWriter"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>작성일</span>
+			 			<strong id="detailCreateDate"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>수정일</span>
+			 			<strong id="detailUpdateDate"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>원본 게시글 번호</span>
+			 			<strong id="detailBoardNo"></strong>
+			 		</div>
+			 		
+			 		<div class="reply-info-item">
+			 			<span>신고 횟수</span>
+			 			<strong id="detailReportCount">-</strong>
+			 		</div>
+			 		
+			 	</div>
+			 	
+			 	<!-- 댓글 내용 -->
+			 	<div class="reply-detail-content">
+			 	
+			 		<h3>댓글 내용</h3>
+			 		
+			 		<div class="reply-content-box" id="detailReplyContent"></div>
+			 		
+			 	</div>
+			 	
+			 </div>
+			 
+			 <!-- 모달 하단 버튼 -->
+			 <div class="reply-modal-footer">
+			 
+			 	<button type="button" class="reply-close-btn" onclick="closeReplyDetail()">
+			 	닫기
+			 	</button>
+			 	
+			 	<button type="button" class="reply-delete-btn" id="deleteReplyBtn" 
+			 			onclick="updateReplyStatus('N')" hidden>
+			 	댓글 삭제
+			 	</button>
+			 	
+			 	<button type="button" class="reply-restore-btn" id="restoreReplyBtn" 
+			 			onclick="updateReplyStatus('Y')" hidden>
+			 	댓글 복구
+			 	</button>
+			 	
+			 </div>
+		
+		</div>
+	
+	</div>
+	
     <script>
 
         // Lucide 아이콘 생성
@@ -766,13 +1201,239 @@
 
         // 검색 초기화
         function resetSearch() {
-
-            document.getElementById('categoryFilter').value = '';
-            document.getElementById('searchType').value = 'all';
-            document.getElementById('keyword').value = '';
-            document.getElementById('statusFilter').value = 'all';
-
+        	location.href = '/admin/reply-management';
         }
+        
+        // Enter 키 검색
+        document.getElementById('keyword').addEventListener('keydown', function(event) {
+        	if(event.key === 'Enter' && !event.isComposing) {
+        		event.preventDefault();
+        		searchReply();
+        	}
+        });
+        
+        // 댓글 검색
+        function searchReply() {
+        	const categoryNo = document.getElementById('categoryFilter').value;
+        	const searchType = document.getElementById('searchType').value;
+        	const keyword = document.getElementById('keyword').value.trim();
+        	const replyStatus = document.getElementById('statusFilter').value;
+        	
+        	const params = new URLSearchParams(window.location.search);
+        	
+        	params.set('categoryNo', categoryNo);
+        	params.set('searchType', searchType);
+        	params.set('keyword', keyword);
+        	params.set('replyStatus', replyStatus);
+        	params.set('page', 1);
+        	
+        	location.href = '/admin/reply-management?' + params.toString();
+        }
+        
+        // 댓글 페이지 이동
+        function movePage(page) {
+        	const params = new URLSearchParams(window.location.search);
+        	params.set('page', page);
+        	location.href = '/admin/reply-management?' + params.toString();
+        }
+        
+        // 현재 조회 중인 댓글 정보
+        let currentReply = null;
+        
+        // 댓글 상태 변경 진행 여부
+        let isSaving = false;
+        
+        // 댓글 상세보기
+        function openReplyDetail(replyNo) {
+        	fetch('/admin/reply-detail/' + replyNo)
+        	.then(res => {
+        		
+        		if(!res.ok) {
+        			throw new Error('댓글 상세조회 실패');
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		
+        		// 현재 댓글 정보 저장
+        		currentReply = data;
+        		
+        		// 카테고리
+        		document.getElementById('detailCategory').textContent = data.categoryName;
+        		
+        		// 원본 게시글 제목
+        		document.getElementById('detailBoardTitle').textContent = data.boardTitle;
+        		
+        		// 댓글 번호
+        		document.getElementById('detailReplyNo').textContent = data.replyNo;
+        		
+        		// 작성자
+        		document.getElementById('detailWriter').textContent = data.memberNickname;
+        		
+        		// 작성일
+        		document.getElementById('detailCreateDate').textContent = data.createDate?.substring(0, 10) ?? '-';
+        		
+        		// 수정일
+        		document.getElementById('detailUpdateDate').textContent = data.updateDate?.substring(0, 10) ?? '-';
+        		
+        		// 원본 게시글 번호
+        		document.getElementById('detailBoardNo').textContent = data.boardNo;
+        		
+        		// 신고 횟수 (추후 구현)
+        		document.getElementById('detailReportCount').textContent = '-';
+        		
+        		// 댓글 내용
+        		document.getElementById('detailReplyContent').textContent = data.replyContent;
+        		
+        		// 댓글 상태 및 버튼
+        		const status = document.getElementById('detailStatus');
+        		const deleteBtn = document.getElementById('deleteReplyBtn');
+        		const restoreBtn = document.getElementById('restoreReplyBtn');
+        		
+        		// 기존 상태 초기화
+        		status.classList.remove('status-active', 'status-deleted');
+        		
+        		// 정상 댓글
+        		if(data.replyStatus === 'Y') {
+        			
+        			status.textContent = '정상';
+        			status.classList.add('status-active');
+        			
+        			deleteBtn.hidden = false;
+        			restoreBtn.hidden = true;
+        			
+       			// 삭제 댓글
+        		} else if(data.replyStatus === 'N') {
+        			
+        			status.textContent = '삭제';
+        			status.classList.add('status-deleted');
+        			
+        			deleteBtn.hidden = true;
+        			restoreBtn.hidden = false;
+        			
+        		} else {
+        			
+        			status.textContent = '알 수 없음';
+        			
+        			deleteBtn.hidden = true;
+        			restoreBtn.hidden = true;
+        		}
+        		
+        		// 모달 표시
+        		document.getElementById('replyDetailModal').hidden = false;
+        		
+        		// 배경 스크롤 방지
+        		document.body.style.overflow = 'hidden';
+        		
+        		// 닫기 버튼에 포커스
+        		document.querySelector('.reply-modal-close').focus();
+        		
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('댓글 정보를 불러오는 중 오류가 발생했습니다.')
+        	});
+        }
+        
+        // 댓글 상세보기 닫기
+        function closeReplyDetail() {
+        	
+        	// 상태 변경 진행 중에는 닫기 방지
+        	if(isSaving) return;
+        	
+        	// 모달 숨김
+        	document.getElementById('replyDetailModal').hidden = true;
+        	
+        	// 배경 스크롤 복구
+        	document.body.style.overflow = '';
+        	
+        	// 현재 댓글 정보 초기화
+        	currentReply = null;
+        }
+        
+        // 댓글 개별 삭제 및 복구
+        function updateReplyStatus(replyStatus) {
+        	
+        	// 댓글 정보 및 중복 요청 확인
+        	if(!currentReply || isSaving) {
+        		return;
+        	}
+        	
+        	// 상태값 검증
+        	if(replyStatus !== 'Y' && replyStatus !== 'N') {
+        		return;
+        	}
+        	
+        	// 동일한 상태 변경 방지
+        	if(currentReply.replyStatus === replyStatus) {
+        		return;
+        	}
+        	
+        	// 삭제 또는 복구 구분
+        	const action = replyStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 사용자 확인
+        	if(!confirm('정말 해당 댓글을 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 댓글 번호
+        	const replyNo = currentReply.replyNo;
+        	
+        	// 삭제 및 복구 버튼
+        	const deleteBtn = document.getElementById('deleteReplyBtn');
+        	const restoreBtn = document.getElementById('restoreReplyBtn');
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	
+        	deleteBtn.disabled = true;
+        	restoreBtn.disabled = true;
+        	
+        	// 댓글 상태 변경 요청
+        	fetch('/admin/reply/' + replyNo + '/status?replyStatus=' + replyStatus, {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('댓글 상태 변경 실패');
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+        			alert('댓글이 정상적으로 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('댓글 ' + action + '에 실패했습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('댓글 ' + action + ' 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		
+        		// 요청상태 초기화
+        		isSaving = false;
+        		// 버튼 활성화
+        		deleteBtn.disabled = false;
+            	restoreBtn.disabled = false;
+        	});
+        }
+        
+        // ESC 키 입력 시 모달 닫기
+        document.addEventListener('keydown', function(event) {
+        	const modal = document.getElementById('replyDetailModal');
+        	
+        	if(event.key === 'Escape' && !modal.hidden) {
+        		closeReplyDetail();
+        	}
+        }); 
+        
+        
 
     </script>
 

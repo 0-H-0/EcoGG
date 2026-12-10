@@ -4,129 +4,287 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoGG 기능 테스트</title>
+    <title>EcoGG</title>
 
     <style>
-        /* 전체 화면 설정 */
+        :root {
+            --navy: #111c34;
+            --blue: #1261bd;
+            --pale: #eaf5ff;
+            --orange: #ffad2f;
+        }
+
         * {box-sizing: border-box;}
 
-        body {margin: 0; padding: 30px 15px; min-height: 100vh; display: flex; justify-content: center; align-items: center; background-color: #eff4fa; font-family: "맑은 고딕", sans-serif;}
+        /* 전체 화면 */
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: "맑은 고딕", sans-serif;
+            background-color: #f4f9ff;
+            background-image: linear-gradient(#dce9f5 1px, transparent 1px), linear-gradient(90deg, #dce9f5 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
 
-        /* 전체 테스트 페이지 */
-        .container {width: 100%; max-width: 650px; background-color: white; padding: 35px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);}
+        /* 시작 화면 */
+        .welcome-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
 
-        /* 상단 제목 영역 */
-        .header {text-align: center; margin-bottom: 25px;}
-        .dev-label {display: inline-block; background-color: #e3edfc; color: #315d99; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold;}
-        h1 {color: #24569c; font-size: 36px; margin: 12px 0 5px;}
-        h2 {font-size: 22px; margin: 10px 0;}
-        .description {color: #888; font-size: 13px; line-height: 1.7;}
-        .header h1 a {color: inherit; text-decoration: none;}
-        
+        /* 캐릭터 회전목마 영역 */
+        .character-area {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            height: clamp(150px, 43vw, 290px);
+            margin-bottom: 25px;
+            overflow: hidden;
+            animation: fadeUp 0.8s ease both;
+        }
 
-        /* 기능별 메뉴 배치 */
-        .menu-grid {display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;}
+        /* 캐릭터 이동 영역 */
+        .cow-slot {
+            position: absolute;
+            bottom: 0;
+            width: 40%;
+            transition: left 0.8s ease-in-out, transform 0.8s ease-in-out, opacity 0.8s ease-in-out;
+            transform-origin: center bottom;
+        }
 
-        /* 기능별 카드 */
-        .menu-card {border: 1px solid #dce5f0; border-radius: 10px; padding: 15px;}
-        .menu-card h3 {font-size: 16px; color: #333; margin: 0 0 12px;}
+        /* 캐릭터 이미지 */
+        .cow {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            animation: floating 3s ease-in-out infinite;
+        }
 
-        /* 기능 이동 버튼 */
-        .menu-btn {display: block; padding: 10px 12px; margin-top: 8px; background-color: #edf3fc; color: #345580; text-decoration: none; font-size: 13px; border-radius: 5px; transition: 0.2s;}
-        .menu-btn:hover {background-color: #497fc5; color: white;}
-        .arrow {float: right;}
+        /* 캐릭터별 위치 및 크기 */
+        .slot-left {left: -5%; transform: scale(0.65); opacity: 1;}
+        .slot-center {left: 30%; transform: scale(1); opacity: 1;}
+        .slot-right {left: 65%; transform: scale(0.65); opacity: 1;}
 
-        /* 관리자 페이지 버튼 */
-        .admin-btn {display: block; margin-top: 20px; padding: 13px; background-color: #243f67; color: white; text-align: center; text-decoration: none; border-radius: 7px; font-size: 14px;}
-        .admin-btn:hover {background-color: #365889;}
+        /* 캐릭터 등장 및 퇴장 */
+        .slot-enter {left: 100%; transform: scale(0.3); opacity: 0;}
+        .slot-exit {left: -40%; transform: scale(0.3); opacity: 0;}
+
+        /* 캐릭터 움직임 */
+        @keyframes floating {
+            0%, 100% {transform: translateY(0) rotate(-3deg);}
+            50% {transform: translateY(-12px) rotate(3deg);}
+        }
+
+        /* 화면 진입 애니메이션 */
+        @keyframes fadeUp {
+            from {opacity: 0; transform: translateY(25px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        /* 서비스 소개 */
+        .welcome-content {text-align: center;}
+
+        .welcome-content h1 {
+            margin: 0;
+            font-size: 64px;
+            font-weight: 900;
+            letter-spacing: -3px;
+            color: var(--navy);
+            animation: fadeUp 0.7s 0.2s ease both;
+        }
+
+        .welcome-content h1 span {color: var(--blue);}
+
+        .welcome-content h2 {
+            margin: 15px 0 10px;
+            font-size: 23px;
+            color: var(--navy);
+            animation: fadeUp 0.7s 0.4s ease both;
+        }
+
+        .welcome-content p {
+            margin: 0;
+            font-size: 15px;
+            color: #64748b;
+            line-height: 1.7;
+            animation: fadeUp 0.7s 0.6s ease both;
+        }
+
+        /* 시작하기 버튼 등장 영역 */
+        .start-area {animation: fadeUp 0.7s 0.8s ease both;}
+
+        /* 시작하기 버튼 */
+        .start-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 35px;
+            padding: 16px 35px;
+            border-radius: 50px;
+            background-color: var(--blue);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(18, 97, 189, 0.18);
+            transition: 0.2s;
+        }
+
+        .start-btn:hover {background-color: #0d4d99; transform: translateY(-3px);}
+        .start-btn:active {transform: translateY(0);}
+        .start-btn span {display: inline-block; transition: transform 0.3s ease;}
+        .start-btn:hover span {transform: translateX(6px);}
 
         /* 하단 안내 */
-        .footer {text-align: center; font-size: 11px; color: #999; margin-top: 20px;}
+        footer {
+            padding: 25px 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            animation: fadeUp 0.7s 1s ease both;
+        }
 
-        /* 화면이 좁을 때 한 줄로 배치 */
+        /* 모바일 반응형 */
         @media (max-width: 480px) {
-            .menu-grid {grid-template-columns: 1fr;}
-            .container {padding: 20px;}
+            .welcome-content h1 {font-size: 48px;}
+            .welcome-content h2 {font-size: 18px;}
+            .welcome-content p {font-size: 13px;}
+            .start-btn {font-size: 14px;}
+        }
+
+        /* 애니메이션 최소화 설정 대응 */
+        @media (prefers-reduced-motion: reduce) {
+            * {animation: none !important; transition: none !important;}
         }
     </style>
 </head>
 
 <body>
+    <main class="welcome-container">
 
-    <div class="container">
-        <!-- 상단 제목 -->
-        <div class="header">
-            <span class="dev-label">DEVELOPMENT MODE</span>
-            <h1><a href="/home">EcoGG</a></h1>
-            <h2>프로젝트 기능 테스트</h2>
-            <p class="description">개발 및 기능 통합을 위한 임시 페이지입니다.</p>
-        </div>
-
-        <!-- 기능별 메뉴 -->
-        <div class="menu-grid">
-            <!-- 회원 관리 -->
-            <div class="menu-card">
-                <h3>👤 회원 관리</h3>
-                <a class="menu-btn" href="/member/login">로그인 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/member/enroll">회원가입 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/member/find">아이디 찾기 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/member/find">비밀번호 찾기 <span class="arrow">›</span></a>
+        <!-- 캐릭터 회전목마 영역 -->
+        <div class="character-area" aria-hidden="true">
+            <div class="cow-slot slot-left">
+                <img class="cow" th:src="@{/images/cow/eco-calculator.png}" alt="">
             </div>
-
-            <!-- 정보마당 -->
-            <div class="menu-card">
-                <h3>📖 정보마당</h3>
-                <a class="menu-btn" href="/info/list">정보 마당 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/info/notice">공지사항 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/info/guide">실천 가이드 <span class="arrow">›</span></a>
+            <div class="cow-slot slot-center">
+                <img class="cow" th:src="@{/images/cow/eco-earth.png}" alt="">
             </div>
-
-            <!-- 실천활동 -->
-            <div class="menu-card">
-                <h3>🌱 실천활동(데이터)</h3> <!-- 여기는 조금 생각해서 해 봐야할 것 -->
-                <a class="menu-btn" href="/data/register">활동 등록 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/data">활동 기록 조회 <span class="arrow">›</span></a>
-            </div>
-
-            <!-- 커뮤니티 -->
-            <div class="menu-card">
-                <h3>💬 커뮤니티</h3>
-                <a class="menu-btn" href="/community/list">커뮤니티 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/community/free">자유게시판 목록 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/community/pride">자랑게시판 목록 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/community/share">실천공유게시판 목록 <span class="arrow">›</span></a>
-                <a class="menu-btn" href="/community/giveaway">무료나눔게시판 목록 <span class="arrow">›</span></a>
-            </div>
-
-            <!-- 친환경 제품 -->
-            <div class="menu-card">
-                <h3>🛍️ 친환경 제품</h3>
-                <a class="menu-btn" href="/product/detail">제품 목록 <span class="arrow">›</span></a>
-            </div>
-
-            <!-- 마이페이지 -->
-            <div class="menu-card">
-                <h3>📊 마이페이지</h3>
-                <a class="menu-btn" href="/mypage">나의 활동 <span class="arrow">›</span></a>
+            <div class="cow-slot slot-right">
+                <img class="cow" th:src="@{/images/cow/eco-info-guide.png}" alt="">
             </div>
         </div>
 
-        <!-- 관리자 페이지 -->
-        <div class="menu-card" style="margin-top: 20px;">
-		    <h3>⚙️ 관리자 기능</h3>
-		    <div class="menu-grid">
-		        <a class="menu-btn" href="/admin/member">회원 관리</a>
-		        <a class="menu-btn" href="/admin/board">커뮤니티 게시글 관리</a>
-		        <a class="menu-btn" href="/admin/comment">댓글 관리</a>
-		        <a class="menu-btn" href="/admin/notice">공지사항 관리</a>
-		        <a class="menu-btn" href="/admin/guide">실천 가이드 관리</a>
-		        <a class="menu-btn" href="/admin/product">친환경 제품 관리</a>
-		    </div>
-		</div>
-        <!-- 하단 안내 -->
-        <div class="footer">EcoGG · Development Test Page</div>
+        <!-- 서비스 소개 -->
+        <div class="welcome-content">
+            <h1>Eco<span>GG</span></h1>
+            <h2>작은 실천으로 만드는 더 나은 지구</h2>
+            <p>오늘도 지구를 위한 한 걸음, 함께할까요?</p>
 
-    </div>
+            <div class="start-area">
+                <a class="start-btn" th:href="@{/home}">EcoGG 시작하기 <span>→</span></a>
+            </div>
+        </div>
 
+    </main>
+
+    <!-- 하단 안내 -->
+    <footer>© 2026 EcoGG. All rights reserved.</footer>
+
+    <script th:inline="javascript">
+
+        // 캐릭터 이미지 경로
+        const imagePath = /*[[@{/images/cow/}]]*/ '/images/cow/';
+
+     // 캐릭터 등장 순서
+        const cowImages = [
+            'eco-calculator.png',
+            'eco-earth.png',
+            'eco-info-guide.png',
+            'eco-logo-cow.png',
+            'eco-info-notice.png',
+            'eco-info-inquiry.png',
+            'eco-info-policy.png',
+            'eco-product-cart.png',
+            'eco-product-bath.png',
+            'eco-product-fashion.png',
+            'eco-product-kitchen.png',
+            'eco-product-living.png',
+            'eco-mypage-cow.png',
+            'eco-update-cow.png',
+            'eco-find-account-cow.png',
+            'eco-login-required-cow.png',
+            'eco-login-fail.png',
+            'eco-withdraw-cow.png',
+            'warn-cow.png'
+        ];
+
+        const characterArea = document.querySelector('.character-area');
+        let nextIndex = 3;
+        let isRotating = false;
+
+        // 캐릭터 이미지 미리 불러오기
+        cowImages.forEach(fileName => {
+            const img = new Image();
+            img.src = imagePath + fileName;
+        });
+
+        // 캐릭터를 왼쪽으로 한 칸씩 이동
+        function rotateCows() {
+
+            // 이동 중 중복 실행 방지
+            if(isRotating || document.hidden) return;
+            isRotating = true;
+
+            const left = characterArea.querySelector('.slot-left');
+            const center = characterArea.querySelector('.slot-center');
+            const right = characterArea.querySelector('.slot-right');
+
+            // 새로운 캐릭터 생성
+            const newCow = document.createElement('div');
+            newCow.className = 'cow-slot slot-enter';
+
+            const img = document.createElement('img');
+            img.className = 'cow';
+            img.src = imagePath + cowImages[nextIndex];
+            img.alt = '';
+
+            newCow.appendChild(img);
+            characterArea.appendChild(newCow);
+
+            // 다음 캐릭터 순서 설정
+            nextIndex = (nextIndex + 1) % cowImages.length;
+
+            // 캐릭터 위치 변경
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    left.className = 'cow-slot slot-exit';
+                    center.className = 'cow-slot slot-left';
+                    right.className = 'cow-slot slot-center';
+                    newCow.className = 'cow-slot slot-right';
+
+                    // 이동이 끝난 캐릭터 제거
+                    setTimeout(() => {
+                        left.remove();
+                        isRotating = false;
+                    }, 850);
+                });
+            });
+        }
+
+        // 2.5초마다 캐릭터 이동
+        if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setInterval(rotateCows, 2500);
+        }
+
+    </script>
 </body>
 </html>

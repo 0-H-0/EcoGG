@@ -21,6 +21,8 @@
         <p class="inquiry-private-note">
             이 대화는 작성자와 관리자만 확인할 수 있습니다.
         </p>
+        <!-- 관리자 이메일 발송 실패 안내 -->
+		<div class="alert alert-warning" role="alert" th:if="${admin and mailError != null}" th:text="${mailError}"></div>
 
         <section class="inquiry-messages">
             <article class="inquiry-message"

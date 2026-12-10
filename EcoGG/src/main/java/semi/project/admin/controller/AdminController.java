@@ -37,6 +37,7 @@ import semi.project.admin.model.service.AdminService;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.Reply;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.member.model.vo.Member;
@@ -466,7 +467,12 @@ public class AdminController {
 	
 	// 댓글 관리 페이지 이동
 	@GetMapping("/reply-management")
-	public String replyManagement(Model model) {
+	public String replyManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,
+								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
+								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
+								  @RequestParam(value = "replyStatus", defaultValue = "all") String replyStatus,
+								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
+								  Model model) {
 		
 		// 전체 댓글 수 조회
 		int totalReplyCount = aService.getTotalReplyCount();
@@ -477,12 +483,66 @@ public class AdminController {
 		// 삭제된 댓글 수 조회
 		int deletedReplyCount = aService.getDeletedReplyCount();
 		
+		// 검색 조건에 해당하는 전체 댓글 수 조회
+		int listCount = aService.getAdminReplyListCount(categoryNo, searchType, keyword, replyStatus);
+		
+		// 페이지네이션 계산
+		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
+		
+		// 전체 댓글 목록 조회
+		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, pi);
+		
 		// 댓글 통계 데이터 전달
 		model.addAttribute("totalReplyCount", totalReplyCount);
 		model.addAttribute("todayReplyCount", todayReplyCount);
 		model.addAttribute("deletedReplyCount", deletedReplyCount);
 		
+		// 댓글 목록 데이터 전달
+		model.addAttribute("adminReplyList", adminReplyList);
+		model.addAttribute("pi", pi);
+		
+		// 검색 조건 유지
+		model.addAttribute("categoryNo", categoryNo);
+		model.addAttribute("searchType", searchType);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("replyStatus", replyStatus);
+		
 		return "views/admin/reply-management";
+	}
+	
+	// 관리자 댓글 상세보기
+	@GetMapping("/reply-detail/{replyNo}")
+	@ResponseBody
+	public ResponseEntity<Reply> getAdminReplyDetail(@PathVariable("replyNo") int replyNo) {
+		
+		Reply reply = aService.getAdminReplyDetail(replyNo);
+		
+		if(reply == null) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		return ResponseEntity.ok(reply);
+	}
+	
+	// 관리자 댓글 개별 삭제 및 복구
+	@PatchMapping("/reply/{replyNo}/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminReplyStatus(@PathVariable("replyNo") int replyNo,
+														  @RequestParam("replyStatus") String replyStatus) {
+		// 댓글 상태값 검증
+		if(!"Y".equals(replyStatus) && !"N".equals(replyStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 댓글 상태 변경
+		int result = aService.updateAdminReplyStatus(replyNo, replyStatus);
+		
+		// 상태 변경 결과 반환
+		if(result == 1) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
 	}
 	
 	

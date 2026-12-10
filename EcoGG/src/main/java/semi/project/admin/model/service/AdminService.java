@@ -12,6 +12,7 @@ import semi.project.admin.model.mapper.AdminMapper;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.model.vo.PageInfo;
 
@@ -191,6 +192,29 @@ public class AdminService {
 	// 삭제된 댓글 수 조회
 	public int getDeletedReplyCount() {
 		return mapper.getDeletedReplyCount();
+	}
+	
+	// 검색 조건에 따른 댓글 목록 조회 (페이징)
+	public ArrayList<Reply> getAdminReplyList(Integer categoryNo, String searchType, String keyword, String replyStatus, PageInfo pi) {
+		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+		int limit = pi.getBoardLimit();
+		
+		return mapper.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, offset, limit);
+	}
+	
+	// 검색 조건에 해당하는 전체 댓글 수 조회
+	public int getAdminReplyListCount(Integer categoryNo, String searchType, String keyword, String replyStatus) {
+		return mapper.getAdminReplyListCount(categoryNo, searchType, keyword, replyStatus);
+	}
+	
+	// 관리자 댓글 상세보기
+	public Reply getAdminReplyDetail(int replyNo) {
+		return mapper.getAdminReplyDetail(replyNo);
+	}
+	
+	// 관리자 댓글 개별 삭제 및 복구
+	public int updateAdminReplyStatus(int replyNo, String replyStatus) {
+		return mapper.updateAdminReplyStatus(replyNo, replyStatus);
 	}
 	
 	

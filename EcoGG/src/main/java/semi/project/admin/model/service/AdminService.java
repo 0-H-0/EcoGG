@@ -178,5 +178,20 @@ public class AdminService {
 		return mapper.updateAdminBoardStatusList(boardNos, boardStatus);
 	}
 	
+	// 전체 댓글 수 조회
+	public int getTotalReplyCount() {
+		return mapper.getTotalReplyCount();
+	}
+	
+	// 오늘 작성된 댓글 수 조회
+	public int getTodayReplyCount() {
+		return mapper.getTodayReplyCount();
+	}
+	
+	// 삭제된 댓글 수 조회
+	public int getDeletedReplyCount() {
+		return mapper.getDeletedReplyCount();
+	}
+	
 	
 }

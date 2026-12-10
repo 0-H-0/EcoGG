@@ -464,6 +464,27 @@ public class AdminController {
 		return ResponseEntity.ok(result);
 	}
 	
+	// 댓글 관리 페이지 이동
+	@GetMapping("/reply-management")
+	public String replyManagement(Model model) {
+		
+		// 전체 댓글 수 조회
+		int totalReplyCount = aService.getTotalReplyCount();
+	
+		// 오늘 작성된 댓글 수 조회
+		int todayReplyCount = aService.getTodayReplyCount();
+		
+		// 삭제된 댓글 수 조회
+		int deletedReplyCount = aService.getDeletedReplyCount();
+		
+		// 댓글 통계 데이터 전달
+		model.addAttribute("totalReplyCount", totalReplyCount);
+		model.addAttribute("todayReplyCount", todayReplyCount);
+		model.addAttribute("deletedReplyCount", deletedReplyCount);
+		
+		return "views/admin/reply-management";
+	}
+	
 	
 	
 	

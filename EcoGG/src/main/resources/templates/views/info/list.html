@@ -24,8 +24,8 @@
 	        	<p th:unless="${boardType == '공지사항게시판'}">생활 속에서 쉽게 시작할 수 있는 친환경 실천법을 소개합니다.<br>나에게 맞는 방법을 찾아 하나씩 실천해 보세요.</p>
 		    </div>
 	    <img class="info-hero-cow"
-	         th:src="@{/images/cow/eco-earth.png}"
-	         alt="지구를 안고 있는 EcoGG 송아지">
+	         th:src="${boardPath == '/info/notice'} ? @{/images/cow/eco-info-notice.png} : @{/images/cow/eco-info-guide.png}"
+	         th:alt="${boardPath == '/info/notice'} ? '확성기를 든 EcoGG 송아지' : '새싹에 물을 주는 EcoGG 송아지'">
 	</header>
 	<nav class="info-tabs" aria-label="정보 게시판">
 	    <a th:href="@{/info/notice}" th:classappend="${boardType == '공지사항게시판'} ? 'active'">공지사항</a>

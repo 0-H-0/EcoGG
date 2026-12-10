@@ -524,6 +524,27 @@ public class AdminController {
 		return ResponseEntity.ok(reply);
 	}
 	
+	// 관리자 댓글 개별 삭제 및 복구
+	@PatchMapping("/reply/{replyNo}/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminReplyStatus(@PathVariable("replyNo") int replyNo,
+														  @RequestParam("replyStatus") String replyStatus) {
+		// 댓글 상태값 검증
+		if(!"Y".equals(replyStatus) && !"N".equals(replyStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 댓글 상태 변경
+		int result = aService.updateAdminReplyStatus(replyNo, replyStatus);
+		
+		// 상태 변경 결과 반환
+		if(result == 1) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
+	}
+	
 	
 	
 	

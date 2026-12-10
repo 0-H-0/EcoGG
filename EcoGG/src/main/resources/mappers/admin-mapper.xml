@@ -479,6 +479,22 @@
 	    AND B.CATEGORY_NO IN (1, 2, 3, 4, 6)
 	</select>
 	
+	<!-- 관리자 댓글 개별 삭제 및 복구 -->
+	<update id="updateAdminReplyStatus">
+		UPDATE REPLY
+	    SET REPLY_STATUS = #{replyStatus},
+	        UPDATE_DATE = SYSDATE
+	    WHERE REPLY_NO = #{replyNo}
+	    AND REPLY_STATUS IN ('Y', 'N')
+	    AND REPLY_STATUS != #{replyStatus}
+	    AND BOARD_NO IN (
+	        SELECT BOARD_NO
+	        FROM BOARD
+	        WHERE CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    )
+	</update>
+	
+	
 	
 	
 </mapper>

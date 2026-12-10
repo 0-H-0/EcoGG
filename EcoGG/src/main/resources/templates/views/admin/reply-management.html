@@ -1157,11 +1157,13 @@
 			 	닫기
 			 	</button>
 			 	
-			 	<button type="button" class="reply-delete-btn" id="deleteReplyBtn" hidden>
+			 	<button type="button" class="reply-delete-btn" id="deleteReplyBtn" 
+			 			onclick="updateReplyStatus('N')" hidden>
 			 	댓글 삭제
 			 	</button>
 			 	
-			 	<button type="button" class="reply-restore-btn" id="restoreReplyBtn" hidden>
+			 	<button type="button" class="reply-restore-btn" id="restoreReplyBtn" 
+			 			onclick="updateReplyStatus('Y')" hidden>
 			 	댓글 복구
 			 	</button>
 			 	
@@ -1238,6 +1240,9 @@
         // 현재 조회 중인 댓글 정보
         let currentReply = null;
         
+        // 댓글 상태 변경 진행 여부
+        let isSaving = false;
+        
         // 댓글 상세보기
         function openReplyDetail(replyNo) {
         	fetch('/admin/reply-detail/' + replyNo)
@@ -1246,8 +1251,188 @@
         		if(!res.ok) {
         			throw new Error('댓글 상세조회 실패');
         		}
+        		
+        		return res.json();
         	})
+        	.then(data => {
+        		
+        		// 현재 댓글 정보 저장
+        		currentReply = data;
+        		
+        		// 카테고리
+        		document.getElementById('detailCategory').textContent = data.categoryName;
+        		
+        		// 원본 게시글 제목
+        		document.getElementById('detailBoardTitle').textContent = data.boardTitle;
+        		
+        		// 댓글 번호
+        		document.getElementById('detailReplyNo').textContent = data.replyNo;
+        		
+        		// 작성자
+        		document.getElementById('detailWriter').textContent = data.memberNickname;
+        		
+        		// 작성일
+        		document.getElementById('detailCreateDate').textContent = data.createDate?.substring(0, 10) ?? '-';
+        		
+        		// 수정일
+        		document.getElementById('detailUpdateDate').textContent = data.updateDate?.substring(0, 10) ?? '-';
+        		
+        		// 원본 게시글 번호
+        		document.getElementById('detailBoardNo').textContent = data.boardNo;
+        		
+        		// 신고 횟수 (추후 구현)
+        		document.getElementById('detailReportCount').textContent = '-';
+        		
+        		// 댓글 내용
+        		document.getElementById('detailReplyContent').textContent = data.replyContent;
+        		
+        		// 댓글 상태 및 버튼
+        		const status = document.getElementById('detailStatus');
+        		const deleteBtn = document.getElementById('deleteReplyBtn');
+        		const restoreBtn = document.getElementById('restoreReplyBtn');
+        		
+        		// 기존 상태 초기화
+        		status.classList.remove('status-active', 'status-deleted');
+        		
+        		// 정상 댓글
+        		if(data.replyStatus === 'Y') {
+        			
+        			status.textContent = '정상';
+        			status.classList.add('status-active');
+        			
+        			deleteBtn.hidden = false;
+        			restoreBtn.hidden = true;
+        			
+       			// 삭제 댓글
+        		} else if(data.replyStatus === 'N') {
+        			
+        			status.textContent = '삭제';
+        			status.classList.add('status-deleted');
+        			
+        			deleteBtn.hidden = true;
+        			restoreBtn.hidden = false;
+        			
+        		} else {
+        			
+        			status.textContent = '알 수 없음';
+        			
+        			deleteBtn.hidden = true;
+        			restoreBtn.hidden = true;
+        		}
+        		
+        		// 모달 표시
+        		document.getElementById('replyDetailModal').hidden = false;
+        		
+        		// 배경 스크롤 방지
+        		document.body.style.overflow = 'hidden';
+        		
+        		// 닫기 버튼에 포커스
+        		document.querySelector('.reply-modal-close').focus();
+        		
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('댓글 정보를 불러오는 중 오류가 발생했습니다.')
+        	});
         }
+        
+        // 댓글 상세보기 닫기
+        function closeReplyDetail() {
+        	
+        	// 상태 변경 진행 중에는 닫기 방지
+        	if(isSaving) return;
+        	
+        	// 모달 숨김
+        	document.getElementById('replyDetailModal').hidden = true;
+        	
+        	// 배경 스크롤 복구
+        	document.body.style.overflow = '';
+        	
+        	// 현재 댓글 정보 초기화
+        	currentReply = null;
+        }
+        
+        // 댓글 개별 삭제 및 복구
+        function updateReplyStatus(replyStatus) {
+        	
+        	// 댓글 정보 및 중복 요청 확인
+        	if(!currentReply || isSaving) {
+        		return;
+        	}
+        	
+        	// 상태값 검증
+        	if(replyStatus !== 'Y' && replyStatus !== 'N') {
+        		return;
+        	}
+        	
+        	// 동일한 상태 변경 방지
+        	if(currentReply.replyStatus === replyStatus) {
+        		return;
+        	}
+        	
+        	// 삭제 또는 복구 구분
+        	const action = replyStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 사용자 확인
+        	if(!confirm('정말 해당 댓글을 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 댓글 번호
+        	const replyNo = currentReply.replyNo;
+        	
+        	// 삭제 및 복구 버튼
+        	const deleteBtn = document.getElementById('deleteReplyBtn');
+        	const restoreBtn = document.getElementById('restoreReplyBtn');
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	
+        	deleteBtn.disabled = true;
+        	restoreBtn.disabled = true;
+        	
+        	// 댓글 상태 변경 요청
+        	fetch('/admin/reply/' + replyNo + '/status?replyStatus=' + replyStatus, {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('댓글 상태 변경 실패');
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data === 1) {
+        			alert('댓글이 정상적으로 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('댓글 ' + action + '에 실패했습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('댓글 ' + action + ' 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		
+        		// 요청상태 초기화
+        		isSaving = false;
+        		// 버튼 활성화
+        		deleteBtn.disabled = false;
+            	restoreBtn.disabled = false;
+        	});
+        }
+        
+        // ESC 키 입력 시 모달 닫기
+        document.addEventListener('keydown', function(event) {
+        	const modal = document.getElementById('replyDetailModal');
+        	
+        	if(event.key === 'Escape' && !modal.hidden) {
+        		closeReplyDetail();
+        	}
+        }); 
+        
         
 
     </script>

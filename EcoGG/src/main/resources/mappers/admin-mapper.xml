@@ -253,8 +253,7 @@
 	
 	<!-- 관리자 게시글 목록 조회 (페이징) -->
 	<select id="getAdminBoardList" resultType="Board">
-			
-	    SELECT B.BOARD_NO AS boardNo,
+		SELECT B.BOARD_NO AS boardNo,
            B.BOARD_TITLE AS boardTitle,
            B.CATEGORY_NO AS categoryNo,
            C.CATEGORY_NAME AS categoryName,
@@ -264,14 +263,42 @@
            B.BOARD_STATUS AS boardStatus,
 	           (SELECT COUNT(*)
 	            FROM BOARD_LIKE BL
-	            WHERE BL.BOARD_NO = B.BOARD_NO) AS likeCount
-	     FROM BOARD B
-	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
-	        JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
-	     <include refid="adminBoardSearchConditions"/>
-	     ORDER BY B.CREATE_DATE DESC, B.BOARD_NO DESC
-	     OFFSET #{offset} ROWS
-	     FETCH NEXT #{limit} ROWS ONLY
+	            WHERE BL.BOARD_NO = B.BOARD_NO
+	           ) AS likeCount
+	    FROM BOARD B
+	        JOIN COMMUNITY_CATEGORY C
+	            ON B.CATEGORY_NO = C.CATEGORY_NO
+	        JOIN MEMBER M
+	            ON B.MEMBER_NO = M.MEMBER_NO
+	
+	    <include refid="adminBoardSearchConditions"/>
+	
+	    ORDER BY
+	    <choose>
+	        <when test="sortBy == 'views'">
+	            B.BOARD_COUNT
+	        </when>
+	        <when test="sortBy == 'likes'">
+	            likeCount
+	        </when>
+	        <otherwise>
+	            B.CREATE_DATE
+	        </otherwise>
+	    </choose>
+	
+	    <choose>
+	        <when test="sortOrder == 'asc'">
+	            ASC
+	        </when>
+	        <otherwise>
+	            DESC
+	        </otherwise>
+	    </choose>
+	
+	    , B.BOARD_NO DESC
+	
+	    OFFSET #{offset} ROWS
+	    FETCH NEXT #{limit} ROWS ONLY
 	</select>
 	
 	<!-- 관리자 게시글 상세 조회 -->
@@ -345,4 +372,30 @@
 	    </choose>
 	</update>
 	
+	<!-- 전체 댓글 수 조회 -->
+	<select id="getTotalReplyCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM REPLY R
+	    	JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	</select>
+	
+	<!-- 오늘 작성된 댓글 수 조회 -->
+	<select id="getTodayReplyCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM REPLY R
+	    	JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    AND R.CREATE_DATE >= TRUNC(SYSDATE)
+	    AND R.CREATE_DATE &lt; TRUNC(SYSDATE) + 1
+	</select>
+	
+	<!-- 삭제된 댓글 수 조회 -->
+	<select id="getDeletedReplyCount" resultType="_int">
+		SELECT COUNT(*)
+	    FROM REPLY R
+	    	JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+	    WHERE B.CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    AND R.REPLY_STATUS = 'N'
+	</select>
 </mapper>

@@ -83,6 +83,8 @@ public interface AdminMapper {
 									   @Param("searchType")	String searchType, 
 									   @Param("keyword") String keyword, 
 									   @Param("boardStatus") String boardStatus, 
+									   @Param("sortBy") String sortBy, 
+									   @Param("sortOrder") String sortOrder, 
 									   @Param("offset") int offset, 
 									   @Param("limit") int limit);
 	
@@ -105,6 +107,15 @@ public interface AdminMapper {
 	// 관리자 게시글 일괄 삭제 및 복구
 	int updateAdminBoardStatusList(@Param("boardNos") ArrayList<Integer> boardNos, 
 								   @Param("boardStatus") String boardStatus);
+	
+	// 전체 댓글 수 조회
+	int getTotalReplyCount();
+	
+	// 오늘 작성된 댓글 수 조회
+	int getTodayReplyCount();
+	
+	// 삭제된 댓글 수 조회
+	int getDeletedReplyCount();
 	
 	
 

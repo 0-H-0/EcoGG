@@ -181,7 +181,7 @@
 			    if(requestValue != nickname.value.trim()) return;
 			    if(data == 0){
 			        isNicknameChecked = true;
-			        nicknameMessage.style.color = 'green';
+			        nicknameMessage.style.color = '#1261bd';
 			        nicknameMessage.innerText = '사용 가능한 닉네임입니다.';
 			    } else {
 			        isNicknameChecked = false;
@@ -363,7 +363,7 @@
 					if(requestEmail != (emailId.value.trim() + '@' + emailDomain.value)) return;
 					if(data == 1){
 						emailVerifyMessage.innerText = '이메일 인증이 완료되었습니다.';
-						emailVerifyMessage.style.color = 'green';
+						emailVerifyMessage.style.color = '#1261bd';
 						isEmailVerified = true;
 						isEmailSent = false;
 						inputVerifyNum.disabled = true;

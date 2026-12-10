@@ -320,9 +320,20 @@ public class AdminController {
 								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
 								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
 								  @RequestParam(value = "boardStatus", defaultValue = "all") String boardStatus,
+								  @RequestParam(value = "sortBy", defaultValue = "date") String sortBy,
+								  @RequestParam(value = "sortOrder", defaultValue = "desc") String sortOrder,
 								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
 								  Model model) {
+		// 정렬 기준 검사
+		if(!"date".equals(sortBy) && !"views".equals(sortBy) && !"likes".equals(sortBy)) {
+			sortBy = "date";
+		}
 		
+		// 정렬 방향 검사
+		if(!"asc".equals(sortOrder) && !"desc".equals(sortOrder)) {
+			sortOrder = "desc";
+		}
+			
 		// 전체 게시글 수 조회
 		int totalBoardCount =aService.getTotalBoardCount();
 		
@@ -339,7 +350,8 @@ public class AdminController {
 		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
 		
 		// 게시글 목록 조회
-		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, pi);
+		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, 
+																	 boardStatus, sortBy, sortOrder, pi);
 		
 		// HTML로 데이터 전달
 		// 전체 게시글 수 조회
@@ -359,6 +371,10 @@ public class AdminController {
 		model.addAttribute("boardStatus", boardStatus);
 		// 페이징 정보 추가
 		model.addAttribute("pi", pi);
+		
+		// 정렬 조건 추가
+		model.addAttribute("sortBy", sortBy);
+		model.addAttribute("sortOrder", sortOrder);
 		
 		
 		return "views/admin/board-management";
@@ -446,6 +462,27 @@ public class AdminController {
 		// 게시글 일괄 상태 변경
 		int result = aService.updateAdminBoardStatusList(boardNos, boardStatus);
 		return ResponseEntity.ok(result);
+	}
+	
+	// 댓글 관리 페이지 이동
+	@GetMapping("/reply-management")
+	public String replyManagement(Model model) {
+		
+		// 전체 댓글 수 조회
+		int totalReplyCount = aService.getTotalReplyCount();
+	
+		// 오늘 작성된 댓글 수 조회
+		int todayReplyCount = aService.getTodayReplyCount();
+		
+		// 삭제된 댓글 수 조회
+		int deletedReplyCount = aService.getDeletedReplyCount();
+		
+		// 댓글 통계 데이터 전달
+		model.addAttribute("totalReplyCount", totalReplyCount);
+		model.addAttribute("todayReplyCount", todayReplyCount);
+		model.addAttribute("deletedReplyCount", deletedReplyCount);
+		
+		return "views/admin/reply-management";
 	}
 	
 	

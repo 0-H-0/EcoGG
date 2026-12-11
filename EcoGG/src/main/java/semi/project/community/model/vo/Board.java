@@ -16,7 +16,7 @@ import lombok.ToString;
 public class Board {
 
     private int boardNo;
-    private int memberNo;
+    private Integer memberNo;
     private int categoryNo;
 
     private String boardTitle;

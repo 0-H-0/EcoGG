@@ -29,7 +29,10 @@
 				AND B.BOARD_CONTENT LIKE '%' || #{keyword} || '%'
 			</if>
 			<if test="condition == 'writer'">
-				AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%'
+				AND CASE
+					WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE' THEN '탈퇴한 회원'
+					ELSE M.MEMBER_NICKNAME
+				END LIKE '%' || #{keyword} || '%'
 			</if>
 			<if test="condition == 'titleContent'">
 				AND (
@@ -64,7 +67,9 @@
 		B.BOARD_COUNT,
 		B.BOARD_REGION,
 		B.SHARE_STATUS,
-		M.MEMBER_NICKNAME,
+		CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE' THEN '탈퇴한 회원'
+			 ELSE M.MEMBER_NICKNAME
+		END AS MEMBER_NICKNAME,
 		C.CATEGORY_NAME,
 		(SELECT
 		COUNT(*)
@@ -90,7 +95,7 @@
 		I2.BOARD_NO = B.BOARD_NO
 		)) AS FIRST_PHOTO_RENAME
 		FROM BOARD B
-		JOIN
+		LEFT JOIN
 		MEMBER M
 		ON B.MEMBER_NO =
 		M.MEMBER_NO
@@ -113,7 +118,7 @@
 	<select id="selectBoardCount" resultType="int">
 		SELECT COUNT(*)
 		FROM BOARD B
-		JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+		LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 		WHERE B.BOARD_STATUS = 'Y'
 		<include refid="boardSearchCondition" />
 	</select>
@@ -121,9 +126,11 @@
 	<!-- 게시글 상세보기(게시글) -->
 	<select id="selectBoardDetail" resultType="Board">
 		SELECT B.*,
-		M.MEMBER_NICKNAME
+		CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE' THEN '탈퇴한 회원'
+			 ELSE M.MEMBER_NICKNAME
+		END AS MEMBER_NICKNAME
 		FROM BOARD B
-		JOIN MEMBER M ON B.MEMBER_NO =
+		LEFT JOIN MEMBER M ON B.MEMBER_NO =
 		M.MEMBER_NO
 		WHERE B.BOARD_NO = #{boardNo}
 		AND B.BOARD_STATUS = 'Y'
@@ -262,9 +269,11 @@
 		SELECT ROWNUM AS RNUM, A.*
 		FROM (
 		SELECT R.*,
-		M.MEMBER_NICKNAME
+		CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE' THEN '탈퇴한 회원'
+			 ELSE M.MEMBER_NICKNAME
+		END AS MEMBER_NICKNAME
 		FROM REPLY R
-		JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+		LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 		WHERE R.BOARD_NO = #{boardNo}
 		AND R.REPLY_STATUS = 'Y'
 		ORDER BY R.REPLY_NO ASC
@@ -409,12 +418,14 @@
 	<!-- 좋아요 회원 목록 조회 -->
 	<select id="selectBoardLikeMember" resultType="String">
 		SELECT
-		M.MEMBER_NICKNAME
+		CASE WHEN M.MEMBER_STATUS = 'INACTIVE' THEN '탈퇴한 회원'
+			 ELSE M.MEMBER_NICKNAME
+		END AS MEMBER_NICKNAME
 		FROM BOARD_LIKE L
 		JOIN MEMBER M ON L.MEMBER_NO =
 		M.MEMBER_NO
 		WHERE L.BOARD_NO = #{boardNo}
-		ORDER BY M.MEMBER_NICKNAME ASC
+		ORDER BY MEMBER_NICKNAME ASC
 	</select>
 
 	<!-- 나눔 상태 변경 -->

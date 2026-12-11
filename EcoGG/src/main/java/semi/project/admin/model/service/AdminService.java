@@ -130,6 +130,11 @@ public class AdminService {
 		return mapper.getWithdrawMemberList();
 	}
 	
+	// 영구 삭제 가능 회원 수 조회
+	public int getDeletableMemberCount() {
+		return mapper.getDeletableMemberCount();
+	}
+	
 	// 전체 게시글 수 조회
 	public int getTotalBoardCount() {
 		return mapper.getTotalBoardCount();

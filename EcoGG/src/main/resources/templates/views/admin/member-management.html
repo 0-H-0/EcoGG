@@ -67,6 +67,9 @@
 	    border-radius: var(--radius-card);
 	    box-shadow: var(--card-shadow);
 	    padding: 24px;
+	    
+	    height: 116px;
+    	box-sizing: border-box;	
 	}
 	
 	/* 통계 카드 아이콘 */
@@ -90,15 +93,16 @@
 	.card-info p {
 	    font-size: 14px;
 	    color: var(--text-muted);
-	    margin-bottom: 8px;
+	    line-height: 20px;
+	    margin: 0 0 8px 0;
 	}
 	
 	/* 통계 카드 숫자 */
 	.card-info h2 {
-	    font-size: 28px;
+	    font-size: 30px;
 	    font-weight: 800;
 	    color: var(--text-title);
-	    letter-spacing: -0.5px;
+	    line-height: 36px;
 	    margin: 0;
 	}
 
@@ -134,9 +138,10 @@
 		}
 
       .total-count {
-          font-size: 14px;
-          color: #7b8490;
-      }
+		    color: var(--primary);
+		    font-size: 14px;
+		    font-weight: 600;
+		}
 
       /* =========================
          6. 검색 영역

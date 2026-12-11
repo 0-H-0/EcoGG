@@ -42,28 +42,31 @@
 
         /* 3. 게시글 통계 카드 */
         .summary {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin-bottom: 25px;
-        }
+		    display: grid;
+		    grid-template-columns: repeat(4, 1fr);
+		    gap: 18px;
+		    margin-bottom: 25px;
+		}
 
         /* 통계 카드 */
 		.summary-card {
+		    display: flex;
+		    align-items: center;
+		    gap: 16px;
 		    background: var(--bg-card);
 		    border: 1px solid var(--border-color);
 		    border-radius: var(--radius-card);
-		    padding: 24px;
-		    display: flex;
-		    align-items: center;
-		    gap: 15px;
 		    box-shadow: var(--card-shadow);
+		    padding: 24px;
+		    
+		    height: 116px;
+    		box-sizing: border-box;
 		}
 
         /* 통계 카드 아이콘 */
 		.card-icon {
-		    width: 52px;
-		    height: 52px;
+		    width: 54px;
+		    height: 54px;
 		    border-radius: 16px;
 		    display: flex;
 		    align-items: center;
@@ -72,8 +75,8 @@
 		}
 		
 		.card-icon svg {
-		    width: 24px;
-		    height: 24px;
+		    width: 25px;
+		    height: 25px;
 		    stroke-width: 1.8;
 		}
 		
@@ -81,14 +84,16 @@
 		.card-info p {
 		    font-size: 14px;
 		    color: var(--text-muted);
-		    margin-bottom: 8px;
+		    line-height: 20px;
+		    margin: 0 0 8px 0;
 		}
 		
 		/* 통계 카드 숫자 */
 		.card-info h2 {
-		    font-size: 28px;
+		    font-size: 30px;
 		    font-weight: 800;
 		    color: var(--text-title);
+		    line-height: 36px;
 		    margin: 0;
 		}
 
@@ -148,8 +153,9 @@
 		}
 
         .total-count {
+		    color: var(--primary);
 		    font-size: 14px;
-		    color: var(--text-muted);
+		    font-weight: 600;
 		}
 
         /* 5. 검색 영역 */

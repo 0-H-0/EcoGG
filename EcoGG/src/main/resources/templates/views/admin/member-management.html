@@ -1782,8 +1782,10 @@ td:nth-child(2) {
         			deleteBtn.innerHTML =
         				'<i data-lucide="trash-2"></i> 영구 삭제';
         				
-       				// 삭제 기능 구현 전까지 비활성화
-       				deleteBtn.disabled = true;
+       				// 영구 삭제 버튼 클릭 이벤트 연결
+       				deleteBtn.addEventListener('click', ()=>{
+       					deleteWithdrawMember(member.memberNo, deleteBtn);
+       				});
        				
        				manageTd.appendChild(deleteBtn);
         		} else {
@@ -1804,6 +1806,46 @@ td:nth-child(2) {
         	
         	// Lucide 아이콘 다시 생성
         	lucide.createIcons();
+        }
+        
+        function deleteWithdrawMember(memberNo, deleteBtn){
+        	// 중복 요청 방지
+        	if(deleteBtn.disabled){
+        		return;
+        	} 
+        	
+        	// 영구 삭제 여부 확인
+        	if(!confirm('해당 회원을 영구 삭제하시겠습니까? \n삭제된 회원 정보는 복구할 수 없습니다.')){
+        		return;
+        	} 
+        	
+        	// 삭제 버튼 비활성화
+        	deleteBtn.disabled = true;
+        	fetch('/admin/delete-withdraw-member', {
+        		method: 'POST',
+        		headers: {'content-type' : 'application/x-www-form-urlencoded'},
+        		body: new URLSearchParams({memberNo: memberNo})
+        	})
+        	.then(res => {
+        		if(!res.ok) throw new Error('탈퇴 회원 영구 삭제 요청 실패');
+        		return res.json();
+        	})
+        	.then(data => {
+        		console.log(data)
+        		if(data == 1){
+        			alert('탈퇴 회원이 영구 삭제되었습니다.');
+        		} else {
+        			alert('삭제 가능한 회원이 아니거나 이미 삭제된 회원입니다.');
+        		}
+        		loadWithdrawMembers();
+        	})
+        	.catch(err => {
+        		console.log(err)
+        		alert('탈퇴 회원 영구 삭제 처리 중 오류가 발생했습니다.');
+        	})
+        	.finally(()=>{
+        		deleteBtn.disabled = false;
+        	})
         }
         
         // 탈퇴 회원 관리 모달 닫기

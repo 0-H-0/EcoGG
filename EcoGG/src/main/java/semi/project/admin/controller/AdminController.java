@@ -321,6 +321,14 @@ public class AdminController {
 		return aService.getWithdrawMemberList();
 	}
 	
+	// 탈퇴 회원 영구 삭제 처리 및 결과 반환
+	@ResponseBody
+	@PostMapping("/delete-withdraw-member")
+	public int deleteWithdrawMember(@RequestParam("memberNo") int memberNo) {
+		int result = aService.deleteWithdrawMember(memberNo);
+		return result;
+	}
+	
 	// 게시글 관리 페이지 이동
 	@GetMapping("/board-management")
 	public String boardManagement(@RequestParam(value = "categoryNo", required = false) Integer categoryNo,

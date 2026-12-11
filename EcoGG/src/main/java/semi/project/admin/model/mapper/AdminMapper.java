@@ -73,6 +73,20 @@ public interface AdminMapper {
 	// 영구 삭제 가능 회원 수 조회
 	int getDeletableMemberCount();
 	
+	// 영구 삭제 대상 회원 확인 및 행 잠금
+	Integer lockDeletableMember(int memberNo);
+	
+	// 영구 삭제 대상 회원의 데이터 연결 해제
+	int detachMember(@Param("tableName") String tableName, 
+					 @Param("memberNo") int memberNo);
+	
+	// 영구 삭제 대상 회원의 관련 기록 삭제
+	int deleteMemberRecords(@Param("tableName") String tableName, 
+							@Param("memberNo") int memberNo);
+	
+	// 보관 기간이 만료된 탈퇴 회원 영구 삭제
+	int deleteWithdrawMember(int memberNo);
+	
 	// 전체 게시글 수 조회
 	int getTotalBoardCount();
 	

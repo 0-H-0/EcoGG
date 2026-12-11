@@ -196,6 +196,50 @@
 			  AND SEPARATE_MEM != 'Y'
 	</select>
 	
+	<!-- 영구 삭제 대상 회원 확인 및 행 잠금 -->
+	<select id="lockDeletableMember" resultType="int">
+		SELECT MEMBER_NO
+		FROM MEMBER
+		WHERE MEMBER_NO = #{memberNo}
+			  AND MEMBER_STATUS = 'INACTIVE'
+			  AND ADD_MONTHS(UPDATE_DATE, 12) <![CDATA[<=]]> SYSDATE
+			  AND SEPARATE_MEM != 'Y'
+		FOR UPDATE
+	</select>
+	
+	<!-- 영구 삭제 대상 회원의 데이터 연결 해제 -->
+	<update id="detachMember">
+		UPDATE
+		<choose>
+			<when test="tableName == 'BOARD'">BOARD</when>
+			<when test="tableName == 'REPLY'">REPLY</when>
+			<when test="tableName == 'PRACTICE'">PRACTICE</when>
+		</choose>
+		SET MEMBER_NO = NULL
+		WHERE MEMBER_NO = #{memberNo}
+	</update>
+	
+	<!-- 영구 삭제 대상 회원의 관련 기록 삭제 -->
+	<delete id="deleteMemberRecords">
+		DELETE FROM
+		<choose>
+			<when test="tableName == 'BOARD_LIKE'">BOARD_LIKE</when>
+			<when test="tableName == 'PASSWORD_RESET_TOKEN'">PASSWORD_RESET_TOKEN</when>
+			<when test="tableName == 'SANCTION'">SANCTION</when>
+		</choose>
+		WHERE MEMBER_NO = #{memberNo}
+	</delete>
+	
+	<!-- 보관 기간이 만료된 탈퇴 회원 영구 삭제 -->
+	<delete id="deleteWithdrawMember">
+		DELETE
+		FROM MEMBER
+		WHERE MEMBER_NO = #{memberNo}
+			  AND MEMBER_STATUS = 'INACTIVE' 
+			  AND ADD_MONTHS(UPDATE_DATE, 12) <![CDATA[<=]]> SYSDATE
+			  AND SEPARATE_MEM != 'Y'
+	</delete>
+	
 	<!-- 삭제 게시글을 포함한 전체 게시글 수 조회 -->
 	<select id="getTotalBoardCount" resultType="_int">
 		SELECT COUNT(*)

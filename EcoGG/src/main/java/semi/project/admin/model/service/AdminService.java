@@ -135,6 +135,33 @@ public class AdminService {
 		return mapper.getDeletableMemberCount();
 	}
 	
+	// 탈퇴 회원 영구 삭제
+	@Transactional
+	public int deleteWithdrawMember(int memberNo) {
+		// 영구 삭제 대상 회원 확인 및 행 잠금
+		Integer lockedMemberNo = mapper.lockDeletableMember(memberNo);
+		if(lockedMemberNo == null) {
+			return 0;
+		}
+		
+		// 게시글, 댓글, 실천 활동의 회원 연결 해제
+		mapper.detachMember("BOARD", memberNo);
+		mapper.detachMember("REPLY", memberNo);
+		mapper.detachMember("PRACTICE", memberNo);
+		
+		// 좋아요, 비밀번호 재설정 토큰, 제재 기록 삭제
+		mapper.deleteMemberRecords("BOARD_LIKE", memberNo);
+		mapper.deleteMemberRecords("PASSWORD_RESET_TOKEN", memberNo);
+		mapper.deleteMemberRecords("SANCTION", memberNo);
+		
+		// 탈퇴 회원 영구 삭제 및 결과 확인
+		int result = mapper.deleteWithdrawMember(memberNo);
+		if(result != 1) {
+			throw new IllegalStateException("탈퇴 회원 영구 삭제에 실패했습니다.");
+		}
+		return result;
+	}
+	
 	// 전체 게시글 수 조회
 	public int getTotalBoardCount() {
 		return mapper.getTotalBoardCount();

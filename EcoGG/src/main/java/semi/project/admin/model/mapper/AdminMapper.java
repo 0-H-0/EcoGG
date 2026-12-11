@@ -138,6 +138,10 @@ public interface AdminMapper {
 	// 관리자 댓글 개별 삭제 및 복구
 	int updateAdminReplyStatus(@Param("replyNo") int replyNo,
 							   @Param("replyStatus") String replyStatus);
+
+	// 관리자 댓글 일괄 삭제 및 복구
+	int updateAdminReplyStatusList(@Param("replyNos") ArrayList<Integer> replyNos,
+								   @Param("replyStatus") String replyStatus);
 	
 	
 

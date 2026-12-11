@@ -494,7 +494,33 @@
 	    )
 	</update>
 	
-	
-	
+	<!-- 관리자 댓글 일괄 삭제 및 복구 -->
+	<update id="updateAdminReplyStatusList">
+		UPDATE REPLY
+	    SET REPLY_STATUS = #{replyStatus},
+	        UPDATE_DATE = SYSDATE
+	    WHERE REPLY_STATUS IN ('Y', 'N')
+	    AND REPLY_STATUS != #{replyStatus}
+	    AND BOARD_NO IN (
+	        SELECT BOARD_NO
+	        FROM BOARD
+	        WHERE CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    )
+	    <choose>
+	        <when test="replyNos != null and replyNos.size() > 0">
+	            AND REPLY_NO IN
+	            <foreach collection="replyNos"
+	                     item="replyNo"
+	                     open="("
+	                     separator=","
+	                     close=")">
+	                #{replyNo}
+	            </foreach>
+	        </when>
+	        <otherwise>
+	            AND 1 = 0
+	        </otherwise>
+	    </choose>
+	</update>
 	
 </mapper>

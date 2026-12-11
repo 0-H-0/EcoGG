@@ -545,6 +545,26 @@ public class AdminController {
 		}
 	}
 	
+	// 관리자 댓글 일괄 삭제 및 복구
+	@PatchMapping("/replies/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminReplyStatusList(@RequestParam("replyNos") ArrayList<Integer> replyNos,
+															  @RequestParam("replyStatus") String replyStatus) {
+		// 선택한 댓글 확인
+		if(replyNos == null || replyNos.isEmpty()) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 상태값 검증
+		if(!"Y".equals(replyStatus) && !"N".equals(replyStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 댓글 일괄 상태 변경
+		int result = aService.updateAdminReplyStatusList(replyNos, replyStatus);
+		
+		return ResponseEntity.ok(result);
+	}
 	
 	
 	

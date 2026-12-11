@@ -217,5 +217,10 @@ public class AdminService {
 		return mapper.updateAdminReplyStatus(replyNo, replyStatus);
 	}
 	
+	// 관리자 댓글 일괄 삭제 및 복구
+	public int updateAdminReplyStatusList(ArrayList<Integer> replyNos, String replyStatus) {
+		return mapper.updateAdminReplyStatusList(replyNos, replyStatus);
+	}
+	
 	
 }

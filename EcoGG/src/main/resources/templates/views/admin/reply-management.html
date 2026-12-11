@@ -1031,9 +1031,8 @@
                         <option value="Y">복구하기</option>
                     </select>
 
-                    <button type="button"
-                            class="apply-btn"
-                            id="bulkApplyBtn">
+                    <button type="button" class="apply-btn"
+                            id="bulkApplyBtn" onclick="updateReplyStatusList()">
                         적용
                     </button>
 
@@ -1421,6 +1420,86 @@
         		// 버튼 활성화
         		deleteBtn.disabled = false;
             	restoreBtn.disabled = false;
+        	});
+        }
+        
+        // 댓글 일괄 삭제 및 복구
+        function updateReplyStatusList() {
+        	
+        	// 중복 요청 방지
+        	if(isSaving) {
+        		return;
+        	}
+        	
+        	// 선택한 댓글 가져오기
+        	const checkedReplies = document.querySelectorAll('.reply-check:checked');
+        	
+        	// 선택 여부 확인
+        	if(checkedReplies.length === 0) {
+        		alert('댓글을 선택해 주세요.');
+        		return;
+        	}
+        	
+        	// 댓글 번호 목록
+        	const replyNos = Array.from(checkedReplies).map(check => check.value);
+        	
+        	// 변경할 상태
+        	const replyStatus = document.getElementById('bulkAction').value;
+        	
+        	// 상태값 검증
+        	if(replyStatus !== 'Y' && replyStatus !== 'N') {
+        		return;
+        	}
+        	
+        	const action = replyStatus === 'N' ? '삭제' : '복구';
+        	
+        	// 사용자 확인
+        	if(!confirm('선택한 댓글 ' + replyNos.length + '개를 ' + action + '하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 요청 파라미터 생성
+        	const params = new URLSearchParams();
+        	
+        	replyNos.forEach(replyNo => {
+        		params.append('replyNos', replyNo);
+        	});
+        	
+        	params.set('replyStatus', replyStatus);
+        	
+        	// 적용 버튼
+        	const bulkApplyBtn = document.getElementById('bulkApplyBtn');
+        	
+        	// 중복 요청 방지
+        	isSaving = true;
+        	bulkApplyBtn.disabled = true;
+        	
+        	// 댓글 일괄 상태 변경 요청
+        	fetch('/admin/replies/status?' + params.toString(), {
+        		method: 'PATCH'
+        	})
+        	.then(res => {
+        		if(!res.ok) {
+        			throw new Error('댓글 일괄 상태 변경 실패');
+        		}
+        		
+        		return res.json();
+        	})
+        	.then(data => {
+        		if(data > 0) {
+        			alert(data + '개의 댓글이 정상적으로 ' + action + '되었습니다.');
+        			location.reload();
+        		} else {
+        			alert('변경할 댓글이 없습니다.');
+        		}
+        	})
+        	.catch(err => {
+        		console.error(err);
+        		alert('댓글 일괄 ' + action + ' 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        		isSaving = false;
+        		bulkApplyBtn.disabled = false;
         	});
         }
         

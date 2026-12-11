@@ -1,3 +1,4 @@
+html {overflow-y: scroll;}
 body { color: #111c34; font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
 .login-background {
     --glow-color: #d6ebff;

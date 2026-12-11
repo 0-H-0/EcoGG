@@ -228,7 +228,9 @@
 	             AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%')
 	            OR
 	            (#{searchType} IN ('all', 'writer')
-	             AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%')
+	             AND (CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE'
+	             		   THEN '탈퇴한 회원'
+	             		   ELSE M.MEMBER_NICKNAME END) LIKE '%' || #{keyword} || '%')
 	        )
 	    </if>
 	
@@ -245,7 +247,7 @@
 	    FROM BOARD B
 	        JOIN COMMUNITY_CATEGORY C
 	            ON B.CATEGORY_NO = C.CATEGORY_NO
-	        JOIN MEMBER M
+	        LEFT JOIN MEMBER M
 	            ON B.MEMBER_NO = M.MEMBER_NO
 	    <include refid="adminBoardSearchConditions"/>
 	
@@ -257,7 +259,9 @@
            B.BOARD_TITLE AS boardTitle,
            B.CATEGORY_NO AS categoryNo,
            C.CATEGORY_NAME AS categoryName,
-           M.MEMBER_NICKNAME AS memberNickname,
+           	 CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE'
+           	 	  THEN '탈퇴한 회원'
+           	 	  ELSE M.MEMBER_NICKNAME END AS memberNickname,
            B.CREATE_DATE AS createDate,
            B.BOARD_COUNT AS boardCount,
            B.BOARD_STATUS AS boardStatus,
@@ -268,7 +272,7 @@
 	    FROM BOARD B
 	        JOIN COMMUNITY_CATEGORY C
 	            ON B.CATEGORY_NO = C.CATEGORY_NO
-	        JOIN MEMBER M
+	        LEFT JOIN MEMBER M
 	            ON B.MEMBER_NO = M.MEMBER_NO
 	
 	    <include refid="adminBoardSearchConditions"/>
@@ -309,7 +313,9 @@
            B.MEMBER_NO AS memberNo,
            B.CATEGORY_NO AS categoryNo,
            C.CATEGORY_NAME AS categoryName,
-           M.MEMBER_NICKNAME AS memberNickname,
+           	 CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE'
+           	 	  THEN '탈퇴한 회원'
+           	 	  ELSE M.MEMBER_NICKNAME END AS memberNickname,
            B.CREATE_DATE AS createDate,
            B.UPDATE_DATE AS updateDate,
            B.BOARD_COUNT AS boardCount,
@@ -319,7 +325,7 @@
 	            WHERE BL.BOARD_NO = B.BOARD_NO) AS likeCount
 	    FROM BOARD B
 	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
-	        JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+	        LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
 	    WHERE B.BOARD_NO = #{boardNo}
 	    AND B.CATEGORY_NO IN (1, 2, 3, 4, 6)
 	</select>
@@ -413,7 +419,9 @@
 	             AND R.REPLY_CONTENT LIKE '%' || #{keyword} || '%')
 	            OR
 	            (#{searchType} IN ('all', 'writer')
-	             AND M.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%')
+	             AND (CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE'
+	             		   THEN '탈퇴한 회원'
+	             		   ELSE M.MEMBER_NICKNAME END) LIKE '%' || #{keyword} || '%')
 	            OR
 	            (#{searchType} IN ('all', 'title')
 	             AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%')
@@ -434,18 +442,28 @@
            R.CREATE_DATE AS createDate,
            R.UPDATE_DATE AS updateDate,
            R.REPLY_STATUS AS replyStatus,
-           M.MEMBER_NICKNAME AS memberNickname,
+           	 CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE'
+           	 	  THEN '탈퇴한 회원'
+           	 	  ELSE M.MEMBER_NICKNAME END AS memberNickname,
            B.BOARD_TITLE AS boardTitle,
            B.CATEGORY_NO AS categoryNo,
            C.CATEGORY_NAME AS categoryName
 	    FROM REPLY R
 	        JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
-	        JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+	        LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
 	    <include refid="adminReplySearchConditions"/>
-	    ORDER BY R.CREATE_DATE DESC, R.REPLY_NO DESC
-	    OFFSET #{offset} ROWS
-	    FETCH NEXT #{limit} ROWS ONLY
+	    ORDER BY
+		<choose>
+		    <when test="sortOrder == 'asc'">
+		        R.CREATE_DATE ASC, R.REPLY_NO ASC
+		    </when>
+		    <otherwise>
+		        R.CREATE_DATE DESC, R.REPLY_NO DESC
+		    </otherwise>
+		</choose>
+		OFFSET #{offset} ROWS
+		FETCH NEXT #{limit} ROWS ONLY
 	</select>
 	
 	<!-- 검색 조건에 해당하는 전체 댓글 수 조회 -->
@@ -453,7 +471,7 @@
 		SELECT COUNT(*)
 	    FROM REPLY R
 	        JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
-	        JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+	        LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
 	    <include refid="adminReplySearchConditions"/>
 	</select>
@@ -467,13 +485,15 @@
            R.CREATE_DATE AS createDate,
            R.UPDATE_DATE AS updateDate,
            R.REPLY_STATUS AS replyStatus,
-           M.MEMBER_NICKNAME AS memberNickname,
+           	 CASE WHEN M.MEMBER_NO IS NULL OR M.MEMBER_STATUS = 'INACTIVE'
+           	 	  THEN '탈퇴한 회원'
+           	 	  ELSE M.MEMBER_NICKNAME END AS memberNickname,
            B.BOARD_TITLE AS boardTitle,
            B.CATEGORY_NO AS categoryNo,
            C.CATEGORY_NAME AS categoryName
 	    FROM REPLY R
 	        JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
-	        JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+	        LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
 	    WHERE R.REPLY_NO = #{replyNo}
 	    AND B.CATEGORY_NO IN (1, 2, 3, 4, 6)
@@ -494,7 +514,33 @@
 	    )
 	</update>
 	
-	
-	
+	<!-- 관리자 댓글 일괄 삭제 및 복구 -->
+	<update id="updateAdminReplyStatusList">
+		UPDATE REPLY
+	    SET REPLY_STATUS = #{replyStatus},
+	        UPDATE_DATE = SYSDATE
+	    WHERE REPLY_STATUS IN ('Y', 'N')
+	    AND REPLY_STATUS != #{replyStatus}
+	    AND BOARD_NO IN (
+	        SELECT BOARD_NO
+	        FROM BOARD
+	        WHERE CATEGORY_NO IN (1, 2, 3, 4, 6)
+	    )
+	    <choose>
+	        <when test="replyNos != null and replyNos.size() > 0">
+	            AND REPLY_NO IN
+	            <foreach collection="replyNos"
+	                     item="replyNo"
+	                     open="("
+	                     separator=","
+	                     close=")">
+	                #{replyNo}
+	            </foreach>
+	        </when>
+	        <otherwise>
+	            AND 1 = 0
+	        </otherwise>
+	    </choose>
+	</update>
 	
 </mapper>

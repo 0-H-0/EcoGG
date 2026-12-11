@@ -471,8 +471,13 @@ public class AdminController {
 								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
 								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
 								  @RequestParam(value = "replyStatus", defaultValue = "all") String replyStatus,
+								  @RequestParam(value = "sortOrder", defaultValue = "desc") String sortOrder,
 								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
 								  Model model) {
+		// 정렬 조건 검증
+		if(!"asc".equals(sortOrder) && !"desc".equals(sortOrder)) {
+			sortOrder = "desc"; 
+		}
 		
 		// 전체 댓글 수 조회
 		int totalReplyCount = aService.getTotalReplyCount();
@@ -490,7 +495,7 @@ public class AdminController {
 		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
 		
 		// 전체 댓글 목록 조회
-		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, pi);
+		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, sortOrder, pi);
 		
 		// 댓글 통계 데이터 전달
 		model.addAttribute("totalReplyCount", totalReplyCount);
@@ -501,11 +506,12 @@ public class AdminController {
 		model.addAttribute("adminReplyList", adminReplyList);
 		model.addAttribute("pi", pi);
 		
-		// 검색 조건 유지
+		// 검색 및 정렬 조건 유지
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("searchType", searchType);
 		model.addAttribute("keyword", keyword);
 		model.addAttribute("replyStatus", replyStatus);
+		model.addAttribute("sortOrder", sortOrder);
 		
 		return "views/admin/reply-management";
 	}
@@ -545,6 +551,26 @@ public class AdminController {
 		}
 	}
 	
+	// 관리자 댓글 일괄 삭제 및 복구
+	@PatchMapping("/replies/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminReplyStatusList(@RequestParam("replyNos") ArrayList<Integer> replyNos,
+															  @RequestParam("replyStatus") String replyStatus) {
+		// 선택한 댓글 확인
+		if(replyNos == null || replyNos.isEmpty()) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 상태값 검증
+		if(!"Y".equals(replyStatus) && !"N".equals(replyStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 댓글 일괄 상태 변경
+		int result = aService.updateAdminReplyStatusList(replyNos, replyStatus);
+		
+		return ResponseEntity.ok(result);
+	}
 	
 	
 	

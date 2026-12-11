@@ -66,10 +66,10 @@
 				<input type="hidden" name="page" th:value="${search.page}">
 
 				<input type="hidden" name="listCategoryNo"
-					th:value="${search.listCategoryNo}"> 
-					<input type="hidden" name="condition" th:value="${search.condition}"> 
-					<input type="hidden" name="keyword" th:value="${search.keyword}">
-					<input type="hidden" name="region" th:value='${search.region}'>
+					th:value="${search.listCategoryNo}"> <input type="hidden"
+					name="condition" th:value="${search.condition}"> <input
+					type="hidden" name="keyword" th:value="${search.keyword}">
+				<input type="hidden" name="region" th:value='${search.region}'>
 
 				<!-- 카테고리 -->
 				<div class="form-group">
@@ -108,8 +108,7 @@
 				<div class="form-group">
 					<label for="boardTitle" class="form-label"> 제목 <span
 						class="required">*</span>
-					</label> 
-					<input type="text" id="boardTitle" name="boardTitle"
+					</label> <input type="text" id="boardTitle" name="boardTitle"
 						class="form-control" placeholder="제목을 입력하세요" data-max-length="200"
 						required th:value="${board.boardTitle}">
 					<div class="char-count">
@@ -126,8 +125,7 @@
 					<textarea id="boardContent" name="boardContent"
 						class="form-control content-input"
 						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요."
-						data-max-length="20000" required
-						th:text="${safeEditorContent}">
+						data-max-length="20000" required th:text="${safeEditorContent}">
                    	</textarea>
 					<div class="char-count">
 						<span id="boardContentCount">0</span> / 20,000자
@@ -174,6 +172,24 @@
 					<div class="image-progress">
 						<div id="imageSizeBar" class="image-progress-bar"></div>
 					</div>
+
+				</div>
+
+				<!-- 대표 이미지 선택 -->
+				<div class="thumbnail-select-group" id="thumbnailSelectGroup">
+
+					<label class="form-label">대표 이미지 선택</label>
+
+					<p class="thumbnail-guide">대표 이미지를 선택하지 않으면 첫 번째 이미지가 자동으로 대표
+						이미지로 지정됩니다.</p>
+
+					<div id="thumbnailPreviewList" class="thumbnail-preview-list">
+						<p class="thumbnail-empty">본문에 이미지를 첨부하면 여기에 표시됩니다.</p>
+					</div>
+
+					<!-- 선택한 이미지의 순서 저장 -->
+					<input type="hidden" id="thumbnailIndex" name="thumbnailIndex"
+						value="0">
 
 				</div>
 

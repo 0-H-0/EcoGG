@@ -16,7 +16,7 @@
 
 <!-- Jodit Editor CSS -->
 <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.css">
+	href="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.css">
 
 
 </head>
@@ -24,13 +24,13 @@
 <body>
 	<!-- 서버 응답 메시지 -->
 	<script th:if="${msg}" th:inline="javascript">
-	    const msg = /*[[${msg}]]*/ null;
-	
-	    if (msg != null) {
-	        alert(msg);
-	    }
+		const msg = /*[[${msg}]]*/null;
+
+		if (msg != null) {
+			alert(msg);
+		}
 	</script>
-	
+
 	<!-- 공통 네비게이션 -->
 	<div th:replace="~{views/common/navbar :: navbar}"></div>
 
@@ -50,7 +50,7 @@
 
 		<!-- 게시글 작성 카드 -->
 		<section class="insert-card">
-		
+
 			<div class="insert-card-header">
 				<div>
 					<p class="insert-card-eyebrow">WRITE A POST</p>
@@ -81,35 +81,29 @@
 						</option>
 					</select>
 				</div>
-				
+
 				<!-- 나눔 지역 선택 -->
 				<div class="form-group" id="shareRegionGroup" hidden>
-				
-				    <label for="boardRegion" class="form-label">
-				        나눔 지역 (선택)
-				    </label>
-				
-				    <select id="boardRegion"
-				            name="boardRegion"
-				            class="form-control">
-				
-				        <option value="">지역 미설정</option>
-				
-				        <option th:each="region : ${shareRegions}"
-				                th:value="${region}"
-				                th:text="${region}">
-				        </option>
-				
-				    </select>
-				
+
+					<label for="boardRegion" class="form-label"> 나눔 지역 (선택) </label> <select
+						id="boardRegion" name="boardRegion" class="form-control">
+
+						<option value="">지역 미설정</option>
+
+						<option th:each="region : ${shareRegions}" th:value="${region}"
+							th:text="${region}"></option>
+
+					</select>
+
 				</div>
-				
+
 				<!-- 제목 -->
 				<div class="form-group">
 					<label for="boardTitle" class="form-label"> 제목 <span
 						class="required">*</span>
 					</label> <input type="text" id="boardTitle" name="boardTitle"
-						class="form-control" placeholder="제목을 입력하세요" data-max-length="200" required>
+						class="form-control" placeholder="제목을 입력하세요" data-max-length="200"
+						required>
 					<div class="char-count">
 						<span id="boardTitleCount">0</span> / 200자
 					</div>
@@ -123,49 +117,65 @@
 
 					<textarea id="boardContent" name="boardContent"
 						class="form-control content-input"
-						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요." data-max-length="20000" required></textarea>
+						placeholder="환경을 위한 실천이나 공유하고 싶은 이야기를 작성해 주세요."
+						data-max-length="20000" required></textarea>
 					<div class="char-count">
 						<span id="boardContentCount">0</span> / 20,000자
 					</div>
 				</div>
 
 				<!-- 에디터 이미지 서버 전송용 -->
-				<input type="file"
-				       id="images"
-				       name="images"
-				       multiple
-				       hidden>
-				
+				<input type="file" id="images" name="images" multiple hidden>
+
 				<!-- 이미지 첨부 안내 -->
 				<p class="file-guide">
-				    * JPG, JPEG, PNG, GIF, WEBP 파일만 첨부 가능합니다.
-				    <br>
-				    * 최대 10개, 한 장당 5MB, 전체 이미지 40MB
+					* JPG, JPEG, PNG, GIF, WEBP 파일만 첨부 가능합니다. <br> * 최대 10개, 한 장당
+					5MB, 전체 이미지 40MB
 				</p>
-				
+
 				<!-- 에디터 이미지 첨부 현황 -->
 				<div class="image-upload-info">
-				
-				    <div class="image-info-row">
-				        <span>전체 이미지 개수</span>
-				        <strong id="imageCountText">0 / 10개</strong>
-				    </div>
-				
-				    <div class="image-progress">
-				        <div id="imageCountBar"
-				             class="image-progress-bar"></div>
-				    </div>
-				
-				    <div class="image-info-row">
-				        <span>전체 이미지 용량</span>
-				        <strong id="imageSizeText">0.00 / 40MB</strong>
-				    </div>
-				
-				    <div class="image-progress">
-				        <div id="imageSizeBar"
-				             class="image-progress-bar"></div>
-				    </div>
-				
+
+					<div class="image-info-row">
+						<span>전체 이미지 개수</span> <strong id="imageCountText">0 /
+							10개</strong>
+					</div>
+
+					<div class="image-progress">
+						<div id="imageCountBar" class="image-progress-bar"></div>
+					</div>
+
+					<div class="image-info-row">
+						<span>전체 이미지 용량</span> <strong id="imageSizeText">0.00 /
+							40MB</strong>
+					</div>
+
+					<div class="image-progress">
+						<div id="imageSizeBar" class="image-progress-bar"></div>
+					</div>
+
+				</div>
+
+
+				<!-- 대표 이미지 선택 -->
+				<div class="thumbnail-select-group" id="thumbnailSelectGroup">
+
+					<label class="form-label"> 대표 이미지 선택 </label>
+
+					<p class="thumbnail-guide">대표 이미지를 선택하지 않으면 첫 번째 이미지가 자동으로 대표
+						이미지로 지정됩니다.</p>
+
+					<!-- 에디터에 첨부한 이미지 미리보기 영역 -->
+					<div id="thumbnailPreviewList" class="thumbnail-preview-list">
+
+						<p class="thumbnail-empty">본문에 이미지를 첨부하면 여기에 표시됩니다.</p>
+
+					</div>
+
+					<!-- 선택한 대표 이미지 순서 -->
+					<input type="hidden" id="thumbnailIndex" name="thumbnailIndex"
+						value="0">
+
 				</div>
 
 				<!-- 버튼 -->
@@ -191,12 +201,13 @@
 	<!-- 푸터 -->
 	<footer class="insert-footer"> </footer>
 
-<script th:src="@{/js/community-validation.js}"></script>
-<script th:src="@{/js/community-image.js}"></script>
+	<script th:src="@{/js/community-validation.js}"></script>
+	<script th:src="@{/js/community-image.js}"></script>
 
-<!-- Jodit Editor -->
-<script src="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.js"></script>
-<script th:src="@{/js/community-editor.js}"></script>
+	<!-- Jodit Editor -->
+	<script
+		src="https://cdn.jsdelivr.net/npm/jodit@4.21.1/es2021/jodit.min.js"></script>
+	<script th:src="@{/js/community-editor.js}"></script>
 
 </body>
 </html>

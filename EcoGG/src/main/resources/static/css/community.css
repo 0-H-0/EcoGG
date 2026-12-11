@@ -437,9 +437,19 @@
     text-decoration: underline;
 }
 
+/* 댓글 개수 표시 */
 .reply-count {
-    color: #e39a42;
-    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 5px;
+    border-radius: 20px;
+    background-color: #fff1df;
+    border: 1px solid #f5d9b5;
+    color: #a65b12;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
     white-space: nowrap;
 }
 
@@ -715,4 +725,27 @@ textarea[name="replyContent"] {
     font-weight: 700;
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+/* 게시글 목록 이미지와 제목 배치 */
+.board-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 게시글 대표 이미지 */
+.board-thumbnail {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e8edf2;
+}
+
+/* 제목 영역 */
+.board-item .title-content {
+    flex: 1;
+    min-width: 0;
 }

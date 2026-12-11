@@ -557,3 +557,27 @@ select.form-control {
     border-radius: 10px;
     transition: width 0.2s ease;
 }
+
+/* 대표 이미지 미리보기 */
+.thumbnail-preview-image {
+	width: 100px;
+	height: 100px;
+	object-fit: cover;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+/* 선택된 대표 이미지 */
+.thumbnail-preview-image.selected {
+	border: 3px solid #1469c3;
+}
+
+/* 대표 이미지 안내문구 */
+.thumbnail-guide {
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.6;
+	color: #667085;
+	margin-bottom: 12px;
+}

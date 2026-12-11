@@ -106,17 +106,18 @@
             margin-bottom: 20px;
         }
 
-        .content-area {
-            min-height: 250px;
-            padding: 25px;
-            background-color: #f7faff;
-            border-radius: 14px;
-            color: var(--eco-text);
-            font-size: 15px;
-            line-height: 1.9;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
+        /* 게시글 본문 */
+		.content-area {
+		    min-height: 250px;
+		    padding: 0;
+		    background-color: transparent;
+		    border-radius: 0;
+		    color: var(--eco-text);
+		    font-size: 15px;
+		    line-height: 1.9;
+		    white-space: pre-wrap;
+		    word-break: break-word;
+		}
 
         /* 하단 안내 */
         .detail-footer {
@@ -359,3 +360,146 @@
 		    max-width: 100%;
 		    height: auto;
 		}
+		
+		/* 게시글 수정 및 삭제 아이콘 버튼 */
+		.detail-action-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    width: 36px;
+		    height: 36px;
+		    padding: 0;
+		    border: 1px solid transparent;
+		    border-radius: 9px;
+		    cursor: pointer;
+		    transition: all 0.2s ease;
+		}
+		
+		/* 수정 버튼 */
+		.edit-action {
+		    color: #3478bd;
+		    background-color: #edf5ff;
+		    border-color: #d8e8fa;
+		}
+		
+		.edit-action:hover {
+		    color: #ffffff;
+		    background-color: #3478bd;
+		}
+		
+		/* 삭제 버튼 */
+		.delete-action {
+		    color: #dc5b5b;
+		    background-color: #fff0f0;
+		    border-color: #f5dada;
+		}
+		
+		.delete-action:hover {
+		    color: #ffffff;
+		    background-color: #dc5b5b;
+		}
+		
+		/* 삭제 폼 여백 제거 */
+		.detail-action-btn + form,
+		form:has(.delete-action) {
+		    margin: 0;
+		}
+		
+		/* 키보드 포커스 */
+		.detail-action-btn:focus-visible {
+		    outline: 3px solid #a8cfff;
+		    outline-offset: 2px;
+		}
+		
+		/* 게시글 신고 버튼 */
+		.report-action {
+		    color: #b7791f;
+		    background-color: #fff7e6;
+		    border-color: #f3dfb8;
+		}
+		
+		.report-action:hover {
+		    color: #ffffff;
+		    background-color: #b7791f;
+		}
+		
+		/* ==============================
+			   댓글 페이지네이션
+			============================== */
+			
+			.reply-pagination {
+			    display: flex;
+			    justify-content: center;
+			    align-items: center;
+			    flex-wrap: wrap;
+			    gap: 8px;
+			    margin: 30px 0 15px;
+			}
+			
+			/* 페이지 버튼 공통 */
+			.reply-pagination a {
+			    display: inline-flex;
+			    align-items: center;
+			    justify-content: center;
+			    min-width: 38px;
+			    height: 38px;
+			    padding: 0 12px;
+			
+			    border: 1px solid #dce5ef;
+			    border-radius: 10px;
+			
+			    background-color: #ffffff;
+			    color: var(--eco-text);
+			
+			    font-size: 14px;
+			    font-weight: 700;
+			    text-decoration: none;
+			
+			    transition: all 0.2s ease;
+			}
+			
+			/* 마우스를 올렸을 때 */
+			.reply-pagination a:hover {
+			    border-color: var(--eco-blue);
+			    background-color: var(--eco-light-blue);
+			    color: var(--eco-blue);
+			}
+			
+			/* 현재 페이지 */
+			.reply-pagination a.active {
+			    border-color: var(--eco-blue);
+			    background-color: var(--eco-blue);
+			    color: #ffffff;
+			
+			    box-shadow: 0 3px 8px rgba(20, 105, 195, 0.18);
+			}
+			
+			/* 키보드 포커스 */
+			.reply-pagination a:focus-visible {
+			    outline: 3px solid #a8cfff;
+			    outline-offset: 3px;
+			}
+			
+			/* 게시글 본문과 댓글 영역 구분선 */
+			.content-reply-divider {
+			    position: relative;
+			    height: 2px;
+			    margin: 32px 0;
+			    background-color: #e8edf3;
+			}
+			
+			/* 가운데 EcoGG 포인트 */
+			.content-reply-divider::after {
+			    content: "";
+			    position: absolute;
+			    top: -1px;
+			    left: 50%;
+			    transform: translateX(-50%);
+			
+			    width: 64px;
+			    height: 3px;
+			    border-radius: 10px;
+			
+			    background-color: var(--eco-blue);
+			    opacity: 0.65;
+			}		

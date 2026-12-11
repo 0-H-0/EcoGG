@@ -38,7 +38,9 @@ public interface CommunityMapper {
 
 	int updateBoardCount(@Param("boardNo") int boardNo);
 
-	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo);
+	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo, @Param("startRow") int startRow, @Param("endRow") int endRow);
+	
+	int selectReplyCount(@Param("boardNo") int boardNo);
 
 	Reply selectReportReply(@Param("replyNo") int replyNo, @Param("boardNo") int boardNo);
 

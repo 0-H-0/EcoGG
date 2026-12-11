@@ -115,6 +115,7 @@ const replyInsertForm = document.getElementById('replyInsertForm');
 const replyList = document.getElementById('replyList');
 const replyCount = document.getElementById('replyCount');
 const replyTemplate = document.getElementById('replyTemplate');
+const replyPagination = document.getElementById('replyPagination');
 
 // 댓글 등록 (AJAX)
 if (replyInsertForm != null) {
@@ -166,7 +167,10 @@ if (replyInsertForm != null) {
 
             // 댓글 개수 갱신
             replyCount.textContent = data.replyCount;
-
+			
+			// 댓글 페이지 번호 갱신
+			updateReplyPagination(data);
+			
             replyInput.value = '';
             updateCharCount(replyInput);
         } catch (error) {
@@ -283,6 +287,83 @@ function renderReplyList(replies, loginMemberNo) {
     });
 }
 
+// 댓글 페이지 번호 갱신
+function updateReplyPagination(data) {
+
+    if (replyPagination == null) {
+        return;
+    }
+	
+	// 댓글 입력·수정·삭제 폼의 페이지 번호 갱신
+	document.querySelectorAll('input[name="replyPage"]')
+	    .forEach(function(input) {
+	        input.value = data.replyPage;
+	    });
+	
+    // 기존 페이지 번호 초기화
+    replyPagination.replaceChildren();
+
+    // 페이지가 하나 이하라면 페이지 영역 숨기기
+    if (data.replyMaxPage <= 1) {
+        replyPagination.classList.add('d-none');
+        return;
+    }
+
+    // 페이지가 여러 개라면 페이지 영역 표시
+    replyPagination.classList.remove('d-none');
+
+    // 페이지 번호 링크 생성 함수
+    function createPageLink(page, text, active) {
+
+        const link = document.createElement('a');
+
+        // 현재 주소의 검색 조건 등을 유지
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('replyPage', page);
+
+        link.href = url.toString();
+        link.textContent = text;
+
+        // 현재 페이지 표시
+        if (active) {
+            link.classList.add('active');
+        }
+
+        return link;
+    }
+
+    // 이전 페이지 버튼
+    if (data.replyPage > 1) {
+        replyPagination.appendChild(
+            createPageLink(data.replyPage - 1, '이전', false)
+        );
+    }
+
+    // 페이지 번호 생성
+    for (
+        let page = data.replyStartPage;
+        page <= data.replyEndPage;
+        page++
+    ) {
+        replyPagination.appendChild(
+            createPageLink(
+                page,
+                page,
+                page === data.replyPage
+            )
+        );
+    }
+
+    // 다음 페이지 버튼
+    if (data.replyPage < data.replyMaxPage) {
+        replyPagination.appendChild(
+            createPageLink(data.replyPage + 1, '다음', false)
+        );
+    }
+}
+
+
 // 댓글 작성일 형식 변환
 function formatReplyDate(value) {
     if (value == null) {
@@ -366,6 +447,10 @@ replyList.addEventListener('submit', async function(event) {
 
         // 댓글 개수 갱신
         replyCount.textContent = data.replyCount;
+
+        // 댓글 페이지 번호 갱신
+        updateReplyPagination(data);
+
     } catch (error) {
         console.error(error);
         alert('서버와 통신 중 오류가 발생했습니다.');
@@ -419,6 +504,10 @@ replyList.addEventListener('submit', async function(event) {
 
         // 댓글 개수 갱신
         replyCount.textContent = data.replyCount;
+		
+		// 댓글 페이지 번호 갱신
+		updateReplyPagination(data);
+		
     } catch (error) {
         console.error(error);
 

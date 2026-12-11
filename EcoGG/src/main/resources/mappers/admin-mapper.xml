@@ -443,9 +443,17 @@
 	        JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
 	        JOIN COMMUNITY_CATEGORY C ON B.CATEGORY_NO = C.CATEGORY_NO
 	    <include refid="adminReplySearchConditions"/>
-	    ORDER BY R.CREATE_DATE DESC, R.REPLY_NO DESC
-	    OFFSET #{offset} ROWS
-	    FETCH NEXT #{limit} ROWS ONLY
+	    ORDER BY
+		<choose>
+		    <when test="sortOrder == 'asc'">
+		        R.CREATE_DATE ASC, R.REPLY_NO ASC
+		    </when>
+		    <otherwise>
+		        R.CREATE_DATE DESC, R.REPLY_NO DESC
+		    </otherwise>
+		</choose>
+		OFFSET #{offset} ROWS
+		FETCH NEXT #{limit} ROWS ONLY
 	</select>
 	
 	<!-- 검색 조건에 해당하는 전체 댓글 수 조회 -->

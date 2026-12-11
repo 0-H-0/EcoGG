@@ -935,10 +935,10 @@
                             <th>작성자</th>
 
                             <th>
-                                <button type="button"
-                                        class="sort-btn sort-active">
+                                <button type="button" class="sort-btn sort-active"
+                                		onclick="sortReply()">
                                     작성일
-                                    <i data-lucide="arrow-down"></i>
+                                    <i th:attr="data-lucide=${sortOrder == 'asc' ? 'arrow-up' : 'arrow-down'}"></i>
                                 </button>
                             </th>
 
@@ -1233,6 +1233,27 @@
         function movePage(page) {
         	const params = new URLSearchParams(window.location.search);
         	params.set('page', page);
+        	location.href = '/admin/reply-management?' + params.toString();
+        }
+        
+        // 댓글 작성일 정렬
+        function sortReply() {
+        	// 현재 URL 파라미터 가져오기
+        	const params = new URLSearchParams(window.location.search);
+        	
+        	// 현재 정렬 방향 확인
+        	const currentSortOrder = params.get('sortOrder') ?? 'desc';
+        	
+        	// 정렬 방향 변경
+        	const sortOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
+        	
+        	// 정렬 조건 설정
+        	params.set('sortOrder', sortOrder);
+        	
+        	// 첫 번째 페이지로 이동
+        	params.set('page', 1);
+        	
+        	// 댓글 목록 재조회
         	location.href = '/admin/reply-management?' + params.toString();
         }
         

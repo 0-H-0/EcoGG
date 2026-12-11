@@ -195,11 +195,11 @@ public class AdminService {
 	}
 	
 	// 검색 조건에 따른 댓글 목록 조회 (페이징)
-	public ArrayList<Reply> getAdminReplyList(Integer categoryNo, String searchType, String keyword, String replyStatus, PageInfo pi) {
+	public ArrayList<Reply> getAdminReplyList(Integer categoryNo, String searchType, String keyword, String replyStatus, String sortOrder, PageInfo pi) {
 		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
 		int limit = pi.getBoardLimit();
 		
-		return mapper.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, offset, limit);
+		return mapper.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, sortOrder, offset, limit);
 	}
 	
 	// 검색 조건에 해당하는 전체 댓글 수 조회

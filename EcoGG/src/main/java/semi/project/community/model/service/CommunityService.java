@@ -2,6 +2,7 @@ package semi.project.community.model.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -54,7 +55,7 @@ public class CommunityService {
 	public int updateBoardCount(Board board, Member loginUser) {
 
 		// 작성자 본인의 조회는 제외
-		if (loginUser != null && board.getMemberNo() == loginUser.getMemberNo()) {
+		if (loginUser != null && Objects.equals(board.getMemberNo(), loginUser.getMemberNo())) {
 
 			return 0;
 		}

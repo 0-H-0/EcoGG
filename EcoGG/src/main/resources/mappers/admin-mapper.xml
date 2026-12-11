@@ -187,6 +187,15 @@
 	    ORDER BY UPDATE_DATE ASC, MEMBER_NO ASC
 	</select>
 	
+	<!-- 영구 삭제 가능 회원 수 조회 -->
+	<select id="getDeletableMemberCount" resultType="_int">
+		SELECT COUNT(*)
+		FROM MEMBER
+		WHERE MEMBER_STATUS = 'INACTIVE'
+			  AND ADD_MONTHS(UPDATE_DATE, 12) <![CDATA[<=]]> SYSDATE
+			  AND SEPARATE_MEM != 'Y'
+	</select>
+	
 	<!-- 삭제 게시글을 포함한 전체 게시글 수 조회 -->
 	<select id="getTotalBoardCount" resultType="_int">
 		SELECT COUNT(*)

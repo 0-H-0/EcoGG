@@ -18,7 +18,7 @@ import lombok.ToString;
 public class Reply {
 	
 	private int replyNo;
-	private int memberNo;
+	private Integer memberNo;
 	private int boardNo;
 	private Date createDate;
 	private Date updateDate;

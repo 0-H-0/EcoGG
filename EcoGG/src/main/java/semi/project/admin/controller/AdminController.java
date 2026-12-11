@@ -270,6 +270,12 @@ public class AdminController {
 		// 정지 회원 수 화면에 전달
 		model.addAttribute("stopMemberCount", stopMemberCount);
 		
+		// 영구 삭제 가능 회원 수 조회
+		int deletableMemberCount = aService.getDeletableMemberCount();
+		
+		// 영구 삭제 가능 회원 수 화면에 전달
+		model.addAttribute("deletableMemberCount", deletableMemberCount);
+		
 		// 전체 회원 목록 조회
 		List<Member> memberList = aService.getMemberList();
 		

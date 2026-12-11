@@ -15,7 +15,7 @@ public class CommunityReport {
     private String reportType;
     private int boardNo;
     private Integer replyNo;
-    private int targetMemberNo;
+    private Integer targetMemberNo;
 
     // 신고 회원 및 신고 내용
     private int reporterNo;

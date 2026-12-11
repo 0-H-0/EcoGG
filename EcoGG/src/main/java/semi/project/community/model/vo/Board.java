@@ -40,4 +40,5 @@ public class Board {
     private int attachmentCount;
     private int photoCount;
     private Integer firstPhotoNo;
+    private String firstPhotoRename;
 }

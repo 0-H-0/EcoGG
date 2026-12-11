@@ -117,6 +117,8 @@ communityEditor.events.on('change', function() {
     updateEditorCharCount();
 
     updateEditorImageInfo();
+	
+	updateThumbnailPreview();
 
 });
 
@@ -126,6 +128,8 @@ communityEditor.waitForReady().then(function() {
     updateEditorCharCount();
 
     updateEditorImageInfo();
+	
+	updateThumbnailPreview();
 
 });
 
@@ -473,6 +477,69 @@ function getEditorImageState() {
 
     };
 }
+
+// 대표 이미지 미리보기 갱신
+function updateThumbnailPreview() {
+
+    const previewList =
+        document.getElementById('thumbnailPreviewList');
+
+    const thumbnailIndex =
+        document.getElementById('thumbnailIndex');
+
+    // 현재 에디터 본문의 이미지 가져오기
+    const images =
+        communityEditor.editor.querySelectorAll('img');
+
+    // 기존 미리보기 내용 초기화
+    previewList.innerHTML = '';
+
+    // 이미지가 없는 경우
+    if (images.length === 0) {
+
+        previewList.innerHTML =
+            '<p class="thumbnail-empty">본문에 이미지를 첨부하면 여기에 표시됩니다.</p>';
+
+        thumbnailIndex.value = 0;
+
+        return;
+    }
+	
+	// 이미지마다 미리보기 생성
+	images.forEach(function(img, index) {
+
+	    // 미리보기 이미지 생성
+	    const previewImage = document.createElement('img');
+
+	    // 에디터 이미지 주소 사용
+	    previewImage.src = img.getAttribute('src');
+
+	    // 미리보기 이미지 CSS 클래스 지정
+	    previewImage.className = 'thumbnail-preview-image';
+		
+		// 미리보기 영역에 이미지 추가
+		previewList.appendChild(previewImage);
+		
+		// 이미지 클릭 시 대표 이미지 선택
+		previewImage.addEventListener('click', function() {
+			
+			// 모든 이미지의 선택 표시 제거
+			previewList.querySelectorAll('img').forEach(function(image) {
+				image.classList.remove('selected');
+			});
+			
+			// 클릭한 이미지에 선택 표시 추가
+			previewImage.classList.add('selected');
+			
+			// 클릭한 이미지의 순서 저장
+			thumbnailIndex.value = index;
+			
+		})
+
+	});
+
+}
+
 
 // 에디터 이미지 개수 및 용량 실시간 표시
 function updateEditorImageInfo() {

@@ -22,6 +22,7 @@ public class CommunityService {
 	private final CommunityMapper mapper;
 
 	public static final int PAGE_SIZE = 10;
+	public static final int REPLY_PAGE_SIZE = 10;
 
 	public ArrayList<CommunityCategory> selectCategoryList() {
 		return mapper.selectCategoryList();
@@ -71,8 +72,23 @@ public class CommunityService {
 		return mapper.selectBoardCount(categoryNo, condition, keyword, region);
 	}
 
+	// 댓글 목록 조회
 	public ArrayList<Reply> selectReplyList(int boardNo) {
-		return mapper.selectReplyList(boardNo);
+		return selectReplyList(boardNo, 1);
+	}
+
+	// 댓글 페이징 조회
+	public ArrayList<Reply> selectReplyList(int boardNo, int page) {
+
+		int startRow = (page - 1) * REPLY_PAGE_SIZE + 1;
+		int endRow = page * REPLY_PAGE_SIZE;
+
+		return mapper.selectReplyList(boardNo, startRow, endRow);
+	}
+	
+	// 전체 댓글 개수 조회
+	public int selectReplyCount(int boardNo) {
+	    return mapper.selectReplyCount(boardNo);
 	}
 
 	public Reply selectReportReply(int replyNo, int boardNo) {
@@ -183,7 +199,7 @@ public class CommunityService {
 	}
 
 	@Transactional(rollbackFor = Exception.class)
-	public int updateBoardAndImages(Board board, List<BoardImage> newImages, List<BoardImage> deletedImages) {
+	public int updateBoardAndImages(Board board, List<BoardImage> existingImages, List<BoardImage> orderedImages) {
 
 		// 게시글 수정
 		int result = mapper.updateBoard(board);
@@ -192,18 +208,18 @@ public class CommunityService {
 			throw new RuntimeException("게시글 수정에 실패했습니다.");
 		}
 
-		// 삭제된 기존 이미지 정보 제거
-		for (BoardImage image : deletedImages) {
+		// 기존 이미지 정보 전부 삭제
+		for (BoardImage image : existingImages) {
 
 			int deleteResult = mapper.deleteBoardImage(image.getImageNo(), board.getBoardNo());
 
 			if (deleteResult != 1) {
-				throw new RuntimeException("이미지 정보 삭제에 실패했습니다.");
+				throw new RuntimeException("기존 이미지 정보 삭제에 실패했습니다.");
 			}
 		}
 
-		// 신규 이미지 정보 등록
-		for (BoardImage image : newImages) {
+		// 최종 이미지 목록을 본문 순서대로 다시 등록
+		for (BoardImage image : orderedImages) {
 
 			image.setBoardNo(board.getBoardNo());
 
@@ -213,8 +229,8 @@ public class CommunityService {
 				throw new RuntimeException("이미지 정보 등록에 실패했습니다.");
 			}
 		}
-		return result;
 
+		return result;
 	}
 
 }

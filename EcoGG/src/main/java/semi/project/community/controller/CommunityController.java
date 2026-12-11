@@ -82,8 +82,8 @@ public class CommunityController {
 			"INAPPROPRIATE", "IMPERSONATION", "FRAUD", "DISRUPTION", "OTHER");
 
 	// 나눔게시판 허용 지역
-	private static final Set<String> ALLOWED_SHARE_REGIONS = Set.of("서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "대전광역시",
-			"광주광역시", "울산광역시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도");
+	private static final Set<String> ALLOWED_SHARE_REGIONS = Set.of("서울", "경기", "인천", "부산", "대구", "대전", "광주", "울산",
+			"세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주");
 
 	// 커뮤니티 등록 및 수정 허용 카테고리
 	private static final Set<Integer> ALLOWED_COMMUNITY_CATEGORIES = Set.of(1, 2, 3, 4);
@@ -247,6 +247,7 @@ public class CommunityController {
 	// 게시글 상세 조회
 	@GetMapping("/detail")
 	public String selectBoardDetail(@RequestParam("boardNo") int boardNo,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser, BoardSearch search,
 			HttpSession session, Model model, RedirectAttributes ra) {
 
@@ -276,9 +277,42 @@ public class CommunityController {
 			model.addAttribute("safeBoardContent", safeBoardContent);
 		}
 
-		ArrayList<Reply> replyList = cService.selectReplyList(boardNo);
+		// 댓글 페이지 번호 검사
+		if (replyPage < 1) {
+			replyPage = 1;
+		}
 
+		// 전체 댓글 개수 조회
+		int replyCount = cService.selectReplyCount(boardNo);
+
+		// 전체 댓글 페이지 수 계산
+		int replyMaxPage = (int) Math.ceil((double) replyCount / CommunityService.REPLY_PAGE_SIZE);
+
+		// 마지막 페이지보다 큰 번호로 접근한 경우
+		if (replyMaxPage == 0) {
+			replyPage = 1;
+		} else if (replyPage > replyMaxPage) {
+			replyPage = replyMaxPage;
+		}
+
+		// 현재 페이지 댓글 목록 조회
+		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage);
+
+		// 페이지 번호 그룹 계산
+		int replyPageLimit = 5;
+
+		int replyStartPage = ((replyPage - 1) / replyPageLimit) * replyPageLimit + 1;
+
+		int replyEndPage = Math.min(replyStartPage + replyPageLimit - 1, replyMaxPage);
+
+		// 화면에 전달
 		model.addAttribute("replyList", replyList);
+		model.addAttribute("replyCount", replyCount);
+		model.addAttribute("replyPage", replyPage);
+		model.addAttribute("replyMaxPage", replyMaxPage);
+		model.addAttribute("replyStartPage", replyStartPage);
+		model.addAttribute("replyEndPage", replyEndPage);
+
 		model.addAttribute("search", search);
 
 		int likeCount = cService.selectBoardLikeCount(boardNo);
@@ -319,6 +353,7 @@ public class CommunityController {
 	// 게시글 등록 기능
 	@PostMapping("/insert")
 	public String insertBoard(Board board, @RequestParam(value = "images", required = false) List<MultipartFile> images,
+			@RequestParam(value = "thumbnailIndex", defaultValue = "0") int thumbnailIndex,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser, RedirectAttributes ra) {
 
 		if (loginUser == null) {
@@ -385,10 +420,23 @@ public class CommunityController {
 				}
 			}
 
+			// 대표 이미지 정보
+			BoardImage thumbnailImage = null;
+
+			if (thumbnailIndex >= 0 && thumbnailIndex < imageList.size()) {
+				thumbnailImage = imageList.get(thumbnailIndex);
+			}
+
 			// 본문 이미지 주소 변환 및 최종 HTML 검증
 			String finalHtml = replaceEditorImageSources(editorDocument, imageList);
 
 			board.setBoardContent(finalHtml);
+
+			// 대표 이미지 먼저 등록
+			if (thumbnailImage != null) {
+				imageList.remove(thumbnailIndex);
+				imageList.add(0, thumbnailImage);
+			}
 
 			// 게시글 및 이미지 정보 DB 등록
 			int result = cService.insertBoardAndImages(board, imageList);
@@ -462,6 +510,7 @@ public class CommunityController {
 	@PostMapping("/update")
 	public String updateBoard(Board board, BoardSearch search,
 			@RequestParam(value = "images", required = false) List<MultipartFile> images,
+			@RequestParam(value = "thumbnailIndex", defaultValue = "0") int thumbnailIndex,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser, RedirectAttributes ra) {
 
 		if (loginUser == null) {
@@ -507,6 +556,27 @@ public class CommunityController {
 		Document editorDocument = Jsoup.parseBodyFragment(originalHtml);
 
 		editorDocument.outputSettings().prettyPrint(false);
+
+		// 에디터 본문에 있는 전체 이미지 목록
+		Elements editorImages = editorDocument.select("img");
+
+		// 선택한 대표 이미지 주소
+		String selectedThumbnailSrc = null;
+
+		// 이미지가 있는 경우에만 대표 이미지 확인
+		if (!editorImages.isEmpty()) {
+
+			// 선택 번호가 실제 이미지 범위 안에 있는지 검사
+			if (thumbnailIndex < 0 || thumbnailIndex >= editorImages.size()) {
+
+				ra.addFlashAttribute("msg", "대표 이미지 선택 정보가 올바르지 않습니다.");
+
+				return "redirect:/community/update";
+			}
+
+			// 선택한 이미지의 실제 주소 가져오기
+			selectedThumbnailSrc = editorImages.get(thumbnailIndex).attr("src");
+		}
 
 		// 유지할 기존 이미지 목록
 		List<BoardImage> retainedImages;
@@ -577,6 +647,88 @@ public class CommunityController {
 				}
 			}
 
+			// 선택한 대표 이미지 정보
+			BoardImage thumbnailImage = null;
+
+			// 신규 이미지인지 확인
+			if (selectedThumbnailSrc != null && selectedThumbnailSrc.startsWith("/community/pending-image/")) {
+
+				// 신규 이미지의 순서 번호 가져오기
+				int pendingIndex = Integer.parseInt(selectedThumbnailSrc.replace("/community/pending-image/", ""));
+
+				// 신규 이미지 목록에서 선택한 이미지 찾기
+				if (pendingIndex >= 0 && pendingIndex < newImages.size()) {
+					thumbnailImage = newImages.get(pendingIndex);
+				}
+
+			} else if (selectedThumbnailSrc != null) {
+
+				// 기존 이미지 목록에서 선택한 이미지 찾기
+				for (BoardImage image : retainedImages) {
+
+					String imageSrc = "/community/image/" + image.getImageRename();
+
+					if (imageSrc.equals(selectedThumbnailSrc)) {
+						thumbnailImage = image;
+						break;
+					}
+				}
+			}
+
+			// 선택한 이미지 정보 확인
+			if (selectedThumbnailSrc != null && thumbnailImage == null) {
+				throw new IllegalArgumentException("대표 이미지를 찾을 수 없습니다.");
+			}
+
+			// 기존 이미지와 신규 이미지를 본문 순서대로 합치기
+			List<BoardImage> orderedImages = new ArrayList<>();
+
+			// 기존 이미지 주소와 이미지 정보 연결
+			Map<String, BoardImage> retainedImageMap = new HashMap<>();
+
+			for (BoardImage image : retainedImages) {
+
+				String imageSrc = "/community/image/" + image.getImageRename();
+
+				retainedImageMap.put(imageSrc, image);
+			}
+
+			// 신규 이미지 순서 번호
+			int pendingIndex = 0;
+
+			// 본문에 있는 이미지 순서대로 목록 구성
+			for (Element img : editorDocument.select("img")) {
+
+				String src = img.attr("src");
+
+				// 신규 이미지인 경우
+				if (src.startsWith("/community/pending-image/")) {
+
+					orderedImages.add(newImages.get(pendingIndex));
+
+					pendingIndex++;
+
+				} else {
+
+					// 기존 이미지인 경우
+					BoardImage existingImage = retainedImageMap.get(src);
+
+					if (existingImage == null) {
+						throw new IllegalArgumentException("기존 이미지를 찾을 수 없습니다.");
+					}
+
+					orderedImages.add(existingImage);
+				}
+			}
+
+			// 선택한 대표 이미지를 첫 번째로 이동
+			if (thumbnailImage != null) {
+
+				orderedImages.remove(thumbnailImage);
+
+				orderedImages.add(0, thumbnailImage);
+			}
+
 			// 신규 이미지 주소 변환 및 HTML 정제
 			String finalHtml = replaceEditorImageSources(editorDocument, newImages);
 
@@ -585,7 +737,7 @@ public class CommunityController {
 			board.setBoardContentType("HTML");
 
 			// 게시글 및 이미지 정보 DB 수정
-			cService.updateBoardAndImages(board, newImages, deletedImages);
+			cService.updateBoardAndImages(board, existingImages, orderedImages);
 
 		} catch (RuntimeException e) {
 
@@ -633,23 +785,21 @@ public class CommunityController {
 
 	// 댓글 등록 (AJAX)
 
+	// 댓글 등록 (AJAX)
 	@PostMapping("/reply/insert")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> insertReply(Reply reply,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
 		if (loginUser == null) {
-
 			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스입니다."));
-
 		}
 
 		String validationMessage = validateReply(reply);
 
 		if (validationMessage != null) {
-
 			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
-
 		}
 
 		reply.setMemberNo(loginUser.getMemberNo());
@@ -657,25 +807,25 @@ public class CommunityController {
 		int result = cService.insertReply(reply);
 
 		if (result <= 0) {
-
 			return ResponseEntity.status(409).body(Map.of("success", false, "message", "댓글 등록에 실패했습니다."));
-
 		}
 
-		// 댓글 등록 후 최신 댓글 목록 조회
-		List<Reply> replyList = cService.selectReplyList(reply.getBoardNo());
+		// 새 댓글이 보이도록 마지막 페이지 조회
+		int replyCount = cService.selectReplyCount(reply.getBoardNo());
 
-		return ResponseEntity.ok(Map.of("success", true, "message", "댓글이 등록되었습니다.", "replyList", replyList,
-				"replyCount", replyList.size(), "loginMemberNo", loginUser.getMemberNo()));
+		int lastPage = (int) Math.ceil((double) replyCount / CommunityService.REPLY_PAGE_SIZE);
+
+		return replyListResponse(reply.getBoardNo(), Math.max(1, lastPage), loginUser.getMemberNo(), "댓글이 등록되었습니다.");
 	}
 
 	@PostMapping("/reply/update")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> updateReply(Reply reply,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
 		if (loginUser == null) {
-			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스 입니다."));
+			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스입니다."));
 		}
 
 		String validationMessage = validateReply(reply);
@@ -689,40 +839,30 @@ public class CommunityController {
 		int result = cService.updateReply(reply);
 
 		if (result <= 0) {
-
 			return ResponseEntity.status(409).body(Map.of("success", false, "message", "댓글 수정에 실패했습니다."));
 		}
 
-		List<Reply> replyList = cService.selectReplyList(reply.getBoardNo());
-
-		return ResponseEntity.ok(Map.of("success", true, "message", "댓글이 수정되었습니다.", "replyList", replyList,
-				"replyCount", replyList.size(), "loginMemberNo", loginUser.getMemberNo()));
-
+		return replyListResponse(reply.getBoardNo(), replyPage, loginUser.getMemberNo(), "댓글이 수정되었습니다.");
 	}
 
 	// 댓글 삭제 (AJAX)
 	@PostMapping("/reply/delete")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> deleteReply(@RequestParam("replyNo") int replyNo,
-			@RequestParam("boardNo") int boardNo,
+			@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
 		if (loginUser == null) {
-
 			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스입니다."));
 		}
 
 		int result = cService.deleteReply(replyNo, loginUser.getMemberNo(), boardNo);
 
 		if (result <= 0) {
-
 			return ResponseEntity.status(409).body(Map.of("success", false, "message", "댓글 삭제에 실패했습니다."));
 		}
 
-		List<Reply> replyList = cService.selectReplyList(boardNo);
-
-		return ResponseEntity.ok(Map.of("success", true, "message", "댓글이 삭제되었습니다.", "replyList", replyList,
-				"replyCount", replyList.size(), "loginMemberNo", loginUser.getMemberNo()));
+		return replyListResponse(boardNo, replyPage, loginUser.getMemberNo(), "댓글이 삭제되었습니다.");
 	}
 
 	// 게시글 좋아요 등록 및 취소
@@ -1011,6 +1151,42 @@ public class CommunityController {
 			throw new IllegalArgumentException("게시글 내용은 20,000자 이하로 입력해주세요.");
 		}
 		return safeHtml;
+	}
+
+	// 댓글 목록 및 페이징 정보 응답
+	private ResponseEntity<Map<String, Object>> replyListResponse(int boardNo, int replyPage, int loginMemberNo,
+			String message) {
+
+		// 전체 댓글 개수
+		int replyCount = cService.selectReplyCount(boardNo);
+
+		// 전체 페이지 수
+		int replyMaxPage = (int) Math.ceil((double) replyCount / CommunityService.REPLY_PAGE_SIZE);
+
+		// 페이지 번호 검사
+		if (replyPage < 1) {
+			replyPage = 1;
+		}
+
+		if (replyMaxPage == 0) {
+			replyPage = 1;
+		} else if (replyPage > replyMaxPage) {
+			replyPage = replyMaxPage;
+		}
+
+		// 현재 페이지 댓글 조회
+		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage);
+
+		// 페이지 번호 그룹
+		int replyPageLimit = 5;
+
+		int replyStartPage = ((replyPage - 1) / replyPageLimit) * replyPageLimit + 1;
+
+		int replyEndPage = Math.min(replyStartPage + replyPageLimit - 1, replyMaxPage);
+
+		return ResponseEntity.ok(Map.of("success", true, "message", message, "replyList", replyList, "replyCount",
+				replyCount, "replyPage", replyPage, "replyMaxPage", replyMaxPage, "replyStartPage", replyStartPage,
+				"replyEndPage", replyEndPage, "loginMemberNo", loginMemberNo));
 	}
 
 	private String validateReply(Reply reply) {

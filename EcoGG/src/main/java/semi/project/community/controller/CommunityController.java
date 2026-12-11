@@ -475,7 +475,7 @@ public class CommunityController {
 
 		Board board = cService.selectBoardDetail(boardNo);
 
-		if (board == null || board.getMemberNo() != loginUser.getMemberNo()
+		if (board == null || !Objects.equals(board.getMemberNo(), loginUser.getMemberNo())
 				|| !ALLOWED_COMMUNITY_CATEGORIES.contains(board.getCategoryNo())) {
 			ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
 			return "redirect:/community/list";
@@ -520,7 +520,7 @@ public class CommunityController {
 		// 게시글 존재 및 작성자 권한 검사
 		Board existingBoard = cService.selectBoardDetail(board.getBoardNo());
 
-		if (existingBoard == null || existingBoard.getMemberNo() != loginUser.getMemberNo()
+		if (existingBoard == null || !Objects.equals(existingBoard.getMemberNo(), loginUser.getMemberNo())
 				|| !ALLOWED_COMMUNITY_CATEGORIES.contains(existingBoard.getCategoryNo())) {
 
 			ra.addFlashAttribute("msg", "수정할 수 없는 게시글입니다.");
@@ -1254,7 +1254,7 @@ public class CommunityController {
 		}
 
 		// 본인 게시글 신고 방지
-		if (board.getMemberNo() == loginUser.getMemberNo()) {
+		if (Objects.equals(board.getMemberNo(), loginUser.getMemberNo())) {
 
 			return reportError(400, "본인의 게시글은 신고할 수 없습니다.");
 		}
@@ -1316,7 +1316,7 @@ public class CommunityController {
 		}
 
 		// 본인 댓글 신고 방지
-		if (reply.getMemberNo() == loginUser.getMemberNo()) {
+		if (Objects.equals(reply.getMemberNo(), loginUser.getMemberNo())) {
 
 			return reportError(400, "본인의 댓글은 신고할 수 없습니다.");
 		}
@@ -1848,7 +1848,7 @@ public class CommunityController {
 			return ResponseEntity.status(404).body(Map.of("success", false, "message", "존재하지 않는 게시글입니다."));
 		}
 
-		if (board.getMemberNo() != loginUser.getMemberNo()) {
+		if (!Objects.equals(board.getMemberNo(), loginUser.getMemberNo())) {
 
 			return ResponseEntity.status(403).body(Map.of("success", false, "message", "게시글 작성자만 상태를 변경할 수 있습니다."));
 		}

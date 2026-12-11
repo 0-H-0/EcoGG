@@ -24,25 +24,29 @@
       }
 
 
-      /* =========================
-         3. 메인 화면
-      ========================= */
-     
-    .page-header {
-	   display: flex;
-	   justify-content: space-between;
-	   align-items: center;
-	   margin-bottom: 25px;
-	}
-
-	.page-header h1 {
-	    font-size: 29px;
-	    margin-bottom: 12px;
+      /* 페이지 제목 영역 */
+	.page-header {
+	    display: flex;
+	    justify-content: space-between;
+	    align-items: center;
+	    margin-bottom: 25px;
+	    gap: 15px;
 	}
 	
+	/* 회원 관리 제목 */
+	.page-header h1 {
+	    font-size: 30px;
+	    font-weight: 800;
+	    color: var(--text-title);
+	    letter-spacing: -1px;
+	    margin-bottom: 10px;
+	}
+	
+	/* 페이지 설명 */
 	.page-header p {
-	    color: #667085;
-	    font-size: 15px;
+	    font-size: 14px;
+	    color: var(--text-muted);
+	    margin: 0;
 	}
 
       /* =========================

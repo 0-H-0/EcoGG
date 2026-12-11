@@ -749,3 +749,20 @@ textarea[name="replyContent"] {
     flex: 1;
     min-width: 0;
 }
+
+/* 이미지가 없는 게시글의 기본 썸네일 */
+.board-thumbnail-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+
+    background-color: #eff6f0;
+    border: 1px solid #dcebdd;
+    border-radius: 8px;
+
+    color: #79a98a;
+}

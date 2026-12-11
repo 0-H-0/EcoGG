@@ -766,19 +766,45 @@ public class CommunityController {
 		return "redirect:/community/detail";
 	}
 
+	// 게시글 삭제
 	@PostMapping("/delete")
 	public String deleteBoard(@RequestParam("boardNo") int boardNo,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser, RedirectAttributes ra) {
+
 		if (loginUser == null) {
 			return "redirect:/member/login";
 		}
-		int result = cService.deleteBoard(boardNo, loginUser.getMemberNo());
 
-		if (result > 0) {
-			ra.addFlashAttribute("msg", "게시글이 삭제되었습니다.");
+		try {
+
+			// 게시글에 연결된 이미지 목록 조회
+			List<BoardImage> imageList = cService.selectBoardImageList(boardNo);
+
+			// 게시글 및 이미지 정보 DB 삭제
+			int result = cService.deleteBoard(boardNo, loginUser.getMemberNo(), imageList);
+
+			if (result <= 0) {
+				ra.addFlashAttribute("msg", "게시글 삭제에 실패했습니다.");
+				return "redirect:/community/detail?boardNo=" + boardNo;
+			}
+
+			// DB 삭제 성공 후 S3 이미지 파일 삭제
+			boolean imageDeleteSuccess = deleteS3Images(imageList);
+
+			if (imageDeleteSuccess) {
+				ra.addFlashAttribute("msg", "게시글이 삭제되었습니다.");
+			} else {
+				ra.addFlashAttribute("msg", "게시글은 삭제되었지만 일부 이미지 파일 정리에 실패했습니다.");
+			}
+
 			return "redirect:/community/list";
-		} else {
-			ra.addFlashAttribute("msg", "게시글 삭제에 실패했습니다.");
+
+		} catch (RuntimeException e) {
+
+			e.printStackTrace();
+
+			ra.addFlashAttribute("msg", "게시글 삭제 중 오류가 발생했습니다.");
+
 			return "redirect:/community/detail?boardNo=" + boardNo;
 		}
 	}

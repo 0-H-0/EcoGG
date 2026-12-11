@@ -92,7 +92,7 @@ public class S3Service {
                 .bucket(bucket)
                 .key(key)
                 .responseContentDisposition(
-                        "attachment; filename*=UTF-8''" + encodedFilename)
+                        "attachment; filename*=UTF-8''" + encodedFilename)		
                 .build();
 
         GetObjectPresignRequest presignRequest =

@@ -503,3 +503,7 @@
 			    background-color: var(--eco-blue);
 			    opacity: 0.65;
 			}		
+			/* 게시글 및 댓글 신고 상세 내용 크기 고정 */
+			#reportDetail {
+			    resize: none;
+			}

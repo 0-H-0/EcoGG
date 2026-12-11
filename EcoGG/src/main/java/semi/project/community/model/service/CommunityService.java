@@ -63,9 +63,30 @@ public class CommunityService {
 	}
 
 	// 게시글 삭제
-	public int deleteBoard(int boardNo, int memberNo) {
+	@Transactional(rollbackFor = Exception.class)
+	public int deleteBoard(int boardNo, int memberNo, List<BoardImage> imageList) {
 
-		return mapper.deleteBoard(boardNo, memberNo);
+	    // 게시글 삭제
+	    int result = mapper.deleteBoard(boardNo, memberNo);
+
+	    if (result <= 0) {
+	        return result;
+	    }
+
+	    // 게시글 이미지 정보 삭제
+	    for (BoardImage image : imageList) {
+
+	        int imageResult = mapper.deleteBoardImage(
+	                image.getImageNo(),
+	                boardNo
+	        );
+
+	        if (imageResult != 1) {
+	            throw new RuntimeException("게시글 이미지 정보 삭제에 실패했습니다.");
+	        }
+	    }
+
+	    return result;
 	}
 
 	public int selectBoardCount(Integer categoryNo, String condition, String keyword, String region) {

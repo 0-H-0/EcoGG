@@ -49,62 +49,58 @@
 	    margin: 0;
 	}
 
-      /* =========================
-         4. 회원 통계 카드
-      ========================= */
-      .summary {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 15px;
-          margin-bottom: 25px;
-      }
-
-      .summary-card {
-          background: white;
-          border-radius: 14px;
-          padding: 25px 20px;
-          display: flex;
-          align-items: center;
-          gap: 18px;
-          min-height: 125px;
-          box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-      }
-
-      .card-icon {
-          width: 60px;
-          height: 60px;
-          flex-shrink: 0;
-          border-radius: 20px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          font-size: 28px;
-      }
-
-      .icon-green {
-          background: #e0f4e9;
-      }
-
-      .icon-blue {
-          background: #e3efff;
-      }
-
-      .icon-mint {
-          background: #dcf5e8;
-      }
-
-      .icon-orange {
-          background: #fff0dc;
-      }
-
-      .card-info p {
-          color: #7b8490;
-          margin-bottom: 8px;
-      }
-
-      .card-info h2 {
-          font-size: 30px;
-      }
+    /* 회원 통계 카드 배치 */
+	.summary {
+	    display: grid;
+	    grid-template-columns: repeat(4, 1fr);
+	    gap: 18px;
+	    margin-bottom: 25px;
+	}
+	
+	/* 개별 통계 카드 */
+	.summary-card {
+	    display: flex;
+	    align-items: center;
+	    gap: 16px;
+	    background: var(--bg-card);
+	    border: 1px solid var(--border-color);
+	    border-radius: var(--radius-card);
+	    box-shadow: var(--card-shadow);
+	    padding: 24px;
+	}
+	
+	/* 통계 카드 아이콘 */
+	.card-icon {
+	    width: 54px;
+	    height: 54px;
+	    border-radius: 16px;
+	    display: flex;
+	    align-items: center;
+	    justify-content: center;
+	    flex-shrink: 0;
+	}
+	
+	.card-icon svg {
+	    width: 25px;
+	    height: 25px;
+	    stroke-width: 1.8;
+	}
+	
+	/* 통계 카드 제목 */
+	.card-info p {
+	    font-size: 14px;
+	    color: var(--text-muted);
+	    margin-bottom: 8px;
+	}
+	
+	/* 통계 카드 숫자 */
+	.card-info h2 {
+	    font-size: 28px;
+	    font-weight: 800;
+	    color: var(--text-title);
+	    letter-spacing: -0.5px;
+	    margin: 0;
+	}
 
       /* =========================
          5. 회원 목록 영역
@@ -145,73 +141,104 @@
       /* =========================
          6. 검색 영역
       ========================= */
-      .search-area {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 15px;
-          margin-bottom: 20px;
-          flex-wrap: wrap;
-      }
+      /* 검색 영역 전체 배치 */
+.search-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
 
-      .search-left {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-      }
+/* 왼쪽 검색 영역 */
+.search-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 
-      select,
-      .search-input {
-          height: 42px;
-          padding: 0 12px;
-          border: 1px solid #dce3e8;
-          border-radius: 7px;
-          background: white;
-          outline: none;
-          color: #243340;
-      }
-
-      .search-input {
-          width: 300px;
-          max-width: 100%;
-      }
-
-      select:focus,
-      .search-input:focus {
-          border-color: #2ca77e;
-      }
-
-      .search-btn {
-          height: 42px;
-          padding: 0 25px;
-          background: #2ca77e;
-          border: none;
-          border-radius: 7px;
-          color: white;
-      }
-
-      .search-btn:hover {
-          background: #21896a;
-      }
-
-      .reset-btn {
+/* 검색 조건 및 입력창 */
+.search-area select,
+.search-input {
     height: 42px;
-    padding: 0 18px;
-    border: none;
-    border-radius: 7px;
-    background: #edf1f5;
-    color: #53616a;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-button);
+    background: white;
+    outline: none;
+    color: var(--text-main);
     transition: all 0.2s ease;
 }
 
-/* 마우스를 올렸을 때 */
-.reset-btn:hover {
-    background: #dce3e8;
-    color: #243340;
+/* 검색창 너비 */
+.search-input {
+    width: 300px;
+    max-width: 100%;
 }
 
-/* 버튼을 클릭했을 때 */
+/* 검색창 안내 문구 */
+.search-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* 입력창 선택 효과 */
+.search-area select:focus,
+.search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
+}
+
+/* 검색 및 초기화 버튼 공통 */
+.search-btn,
+.reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: var(--radius-button);
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+/* 검색 버튼 */
+.search-btn {
+    background: var(--primary);
+    color: white;
+}
+
+/* 검색 버튼 마우스 효과 */
+.search-btn:hover {
+    background: var(--primary-hover);
+}
+
+/* 초기화 버튼 */
+.reset-btn {
+    background: #f0f3f0;
+    color: #56765e;
+}
+
+/* 초기화 버튼 마우스 효과 */
+.reset-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* 버튼 아이콘 */
+.search-btn svg,
+.reset-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.8;
+}
+
+/* 버튼 클릭 효과 */
+.search-btn:active,
 .reset-btn:active {
     transform: scale(0.96);
 }
@@ -220,43 +247,66 @@
          7. 회원 테이블
       ========================= */
       .table-wrapper {
-          overflow-x: auto;
-      }
-
-      table {
-          width: 100%;
-          min-width: 850px;
-          border-collapse: collapse;
-          text-align: center;
-      }
-
-      thead {
-          background: #f1f4f7;
-      }
-
-      th {
-          padding: 17px 10px;
-          font-weight: bold;
-          font-size: 18px;
-          white-space: nowrap;
-      }
-
-      td {
-          padding: 17px 10px;
-          border-bottom: 1px solid #edf0f2;
-          white-space: nowrap;
-      }
-
-      tbody tr:hover {
-          background: #f8fcfa;
-      }
-
-      input[type="checkbox"] {
-          width: 16px;
-          height: 16px;
-          accent-color: #2ca77e;
-          cursor: pointer;
-      }
+		    overflow-x: auto;
+		}
+		
+		/* 테이블 기본 설정 */
+		table {
+		    width: 100%;
+		    min-width: 850px;
+		    border-collapse: collapse;
+		    text-align: center;
+		}
+		
+		/* 테이블 제목 영역 */
+		thead {
+		    background: #f0f5ef;
+		}
+		
+		/* 테이블 제목 */
+		th {
+		    padding: 17px 10px;
+		    font-weight: 600;
+		    font-size: 15px;
+		    color: #56765e;
+		    white-space: nowrap;
+		}
+		
+		/* 제목 왼쪽 모서리 */
+		thead th:first-child {
+		    border-radius: 10px 0 0 10px;
+		}
+		
+		/* 제목 오른쪽 모서리 */
+		thead th:last-child {
+		    border-radius: 0 10px 10px 0;
+		}
+		
+		/* 테이블 내용 */
+		td {
+		    padding: 17px 10px;
+		    border-bottom: 1px solid var(--border-color);
+		    font-size: 14px;
+		    color: var(--text-main);
+		    white-space: nowrap;
+		}
+		
+		/* 회원 목록 마우스 효과 */
+		tbody tr {
+		    transition: background 0.2s ease;
+		}
+		
+		tbody tr:hover {
+		    background: #f4f8f2;
+		}
+		
+		/* 체크박스 */
+		input[type="checkbox"] {
+		    width: 16px;
+		    height: 16px;
+		    accent-color: var(--primary);
+		    cursor: pointer;
+		}
 
       /* 회원 프로필 */
       .member-profile {
@@ -412,26 +462,26 @@
 
 /* 전체 회원 */
 .icon-green {
-    background: #e1f3e8;
-    color: #23866b;
+    background: #e5f2e1;
+    color: #438b58;
 }
 
 /* 오늘 방문 회원 */
 .icon-blue {
-    background: #e3edff;
-    color: #3975cf;
+    background: #e5edf9;
+    color: #5186bf;
 }
 
 /* 오늘 가입 회원 */
 .icon-mint {
-    background: #dcf5eb;
-    color: #159b83;
+    background: #fff4d9;
+    color: #bd902d;
 }
 
 /* 정지 회원 */
 .icon-orange {
-    background: #ffeedb;
-    color: #d97706;
+    background: #fbe5e9;
+    color: #c86d82;
 }
 th:nth-child(2),
 td:nth-child(2) {
@@ -678,14 +728,13 @@ td:nth-child(2) {
     align-items: center;
     justify-content: center;
     gap: 8px;
-
     height: 42px;
     padding: 0 18px;
 
-    background: #34465b;
-    color: #ffffff;
-    border: 1px solid #34465b;
-    border-radius: 8px;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-button);
 
     font-size: 14px;
     font-weight: 600;
@@ -702,14 +751,13 @@ td:nth-child(2) {
 
 /* 마우스를 올렸을 때 */
 .withdraw-manage-btn:hover {
-    background: #253548;
-    color: #ffffff;
-    border-color: #253548;
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
 }
 
 /* 버튼 클릭 효과 */
 .withdraw-manage-btn:active {
-    background: #1c2939;
     transform: scale(0.96);
 }
 
@@ -951,6 +999,19 @@ td:nth-child(2) {
 		        margin-top: 15px;
 		    }
         }
+        /* 회원 정지 버튼 */
+		.manage-btn:not(.release-btn) {
+		    background: #f9e4e7;
+		    color: #a94e64;
+		    border: none;
+		    font-weight: 600;
+		}
+		
+		/* 정지 버튼 마우스 효과 */
+		.manage-btn:not(.release-btn):hover {
+		    background: #f3cdd5;
+		    color: #963d53;
+		}
     </style>
 </head>
 
@@ -1020,7 +1081,7 @@ td:nth-child(2) {
                 </div>
                 <div class="card-info">
                     <p>전체 회원</p>
-                    <h2 id="totalMembers">[[${memberCount}]]</h2>
+                    <h2 id="totalMembers">[[${memberCount}]]명</h2>
                 </div>
             </div>
 
@@ -1086,15 +1147,15 @@ td:nth-child(2) {
                            class="search-input"
                            placeholder="회원 정보를 입력하세요.">
 
-                    <button class="search-btn"
-                            onclick="searchMembers()">
-                        🔍 검색
-                    </button>
+                    <button class="search-btn" onclick="searchMembers()">
+					    <i data-lucide="search"></i>
+					    검색
+					</button>
 
-                    <button class="reset-btn"
-                            onclick="resetSearch()">
-                        초기화
-                    </button>
+                    <button class="reset-btn" onclick="resetSearch()">
+					    <i data-lucide="rotate-ccw"></i>
+					    초기화
+					</button>
 
                 </div>
                 

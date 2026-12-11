@@ -107,18 +107,6 @@ public class PracticeController {
      // 페이징 정보 전달
      model.addAttribute("pi", pi);
 
-     // 총 실천기록 수
-     model.addAttribute("totalPracticeCount",
-             pService.selectTotalPracticeCount(memberNo));
-
-     // 이번 달 실천기록 수
-     model.addAttribute("monthlyPracticeCount",
-             pService.selectMonthlyPracticeCount(memberNo));
-
-     // 총 적립 포인트
-     model.addAttribute("totalPoint",
-             pService.selectTotalPoint(memberNo));
-
      // 이번 달 적립 포인트
      model.addAttribute("monthlyPoint",
              pService.selectMonthlyPoint(memberNo));
@@ -133,12 +121,7 @@ public class PracticeController {
      
      // 검색 결과 건수
      model.addAttribute("searchCount", pi.getListCount());
-     
-     // 월별 적립 포인트 그래프 데이터
-     model.addAttribute("monthlyPointList",
-    		 pService.selectMonthlyPointList(
-    				 memberNo, startDate, endDate, activityNo));
-     
+
      // 활동별 적립 포인트 그래프 데이터
      model.addAttribute("activityPointList",
     		 pService.selectActivityPointList(
@@ -171,31 +154,9 @@ public class PracticeController {
  		
  		model.addAttribute("list", list);
  		
- 		// 총 실천기록 수
- 		model.addAttribute("totalPracticeCount",
- 				pService.selectTotalPracticeCount(memberNo));
- 		
- 		// 이번 달 실천기록 수
- 		model.addAttribute("monthlyPracticeCount",
- 				pService.selectMonthlyPracticeCount(memberNo));
- 		
- 		// 총 적립 포인트
- 		model.addAttribute("totalPoint",
- 				pService.selectTotalPoint(memberNo));
- 		
  		// 이번 달 적립 포인트
  		model.addAttribute("monthlyPoint",
  				pService.selectMonthlyPoint(memberNo));
- 		
- 		// 월별 적립 포인트 그래프 데이터
- 		model.addAttribute("monthlyPointList",
- 				pService.selectMonthlyPointList(
- 						memberNo, null, null, null));
- 		
- 		// 활동별 적립 포인트 그래프 데이터
- 		model.addAttribute("activityPointList",
- 				pService.selectActivityPointList(
- 						memberNo, null, null, null));
  		
  		// 현재 선택된 화면
  		model.addAttribute("activeTab", "register");

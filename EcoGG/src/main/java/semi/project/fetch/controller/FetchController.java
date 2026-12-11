@@ -17,7 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.thymeleaf.context.Context;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.common.service.MailService;
@@ -46,12 +48,28 @@ public class FetchController {
 	private String baseUrl;
 
 	/**
-	 * 회원가입 시 아이디 또는 닉네임의 중복 여부를 확인한다.
+	 * 회원가입 및 회원 정보 수정 시 아이디 또는 닉네임의 유효성 중복 여부를 확인한다.
 	 * @param map 중복 확인 대상 컬럼명 및 입력값
-	 * @return 일치하는 회원 정보의 개수
+	 * @return -1: 유효하지 않은 요청, count(0: 중복 없음, 1: 중복 있음)
 	 */
 	@GetMapping("idNickname")
 	public int checkValue(@RequestParam HashMap<String, String> map) {
+		// 허용된 컬럼명인지 확인
+		if(!"member_id".equals(map.get("column")) && !"member_nickname".equals(map.get("column"))) return -1;
+		
+		// 입력 값의 존재 여부 확인
+		if(map.get("value") == null || map.get("value").isBlank()) return -1;
+		
+		// 아이디 허용 문자 및 길이 검사
+		if("member_id".equals(map.get("column")) && !map.get("value").matches("^[A-Za-z0-9_-]{2,30}$")) return -1;
+		
+		// 닉네임 길이 및 사용 제한 문자열 검사
+		if("member_nickname".equals(map.get("column")) && (map.get("value").trim().length() < 2 || map.get("value").trim().length() > 10 || map.get("value").trim().startsWith("탈퇴한회원_"))) return -1;
+		
+		// 닉네임 앞뒤 공백 제거
+		if("member_nickname".equals(map.get("column"))) map.put("value", map.get("value").trim());
+		
+		// DB 중복 여부 확인
 		int count = mService.checkValue(map);
 		return count;
 	}
@@ -447,10 +465,11 @@ public class FetchController {
 	 * @param map 사용자가 입력한 현재 비밀번호 및 회원 탈퇴 동의 여부
 	 * @param session 로그인 회원 정보를 관리하는 세션
 	 * @param request 회원 탈퇴 성공 후 새로운 세션을 생성하기 위한 요청 객체
+	 * @param response 아이디 저장 쿠키를 삭제하기 위한 응답 객체
 	 * @return 1: 탈퇴 성공, 0: 비밀번호 불일치 또는 미입력, -1: 로그인 정보 없음, -2: 탈퇴 미동의, -3: 탈퇴 처리 실패
 	 */
 	@PostMapping("/withdraw")
-	public int withdrawMember(@RequestBody HashMap<String, Object> map, HttpSession session, HttpServletRequest request) {
+	public int withdrawMember(@RequestBody HashMap<String, Object> map, HttpSession session, HttpServletRequest request, HttpServletResponse response) {
 		// 로그인 여부 확인
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) return -1;
@@ -486,6 +505,13 @@ public class FetchController {
 		// 회원 탈퇴 요청 및 처리 결과 확인
 		int withdrawResult = mService.withdrawMember(member);
 		if(withdrawResult != 1) return -3;
+		
+		// 탈퇴 회원의 아이디 저장 쿠키 삭제
+		Cookie cookie = new Cookie("rememberId", "");
+		cookie.setMaxAge(0);
+		cookie.setPath("/member/login");
+		cookie.setHttpOnly(true);
+		response.addCookie(cookie);
 		
 		// 회원 탈퇴 성공 시 기존 로그인 세션 만료
 		session.invalidate();

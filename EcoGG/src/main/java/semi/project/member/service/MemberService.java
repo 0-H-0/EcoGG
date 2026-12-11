@@ -235,7 +235,7 @@ public class MemberService {
 	 */
 	@Transactional
 	public int withdrawMember(Member member) {
-		// 회원 상태를 INACTIVE로 변경
+		// 회원 개인정보 제거 및 회원 상태를 INACTIVE로 변경
 		int withdrawResult = mapper.withdrawMember(member);
 		
 		// 탈퇴 처리 결과 확인

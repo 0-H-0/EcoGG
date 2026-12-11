@@ -11,10 +11,11 @@ import semi.project.community.model.vo.BoardImage;
 @Mapper
 public interface InfoBoardMapper {
 
-    int count(@Param("type") String type);
+    int count(@Param("type") String type, @Param("keyword") String keyword);
 
     List<Board> findPage(
             @Param("type") String type,
+            @Param("keyword") String keyword,
             @Param("startRow") int startRow,
             @Param("endRow") int endRow);
 

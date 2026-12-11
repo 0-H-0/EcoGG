@@ -7,9 +7,7 @@ import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.core.io.FileSystemResource;
@@ -30,9 +28,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.S3Service;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.BoardImage;
-import semi.project.common.service.S3Service;
 import semi.project.info.model.service.InfoBoardService;
 import semi.project.member.model.vo.Member;
 
@@ -51,9 +49,10 @@ public class InfoBoardController {
     @GetMapping({"", "/notice"})
     public String noticeList(
             @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "keyword", defaultValue = "") String keyword,
             Model model) {
 
-        return showList("공지사항게시판", "/info/notice", page, model);
+        return showList("공지사항게시판", "/info/notice", page, keyword.trim(), model);
     }
     @GetMapping("/policy")
     public String policyPage() {
@@ -62,9 +61,10 @@ public class InfoBoardController {
     @GetMapping("/guide")
     public String guideList(
             @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "keyword", defaultValue = "") String keyword,
             Model model) {
 
-        return showList("실천가이드게시판", "/info/guide", page, model);
+        return showList("실천가이드게시판", "/info/guide", page, keyword.trim(), model);
     }
     @GetMapping("/inquiry")
     public String inquiryPage() {
@@ -75,9 +75,10 @@ public class InfoBoardController {
             String type,
             String path,
             int requestedPage,
+            String keyword,
             Model model) {
 
-        int boardCount = service.count(type);
+        int boardCount = service.count(type, keyword);
         int maxPage = (int) Math.ceil(boardCount / (double) PAGE_SIZE);
         int page = Math.max(1, Math.min(requestedPage, Math.max(maxPage, 1)));
 
@@ -91,7 +92,9 @@ public class InfoBoardController {
         model.addAttribute("boardType", type);
         model.addAttribute("boardPath", path);
         model.addAttribute("boardCount", boardCount);
-        model.addAttribute("list", service.findPage(type, startRow, endRow));
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("startRow", startRow);
+        model.addAttribute("list", service.findPage(type, keyword, startRow, endRow));
         model.addAttribute("page", page);
         model.addAttribute("maxPage", maxPage);
         model.addAttribute("startPage", startPage);

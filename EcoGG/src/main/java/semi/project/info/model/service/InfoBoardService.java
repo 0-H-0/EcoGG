@@ -16,12 +16,12 @@ public class InfoBoardService {
 
     private final InfoBoardMapper mapper;
 
-    public int count(String type) {
-        return mapper.count(type);
+    public int count(String type, String keyword) {
+        return mapper.count(type, keyword);
     }
 
-    public List<Board> findPage(String type, int startRow, int endRow) {
-        return mapper.findPage(type, startRow, endRow);
+    public List<Board> findPage(String type, String keyword, int startRow, int endRow) {
+        return mapper.findPage(type, keyword, startRow, endRow);
     }
 
     public Board findById(int boardNo) {

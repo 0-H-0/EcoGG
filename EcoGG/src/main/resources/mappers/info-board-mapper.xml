@@ -10,6 +10,7 @@
         JOIN COMMUNITY_CATEGORY C ON C.CATEGORY_NO = B.CATEGORY_NO
         WHERE B.BOARD_STATUS = 'Y'
           AND C.CATEGORY_NAME = #{type}
+          <if test="keyword != null and keyword != ''">AND INSTR(LOWER(B.BOARD_TITLE), LOWER(#{keyword})) > 0</if>
     </select>
 
     <select id="findPage" resultType="Board">
@@ -50,6 +51,7 @@
                 JOIN COMMUNITY_CATEGORY C ON C.CATEGORY_NO = B.CATEGORY_NO
                 WHERE B.BOARD_STATUS = 'Y'
                   AND C.CATEGORY_NAME = #{type}
+          <if test="keyword != null and keyword != ''">AND INSTR(LOWER(B.BOARD_TITLE), LOWER(#{keyword})) > 0</if>
                 ORDER BY B.BOARD_NO DESC
             ) Q
             WHERE ROWNUM &lt;= #{endRow}

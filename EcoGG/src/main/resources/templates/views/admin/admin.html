@@ -12,21 +12,27 @@
 
 <style>
 
-/* 인사말 */
+/* 대시보드 제목 */
 .welcome {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 25px;
+    gap: 15px;
 }
 
 .welcome h1 {
-    font-size: 29px;
-    margin-bottom: 12px;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text-title);
+    letter-spacing: -1px;
+    margin-bottom: 8px;
 }
 
 .welcome p {
-    color: #667085;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-muted);
 }
 
 .date {
@@ -36,36 +42,114 @@
     border-radius: 25px;
 }
 
-/* 통계 카드 */
+/* =========================
+   통계 카드
+========================= */
+
 .stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
     margin-bottom: 20px;
 }
 
 .stat-card {
-    background: white;
-    border-radius: 13px;
-    padding: 23px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    padding: 22px;
+    box-shadow: var(--card-shadow);
+    transition: 0.2s ease;
 }
 
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(35, 70, 50, 0.09);
+}
+
+/* 아이콘과 통계 정보 가로 배치 */
+.stat-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* 공통 아이콘 디자인 */
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-icon svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.8;
+}
+
+/* 회원 아이콘 */
+.stat-icon.member {
+    background: #e5f2e1;
+    color: #438b58;
+}
+
+/* 게시글 아이콘 */
+.stat-icon.board {
+    background: #e5eefb;
+    color: #5286cc;
+}
+
+/* 댓글 아이콘 */
+.stat-icon.reply {
+    background: #fff3d9;
+    color: #c59635;
+}
+
+/* 신고 아이콘 */
+.stat-icon.report {
+    background: #fbe6e9;
+    color: #cf7181;
+}
+
+/* 통계 제목 */
 .stat-title {
-    color: #667085;
-    font-size: 15px;
-    margin-bottom: 18px;
-}
-
-.stat-number {
-    font-size: 27px;
-    font-weight: bold;
-}
-
-.stat-change {
-    margin-top: 12px;
-    color: #2eb878;
+    color: var(--text-muted);
     font-size: 14px;
+    margin-bottom: 7px;
+}
+
+/* 통계 숫자 */
+.stat-number {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-title);
+    letter-spacing: -0.5px;
+}
+
+/* 자세히 보기 */
+.stat-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.stat-footer:hover {
+    color: var(--primary);
+}
+
+.stat-footer svg {
+    width: 16px;
+    height: 16px;
 }
 
 /* 차트 영역 */
@@ -77,10 +161,12 @@
 }
 
 .card {
-    background: white;
-    padding: 22px;
-    border-radius: 13px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    background: var(--bg-card);
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    box-shadow: var(--card-shadow);
+    min-width: 0;
 }
 
 .card h3 {
@@ -154,21 +240,51 @@
     gap: 15px;
 }
 
-table {
+/* 대시보드 테이블 */
+.bottom-area table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: 14px;
 }
 
-th {
-    background: #f4f6fa;
-    padding: 13px 8px;
+/* 테이블 제목 영역 */
+.bottom-area th {
+    background: var(--bg-main);
+    color: #56765e;
+    padding: 14px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-td {
-    padding: 13px 8px;
+/* 테이블 제목 모서리 */
+.bottom-area th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.bottom-area th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+/* 테이블 데이터 */
+.bottom-area td {
+    padding: 16px 10px;
     text-align: center;
-    border-bottom: 1px solid #edf0f5;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    transition: background 0.2s ease;
+}
+
+/* 마우스 오버 효과 */
+.bottom-area tbody tr:hover td {
+    background: #f5f9f3;
+}
+
+/* 마지막 행 테두리 제거 */
+.bottom-area tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .status {
@@ -199,25 +315,33 @@ td {
     margin: 0;
 }
 
-/* 전체 문의내역 보기 버튼 */
+/* 전체 보기 버튼 */
 .inquiry-all-btn {
     display: inline-flex;
     align-items: center;
-    padding: 8px 12px;
-    background: #23866b;
-    color: white;
+    gap: 5px;
+    padding: 9px 12px;
+    background: var(--primary-light);
+    color: var(--primary-hover);
     text-decoration: none;
-    border-radius: 6px;
+    border-radius: var(--radius-button);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    transition: background 0.2s;
+    transition: 0.2s ease;
 }
 
 /* 버튼 마우스 효과 */
 .inquiry-all-btn:hover {
-    background: #196b54;
+    background: var(--primary);
     color: white;
+}
+
+/* 버튼 화살표 아이콘 */
+.inquiry-all-btn svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2;
 }
 
 /* 답변완료 */
@@ -296,55 +420,157 @@ td {
 
     <!-- 상단바 -->
     <header class="topbar">
-        <a th:href="@{/home}" class="home-btn">
-        	홈으로
-        </a>
 
-        <div class="right">
-            <span class="admin">[[${session.loginUser.memberNickName}]]님 </span>
-            <span class="text-secondary d-none d-lg-inline">│</span>
-          	<a class="login-label fw-bold text-nowrap text-decoration-none" th:href="@{/member/logout}">로그아웃</a>
-        </div>
-    </header>
+	    <!-- 왼쪽 경로 표시 -->
+	    <div class="breadcrumb">
+	        <i data-lucide="layout-dashboard"></i>
+	        <span>관리자</span>
+	        <i data-lucide="chevron-right"></i>
+	        <span class="current">대시보드</span>
+	    </div>
+	
+	    <!-- 오른쪽 관리자 영역 -->
+	    <div class="right">
+	
+	        <!-- 홈으로 이동 -->
+	        <a th:href="@{/home}" class="home-btn">
+	            <i data-lucide="house"></i>
+	            <span>홈으로</span>
+	        </a>
+	
+	        <!-- 관리자 닉네임 -->
+	        <span class="admin">
+	            [[${session.loginUser.memberNickName}]]님
+	        </span>
+	
+	        <!-- 구분선 -->
+	        <div class="topbar-divider"></div>
+	
+	        <!-- 로그아웃 -->
+	        <a th:href="@{/member/logout}" class="logout-btn">
+	            <i data-lucide="log-out"></i>
+	            <span>로그아웃</span>
+	        </a>
+	
+	    </div>
+	
+	</header>
 
     <!-- 인사말 -->
     <section class="welcome">
         <div>
-            <h1>안녕하세요, [[${session.loginUser.memberNickName}]]님! 🌱</h1>
-            <p>오늘도 탄소중립 플랫폼과 함께해 주셔서 감사합니다.</p>
+            <h1>대시보드</h1>
+			<p>EcoGG의 오늘을 한눈에 확인하세요.</p>
         </div>
 
         <div class="date" id="today"></div>
     </section>
 
-    <!-- 통계 카드 -->
-    <section class="stats">
-
-        <div class="stat-card">
-            <div class="stat-title">👥 전체 회원 수</div>
-            <div class="stat-number">[[${memberCount}]]명</div>
-            <div class="stat-change"></div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-title">📄 전체 게시글 수</div>
-            <div class="stat-number">[[${boardCount}]]개</div>
-            <div class="stat-change"></div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-title">💬 전체 댓글 수</div>
-            <div class="stat-number">[[${replyCount}]]개</div>
-            <div class="stat-change"></div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-title">⚠️ 신고 접수 수</div>
-            <div class="stat-number">246건</div>
-            <div class="stat-change">▲ +5%</div>
-        </div>
-
-    </section>
+   <!-- 통계 카드 -->
+	<section class="stats">
+	
+	    <!-- 전체 회원 수 -->
+	    <div class="stat-card">
+	
+	        <div class="stat-content">
+	
+	            <div class="stat-icon member">
+	                <i data-lucide="users"></i>
+	            </div>
+	
+	            <div>
+	                <div class="stat-title">전체 회원 수</div>
+	                <div class="stat-number">
+	                    [[${memberCount}]]명
+	                </div>
+	            </div>
+	
+	        </div>
+	
+	        <a th:href="@{/admin/member-management}"
+	           class="stat-footer">
+	            <span>자세히 보기</span>
+	            <i data-lucide="chevron-right"></i>
+	        </a>
+	
+	    </div>
+	
+	    <!-- 전체 게시글 수 -->
+	    <div class="stat-card">
+	
+	        <div class="stat-content">
+	
+	            <div class="stat-icon board">
+	                <i data-lucide="file-text"></i>
+	            </div>
+	
+	            <div>
+	                <div class="stat-title">전체 게시글 수</div>
+	                <div class="stat-number">
+	                    [[${boardCount}]]개
+	                </div>
+	            </div>
+	
+	        </div>
+	
+	        <a th:href="@{/admin/board-management}"
+	           class="stat-footer">
+	            <span>자세히 보기</span>
+	            <i data-lucide="chevron-right"></i>
+	        </a>
+	
+	    </div>
+	
+	    <!-- 전체 댓글 수 -->
+	    <div class="stat-card">
+	
+	        <div class="stat-content">
+	
+	            <div class="stat-icon reply">
+	                <i data-lucide="message-square"></i>
+	            </div>
+	
+	            <div>
+	                <div class="stat-title">전체 댓글 수</div>
+	                <div class="stat-number">
+	                    [[${replyCount}]]개
+	                </div>
+	            </div>
+	
+	        </div>
+	
+	        <a th:href="@{/admin/reply-management}"
+	           class="stat-footer">
+	            <span>자세히 보기</span>
+	            <i data-lucide="chevron-right"></i>
+	        </a>
+	
+	    </div>
+	
+	    <!-- 신고 접수 수 -->
+	    <div class="stat-card">
+	
+	        <div class="stat-content">
+	
+	            <div class="stat-icon report">
+	                <i data-lucide="flag"></i>
+	            </div>
+	
+	            <div>
+	                <div class="stat-title">신고 접수 수</div>
+	                <div class="stat-number">-</div>
+	            </div>
+	
+	        </div>
+	
+	        <div class="stat-footer">
+	            <span>연동 예정</span>
+	            <i data-lucide="clock"></i>
+	        </div>
+	
+	    </div>
+	
+	</section>
 
     <!-- 차트 -->
     <section class="chart-area">
@@ -417,10 +643,10 @@ td {
 	    <div class="inquiry-header">
 	        <h3>📋 문의내역</h3>
 	
-	        <a th:href="@{/info/inquiry/admin}"
-	           class="inquiry-all-btn">
-	            전체 문의내역 보기 ›
-	        </a>
+	        <a th:href="@{/info/inquiry/admin}" class="inquiry-all-btn">
+			    <span>전체 문의내역 보기</span>
+			    <i data-lucide="chevron-right"></i>
+			</a>
 	    </div>
 	
 	    <table>
@@ -477,9 +703,10 @@ td {
 		        <h3>📢 공지사항 관리</h3>
 		
 		        <a th:href="@{/community/list(categoryNo=5)}"
-		           class="inquiry-all-btn">
-		            전체 공지사항 보기 ›
-		        </a>
+				   class="inquiry-all-btn">
+				    <span>전체 공지사항 보기</span>
+				    <i data-lucide="chevron-right"></i>
+				</a>
 		    </div>
 	
 	    <table>
@@ -535,30 +762,83 @@ td {
 	        datasets: [{
 	            label: '방문자 수',
 	            data: visitorCount,
-	
-	            borderColor: '#35b989',
-	            backgroundColor: 'rgba(53,185,137,0.12)',
+
+	            // 그래프 선 디자인
+	            borderColor: '#438b58',
+	            borderWidth: 2.5,
+
+	            // 그래프 배경
+	            backgroundColor: 'rgba(67, 139, 88, 0.09)',
 	            fill: true,
-	            tension: 0.4
+
+	            // 부드러운 곡선
+	            tension: 0.4,
+
+	            // 데이터 포인트 디자인
+	            pointRadius: 4,
+	            pointBackgroundColor: '#ffffff',
+	            pointBorderColor: '#438b58',
+	            pointBorderWidth: 2,
+
+	            // 마우스를 올렸을 때
+	            pointHoverRadius: 6,
+	            pointHoverBackgroundColor: '#438b58',
+	            pointHoverBorderColor: '#ffffff'
 	        }]
 	    },
 	
 	    options: {
 	        maintainAspectRatio: false,
 	        responsive: true,
-	        
+
 	        plugins: {
-	        	legend: {
-	        		onClick: () => {}
-	        	}
+	            legend: {
+	                onClick: () => {},
+	                labels: {
+	                    color: '#77857c',
+	                    usePointStyle: true,
+	                    pointStyle: 'circle',
+	                    padding: 20,
+	                    font: {
+	                        size: 12
+	                    }
+	                }
+	            }
 	        },
+
 	        scales: {
-	        	y:{
-	        		beginAtZero: true,
-	        		ticks: {
-	        			precision: 0
-	        		}
-	        	}
+	            x: {
+	                grid: {
+	                    display: false
+	                },
+	                border: {
+	                    display: false
+	                },
+	                ticks: {
+	                    color: '#77857c',
+	                    font: {
+	                        size: 12
+	                    }
+	                }
+	            },
+
+	            y: {
+	                beginAtZero: true,
+	                border: {
+	                    display: false
+	                },
+	                grid: {
+	                    color: '#e8eee8'
+	                },
+	                ticks: {
+	                    precision: 0,
+	                    color: '#77857c',
+	                    padding: 10,
+	                    font: {
+	                        size: 12
+	                    }
+	                }
+	            }
 	        }
 	    }
 	});
@@ -566,20 +846,63 @@ td {
 	// 환경 보호 활동 통계
 	new Chart(document.getElementById('activityChart'), {
 	    type: 'doughnut',
-	
+
 	    data: {
 	        labels: ['탄소포인트 참여', '분리수거 실천', '에너지 절약'],
-	
+
 	        datasets: [{
 	            data: [45, 35, 20],
-	            backgroundColor: ['#36b98c', '#579cf4', '#a9dfa0'],
-	            borderWidth: 0
+
+	            // EcoGG Bloom 2.0 색상
+	            backgroundColor: [
+	                '#438b58',
+	                '#83b5df',
+	                '#b6dca3'
+	            ],
+
+	            // 테두리 제거
+	            borderWidth: 0,
+
+	            // 둥근 모서리
+	            borderRadius: 8,
+
+	            // 항목 사이 간격
+	            spacing: 5,
+
+	            // 마우스 오버 효과
+	            hoverOffset: 6
 	        }]
 	    },
-	
+
 	    options: {
 	        maintainAspectRatio: false,
-	        responsive: true
+	        responsive: true,
+
+	        // 도넛 내부 빈 공간 크기
+	        cutout: '68%',
+
+	        plugins: {
+	            legend: {
+	                position: 'top',
+
+	                onClick: () => {},
+
+	                labels: {
+	                    color: '#77857c',
+	                    usePointStyle: true,
+	                    pointStyle: 'circle',
+	                    padding: 18,
+
+	                    font: {
+	                        size: 12
+	                    }
+	                }
+	            }
+	        },
+
+	        layout: {
+	            padding: 10
+	        }
 	    }
 	});
 

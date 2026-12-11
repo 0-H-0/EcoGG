@@ -958,17 +958,42 @@ td:nth-child(2) {
     <main class="main">
 
         <!-- 상단 관리자 영역 -->
-       <header class="topbar">
-         <a th:href="@{/home}" class="home-btn">
-        	홈으로
-        </a>
-
-        <div class="right">
-            <span class="admin">[[${session.loginUser.memberNickName}]]님</span>
-            <span class="text-secondary d-none d-lg-inline">│</span>
-            <a class="login-label fw-bold text-nowrap text-decoration-none" th:href="@{/member/logout}">로그아웃</a>
-        </div>
-      </header>
+		<header class="topbar">
+		
+		    <!-- 현재 페이지 위치 -->
+		    <div class="breadcrumb">
+		        <i data-lucide="layout-dashboard"></i>
+		        <span>관리자</span>
+		        <i data-lucide="chevron-right"></i>
+		        <strong>회원 관리</strong>
+		    </div>
+		
+		    <!-- 상단 우측 영역 -->
+		    <div class="right">
+		
+		        <!-- 홈으로 이동 -->
+		        <a th:href="@{/home}" class="home-btn">
+		            <i data-lucide="house"></i>
+		            <span>홈으로</span>
+		        </a>
+		
+		        <!-- 관리자 닉네임 -->
+		        <span class="admin">
+		            [[${session.loginUser.memberNickName}]]님
+		        </span>
+		
+		        <!-- 구분선 -->
+		        <span class="topbar-divider"></span>
+		
+		        <!-- 로그아웃 -->
+		        <a th:href="@{/member/logout}" class="logout-btn">
+		            <i data-lucide="log-out"></i>
+		            <span>로그아웃</span>
+		        </a>
+		
+		    </div>
+		
+		</header>
 
        <!-- 페이지 제목 -->
 		<div class="page-header">

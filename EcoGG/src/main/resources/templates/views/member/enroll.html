@@ -26,7 +26,7 @@
 		                <label for="member_Id" class="col-md-3 col-form-label">아이디</label>
 		                <div class="col-md-9">
 		                    <div class="input-group">
-		                        <input type="text" class="form-control border-0" id="member_Id" name="memberId" required>
+		                        <input type="text" class="form-control border-0" id="member_Id" name="memberId" minlength="2" maxlength="30" required>
 		                        <button type="button" class="btn check-btn" id="idCheckBtn">중복 확인</button>
 		                    </div>
 		                    <small id="idCheckResult">아이디 중복 확인을 해주세요.</small>
@@ -278,33 +278,37 @@
 			const resultLabel = obj.id == 'member_Id' ? document.querySelector('#idCheckResult') : obj.nextElementSibling;
 			obj.id == 'member_Id' ? checkId = false : checkNickname = false;
 			if(obj.value.trim() == ''){
-				showMessage(resultLabel, obj.id == 'member_Id' ? '아이디 중복 확인을 해주세요.' : '닉네임은 2~10글자로 입력해 주세요.', 'message-default');
-			} else {
-				if(obj.id == 'member_NickName' && obj.value.trim().length > 10){
-					showMessage(resultLabel, '닉네임은 10글자 이하로 작성해 주세요.', 'message-error');
-					obj.classList.add('input-error');
-					return;
-				}
-				if(obj.value.trim().length >= 2){
-					const requestValue = obj.value.trim();
-					fetch(`/member/idNickname?column=${obj.id}&value=${encodeURIComponent(requestValue)}`)
-					.then(res => res.json())
-					.then(data => {
-						if(requestValue != obj.value.trim()) return;
-						if(data == 0){
-							obj.id == 'member_Id' ? checkId=true : checkNickname=true;
-							showMessage(resultLabel, '사용 가능한 ' + (obj.id == 'member_Id' ? '아이디' : '닉네임') + '입니다.', 'message-info');
-						} else {
-							showMessage(resultLabel, `사용할 수 없는 ${obj.id == 'member_Id' ? '아이디' : '닉네임'} 입니다.`, 'message-error');
-							obj.classList.add('input-error');
-						}
-					})
-					.catch(err => console.log(err))
-				} else {
-					showMessage(resultLabel, '2글자 이상 작성해 주세요', 'message-error');
-					obj.classList.add('input-error');
-				}
+			    showMessage(resultLabel, obj.id == 'member_Id' ? '아이디를 입력해 주세요.' : '닉네임을 입력해 주세요.', 'message-error');
+			    obj.classList.add('input-error');
+			    return;
 			}
+			if(obj.id == 'member_Id' && !/^[A-Za-z0-9_-]{2,30}$/.test(obj.value)) {
+				showMessage(resultLabel, '아이디는 영문, 숫자, 특수문자(_, -)를 사용하여 2~30자로 입력해 주세요.', 'message-error');
+				obj.classList.add('input-error');
+				return;
+			}
+			if(obj.id == 'member_NickName' && (obj.value.trim().length < 2 || obj.value.trim().length > 10 || obj.value.trim().startsWith("탈퇴한회원_"))){
+				showMessage(resultLabel, '유효하지 않은 닉네임입니다. 사용 가능한 닉네임을 2~10자로 입력해 주세요.', 'message-error');
+				obj.classList.add('input-error');
+				return;
+			}
+			const requestValue = obj.id == 'member_Id' ? obj.value : obj.value.trim();
+			fetch(`/member/idNickname?column=${obj.id.toLowerCase()}&value=${encodeURIComponent(requestValue)}`)
+			.then(res => res.json())
+			.then(data => {
+				if(requestValue != (obj.id == 'member_Id' ? obj.value : obj.value.trim())) return;
+				if(data == 0){
+					obj.id == 'member_Id' ? checkId=true : checkNickname=true;
+					showMessage(resultLabel, '사용 가능한 ' + (obj.id == 'member_Id' ? '아이디' : '닉네임') + '입니다.', 'message-info');
+				} else if(data == -1) {
+					showMessage(resultLabel, '유효하지 않은 입력값입니다. 다시 확인해 주세요.', 'message-error');
+					obj.classList.add('input-error');
+				} else {
+					showMessage(resultLabel, `사용할 수 없는 ${obj.id == 'member_Id' ? '아이디' : '닉네임'} 입니다.`, 'message-error');
+					obj.classList.add('input-error');
+				}
+			})
+			.catch(err => console.log(err))
 		}
 		
 		const showMessage = (element, message, type) => {
@@ -571,10 +575,18 @@
 					showMessage(nameMessage, '이름을 입력해 주세요.', 'message-error');
 					nameInput.classList.add('input-error');
 				    nameInput.focus();
+				} else if(nameInput.value.trim().startsWith("탈퇴한회원_")) {
+					showMessage(nameMessage, '사용할 수 없는 이름입니다. 다른 이름을 입력해 주세요.', 'message-error');
+				    nameInput.classList.add('input-error');
+				    nameInput.focus();
 				} else if(member_NickName.value.trim() == ''){
 			        showMessage(document.querySelector('#nickNameCheckResult'), '닉네임을 입력해 주세요.', 'message-error');
 			        member_NickName.classList.add('input-error');
 			        member_NickName.focus(); 
+				} else if(member_NickName.value.trim().startsWith("탈퇴한회원_")) {
+					showMessage(document.querySelector('#nickNameCheckResult'), '사용할 수 없는 닉네임입니다. 다른 닉네임을 입력해 주세요.', 'message-error');
+					member_NickName.classList.add('input-error');
+					member_NickName.focus();
 				} else if(!checkNickname){
 					showMessage(document.querySelector('#nickNameCheckResult'), '닉네임을 확인해 주세요.', 'message-error');
 					member_NickName.classList.add('input-error');

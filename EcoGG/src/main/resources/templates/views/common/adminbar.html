@@ -6,58 +6,62 @@
 		
 		<a th:href="@{/admin/home}" class="admin-logo-link">
 	        <div class="logo">
-	            <div class="leaf">🌿</div>
-	            <h2>탄소중립 플랫폼</h2>
-	            <p>관리자 페이지</p>
-	        </div>
+			    <div class="logo-brand">
+			        <span class="leaf">🌱</span>
+			        <h2>EcoGG</h2>
+			    </div>
+			
+			    <p>GREEN TOGETHER</p>
+			</div>
 		</a>
+		<div class="menu-label">WORKSPACE</div>
         <ul class="menu">
 
             <li th:classappend="${activeMenu == 'home' ? 'active' : ''}">
                 <a th:href="@{/admin/home}">
-                    <span>🏠</span>
+                    <i data-lucide="layout-dashboard"></i>
                     <span class="menu-name">대시보드</span>
                 </a>
             </li>
 
             <li th:classappend="${activeMenu == 'member' ? 'active' : ''}">
                 <a th:href="@{/admin/member-management}">
-                    <span>👤</span>
+                    <i data-lucide="users"></i>
                     <span class="menu-name">회원 관리</span>
                 </a>
             </li>
 
             <li th:classappend="${activeMenu == 'board' ? 'active' : ''}">
                 <a th:href="@{/admin/board-management}">
-                    <span>📄</span>
+                    <i data-lucide="file-text"></i>
                     <span class="menu-name">게시글 관리</span>
                 </a>
             </li>
 
             <li th:classappend="${activeMenu == 'reply' ? 'active' : ''}">
                 <a th:href="@{/admin/reply-management}">
-                    <span>💬</span>
+                    <i data-lucide="message-square"></i>
                     <span class="menu-name">댓글 관리</span>
                 </a>
             </li>
 
             <li th:classappend="${activeMenu == 'report' ? 'active' : ''}">
                 <a th:href="@{/admin/report-management}">
-                    <span>⚠️</span>
+                    <i data-lucide="flag"></i>
                     <span class="menu-name">신고 관리</span>
                 </a>
             </li>
             
             <li th:classappend="${activeMenu == 'product' ? 'active' : ''}">
                 <a th:href="@{/admin/product}">
-                    <span>🛍️</span>
+                    <i data-lucide="shopping-bag"></i>
                     <span class="menu-name">친환경 제품 관리</span>
                 </a>
             </li>
 				
             <li th:classappend="${activeMenu == 'statistics' ? 'active' : ''}">
                 <a th:href="@{/admin/statistics}">
-                    <span>📊</span>
+                    <i data-lucide="chart-no-axes-combined"></i>
                     <span class="menu-name">통계 분석</span>
                 </a>
             </li>

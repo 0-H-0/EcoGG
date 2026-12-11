@@ -553,6 +553,27 @@ td:nth-child(2) {
     cursor: not-allowed;
 }
 /* 탈퇴 회원 알람 */
+.withdraw-delete-badge {
+	position: absolute;
+	top: -12px;
+	right: -8px;
+	min-width: 24px;
+	height: 24px; 
+	background: #fef2f2;
+	border: 1.5px solid #dc2626;
+	color: #dc2626;
+	font-size: 13px;
+	font-weight: 700;
+	border-radius: 999px;
+	line-height: 1;
+	padding-bottom: 2px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+.withdraw-delete-badge[hidden] {
+	display: none;
+}
 
 /* =========================
    회원 정지 모달
@@ -746,6 +767,8 @@ td:nth-child(2) {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
+    
+    position: relative;
 }
 
 /* 버튼 아이콘 */
@@ -1171,6 +1194,7 @@ td:nth-child(2) {
                 	<!-- 탈퇴 회원 관리 버튼 -->
                 	<button type="button" class="withdraw-manage-btn" onclick="openWithdrawModal()">
                 		<i data-lucide="user-round-minus"></i>
+                		<span id="withdrawDeleteBadge" class="withdraw-delete-badge" th:text="${deletableMemberCount}" th:attr="hidden=${deletableMemberCount == 0 ? 'hidden' : null}"></span>
                 		탈퇴 회원 관리
                 	</button>
 				
@@ -1731,6 +1755,11 @@ td:nth-child(2) {
         	
         	// 삭제 가능한 회원수
         	const available = data.filter(member => member.deleteStatus === '삭제 가능').length;
+        	
+        	// 영구 삭제 가능 회원 수 배지 갱신
+        	const badge = document.getElementById('withdrawDeleteBadge');
+        	badge.textContent = available;
+        	badge.hidden = available === 0;
         	
         	// 상단 카드 회원수 출력
         	document.getElementById('withdrawTotal').textContent = total + '명';

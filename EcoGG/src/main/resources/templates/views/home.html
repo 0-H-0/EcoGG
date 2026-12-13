@@ -6,234 +6,299 @@
     <title>EcoGG | 작은 실천이 만드는 변화</title>
     <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
+
 <body>
-<div th:replace="~{views/common/navbar :: navbar}"></div>
-<main id="top">
-    <section class="hero position-relative overflow-hidden">
-        <div class="container">
-            <div class="row align-items-center g-3">
-                <div class="col-lg-6">
-                    <div class="section-label">EcoGG &nbsp;/&nbsp; Carbon Neutral Life</div>
-                    <h1>작은 실천이 모여<br>지구의 <span>변화</span>를 만듭니다.</h1>
-                    <p class="desc">
-                        일상의 실천을 기록하고, 탄소중립포인트의
-                        <br class="d-none d-md-inline">
-                        변화를 데이터로 확인해보세요.
-                    </p>
-                    <span class="btn btn-primary-eco rounded-pill fw-bold">지금, 실천 시작하기 &nbsp; →</span>
+
+    <!-- 공통 Navbar -->
+    <div th:replace="~{views/common/navbar :: navbar}"></div>
+
+    <main id="top">
+
+        <!-- 메인 배너 -->
+        <section class="hero position-relative overflow-hidden" id="intro">
+            <div class="container">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-6">
+                        <div class="section-label">EcoGG &nbsp;/&nbsp; Carbon Neutral Life</div>
+                        <h1>
+                            작은 실천이 모여<br>
+                            지구의 <span>변화</span>를 만듭니다.
+                        </h1>
+                        <p class="desc">
+                            일상의 실천을 기록하고, 우리가 함께 만들어 가는<br class="d-none d-md-inline">
+                            지구의 변화를 데이터로 확인해 보세요.
+                        </p>
+                        <a th:href="@{/data/register}" class="btn btn-primary-eco rounded-pill fw-bold">
+                            지금, 실천 시작하기 &nbsp; →
+                        </a>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="hero-visual position-relative d-flex align-items-center justify-content-center">
+                            <img th:src="@{/images/cow/eco-earth.png}" alt="지구를 안고 있는 EcoGG 송아지">
+                        </div>
+                    </div>
+
                 </div>
-                <div class="col-lg-6">
-                    <div class="hero-visual position-relative d-flex align-items-end justify-content-center">
-                        <img th:src="@{/images/cow/eco-earth.png}" alt="지구를 안고 있는 EcoGG 송아지">
+            </div>
+        </section>
+
+
+        <!-- 실천 데이터 시각화 영역 -->
+        <section class="impact" id="impact">
+            <div class="container">
+
+                <!-- 메인 차트 -->
+                <div class="row align-items-stretch g-5 impact-layout">
+
+                    <!-- 차트 설명 영역 -->
+                    <div class="col-lg-3 impact-aside">
+                        <div class="section-label">01 &nbsp;/&nbsp; OUR IMPACT</div>
+                        <h2 class="section-title">
+                            작은 실천이 모여<br>
+                            만든 <span>변화.</span>
+                        </h2>
+                        <p class="desc">
+                            우리가 함께 만들어 가는 지구의 변화를
+                            데이터로 확인해 보세요.
+                        </p>
+
+                        <!-- 실천 안내 메시지 -->
+                        <div class="impact-message">
+                            <span class="impact-message-icon" aria-hidden="true">✦</span>
+                            <div>
+                                <small>OUR LITTLE ACTIONS</small>
+                                <strong>
+                                    작은 실천이 모여<br>
+                                    더 큰 변화를 만들어요.
+                                </strong>
+                            </div>
+                        </div>
+
+                        <!-- 차트 전환 인디케이터 -->
+                        <div class="chart-controls d-flex align-items-center gap-2">
+                            <button type="button" id="prevChart" aria-label="이전 차트"> ‹</button>
+                            <div class="chart-dots d-flex align-items-center gap-2">
+                                <button type="button" class="active" data-slide="0" aria-label="탄소 감축량" aria-pressed="true"></button>
+                                <button type="button" data-slide="1" aria-label="분야별 실천 추이" aria-pressed="false"> </button>
+                            </div>
+
+                            <button type="button" id="nextChart" aria-label="다음 차트"> ›</button>
+                            <button type="button" id="pauseChart" aria-label="자동 전환 일시정지" title="일시정지">
+                                <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="6" y="5" width="4" height="14" rx="1"/>
+                                    <rect x="14" y="5" width="4" height="14" rx="1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 차트 표시 영역 -->
+                    <div class="col-lg-9">
+                        <div class="impact-panel chart-panel">
+                            <div class="chart-head">
+                                <div>
+                                    <h3 class="chart-title" id="chartTitle">분야별 예상 탄소 감축량</h3>
+                                    <small id="chartSub">분야별 누적 예상 감축량 (kg CO₂e)</small>
+                                </div>
+                                <div class="live-badge">
+								    <span class="live-dot"></span>
+								    <span>LIVE</span>
+								</div>
+                            </div>
+
+                            <div class="chart-wrap">
+                                <canvas id="impactChart" role="img" aria-label="분야별 예상 탄소 감축량 그래프"></canvas>
+                            </div>
+
+                            <!-- 차트별 범례 -->
+                            <div class="chart-legend" id="chartLegend"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 전체 실천 현황 -->
+                <div class="metrics">
+                    <!-- 참여 회원 -->
+                    <div class="metric">
+                        <small>함께하는 참여자</small>
+                        <strong>
+                            <span id="totalMembers">1,250</span>
+                            <span class="metric-unit">명</span>
+                        </strong>
+                    </div>
+
+                    <!-- 누적 실천 건수 -->
+                    <div class="metric">
+                        <small>누적 실천 건수</small>
+                        <strong>
+                            <span id="totalPractices">8,420</span>
+                            <span class="metric-unit">건</span>
+                        </strong>
+                    </div>
+
+                    <!-- 예상 탄소 감축량 -->
+                    <div class="metric">
+                        <small>예상 탄소 감축량</small>
+                        <strong>
+                            <span id="totalCarbon">3,280</span>
+                            <span class="metric-unit">kg CO₂e</span>
+                        </strong>
+                    </div>
+
+                    <!-- 누적 포인트 -->
+                    <div class="metric">
+                        <small>누적 포인트</small>
+                        <strong>
+                            <span id="totalPoints">285,600</span>
+                            <span class="metric-unit">P</span>
+                        </strong>
+                    </div>
+                </div>
+
+
+                <!-- 분야별 참여 비율 및 포인트 계산기 -->
+                <div class="row g-4 impact-lower">
+
+                    <!-- 분야별 참여 비율 -->
+                    <div class="col-lg-5">
+                        <div class="impact-panel participation-panel h-100">
+                            <h3 class="chart-title">분야별 참여 비율</h3>
+                            <div class="participation-content">
+
+                                <!-- 반원형 도넛 차트 -->
+                                <div class="donut-wrap">
+                                    <canvas id="participationChart" role="img" aria-label="분야별 실천 참여 비율 그래프"></canvas>
+
+                                    <!-- 도넛 중앙 정보 -->
+                                    <div class="donut-center">
+                                        <small>전체 실천</small>
+                                        <strong id="donutTotal">8,420</strong>
+                                        <small>건</small>
+                                    </div>
+                                </div>
+
+                                <!-- 참여 비율 범례 -->
+                                <div class="participation-legend">
+                                    <div class="participation-item">
+                                        <span class="legend-label">
+                                            <i class="legend-dot energy"></i>
+                                            에너지
+                                        </span>
+                                        <strong id="energyRatio">45%</strong>
+                                    </div>
+
+                                    <div class="participation-item">
+                                        <span class="legend-label">
+                                            <i class="legend-dot car"></i>
+                                            자동차
+                                        </span>
+                                        <strong id="carRatio">20%</strong>
+                                    </div>
+
+                                    <div class="participation-item">
+                                        <span class="legend-label">
+                                            <i class="legend-dot practice"></i>
+                                            실천활동
+                                        </span>
+                                        <strong id="practiceRatio">35%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- 포인트 계산기 -->
+                    <div class="col-lg-7">
+                        <div class="impact-panel calculator-panel h-100">
+                            <div class="row align-items-center g-3">
+                                <div class="col-md-8">
+                                    <div class="section-label">POINT CALCULATOR</div>
+                                    <h3 class="calculator-title">내 실천은 몇 포인트가 될까요?</h3>
+                                    <p class="desc">
+                                        일상 속 친환경 활동의 예상 포인트를
+                                        미리 확인해 보세요.
+                                    </p>
+                                    <a th:href="@{/data/register}" class="btn btn-orange rounded-pill fw-bold">
+                                        포인트 계산기 &nbsp; →
+                                    </a>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <img class="calculator-image" th:src="@{/images/cow/eco-calculator.png}" alt="계산기를 안고 있는 EcoGG 송아지">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="impact" id="impact">
-        <div class="container">
-            <div class="section-label">01 &nbsp;/&nbsp; THE IMPACT</div>
-            <h2 class="section-title">우리의 실천, 이렇게 변하고 있어요.</h2>
-            <p class="desc">EcoGG 사용자들의 실천으로 쌓인 탄소중립포인트 추이를 확인해보세요.</p>
-            <div class="chart-wrap">
-                <canvas id="impactChart" role="img" aria-label="6월부터 11월까지 예상 포인트 추이 예시 그래프"></canvas>
-            </div>
-            <p class="impact-note small mt-2">※ 그래프 수치는 화면 디자인용 예시 데이터입니다.</p>
-        </div>
-    </section>
 
-    <div class="wave-top">
-        <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,0 H1440 V35 C1200,100 1000,5 750,50 S250,100 0,40 Z" fill="#fffdfb"></path>
-        </svg>
-    </div>
+        <!-- 커뮤니티 영역 -->
+        <section class="stories" id="community">
+            <div class="stories-layout position-relative overflow-hidden">
+            	<div class="container">
+                    <div class="row align-items-center g-4">
 
-    <section class="stats position-relative" id="stats">
-        <div class="container position-relative z-2">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-4">
-                    <div class="section-label">02 &nbsp;/&nbsp; OUR IMPACT</div>
-                    <h2 class="section-title">
-                        지금, 많은 사람들이<br>
-                        함께 실천하고 있어요.
-                    </h2>
-                    <p class="desc mb-0">
-                        EcoGG와 함께하는 실천이<br>
-                        환경에 의미 있는 변화를 만들고 있습니다.
-                    </p>
-                </div>
-                <div class="col-md-6 col-lg-4 stat text-center">
-                    <div class="stat-label fw-bold mb-1">👥 &nbsp;전체 참여 회원</div>
-                    <div class="stat-value text-nowrap">1,250 <small>명</small></div>
-                </div>
-                <div class="col-md-6 col-lg-4 stat text-center">
-                    <div class="stat-label fw-bold mb-1">🌱 &nbsp;누적 예상 포인트</div>
-                    <div class="stat-value text-nowrap">285,600 <small>P</small></div>
-                </div>
-            </div>
-            <p class="impact-note small text-center mt-4 mb-0">※ 회원 수와 포인트는 화면 디자인용 예시 수치입니다.</p>
-        </div>
-    </section>
+                        <!-- 커뮤니티 소개 -->
+                        <div class="col-lg-4 stories-intro">
+                            <div class="section-label">02 &nbsp;/&nbsp; TOGETHER</div>
+                            <h2 class="section-title">
+                                함께 만들어가는<br>
+                                초록빛 일상.
+                            </h2>
+                            <p class="desc">
+                                서로의 이야기를 나누며<br>
+                                작은 실천을 이어가요.
+                            </p>
+                            <a th:href="@{/community}" class="btn btn-community rounded-pill fw-bold">
+                                커뮤니티 더보기 &nbsp; →
+                            </a>
+                        </div>
 
-    <div class="wave-bottom">
-        <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,0 H1440 V0 C1200,80 1000,15 750,55 S250,95 0,40 Z" fill="#eaf5ff"></path>
-        </svg>
-    </div>
+                        <!-- 커뮤니티 게시글 미리보기 -->
+                        <div class="col-lg-8 stories-feed">
 
-    <section class="action position-relative overflow-hidden" id="action">
-        <div class="container position-relative z-1">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-4">
-                    <img class="action-image d-block w-100 m-auto object-fit-contain" th:src="@{/images/cow/eco-calculator.png}" alt="계산기를 안고 있는 EcoGG 송아지">
-                </div>
-                <div class="col-lg-8">
-                    <div class="section-label">03 &nbsp;/&nbsp; TAKE ACTION</div>
-                    <h2 class="section-title">내 실천은 몇 포인트가 될까요?</h2>
-                    <p class="desc">일상 속 활동을 선택하고, 예상 탄소중립포인트를 간단하게 계산해보세요.</p>
-                    <a th:href="@{/data/register}" class="btn btn-orange rounded-pill fw-bold">▦ &nbsp; 포인트 계산기 바로가기 &nbsp; →d</a>
-                </div>
-            </div>
-        </div>
-    </section>
+                            <div class="gallery-wrapper">
+							    <div class="gallery" id="gallery">
+							        <div class="community-track" id="communityTrack">
+							            <!-- JavaScript로 게시글 카드 생성 -->
+							        </div>
+							    </div>
+							
+							    <button type="button" id="prevPost" class="gallery-nav" aria-label="이전 게시글">‹</button>
+							    <button type="button" id="nextPost" class="gallery-nav" aria-label="다음 게시글">›</button>
+							</div>
 
-    <div class="wave-action-bottom">
-        <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,0 H1440 V35 C1200,95 1000,10 750,55 S250,95 0,40 V0 Z" fill="#fff7eb"></path>
-        </svg>
-    </div>
-
-    <section class="together position-relative overflow-hidden" id="together">
-        <div class="container">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-4">
-                    <div class="section-label">04 &nbsp;/&nbsp; TOGETHER</div>
-                    <h2 class="section-title">
-                        함께할수록<br>
-                        더 오래가는 실천.
-                    </h2>
-                    <p class="desc">
-                        다른 사람들의 실천 이야기와<br>
-                        유용한 정보를 나누며,<br>
-                        지속 가능한 습관을 만들어가요.
-                    </p>
-                    <span class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold">커뮤니티 바로가기 &nbsp; →</span>
-                </div>
-                <div class="col-lg-8">
-                    <div class="community-grid d-grid align-items-center">
-                        <article class="community-card bg-white overflow-hidden">
-                            <img class="card-photo w-100 object-fit-cover d-block" src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&amp;auto=format&amp;fit=crop" alt="텀블러">
-                            <div class="px-2">
-                                <span class="tag d-inline-block rounded-pill"># 실천공유</span>
-                                <h3>텀블러 사용 30일 챌린지 후기!</h3>
-                                <div class="likes">♡ 42</div>
+                            <!-- 게시글 슬라이드 하단 -->
+                            <div class="gallery-foot d-flex align-items-center justify-content-between">
+                                <small>전체 게시판 이야기 · 순환 미리보기</small>
+                                <button type="button" id="postPause" aria-label="게시글 자동 전환 일시정지" title="일시정지">
+								    <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+								        <rect x="6" y="5" width="4" height="14" rx="1"/>
+								        <rect x="14" y="5" width="4" height="14" rx="1"/>
+								    </svg>
+								</button>
                             </div>
-                        </article>
-                        <article class="community-card bg-white overflow-hidden">
-                            <img class="card-photo w-100 object-fit-cover d-block" src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&amp;auto=format&amp;fit=crop" alt="전구">
-                            <div class="px-2">
-                                <span class="tag d-inline-block rounded-pill"># 생활꿀팁</span>
-                                <h3>가정에서 실천하는 에너지 절약 팁</h3>
-                                <div class="likes">♡ 36</div>
-                            </div>
-                        </article>
-                        <article class="community-card bg-white overflow-hidden">
-                            <img class="card-photo w-100 object-fit-cover d-block" src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=500&amp;auto=format&amp;fit=crop" alt="대중교통 버스">
-                            <div class="px-2">
-                                <span class="tag d-inline-block rounded-pill"># 자유</span>
-                                <h3>대중교통 이용하고 포인트 모았어요!</h3>
-                                <div class="likes">♡ 28</div>
-                            </div>
-                        </article>
-                    </div>
-                    <div class="dots d-flex justify-content-center">
-                        <span></span>
-                        <span></span>
-                        <span></span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-</main>
+    </main>
 
-<footer class="footer text-center">EcoGG · 작은 실천이 만드는 지속 가능한 내일</footer>
+    <!-- 하단 영역 -->
+    <footer class="footer text-center">
+        EcoGG · 작은 실천이 만드는 지속 가능한 내일
+    </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-    const canvas = document.getElementById('impactChart');
-
-    if (canvas && window.Chart) {
-        const ctx = canvas.getContext('2d');
-        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-
-        gradient.addColorStop(0, 'rgba(53,142,233,.36)');
-        gradient.addColorStop(1, 'rgba(53,142,233,.04)');
-
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['6월', '7월', '8월', '9월', '10월', '11월'],
-                datasets: [{
-                    data: [2000, 3000, 2600, 4000, 4600, 5500],
-                    borderColor: '#1469c3',
-                    backgroundColor: gradient,
-                    fill: true,
-                    tension: 0,
-                    borderWidth: 3,
-                    pointRadius: 6,
-                    pointBackgroundColor: '#fff',
-                    pointBorderColor: '#1469c3',
-                    pointBorderWidth: 3
-                }]
-            },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        enabled: true
-                    }
-                },
-
-                scales: {
-                    x: {
-                        grid: {
-                            display: false
-                        },
-                        ticks: {
-                            color: '#17233d',
-                            font: {
-                                size: 13
-                            }
-                        }
-                    },
-
-                    y: {
-                        beginAtZero: true,
-                        max: 6000,
-                        ticks: {
-                            stepSize: 1000,
-                            color: '#17233d'
-                        },
-                        grid: {
-                            color: '#e2e9f0'
-                        }
-                    }
-                }
-            }
-        });
-    }
-</script>
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:src="@{/js/home.js}"></script>
 
 </body>
 </html>

@@ -27,7 +27,7 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 /* 배너 버튼 */
 .banner-actions {flex-shrink: 0;}
 .actions {display: flex; gap: 10px;}
-.cancel-btn, .save-btn {height: 42px; padding: 0 20px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease, color 0.2s ease;}
+.cancel-btn, .save-btn {width: 100px; height: 42px; padding: 0 20px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease, color 0.2s ease;}
 .cancel-btn {background: white; color: #475569; border: 1px solid #cbd5e1;}
 .save-btn {background: var(--blue); color: white; border : none;}
 .cancel-btn:hover {background: #f1f5f9;}
@@ -95,3 +95,124 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .apply-btn {height: 38px; padding: 0 16px; border-radius: 8px; background: var(--blue); color: white; border: none; font-size: 13px; font-weight: 600; flex-shrink: 0; transition: background-color 0.2s ease;}
 .apply-btn:not(:disabled):hover {background: #0e4f9c;}
 .apply-btn:disabled {background: #e2e8f0; color: #94a3b8; cursor: not-allowed;}
+
+/* 기본 프로필 이미지 목록 */
+.section-divider {border: none; border-top: 1px solid #e2e8f0; margin: 28px 0;}
+.default-image-list {display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;}
+.default-image-item {background: white; border: 1px solid #dce3ed; border-radius: 10px; padding: 10px; display: flex; justify-content: center; align-items: center; aspect-ratio: 1/1;}
+/* 기본 프로필 이미지 디자인 */
+.default-image-item svg {width: 32px; height: 32px;}
+.default-image-item:hover {border-color: #94a3b8;}
+.default-image-item.selected {background: #eaf5ff; border-color: var(--blue);}
+/* 개인 프로필 사진 등록 영역 */
+.upload-area {min-height: 180px; background: #f8fafc; border: 2px dotted #cbd5e1; border-radius: 12px; padding: 20px; display: flex; justify-content: center; align-items: center;}
+.upload-empty {display: flex; flex-direction: column; align-items: center; gap: 8px;}
+.upload-empty p {font-size: 13px; color: #64748b;}
+.upload-empty small {font-size: 11px; color: #94a3b8;}
+/* 사진 등록 버튼 및 사진 미리보기 */
+.upload-btn {background: white; border: 1px solid var(--blue); color: var(--blue); border-radius: 8px; height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600;}
+.upload-btn:hover {background: #eaf5ff;}
+.upload-preview {display: flex; flex-direction: column; align-items: center; gap: 12px;}
+.upload-preview img {width: 90px; height: 90px; border-radius: 50%; object-fit: cover;}
+/* 사진 변경 및 삭제 버튼 */
+.upload-actions {display: flex; gap: 8px;}
+.upload-actions button {height: 34px; padding: 0 12px; border-radius: 6px; font-size: 12px; font-weight: 600; background: white;}
+#changePhotoBtn {border: 1px solid #cbd5e1; color: var(--blue);}
+#changePhotoBtn:hover {background: #eaf5ff;}
+#deletePhotoBtn {border: 1px solid #fecaca; color: #dc2626;}
+#deletePhotoBtn:hover {background: #fef2f2;}
+
+/* 명예 뱃지 */
+.badge-detail-wrapper {margin-bottom: 20px;}
+.badge-detail {background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px;}
+.badge-detail-info {display: flex; align-items: center; gap: 14px; flex: 1;}
+.badge-detail-image {width: 64px; height: 64px; background: white; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0;}
+/* 명예 뱃지 상세 텍스트 디자인 */
+.badge-detail-image img {width: 48px; height: 48px; object-fit: contain;}
+.badge-detail-text {flex: 1; min-width: 0;}
+.badge-detail-text strong {font-size: 16px; font-weight: 700; color: var(--navy);}
+.badge-detail-text p {font-size: 13px; color: #64748b; margin-top: 4px; line-height: 1.5;}
+.badge-detail-text .badge-condition {font-size: 12px; color: var(--blue); font-weight: 600; margin-top: 6px;}
+/* 명예 뱃지 필터 및 목록 배치 */
+.badge-toolbar {display: flex; justify-content: flex-end; margin-bottom: 16px;}
+.badge-toolbar select {min-width: 110px; height: 36px; background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font-size: 13px; color: #475569; cursor: pointer;}
+.badge-list {display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;}
+/* 명예 뱃지 카드 디자인 */
+.badge-item {background: white; border: 1px solid #dce3ed; border-radius: 10px; min-height: 120px; padding: 14px 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;}
+.badge-item img {width: 48px; height: 48px; object-fit: contain;}
+.badge-item strong {font-size: 12px; font-weight: 600; color: var(--navy); text-align: center; line-height: 1.4;}
+/* 명예 뱃지 상태별 디자인 */
+.badge-item:hover {border-color: #94a3b8;}
+.badge-item.selected {background: #eaf5ff; border-color: var(--blue);}
+.badge-item.locked {background: #f8fafc;}
+.badge-item.locked img {opacity: 0.4; filter: grayscale(100%);}
+.badge-item.locked strong {color: #94a3b8;}
+
+/* 스크롤 시 고정 영역 */
+.preview-panel {position: sticky; top: 90px;}
+.editor-top {position: sticky; top: 70px; background: white; z-index: 10;}
+.badge-detail-wrapper {position: sticky; top: 140px; background: white; z-index: 9;}
+.floating-actions {display: flex; gap: 8px; flex-shrink: 0;}
+
+/* 저장 상태 안내 문구 */
+#saveStatus, #floatingStatus {font-size: 12px; color: #64748b; margin-top: 8px; text-align: right;}
+#saveStatus.status-success, #floatingStatus.status-success {color: #1261bd;}
+#saveStatus.status-error, #floatingStatus.status-error {color: #dc2626;}
+.floating-actions button {height: 36px; padding: 0 14px; font-size: 12px; width: 84px;}
+
+/* 프로필 미리보기 이미지 보완 */
+.preview-image img {width: 100%; height: 100%; object-fit: cover;}
+.preview-image svg {width: 60px; height: 60px;}
+.preview-border img {width: 100%; height: 100%; object-fit: contain;}
+.preview-badge img {width: 26px; height: 26px; object-fit: contain;}
+#communityBadge img {width: 20px; height: 20px; object-fit: contain;}
+.border-art img {width: 100%; height: 100%; object-fit: contain;}
+
+/* 반응형 */
+/* 태블릿 */
+@media (max-width: 1024px) {
+    .customize-layout {grid-template-columns: 260px minmax(0, 1fr); gap: 16px;}
+    .preview-panel, .customize-panel {padding: 20px;}
+    .border-list {grid-template-columns: repeat(3, 1fr);}
+    .default-image-list {grid-template-columns: repeat(4, 1fr);}
+    .badge-list {grid-template-columns: repeat(4, 1fr);}
+}
+
+/* 모바일 */
+@media (max-width: 768px) {
+    .mypage-container {padding: 15px 16px 40px;}
+    .banner {flex-direction: column; align-items: flex-start; padding: 24px;}
+    .banner-actions {width: 100%;}
+    .actions {justify-content: flex-end;}
+    .customize-layout {grid-template-columns: minmax(0, 1fr);}
+    .preview-panel {position: static;}
+    .preview-panel, .customize-panel {padding: 18px;}
+    .editor-top {position: static;}
+    .badge-detail-wrapper {position: static;}
+    .floating-actions {display: none !important;}
+    .border-list {grid-template-columns: repeat(3, 1fr);}
+    .default-image-list {grid-template-columns: repeat(4, 1fr);}
+    .badge-list {grid-template-columns: repeat(3, 1fr);}
+}
+
+/* 소형 모바일 */
+@media (max-width: 480px) {
+    .mypage-container {padding: 12px 12px 30px;}
+    .banner {padding: 20px;}
+    .banner h1 {font-size: 22px;}
+    .banner-text p {font-size: 13px;}
+    .actions button {flex: 1;}
+    .preview-panel, .customize-panel {padding: 14px;}
+    .customize-tabs {gap: 16px;}
+    .tab-btn {font-size: 14px;}
+    .border-list {gap: 8px;}
+    .border-art {width: 54px; height: 54px;}
+    .default-image-list {grid-template-columns: repeat(3, 1fr);}
+    .badge-list {grid-template-columns: repeat(3, 1fr); gap: 8px;}
+    .badge-item {min-height: 100px;}
+    .badge-item img {width: 40px; height: 40px;}
+    .badge-detail, .selection-detail {flex-direction: column; align-items: stretch;}
+    .badge-detail-image {width: 52px; height: 52px;}
+    .badge-detail-image img {width: 40px; height: 40px;}
+    .apply-btn {width: 100%;}
+}

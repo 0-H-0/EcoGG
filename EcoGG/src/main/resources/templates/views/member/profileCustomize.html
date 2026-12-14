@@ -287,6 +287,49 @@
 	</main>
 
 	<div th:replace="~{views/common/footer :: footer}"></div>
-
+	
+	<script th:inline="none">
+		const byId = id => document.getElementById(id); 	//공통 요소 조회 함수
+		const memberGrade = 3; 								// 임시 회원 정보
+		
+		// 기존 프로필 설정
+		const originalProfile = {
+				profileType: 'SVG',
+				profileImage: 'DEFAULT',
+				profileBorder: 1,
+				representativeBadgeNo: null
+		}
+		
+		const draftProfile = {...originalProfile}; 			// 변경 중인 프로필 설정
+		
+		const appearanceTab = byId('appearanceTab');
+		const badgeTab = byId('badgeTab');
+		const bannerDescription = byId('bannerDescription');
+		
+		// 프로필 꾸미기 탭 전환
+		const switchTab = type => {
+			// 선택한 탭 구분
+			const isAppearance = type === 'appearance';
+			
+			// 탭 활성화 상태 변경
+			appearanceTab.classList.toggle('active', isAppearance);
+			badgeTab.classList.toggle('active', !isAppearance);
+			
+			// 접근성 속성 변경
+			appearanceTab.setAttribute('aria-selected', isAppearance);
+			badgeTab.setAttribute('aria-selected', !isAppearance);
+			
+			// 탭별 콘텐츠 표시 및 숨김
+			byId('appearancePanel').hidden = !isAppearance;
+			byId('badgePanel').hidden = isAppearance;
+			
+			// 배너 설명 문구 변경
+			bannerDescription.innerText = isAppearance ? '나만의 프로필 사진과 테두리로 개성을 표현해 보세요.' : '실천을 통해 획득한 명예 뱃지로 나의 성장을 표현해 보세요.';
+		}
+		
+		appearanceTab.addEventListener('click', ()=> switchTab('appearance'));
+		badgeTab.addEventListener('click', ()=> switchTab('badge'));
+	</script>
+	
 </body>
 </html>

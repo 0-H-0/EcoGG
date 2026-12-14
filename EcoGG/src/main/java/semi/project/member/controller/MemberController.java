@@ -564,4 +564,11 @@ public class MemberController {
 		// 메인 페이지 이동
 		return "redirect:/home";
 	}
+	
+	// 프로필 꾸미기 화면 이동
+	@GetMapping("/profileCustomize")
+	public String profileCustomizeView(HttpSession session) {
+		if((Member)session.getAttribute("loginUser") == null) return "redirect:/common/loginRequired";
+		return "views/member/profileCustomize";
+	}
 }

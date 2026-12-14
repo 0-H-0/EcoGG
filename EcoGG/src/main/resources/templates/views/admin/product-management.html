@@ -5,33 +5,327 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>상품 관리 | EcoGG</title>
     <link rel="stylesheet" th:href="@{/css/admin-common.css}">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        .product-admin-content{padding:28px;max-width:1200px;margin:0 auto;color:#18243a}
-        .product-admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-        .product-admin-header h1{font-size:28px;margin:0 0 6px}.product-admin-header p{margin:0;color:#718099}
-        .product-admin-card{background:#fff;border-radius:14px;padding:24px;margin-bottom:22px;box-shadow:0 2px 12px rgba(20,40,70,.06)}
-        .product-admin-card h2{font-size:19px;margin:0 0 20px}
-        .product-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-        .product-form label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}
-        .product-form input,.product-form select,.product-form textarea{width:100%;padding:11px 12px;border:1px solid #dce4ed;border-radius:8px;font:inherit}
-        .product-form textarea{min-height:92px;resize:vertical}.product-form .wide{grid-column:1/-1}
-        .product-submit{border:0;border-radius:8px;padding:12px 20px;background:#23866b;color:#fff;font-weight:700;cursor:pointer}
-        .product-delete{border:1px solid #b42318;border-radius:8px;padding:7px 12px;background:#fff;color:#b42318;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
-        .product-delete:hover{background:#b42318;color:#fff}
-        .notice{padding:12px 15px;border-radius:8px;margin-bottom:16px}.success{background:#e6f4ec;color:#19734f}.error{background:#fff0ed;color:#b42318}
-        .product-table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:12px 10px;border-bottom:1px solid #edf0f5;text-align:left}th{background:#f5f7fa;color:#65748b;font-size:13px}td img{width:58px;height:58px;object-fit:cover;border-radius:8px}
-        @media(max-width:700px){.product-admin-content{padding:18px 12px}.product-form{grid-template-columns:1fr}.product-form .wide{grid-column:auto}.product-admin-header{align-items:flex-start;gap:12px;flex-direction:column}}
+    	.product-admin-content {
+		    width: 100%;
+		    box-sizing: border-box;
+		    color: var(--text-main);
+		}
+		
+		/* 2. 페이지 제목 영역 */
+		.product-admin-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    gap: 15px;
+		    margin-bottom: 25px;
+		}
+		
+		.product-admin-header h1 {
+		    font-size: 30px;
+		    font-weight: 800;
+		    color: var(--text-title);
+		    letter-spacing: -1px;
+		    margin: 0 0 10px;
+		}
+		
+		.product-admin-header p {
+		    font-size: 14px;
+		    color: var(--text-muted);
+		    margin: 0;
+		}
+		
+		/* 3. 제품 관리 카드 */
+		.product-admin-card {
+		    background: var(--bg-card);
+		    border: 1px solid var(--border-color);
+		    border-radius: var(--radius-card);
+		    padding: 25px;
+		    margin-bottom: 25px;
+		    box-shadow: var(--card-shadow);
+		}
+		.product-admin-card h2 {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    font-size: 21px;
+		    font-weight: 700;
+		    color: var(--text-title);
+		    margin: 0 0 20px;
+		}
+		
+		/* 4. 제품 등록 폼 */
+		.product-form {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		}
+		
+		.product-form label {
+		    display: block;
+		    font-size: 14px;
+		    font-weight: 700;
+		    color: var(--text-title);
+		    margin-bottom: 8px;
+		}
+		
+		/* 입력창 공통 디자인 */
+		.product-form input,
+		.product-form select,
+		.product-form textarea {
+		    width: 100%;
+		    padding: 11px 12px;
+		    border: 1px solid var(--border-color);
+		    border-radius: var(--radius-button);
+		    background: var(--bg-card);
+		    color: var(--text-main);
+		    font: inherit;
+		    box-sizing: border-box;
+		    outline: none;
+		    transition: 0.2s ease;
+		}
+		
+		/* 제품 설명 입력창 */
+		.product-form textarea {
+		    min-height: 120px;
+		    resize: vertical;
+		}
+		
+		/* 전체 너비 사용 - 추가할 코드 */
+		.product-form .wide {
+		    grid-column: 1 / -1;
+		}
+		
+		/* 입력창 선택 효과 */
+		.product-form input:focus,
+		.product-form select:focus,
+		.product-form textarea:focus {
+		    border-color: var(--primary);
+		    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
+		}
+		
+		/* 5. 제품 등록 버튼 */
+		.product-submit {
+		    border: none;
+		    border-radius: var(--radius-button);
+		    padding: 12px 20px;
+		    background: var(--primary);
+		    color: white;
+		    font-size: 14px;
+		    font-weight: 700;
+		    cursor: pointer;
+		    transition: 0.2s ease;
+		}
+		
+		.product-submit:hover {
+		    background: var(--primary-hover);
+		}
+		
+		.product-submit:active {
+		    transform: scale(0.97);
+		}
+		
+		/* 6. 제품 삭제 버튼 */
+		.product-delete {
+		    border: 1px solid #eacbd3;
+		    border-radius: var(--radius-button);
+		    padding: 7px 12px;
+		    background: #f9e4e8;
+		    color: #b95d75;
+		    font: inherit;
+		    font-weight: 600;
+		    white-space: nowrap;
+		    cursor: pointer;
+		    transition: 0.2s ease;
+		}
+		
+		.product-delete:hover {
+		    background: #f1d2da;
+		    color: #a94460;
+		}
+		
+		/* 7. 제품 등록 및 삭제 결과 메시지 */
+		.notice {
+		    padding: 12px 15px;
+		    border-radius: var(--radius-button);
+		    margin-bottom: 20px;
+		    font-size: 14px;
+		    font-weight: 600;
+		}
+		
+		/* 성공 메시지 */
+		.notice.success {
+		    background: var(--primary-light);
+		    color: var(--primary-hover);
+		    border: 1px solid var(--border-color);
+		}
+		
+		/* 오류 메시지 */
+		.notice.error {
+		    background: #f9e4e8;
+		    color: #b95d75;
+		    border: 1px solid #eacbd3;
+		}
+		
+		/* 8. 제품 목록 테이블 */
+		.product-table-wrap {
+		    overflow-x: auto;
+		    border: 1px solid var(--border-color);
+		    border-radius: 8px;
+		}
+		
+		.product-table-wrap table {
+		    width: 100%;
+		    min-width: 850px;
+		    border-collapse: collapse;
+		}
+		
+		/* 테이블 상단 */
+		.product-table-wrap thead {
+		    background: #f0f5ef;
+		}
+		
+		.product-table-wrap th {
+		    padding: 17px 10px;
+		    font-size: 15px;
+		    font-weight: 600;
+		    color: #56765e;
+		    text-align: center;
+		    white-space: nowrap;
+		}
+		
+		/* 테이블 본문 */
+		.product-table-wrap td {
+		    padding: 17px 10px;
+		    border-bottom: 1px solid var(--border-color);
+		    font-size: 14px;
+		    color: var(--text-main);
+		    text-align: center;
+		}
+		
+		/* 제품 번호 강조 */
+		.product-table-wrap td:nth-child(2) {
+		    color: var(--primary);
+		    font-weight: 600;
+		}
+		
+		/* 제품명 및 설명 */
+		.product-table-wrap td:nth-child(4),
+		.product-table-wrap td:nth-child(5) {
+		    text-align: left;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 마우스를 올렸을 때 */
+		.product-table-wrap tbody tr {
+		    transition: background 0.2s ease;
+		}
+		
+		.product-table-wrap tbody tr:hover {
+		    background: #f4f8f2;
+		}
+		
+		/* 제품 이미지 */
+		.product-table-wrap td img {
+		    width: 58px;
+		    height: 58px;
+		    object-fit: cover;
+		    border-radius: 8px;
+		    border: 1px solid var(--border-color);
+		    vertical-align: middle;
+		}
+		
+		/* 마지막 행 테두리 제거 */
+		.product-table-wrap tbody tr:last-child td {
+		    border-bottom: none;
+		}
+		
+		/* 조회된 제품이 없는 경우 */
+		.product-table-wrap td.empty {
+		    padding: 45px;
+		    text-align: center;
+		    color: var(--text-muted);
+		}
+		
+		/* 9. 반응형 디자인 */
+		@media (max-width: 700px) {
+		
+		    .product-form {
+		        grid-template-columns: 1fr;
+		    }
+		
+		    .product-form .wide {
+		        grid-column: auto;
+		    }
+		
+		    .product-admin-card {
+		        padding: 15px;
+		    }
+		
+		    .product-admin-header {
+		        align-items: flex-start;
+		        gap: 12px;
+		        flex-direction: column;
+		    }
+		
+		    .product-admin-header .date {
+		        display: inline-block;
+		        margin-top: 5px;
+		    }
+		}
     </style>
 </head>
 <body>
 <div th:replace="~{views/common/adminbar :: sidebar('product')}"></div>
 <main class="main">
-    <header class="topbar">
-        <a th:href="@{/home}" class="home-btn">홈으로</a>
-        <div class="right"><span class="admin">[[${session.loginUser.memberNickName}]]님</span><span>│</span><a th:href="@{/member/logout}">로그아웃</a></div>
-    </header>
+    <!-- 상단 관리자 영역 -->
+	<header class="topbar">
+	
+	    <!-- 현재 메뉴 위치 -->
+	    <div class="breadcrumb">
+	        <i data-lucide="layout-dashboard"></i>
+	        <span>관리자</span>
+	        <i data-lucide="chevron-right"></i>
+	        <strong>상품 관리</strong>
+	    </div>
+	
+	    <div class="right">
+	
+	        <!-- 홈으로 이동 -->
+	        <a th:href="@{/home}" class="home-btn">
+	            <i data-lucide="house"></i>
+	            홈으로
+	        </a>
+	
+	        <!-- 관리자 닉네임 -->
+	        <span class="admin">
+	            [[${session.loginUser.memberNickName}]]님
+	        </span>
+	
+	        <span class="topbar-divider"></span>
+	
+	        <!-- 로그아웃 -->
+	        <a class="logout-btn"
+	           th:href="@{/member/logout}">
+	            <i data-lucide="log-out"></i>
+	            로그아웃
+	        </a>
+	
+	    </div>
+	</header>
     <div class="product-admin-content">
-        <div class="product-admin-header"><div><h1>친환경 제품 관리</h1><p>새로운 제품과 대표 이미지를 등록할 수 있습니다.</p></div></div>
+    	<!-- 페이지 제목 -->
+		<div class="product-admin-header">
+		
+		    <div>
+		        <h1>친환경 제품 관리</h1>
+		        <p>새로운 제품과 대표 이미지를 등록할 수 있습니다.</p>
+		    </div>
+		
+		    <div class="date" id="today"></div>
+		
+		</div>
         <div class="notice success" th:if="${successMessage}" th:text="${successMessage}"></div>
         <div class="notice error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
         <section class="product-admin-card">
@@ -61,10 +355,34 @@
                                     th:attr="aria-label=|${product.productName} 삭제|">삭제</button>
                         </form>
                     </td>
-                </tr><tr th:if="${#lists.isEmpty(products)}"><td colspan="7" style="text-align:center;color:#718099">등록된 제품이 없습니다.</td></tr></tbody>
-            </table></div>
+                </tr>
+                
+                <tr th:if="${#lists.isEmpty(products)}">
+                	<td colspan="7" class="empty">
+					    등록된 제품이 없습니다.
+					</td>
+               	</tr>
+             </tbody>
+            </table>
+            </div>
         </section>
     </div>
 </main>
+	<script>
+	    // Lucide 아이콘 생성
+	    if (typeof lucide !== 'undefined') {
+		    lucide.createIcons();
+		}
+	
+	    // 오늘 날짜 표시
+	    const today = new Date();
+	
+	    document.getElementById('today').textContent =
+	        '📅 ' + today.toLocaleDateString('ko-KR', {
+	            year: 'numeric',
+	            month: 'long',
+	            day: 'numeric'
+	        });
+	</script>
 </body>
 </html>

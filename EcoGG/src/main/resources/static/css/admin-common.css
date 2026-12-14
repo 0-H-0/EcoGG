@@ -73,6 +73,28 @@ body {
     flex-direction: column;
 }
 
+/* 사이드바 영구 삭제 가능 회원 알림 */
+.sidebar-withdraw-badge {
+    margin-left: auto;
+    min-width: 24px;
+    height: 24px;
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 999px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* 삭제 가능 회원이 없는 경우 */
+.sidebar-withdraw-badge[hidden] {
+    display: none;
+}
+
 /* =========================
    3. 로고
 ========================= */

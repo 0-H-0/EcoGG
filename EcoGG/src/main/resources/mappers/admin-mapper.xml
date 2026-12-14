@@ -219,6 +219,13 @@
 		WHERE MEMBER_NO = #{memberNo}
 	</update>
 	
+	<!-- 영구 삭제 대상 회원의 대표 뱃지 연결 해제 -->
+	<update id="clearRepresentativeBadge">
+	    UPDATE MEMBER
+	    SET REPRESENTATIVE_BADGE_NO = NULL
+	    WHERE MEMBER_NO = #{memberNo}
+	</update>
+	
 	<!-- 영구 삭제 대상 회원의 관련 기록 삭제 -->
 	<delete id="deleteMemberRecords">
 		DELETE FROM
@@ -226,6 +233,8 @@
 			<when test="tableName == 'BOARD_LIKE'">BOARD_LIKE</when>
 			<when test="tableName == 'PASSWORD_RESET_TOKEN'">PASSWORD_RESET_TOKEN</when>
 			<when test="tableName == 'SANCTION'">SANCTION</when>
+			<when test="tableName == 'MEMBER_BADGE'">MEMBER_BADGE</when>
+			<when test="tableName == 'MEMBER_GRADE_HISTORY'">MEMBER_GRADE_HISTORY</when>
 		</choose>
 		WHERE MEMBER_NO = #{memberNo}
 	</delete>

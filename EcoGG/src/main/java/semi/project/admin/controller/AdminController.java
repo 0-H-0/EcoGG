@@ -22,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -269,12 +270,6 @@ public class AdminController {
 		
 		// 정지 회원 수 화면에 전달
 		model.addAttribute("stopMemberCount", stopMemberCount);
-		
-		// 영구 삭제 가능 회원 수 조회
-		int deletableMemberCount = aService.getDeletableMemberCount();
-		
-		// 영구 삭제 가능 회원 수 화면에 전달
-		model.addAttribute("deletableMemberCount", deletableMemberCount);
 		
 		// 전체 회원 목록 조회
 		List<Member> memberList = aService.getMemberList();
@@ -683,6 +678,15 @@ public class AdminController {
 			redirectAttributes.addFlashAttribute("errorMessage", "상품 등록에 실패했습니다. 입력값과 이미지 크기를 확인해 주세요.");
 		}
 		return "redirect:/admin/product";
+	}
+	
+	// 관리자 사이드바 공통 알림
+	@ModelAttribute
+	public void adminNotifications(Model model) {
+		// 영구 탈퇴 가능 회원 관리 사이드 바 알람
+		model.addAttribute("deletableMemberCount", aService.getDeletableMemberCount());
+		
+		// 신고
 	}
 	
 	

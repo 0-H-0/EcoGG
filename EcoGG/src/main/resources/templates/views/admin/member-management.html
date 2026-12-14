@@ -1785,10 +1785,11 @@
         		console.log(data)
         		if(data == 1){
         			alert('탈퇴 회원이 영구 삭제되었습니다.');
+        			location.reload();
         		} else {
         			alert('삭제 가능한 회원이 아니거나 이미 삭제된 회원입니다.');
+        			loadWithdrawMembers();
         		}
-        		loadWithdrawMembers();
         	})
         	.catch(err => {
         		console.log(err)

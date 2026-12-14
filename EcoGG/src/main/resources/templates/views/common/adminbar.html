@@ -28,6 +28,11 @@
                 <a th:href="@{/admin/member-management}">
                     <i data-lucide="users"></i>
                     <span class="menu-name">회원 관리</span>
+					<span id="sidebarWithdrawBadge"
+					      class="sidebar-withdraw-badge"
+					      th:text="${deletableMemberCount}"
+					      th:attr="hidden=${deletableMemberCount == null or deletableMemberCount == 0 ? 'hidden' : null}">
+					</span>
                 </a>
             </li>
 

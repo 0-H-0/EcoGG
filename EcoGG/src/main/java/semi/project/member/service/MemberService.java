@@ -33,9 +33,26 @@ public class MemberService {
 		return mapper.checkValue(map);
 	}
 	
-	// 신규 회원 등록
+	/** 신규 회원 정보 및 최초 등급 평가 이력 등록
+	 * 회원 정보와 등급 평가 이력 등록을 하나의 트랜잭션으로 처리한다.
+	 * @param member 신규 회원 정보
+	 * @return 1: 회원가입 성공, 0: 회원가입 실패
+	 * @throws IllegalStateException 회원 정보 또는 등급 평가 이력 등록 오류
+	 */
+	@Transactional
 	public int insertMember(Member member) {
-		return mapper.insertMember(member);
+		// 신규 회원 정보 등록
+		int result = mapper.insertMember(member);
+		if(result == 0) return 0;
+		if(result != 1) throw new IllegalStateException("회원 정보 등록 오류");
+		
+		// 신규 회원의 최초 1등급 평가 이력 등록
+		int historyResult = mapper.insertGradeHistory(member.getMemberNo());
+		
+		// 등급 평가 이력 등록 실패 시 회원 정보 등록까지 롤백
+		if(historyResult != 1) throw new IllegalStateException("최초 등급 평가 이력 등록 실패");
+		
+		return 1;
 	}
 	
 	

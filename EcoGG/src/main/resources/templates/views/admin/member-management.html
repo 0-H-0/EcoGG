@@ -51,27 +51,6 @@
 		    cursor: pointer;
 		}
 
-      /* 회원 프로필 */
-      .member-profile {
-		    display: flex;
-		    align-items: center;
-		    justify-content: center;
-		    gap: 12px;
-		}
-
-      .profile {
-          width: 40px;
-          height: 40px;
-          background: #e0f4e9;
-          color: #227f65;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 17px;
-          font-weight: bold;
-      }
-
       .member-name {
     color: var(--primary);
     font-weight: 600;
@@ -109,76 +88,73 @@
 		}
 
       /* =========================
-         7. 회원 관리 버튼
-      ========================= */
-      .manage-btn {
-          border: none;
-          border-radius: 6px;
-          padding: 7px 20px;
-          background: #2ca77e;
-          color: white;
-      }
+		   7. 회원 관리 버튼
+		========================= */
+		
+		/* 관리 버튼 공통 */
+		.manage-btn,
+		.disabled-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    min-width: 65px;
+		    height: 32px;
+		    padding: 0 12px;
+		    border: none;
+		    border-radius: var(--radius-button);
+		    font-size: 13px;
+		    font-weight: 600;
+		    white-space: nowrap;
+		    transition: all 0.2s ease;
+		}
+		
+		/* 회원 정지 버튼 */
+		.manage-btn {
+		    background: #f9e4e8;
+		    color: #a94460;
+		}
+		
+		/* 회원 정지 버튼 마우스 효과 */
+		.manage-btn:hover {
+		    background: #f1d2da;
+		    color: #963d53;
+		}
+		
+		/* 회원 정지 해제 버튼 */
+		.manage-btn.release-btn {
+		    background: var(--primary-light);
+		    color: var(--primary-hover);
+		}
+		
+		/* 정지 해제 버튼 마우스 효과 */
+		.manage-btn.release-btn:hover {
+		    background: var(--primary);
+		    color: white;
+		}
+		
+		/* 관리 버튼 클릭 효과 */
+		.manage-btn:active {
+		    transform: scale(0.96);
+		}
+		
+		/* 탈퇴 회원 비활성화 버튼 */
+		.disabled-btn {
+		    background: #eef1ed;
+		    color: var(--text-muted);
+		    cursor: not-allowed;
+		}
 
-      .manage-btn:hover {
-          background: #21896a;
-      }
-
-      .release-btn {
-          background: #64748b;
-      }
-
-      .release-btn:hover {
-          background: #475569;
-      }
-
-      .empty {
-          padding: 45px;
-          color: #7b8490;
-      }
-
-      /* =========================
-         8. 페이지네이션
-      ========================= */
-      .pagination {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 7px;
-          margin-top: 25px;
-      }
-
-      .pagination button {
-          min-width: 35px;
-          height: 35px;
-          padding: 0 8px;
-          background: white;
-          border: 1px solid #dce3e8;
-          border-radius: 7px;
-          color: #243340;
-      }
-
-      .pagination button.active,
-      .pagination button:hover:not(:disabled) {
-          background: #2ca77e;
-          border-color: #2ca77e;
-          color: white;
-      }
-
-      .pagination button:disabled {
-          opacity: 0.4;
-          cursor: default;
-      }
       .admin-logo-link {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-}
+		  display: block;
+		  text-decoration: none;
+		  color: inherit;
+		  cursor: pointer;
+	  }
 
 /* 전체 회원 */
 .icon-green {
-    background: #e5f2e1;
-    color: #438b58;
+    background: var(--primary-light);
+    color: var(--primary);
 }
 
 /* 오늘 방문 회원 */
@@ -201,58 +177,30 @@
 
 /* 정렬 가능한 테이블 제목 */
 .sortable {
-    position: relative;
     text-align: center;
     cursor: pointer;
     user-select: none;
     transition: color 0.2s;
 }
 
-/* 정렬 아이콘 위치 및 크기 */
+/* 정렬 아이콘 */
 .sortable svg {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    margin-left: 6px;
-    color: #98a2b3;
+    width: 16px;
+    height: 16px;
+    margin-left: 4px;
+    vertical-align: middle;
+    color: var(--text-muted);
     stroke-width: 2;
     transition: color 0.2s;
 }
 
-/* 마우스를 올렸을 때 */
-.sortable:hover {
-    color: #23866b;
-}
-
-.sortable:hover svg {
-    color: #23866b;
-}
-
-/* 현재 정렬 중인 아이콘 */
+/* 마우스 효과 및 현재 정렬 상태 */
+.sortable:hover,
+.sortable:hover svg,
 .sortable.sort-active svg {
-    color: #23866b;
+    color: var(--primary);
 }
 
-
-/* 등급 아이콘만 기존 위치로 복구 */
-.sort-grade-header svg {
-    position: static;
-    transform: none;
-    margin-left: 4px;
-    vertical-align: middle;
-}
-
-/* 탈퇴 회원 관리 버튼 */
-.disabled-btn {
-    border: none;
-    border-radius: 6px;
-    padding: 7px 20px;
-    background: #e9edf2;
-    color: #98a2b3;
-    cursor: not-allowed;
-}
 /* 탈퇴 회원 알람 */
 .withdraw-delete-badge {
 	position: absolute;
@@ -299,15 +247,16 @@
 
 /* 모달 본체 */
 .suspend-modal {
-    background: white;
+    background: var(--bg-card);
     width: 450px;
     max-width: 100%;
     max-height: 90vh;
     overflow-y: auto;
     padding: 28px;
     box-sizing: border-box;
-    border-radius: 16px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
 }
 
 /* 모달 제목 */
@@ -317,33 +266,41 @@
     align-items: center;
     padding-bottom: 18px;
     margin-bottom: 20px;
-    border-bottom: 1px solid #edf0f2;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .modal-header h2 {
     margin: 0;
-    font-size: 22px;
-    color: #243340;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-title);
 }
 
 /* 닫기 버튼 */
 .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
     border: none;
+    border-radius: var(--radius-button);
     background: transparent;
     font-size: 28px;
-    color: #98a2b3;
-    transition: color 0.2s;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
 }
 
 .modal-close:hover {
-    color: #243340;
+    background: #eef1ed;
+    color: var(--text-title);
 }
 
 /* 정지 대상 회원 정보 */
 .modal-member-info {
-    background: #f1f8f5;
-    border: 1px solid #dceee5;
-    border-radius: 10px;
+    background: #f4f7f4;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-button);
     padding: 18px;
     margin-bottom: 24px;
 }
@@ -351,18 +308,20 @@
 .modal-member-info p {
     margin: 5px 0;
     font-size: 14px;
-    color: #667085;
+    color: var(--text-muted);
 }
 
 .modal-member-info strong {
     display: block;
     margin: 8px 0;
     font-size: 20px;
-    color: #243340;
+    font-weight: 700;
+    color: var(--text-title);
 }
 
 .modal-member-info p:last-child {
-    color: #23866b;
+    color: var(--primary);
+    font-weight: 600;
 }
 
 /* 입력 영역 */
@@ -373,26 +332,28 @@
 .modal-form-group label {
     display: block;
     margin-bottom: 10px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
-    color: #243340;
+    color: var(--text-title);
 }
 
 .modal-form-group select {
     width: 100%;
-    height: 45px;
+    height: 42px;
     box-sizing: border-box;
-    border: 1px solid #dce3e8;
-    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-button);
     padding: 0 12px;
-    background: white;
+    background: var(--bg-card);
+    color: var(--text-main);
     cursor: pointer;
-    transition: border-color 0.2s;
+    outline: none;
+    transition: all 0.2s ease;
 }
 
 .modal-form-group select:focus {
-    border-color: #23866b;
-    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
 }
 
 /* 모달 하단 버튼 영역 */
@@ -401,7 +362,7 @@
     justify-content: flex-end;
     gap: 10px;
     padding-top: 20px;
-    border-top: 1px solid #edf0f2;
+    border-top: 1px solid var(--border-color);
 }
 
 /* 공통 버튼 */
@@ -410,34 +371,43 @@
     height: 42px;
     padding: 0 22px;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-button);
+    font-size: 14px;
     font-weight: 600;
     transition: all 0.2s ease;
 }
 
 /* 취소 버튼 */
 .modal-cancel {
-    background: #edf1f5;
-    color: #53616a;
+    background: #eef1ed;
+    color: var(--text-muted);
 }
 
 .modal-cancel:hover {
-    background: #dce3e8;
+    background: #e3ebe3;
+    color: var(--text-title);
 }
 
 /* 정지 처리 버튼 */
 .modal-submit {
-    background: #23866b;
-    color: white;
+    background: #f9e4e8;
+    color: #a94460;
 }
 
-.modal-submit:hover {
-    background: #176d59;
+.modal-submit:hover:not(:disabled) {
+    background: #f1d2da;
+    color: #963d53;
+}
+
+/* 중복 클릭 방지 상태 */
+.modal-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* 버튼 클릭 효과 */
 .modal-cancel:active,
-.modal-submit:active {
+.modal-submit:active:not(:disabled) {
     transform: scale(0.96);
 }
 
@@ -497,15 +467,16 @@
 
 /* 모달 본체 */
 .withdraw-modal {
-    background: white;
+    background: var(--bg-card);
     width: 950px;
     max-width: 100%;
     max-height: 90vh;
     overflow-y: auto;
     padding: 28px;
     box-sizing: border-box;
-    border-radius: 16px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
 }
 
 /* 모달 제목 */
@@ -518,12 +489,12 @@
 .withdraw-modal .modal-header svg {
     width: 24px;
     height: 24px;
-    color: #34465b;
+    color: var(--primary);
 }
 
 /* 모달 설명 */
 .withdraw-description {
-    color: #667085;
+    color: var(--text-muted);
     font-size: 14px;
     margin-bottom: 24px;
 }
@@ -532,7 +503,7 @@
 .withdraw-summary {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
+    gap: 18px;
     margin-bottom: 24px;
 }
 
@@ -541,41 +512,45 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 10px;
     padding: 22px 15px;
-    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
 }
 
 .withdraw-stat svg {
     width: 26px;
     height: 26px;
+    stroke-width: 1.8;
 }
 
 .withdraw-stat span {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .withdraw-stat strong {
-    font-size: 28px;
+    font-size: 30px;
+    font-weight: 800;
 }
 
 /* 전체 탈퇴 회원 */
 .withdraw-stat.total {
-    background: #edf1f5;
-    color: #34465b;
+    background: #eef1ed;
+    color: #77857c;
 }
 
 /* 보관 기간 중 */
 .withdraw-stat.waiting {
-    background: #fff3df;
-    color: #b7791f;
+    background: #faf1d7;
+    color: #8a681e;
 }
 
 /* 삭제 가능 회원 */
 .withdraw-stat.available {
-    background: #ffe9e9;
-    color: #c94c4c;
+    background: #f9e4e8;
+    color: #a94460;
 }
 
 /* 안내 문구 */
@@ -585,9 +560,10 @@
     gap: 10px;
     padding: 15px;
     margin-bottom: 20px;
-    background: #eef5ff;
-    color: #3975cf;
-    border-radius: 8px;
+    background: #e5edf9;
+    color: #5186bf;
+    border: 1px solid #d5e2f3;
+    border-radius: var(--radius-button);
     font-size: 14px;
 }
 
@@ -595,26 +571,27 @@
 .withdraw-table-wrapper {
     max-height: 350px;
     overflow: auto;
-    border: 1px solid #e4e7ec;
-    border-radius: 10px;
     margin-bottom: 20px;
 }
 
 .withdraw-table {
-    width: 100%;
     min-width: 650px;
 }
 
 .withdraw-table th {
     position: sticky;
     top: 0;
-    background: #f1f4f7;
-    font-size: 14px;
+    z-index: 1;
+    background: #f0f5ef;
 }
 
 .withdraw-table td {
-    font-size: 14px;
-    padding: 16px 10px;
+    white-space: nowrap;
+}
+
+.withdraw-table td:first-child {
+    color: var(--primary);
+    font-weight: 600;
 }
 
 /* 삭제 주의사항 */
@@ -624,9 +601,10 @@
     gap: 10px;
     padding: 15px;
     margin-bottom: 20px;
-    background: #fff1f1;
-    color: #c94c4c;
-    border-radius: 8px;
+    background: #fdf0f2;
+    color: #a94460;
+    border: 1px solid #f1d2da;
+    border-radius: var(--radius-button);
     font-size: 14px;
 }
 
@@ -643,12 +621,15 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 7px 12px;
-    background: #fff3df;
-    color: #b7791f;
-    border-radius: 20px;
+    min-width: 85px;
+    height: 28px;
+    padding: 0 12px;
+    background: #faf1d7;
+    color: #8a681e;
+    border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 /* 영구 삭제 버튼 */
@@ -657,30 +638,31 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 8px 12px;
-    background: #c94c4c;
-    color: white;
+    min-width: 85px;
+    height: 32px;
+    padding: 0 12px;
+    background: #f9e4e8;
+    color: #a94460;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radius-button);
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-/* 영구 삭제 버튼 마우스 효과 */
 .withdraw-delete-btn:hover:not(:disabled) {
-    background: #b33b3b;
+    background: #f1d2da;
+    color: #963d53;
 }
 
-/* 영구 삭제 버튼 클릭 효과 */
 .withdraw-delete-btn:active:not(:disabled) {
     transform: scale(0.96);
 }
 
-/* 비활성화 상태 */
 .withdraw-delete-btn:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -729,19 +711,6 @@
 		        margin-top: 15px;
 		    }
         }
-        /* 회원 정지 버튼 */
-		.manage-btn:not(.release-btn) {
-		    background: #f9e4e7;
-		    color: #a94e64;
-		    border: none;
-		    font-weight: 600;
-		}
-		
-		/* 정지 버튼 마우스 효과 */
-		.manage-btn:not(.release-btn):hover {
-		    background: #f3cdd5;
-		    color: #963d53;
-		}
     </style>
 </head>
 
@@ -954,7 +923,7 @@
             </div>
 
             <!-- 페이지 번호 -->
-            <div class="pagination" id="pagination"></div>
+            <div class="admin-pagination" id="pagination"></div>
 
         </section>
 
@@ -1028,9 +997,9 @@
         <div class="modal-footer">
 
             <button type="button" class="modal-submit"
-            		onclick="submitSuspend()">정지 처리</button>
-            <button type="button" class="modal-cancel"
-            		onclick="closeSuspendModal()">취소</button>
+			        onclick="submitSuspend()">정지 처리</button>
+			<button type="button" class="modal-cancel"
+			        onclick="closeSuspendModal()">취소</button>
         </div>
         </div>
         </div>

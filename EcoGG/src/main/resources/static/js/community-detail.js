@@ -1,13 +1,37 @@
 // 댓글 수정창 열기 및 닫기
 function toggleReplyEdit(button) {
+    let editForm;
+    let replyContent;
+
+    // 수정 버튼을 눌렀을 때
     const replyNo = button.dataset.replyNo;
 
-    const editForm = document.getElementById(
-        'reply-edit-' + replyNo
-    );
+    if (replyNo) {
+        editForm = document.getElementById('reply-edit-' + replyNo);
 
-    if (editForm != null) {
-        editForm.classList.toggle('d-none');
+        const editArea = editForm?.closest('.reply-edit-area');
+        replyContent = editArea?.querySelector('.reply-content');
+    }
+    // 취소 버튼을 눌렀을 때
+    else {
+        const editArea = button.closest('.reply-edit-area');
+
+        editForm = editArea?.querySelector('.reply-edit-form');
+        replyContent = editArea?.querySelector('.reply-content');
+    }
+
+    // 수정 폼이 없으면 종료
+    if (!editForm) return;
+
+    // 수정 폼이 닫혀 있으면 열기
+    if (editForm.classList.contains('d-none')) {
+        editForm.classList.remove('d-none');
+        replyContent?.classList.add('d-none');
+    }
+    // 수정 폼이 열려 있으면 닫기
+    else {
+        editForm.classList.add('d-none');
+        replyContent?.classList.remove('d-none');
     }
 }
 
@@ -49,10 +73,10 @@ likeForm.addEventListener('submit', async function(event) {
             data.liked ? '#dc3545' : 'none'
         );
 
-        heart.setAttribute(
-            'stroke',
-            data.liked ? '#dc3545' : '#858585'
-        );
+		heart.setAttribute(
+		    'stroke',
+		    data.liked ? '#dc3545' : '#17233d'
+		);
 
         likeButton.setAttribute(
             'aria-pressed',
@@ -167,12 +191,20 @@ if (replyInsertForm != null) {
 
             // 댓글 개수 갱신
             replyCount.textContent = data.replyCount;
-			
-			// 댓글 페이지 번호 갱신
-			updateReplyPagination(data);
-			
+
+            // 댓글 페이지 번호 갱신
+            updateReplyPagination(data);
+
             replyInput.value = '';
             updateCharCount(replyInput);
+
+            // 비밀댓글 체크 해제
+            const secretCheckbox =
+                replyInsertForm.querySelector('input[name="secretStatus"]');
+
+            if (secretCheckbox != null) {
+                secretCheckbox.checked = false;
+            }
         } catch (error) {
             console.error(error);
 
@@ -205,11 +237,54 @@ function renderReplyList(replies, loginMemberNo) {
         // HTML 템플릿 복제
         const clone = replyTemplate.content.cloneNode(true);
 
+        // 답글 영역 가져오기
+        const replyThread = clone.querySelector('.reply-thread');
+
+        if (replyThread != null) {
+
+            // 답글 영역에 부모 댓글 번호 설정
+            replyThread.dataset.parentReplyNo = reply.replyNo;
+
+            // 답글 관련 버튼에도 부모 댓글 번호 설정
+            replyThread.querySelectorAll('[data-parent-reply-no]')
+                .forEach(function(button) {
+
+                    button.dataset.parentReplyNo = reply.replyNo;
+                });
+
+            // 답글 개수 표시
+            const childReplyCount =
+                replyThread.querySelector('.child-reply-count');
+
+            const childReplyToggle =
+                replyThread.querySelector('.child-reply-toggle');
+
+            const count = Number(reply.childReplyCount ?? 0);
+
+            if (childReplyCount != null) {
+                childReplyCount.textContent = count;
+            }
+
+            // 답글이 없으면 보기 버튼 숨기기
+            if (childReplyToggle != null) {
+                childReplyToggle.classList.toggle('d-none', count === 0);
+            }
+
+            // 답글 등록 폼에 부모 댓글 번호 설정
+            const parentReplyInput =
+                replyThread.querySelector('input[name="parentReplyNo"]');
+
+            if (parentReplyInput != null) {
+                parentReplyInput.value = reply.replyNo;
+            }
+        }
+
         clone.querySelector('.reply-nickname').textContent =
             reply.memberNickname;
 
         clone.querySelector('.reply-date').textContent =
-            formatReplyDate(reply.createDate);
+            formatReplyDate(reply.createDate)
+            + (reply.editedStatus === 'Y' ? ' (수정됨) ' : '');
 
         clone.querySelector('.reply-content').textContent =
             reply.replyContent;
@@ -257,6 +332,12 @@ function renderReplyList(replies, loginMemberNo) {
 
             editInput.value = reply.replyContent;
 
+            // 기존 댓글의 비밀댓글 설정 반영
+            const editSecretCheckbox =
+                clone.querySelector('.reply-edit-form input[name="secretStatus"]');
+
+            editSecretCheckbox.checked = reply.secretStatus === 'Y';
+
             // 기존 댓글 글자 수 표시
             updateCharCount(editInput);
 
@@ -274,7 +355,7 @@ function renderReplyList(replies, loginMemberNo) {
             // 관리자는 타인의 댓글 수정 불가
             ownerActions.querySelector('.reply-edit-button').remove();
 
-            ownerActions.querySelector('.reply-edit-form').remove();
+            clone.querySelector('.reply-edit-form')?.remove();
 
         } else {
 
@@ -287,19 +368,729 @@ function renderReplyList(replies, loginMemberNo) {
     });
 }
 
+// 답글 보기 및 더보기 버튼 처리
+replyList.addEventListener('click', async function(event) {
+
+    // 클릭한 요소가 답글 보기 버튼인지 확인
+    const toggleButton = event.target.closest('.child-reply-toggle');
+
+    if (toggleButton != null) {
+
+        const thread = toggleButton.closest('.reply-thread');
+        const childList = thread.querySelector('.child-reply-list');
+
+        // 답글 영역 열기 및 닫기
+        childList.classList.toggle('d-none');
+
+        // 이미 한 번 조회했다면 다시 요청하지 않음
+        if (childList.dataset.loaded === 'true'
+            || childList.classList.contains('d-none')) {
+            return;
+        }
+
+        // 첫 페이지 답글 조회
+        await loadChildReplies(thread, 1);
+
+        return;
+    }
+
+    // 답글 더보기 버튼인지 확인
+    const moreButton = event.target.closest('.child-reply-more');
+
+    if (moreButton != null) {
+
+        const thread = moreButton.closest('.reply-thread');
+        const childList = thread.querySelector('.child-reply-list');
+
+        // 다음 페이지 번호 가져오기
+        const nextPage = Number(childList.dataset.nextPage || 2);
+
+        // 다음 답글 조회
+        await loadChildReplies(thread, nextPage);
+    }
+
+});
+
+
+// 답글 목록 AJAX 조회
+async function loadChildReplies(thread, page) {
+
+    const childList = thread.querySelector('.child-reply-list');
+
+    // 이미 조회 중이면 중복 요청 방지
+    if (childList.dataset.loading === 'true') {
+        return;
+    }
+
+    childList.dataset.loading = 'true';
+
+    const moreButton =
+        childList.querySelector('.child-reply-more');
+
+    if (moreButton != null) {
+        moreButton.disabled = true;
+    }
+
+    try {
+
+        // 답글 조회 주소 생성
+        const url = new URL(
+            replyList.dataset.childReplyUrl,
+            window.location.origin
+        );
+
+        // 서버에 전달할 조회 조건
+        url.searchParams.set('boardNo', replyList.dataset.boardNo);
+        url.searchParams.set('parentReplyNo', thread.dataset.parentReplyNo);
+        url.searchParams.set('page', page);
+
+        // GET 방식으로 답글 조회 요청
+        const response = await fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        // JSON 응답 변환
+        const data = await response.json().catch(() => null);
+
+        // 조회 실패 확인
+        if (!response.ok || data == null || !data.success) {
+            throw new Error(data?.message || '답글 조회에 실패했습니다.');
+        }
+
+        // 첫 페이지라면 기존 목록 초기화
+        if (page === 1) {
+            childList.replaceChildren();
+            childList.dataset.loadedCount = '0';
+        }
+
+        // 이전 더보기 버튼 제거
+        const oldMoreButton =
+            childList.querySelector('.child-reply-more');
+
+        if (oldMoreButton != null) {
+            oldMoreButton.remove();
+        }
+
+        // 조회된 답글 목록 출력
+        const children = data.replyList || [];
+
+        children.forEach(function(reply) {
+
+            const item = document.createElement('div');
+            item.className = 'border-start ps-3 py-2 child-reply-item';
+
+            // 답글 작성자 및 작성일
+            const header = document.createElement('div');
+            header.className = 'd-flex justify-content-between align-items-center';
+
+            const nickname = document.createElement('strong');
+            nickname.textContent = reply.memberNickname || '';
+
+            const date = document.createElement('span');
+            date.className = 'text-muted small';
+
+            date.textContent =
+                formatReplyDate(reply.createDate)
+                + (reply.editedStatus === 'Y' ? ' (수정됨)' : '');
+
+            header.append(nickname, date);
+
+            // 답글 내용
+            const content = document.createElement('div');
+            content.className = 'mt-2';
+            content.style.whiteSpace = 'pre-wrap';
+            content.textContent = reply.replyContent || '';
+
+            // 답글 수정·삭제 버튼 영역
+            const actionArea = document.createElement('div');
+            actionArea.className = 'd-flex justify-content-end gap-2 mt-2';
+
+            // 현재 로그인 회원 번호
+            const loginMemberNo = Number(data.loginMemberNo || 0);
+
+            // 답글 작성자 번호
+            const replyMemberNo = Number(reply.memberNo || 0);
+
+            // 답글 작성자 여부
+            const isWriter =
+                loginMemberNo > 0 && replyMemberNo === loginMemberNo;
+
+            // 관리자 여부
+            const isAdmin =
+                replyList.dataset.adminDelete === 'true';
+
+            // 작성자에게만 수정 버튼 표시
+            if (isWriter) {
+
+                const editButton = document.createElement('button');
+
+                editButton.type = 'button';
+                editButton.className =
+                    'btn btn-outline-secondary btn-sm child-reply-edit-button';
+
+                editButton.dataset.replyNo = reply.replyNo;
+                editButton.textContent = '수정';
+
+                actionArea.appendChild(editButton);
+            }
+
+            // 작성자 또는 관리자에게 삭제 버튼 표시
+            if (isWriter || isAdmin) {
+
+                const deleteButton = document.createElement('button');
+
+                deleteButton.type = 'button';
+                deleteButton.className =
+                    'btn btn-outline-danger btn-sm child-reply-delete-button';
+
+                deleteButton.dataset.replyNo = reply.replyNo;
+                deleteButton.textContent = '삭제';
+
+                actionArea.appendChild(deleteButton);
+            }
+
+            // 답글 화면에 추가
+            item.append(header, content);
+
+            if (actionArea.children.length > 0) {
+                item.appendChild(actionArea);
+            }
+
+            // 답글 작성자에게만 수정 입력 폼 생성
+            if (isWriter) {
+
+                const editForm = document.createElement('form');
+
+                editForm.className = 'child-reply-edit-form d-none mt-2';
+
+                // 수정 요청 주소 및 전송 방식 설정
+                editForm.method = 'post';
+                editForm.action = replyList.dataset.childReplyUpdateUrl;
+
+                // 현재 일반 댓글 페이지 번호
+                const currentReplyPage =
+                    new URLSearchParams(window.location.search).get('replyPage') || '1';
+
+                // 서버에 전달할 숨겨진 데이터
+                const hiddenValues = {
+                    replyNo: reply.replyNo,
+                    boardNo: replyList.dataset.boardNo,
+                    parentReplyNo: thread.dataset.parentReplyNo,
+                    replyPage: currentReplyPage
+                };
+
+                // 숨겨진 input 생성
+                Object.entries(hiddenValues).forEach(function(entry) {
+
+                    const input = document.createElement('input');
+
+                    input.type = 'hidden';
+                    input.name = entry[0];
+                    input.value = entry[1];
+
+                    editForm.appendChild(input);
+
+                });
+
+                // 답글 수정 내용 입력창
+                const editInput = document.createElement('textarea');
+
+                editInput.name = 'replyContent';
+                editInput.className = 'form-control';
+                editInput.rows = 3;
+                editInput.dataset.maxLength = '1000';
+                editInput.required = true;
+
+                // 기존 답글 내용 미리 입력
+                editInput.value = reply.replyContent || '';
+
+                // 글자 수 표시
+                const charCount = document.createElement('div');
+
+                charCount.className = 'char-count';
+
+                charCount.innerHTML = '<span>0</span> / 1,000자';
+
+                // 비밀댓글 설정 영역
+                const secretArea = document.createElement('div');
+                secretArea.className = 'd-flex align-items-center gap-2 mt-2';
+
+                // 체크박스 라벨
+                const secretLabel = document.createElement('label');
+                secretLabel.className =
+                    'form-check-label d-inline-flex align-items-center gap-2';
+
+                // 체크박스
+                const secretCheckbox = document.createElement('input');
+                secretCheckbox.type = 'checkbox';
+                secretCheckbox.name = 'secretStatus';
+                secretCheckbox.value = 'Y';
+                secretCheckbox.className = 'form-check-input mt-0';
+
+                // 기존 답글이 비밀댓글이면 체크
+                secretCheckbox.checked = reply.secretStatus === 'Y';
+
+                // 라벨 글자
+                const secretText = document.createElement('span');
+                secretText.textContent = '비밀댓글';
+
+                secretLabel.append(secretCheckbox, secretText);
+
+                // 안내 문구
+                const secretInfo = document.createElement('small');
+                secretInfo.className = 'text-muted';
+                secretInfo.textContent =
+                    '작성자, 게시글 작성자, 관리자만 볼 수 있습니다.';
+
+                secretArea.append(secretLabel, secretInfo);
+
+                // 수정 및 취소 버튼 영역
+                const buttonArea = document.createElement('div');
+
+                buttonArea.className =
+                    'd-flex justify-content-end gap-2 mt-2';
+
+                // 수정 완료 버튼
+                const saveButton = document.createElement('button');
+
+                saveButton.type = 'button';
+                saveButton.className =
+                    'btn btn-primary btn-sm child-reply-edit-save';
+
+                saveButton.textContent = '수정 완료';
+
+                // 취소 버튼
+                const cancelButton = document.createElement('button');
+
+                cancelButton.type = 'button';
+                cancelButton.className =
+                    'btn btn-secondary btn-sm child-reply-edit-cancel';
+
+                cancelButton.textContent = '취소';
+
+                buttonArea.append(saveButton, cancelButton);
+
+                editForm.append(editInput, charCount, secretArea, buttonArea);
+
+                item.appendChild(editForm);
+            }
+
+            childList.appendChild(item);
+
+        });
+
+        // 지금까지 불러온 답글 개수
+        const loadedCount =
+            Number(childList.dataset.loadedCount || 0) + children.length;
+
+        childList.dataset.loadedCount = loadedCount;
+
+        // 다음 페이지 번호 저장
+        childList.dataset.nextPage = page + 1;
+
+        // 답글 총 개수 확인
+        const countElement =
+            thread.querySelector('.child-reply-count');
+
+        const totalCount = Number(countElement.textContent || 0);
+
+        // 10개를 가져왔고 아직 남은 답글이 있다면 더보기 버튼 표시
+        if (children.length === 10 && loadedCount < totalCount) {
+
+            const nextButton = document.createElement('button');
+
+            nextButton.type = 'button';
+            nextButton.className = 'child-reply-more btn btn-link btn-sm p-0 mt-2';
+            nextButton.textContent = '답글 더보기';
+
+            childList.appendChild(nextButton);
+        }
+
+        // 최초 조회 완료 표시
+        childList.dataset.loaded = 'true';
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message || '답글 조회 중 오류가 발생했습니다.');
+
+    } finally {
+
+        // 답글 조회 상태 해제
+        childList.dataset.loading = 'false';
+
+        // 조회 실패 후에도 다시 시도할 수 있도록 버튼 활성화
+        const currentMoreButton =
+            childList.querySelector('.child-reply-more');
+
+        if (currentMoreButton != null) {
+            currentMoreButton.disabled = false;
+        }
+
+    }
+
+}
+
+// 답글 수정 버튼 및 취소 버튼 처리
+replyList.addEventListener('click', function(event) {
+
+    // 수정 버튼 클릭
+    const editButton =
+        event.target.closest('.child-reply-edit-button');
+
+    if (editButton != null) {
+
+        const item = editButton.closest('.child-reply-item');
+
+        const editForm =
+            item.querySelector('.child-reply-edit-form');
+
+        // 다른 답글의 수정창 닫기
+        replyList.querySelectorAll('.child-reply-edit-form')
+            .forEach(function(form) {
+
+                if (form !== editForm) {
+                    form.classList.add('d-none');
+                }
+
+            });
+
+        // 선택한 답글 수정창 열기 또는 닫기
+        editForm.classList.toggle('d-none');
+
+        if (!editForm.classList.contains('d-none')) {
+
+            const editInput =
+                editForm.querySelector('textarea[name="replyContent"]');
+
+            updateCharCount(editInput);
+
+            editInput.focus();
+        }
+
+        return;
+    }
+
+    // 취소 버튼 클릭
+    const cancelButton =
+        event.target.closest('.child-reply-edit-cancel');
+
+    if (cancelButton != null) {
+
+        const editForm =
+            cancelButton.closest('.child-reply-edit-form');
+
+        editForm.classList.add('d-none');
+    }
+
+});
+
+// 답글 삭제 (AJAX)
+replyList.addEventListener('click', async function(event) {
+
+    // 삭제 버튼 클릭 확인
+    const deleteButton =
+        event.target.closest('.child-reply-delete-button');
+
+    if (deleteButton == null) {
+        return;
+    }
+
+    // 삭제 확인
+    if (!confirm('답글을 삭제하시겠습니까?')) {
+        return;
+    }
+
+    // 중복 요청 방지
+    if (deleteButton.disabled) {
+        return;
+    }
+
+    deleteButton.disabled = true;
+
+    // 삭제할 답글이 속한 영역 가져오기
+    const item = deleteButton.closest('.child-reply-item');
+
+    const childList = item.closest('.child-reply-list');
+
+    const thread = childList.closest('.reply-thread');
+
+    // 부모 댓글 번호
+    const parentReplyNo = thread.dataset.parentReplyNo;
+
+    // 현재까지 불러온 페이지 수 기억
+    const loadedPages = Math.max(
+        1,
+        Math.ceil(Number(childList.dataset.loadedCount || 0) / 10)
+    );
+
+    try {
+
+        // 삭제 요청용 폼 생성
+        const deleteForm = document.createElement('form');
+
+        deleteForm.method = 'post';
+        deleteForm.action =
+            replyList.dataset.childReplyDeleteUrl;
+
+        // 현재 일반 댓글 페이지 번호
+        const replyPage =
+            new URLSearchParams(window.location.search)
+                .get('replyPage') || '1';
+
+        // 서버에 전달할 데이터
+        const formData = new FormData();
+
+        formData.set('replyNo', deleteButton.dataset.replyNo);
+        formData.set('boardNo', replyList.dataset.boardNo);
+        formData.set('replyPage', replyPage);
+
+        // 답글 삭제 요청
+        const data = await requestCommunityPost(
+            deleteForm,
+            '답글 삭제에 실패했습니다.',
+            formData
+        );
+
+        if (data == null) {
+            return;
+        }
+
+        // 전체 댓글 개수 갱신
+        replyCount.textContent = data.replyCount;
+
+        // 댓글 페이지 정보 갱신
+        updateReplyPagination(data);
+
+        // 부모 댓글의 최신 정보 찾기
+        const parentReply = data.replyList.find(function(reply) {
+            return Number(reply.replyNo) === Number(parentReplyNo);
+        });
+
+        // 부모 댓글의 답글 개수 갱신
+        const childCount =
+            thread.querySelector('.child-reply-count');
+
+        if (parentReply != null) {
+
+            const count = Number(parentReply.childReplyCount || 0);
+
+            childCount.textContent = count;
+
+            // 답글 개수에 따라 보기 버튼 표시
+            const toggleButton =
+                thread.querySelector('.child-reply-toggle');
+
+            if (toggleButton != null) {
+                toggleButton.classList.toggle('d-none', count === 0);
+            }
+        }
+        // 삭제 성공 메시지
+        alert(data.message || '답글이 삭제되었습니다.');
+
+        // 새로운 답글 개수에 맞춰 조회할 페이지 수 계산
+        const remainingCount =
+            Number(childCount.textContent || 0);
+
+        const reloadPages = Math.max(
+            1,
+            Math.min(
+                loadedPages,
+                Math.ceil(remainingCount / 10) || 1
+            )
+        );
+
+        // 기존 답글 목록 초기화
+        childList.replaceChildren();
+
+        childList.dataset.loaded = 'false';
+        childList.dataset.loadedCount = '0';
+
+        delete childList.dataset.nextPage;
+
+        // 삭제된 답글을 제외하고 목록 다시 조회
+        for (let page = 1;page <= reloadPages;page++) {
+            await loadChildReplies(thread, page);
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert('답글 삭제 중 오류가 발생했습니다.');
+
+    } finally {
+
+        deleteButton.disabled = false;
+
+    }
+
+});
+
+
+// 답글 수정 완료 (AJAX)
+replyList.addEventListener('click', async function(event) {
+
+    // 수정 완료 버튼인지 확인
+    const saveButton =
+        event.target.closest('.child-reply-edit-save');
+
+    if (saveButton == null) {
+        return;
+    }
+
+    // 해당 답글의 수정 폼 가져오기
+    const form = saveButton.closest('.child-reply-edit-form');
+
+    const editInput =
+        form.querySelector('textarea[name="replyContent"]');
+
+    // 내용 검사
+    if (editInput.value.trim() === '') {
+        alert('답글 내용을 입력해주세요.');
+        editInput.focus();
+        return;
+    }
+
+    if (!updateCharCount(editInput)) {
+        alert('답글은 1,000자 이하로 입력해주세요.');
+        editInput.focus();
+        return;
+    }
+
+    // 중복 요청 방지
+    if (saveButton.disabled) {
+        return;
+    }
+
+    saveButton.disabled = true;
+    editInput.readOnly = true;
+
+    // 부모 댓글과 답글 목록 영역 가져오기
+    const thread = form.closest('.reply-thread');
+    const childList = thread.querySelector('.child-reply-list');
+
+    // 현재 화면에 불러온 답글 페이지 수 보관
+    const loadedPages = Math.max(
+        1,
+        Math.ceil(Number(childList.dataset.loadedCount || 0) / 10)
+    );
+
+    try {
+
+        // 답글 수정 요청
+        const data = await requestCommunityPost(
+            form,
+            '답글 수정에 실패했습니다.'
+        );
+
+        if (data == null) {
+            return;
+        }
+
+        alert(data.message || '답글이 수정되었습니다.');
+
+        // 기존 답글 목록 초기화
+        childList.replaceChildren();
+
+        childList.dataset.loaded = 'false';
+        childList.dataset.loadedCount = '0';
+
+        delete childList.dataset.nextPage;
+
+        // 기존에 열어둔 페이지까지 다시 조회
+        for (let page = 1;page <= loadedPages;page++) {
+            await loadChildReplies(thread, page);
+        }
+
+    } catch (error) {
+
+        console.error(error);
+        alert('답글 수정 중 오류가 발생했습니다.');
+
+    } finally {
+
+        saveButton.disabled = false;
+        editInput.readOnly = false;
+
+    }
+
+});
+
+
+// 답글 작성 버튼 클릭 처리
+replyList.addEventListener('click', function(event) {
+
+    // 클릭한 요소가 답글 작성 버튼인지 확인
+    const writeButton =
+        event.target.closest('.child-reply-write-toggle');
+
+    if (writeButton == null) {
+        return;
+    }
+
+    // 해당 버튼이 속한 답글 영역 가져오기
+    const replyThread = writeButton.closest('.reply-thread');
+
+    if (replyThread == null) {
+        return;
+    }
+
+    // 해당 댓글의 답글 작성 폼 가져오기
+    const insertForm =
+        replyThread.querySelector('.child-reply-insert-form');
+
+    if (insertForm == null) {
+        return;
+    }
+
+    // 답글 작성 폼은 한개만 존재
+    const allInsertForms =
+        replyList.querySelectorAll('.child-reply-insert-form');
+
+    allInsertForms.forEach(function(form) {
+
+        // 지금 클릭한 댓글의 폼은 제외
+        if (form !== insertForm) {
+            form.classList.add('d-none');
+        }
+
+    });
+
+    // 선택한 댓글의 답글 작성 폼 열기 및 닫기
+    insertForm.classList.toggle('d-none');
+
+    // 폼이 열렸다면 입력창에 커서 이동
+    if (!insertForm.classList.contains('d-none')) {
+
+        const replyInput =
+            insertForm.querySelector('textarea[name="replyContent"]');
+
+        if (replyInput != null) {
+            replyInput.focus();
+        }
+    }
+
+});
+
+
 // 댓글 페이지 번호 갱신
 function updateReplyPagination(data) {
 
     if (replyPagination == null) {
         return;
     }
-	
-	// 댓글 입력·수정·삭제 폼의 페이지 번호 갱신
-	document.querySelectorAll('input[name="replyPage"]')
-	    .forEach(function(input) {
-	        input.value = data.replyPage;
-	    });
-	
+
+    // 댓글 입력·수정·삭제 폼의 페이지 번호 갱신
+    document.querySelectorAll('input[name="replyPage"]')
+        .forEach(function(input) {
+            input.value = data.replyPage;
+        });
+
     // 기존 페이지 번호 초기화
     replyPagination.replaceChildren();
 
@@ -504,10 +1295,10 @@ replyList.addEventListener('submit', async function(event) {
 
         // 댓글 개수 갱신
         replyCount.textContent = data.replyCount;
-		
-		// 댓글 페이지 번호 갱신
-		updateReplyPagination(data);
-		
+
+        // 댓글 페이지 번호 갱신
+        updateReplyPagination(data);
+
     } catch (error) {
         console.error(error);
 
@@ -515,6 +1306,141 @@ replyList.addEventListener('submit', async function(event) {
     } finally {
         submitButton.disabled = false;
     }
+});
+
+// 답글 등록 (AJAX)
+replyList.addEventListener('submit', async function(event) {
+
+    const form = event.target;
+
+    // 답글 등록 폼인지 확인
+    if (!form.classList.contains('child-reply-insert-form')) {
+        return;
+    }
+
+    // 기본 form 제출 방지
+    event.preventDefault();
+
+    const submitButton =
+        form.querySelector('button[type="submit"]');
+
+    const replyInput =
+        form.querySelector('textarea[name="replyContent"]');
+
+    // 댓글 내용 검사
+    if (replyInput.value.trim() === '') {
+        alert('답글 내용을 입력해주세요.');
+        replyInput.focus();
+        return;
+    }
+
+    if (!updateCharCount(replyInput)) {
+        alert('답글은 1,000자 이하로 입력해주세요.');
+        replyInput.focus();
+        return;
+    }
+
+    // 중복 등록 방지
+    if (submitButton.disabled) {
+        return;
+    }
+
+    submitButton.disabled = true;
+    replyInput.readOnly = true;
+
+    try {
+
+        // 기존 공통 AJAX 요청 함수 사용
+        const data = await requestCommunityPost(
+            form,
+            '답글 등록에 실패했습니다.'
+        );
+
+        if (data == null) {
+            return;
+        }
+
+        // 전체 댓글 개수 갱신
+        replyCount.textContent = data.replyCount;
+
+        // 댓글 페이지 정보 갱신
+        updateReplyPagination(data);
+
+        // 현재 답글의 부모 댓글 영역 가져오기
+        const thread = form.closest('.reply-thread');
+
+        // 부모 댓글의 답글 개수 찾기
+        const childCount =
+            thread.querySelector('.child-reply-count');
+
+        // 서버에서 갱신된 부모 댓글 정보 찾기
+        const parentReplyNo =
+            form.querySelector('input[name="parentReplyNo"]').value;
+
+        const parentReply = data.replyList.find(function(reply) {
+            return Number(reply.replyNo) === Number(parentReplyNo);
+        });
+
+        // 답글 개수 갱신
+        if (parentReply != null) {
+
+            const count = Number(parentReply.childReplyCount || 0);
+
+            childCount.textContent = count;
+
+            // 답글 개수에 따라 보기 버튼 표시
+            const toggleButton =
+                thread.querySelector('.child-reply-toggle');
+
+            if (toggleButton != null) {
+                toggleButton.classList.toggle('d-none', count === 0);
+            }
+        }
+
+        // 입력 내용 초기화
+        replyInput.value = '';
+        updateCharCount(replyInput);
+
+        // 비밀댓글 체크 해제
+        const secretCheckbox =
+            form.querySelector('input[name="secretStatus"]');
+
+        if (secretCheckbox != null) {
+            secretCheckbox.checked = false;
+        }
+
+        // 답글 입력 폼 닫기
+        form.classList.add('d-none');
+
+        // 답글 목록 초기화 후 첫 페이지 다시 조회
+        const childList =
+            thread.querySelector('.child-reply-list');
+
+        childList.replaceChildren();
+
+        childList.dataset.loaded = 'false';
+        childList.dataset.loadedCount = '0';
+        delete childList.dataset.nextPage;
+
+        // 답글 목록 펼치기
+        childList.classList.remove('d-none');
+
+        // 최신 답글 목록 조회
+        await loadChildReplies(thread, 1);
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert('답글 등록 중 오류가 발생했습니다.');
+
+    } finally {
+
+        submitButton.disabled = false;
+        replyInput.readOnly = false;
+
+    }
+
 });
 
 // 최초 댓글 입력창 글자 수 표시

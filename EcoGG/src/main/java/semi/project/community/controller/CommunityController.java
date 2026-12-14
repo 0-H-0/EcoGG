@@ -282,11 +282,14 @@ public class CommunityController {
 			replyPage = 1;
 		}
 
-		// 전체 댓글 개수 조회
+		// 전체 댓글 개수 조회 (일반 댓글 + 답글)
 		int replyCount = cService.selectReplyCount(boardNo);
 
-		// 전체 댓글 페이지 수 계산
-		int replyMaxPage = (int) Math.ceil((double) replyCount / CommunityService.REPLY_PAGE_SIZE);
+		// 일반 댓글 개수 조회 (페이지 계산용)
+		int parentReplyCount = cService.selectParentReplyCount(boardNo);
+
+		// 일반 댓글 개수를 기준으로 페이지 수 계산
+		int replyMaxPage = (int) Math.ceil((double) parentReplyCount / CommunityService.REPLY_PAGE_SIZE);
 
 		// 마지막 페이지보다 큰 번호로 접근한 경우
 		if (replyMaxPage == 0) {
@@ -295,8 +298,11 @@ public class CommunityController {
 			replyPage = replyMaxPage;
 		}
 
+		// 현재 댓글을 조회하는 회원 번호
+		Integer viewerMemberNo = loginUser == null ? null : loginUser.getMemberNo();
+
 		// 현재 페이지 댓글 목록 조회
-		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage);
+		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage, viewerMemberNo);
 
 		// 페이지 번호 그룹 계산
 		int replyPageLimit = 5;
@@ -811,57 +817,129 @@ public class CommunityController {
 
 	// 댓글 등록 (AJAX)
 
-	// 댓글 등록 (AJAX)
+	// 댓글 및 답글 등록 (AJAX)
 	@PostMapping("/reply/insert")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> insertReply(Reply reply,
 			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
+		// 로그인 여부 확인
 		if (loginUser == null) {
 			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스입니다."));
 		}
 
+		// 댓글 내용 검사
 		String validationMessage = validateReply(reply);
 
 		if (validationMessage != null) {
 			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
 		}
 
+		// 게시글 번호 검사
+		if (reply.getBoardNo() <= 0) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "잘못된 게시글 정보입니다."));
+		}
+
+		// 부모 댓글 번호 검사
+		if (reply.getParentReplyNo() != null && reply.getParentReplyNo() <= 0) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "잘못된 댓글 정보입니다."));
+		}
+
+		// 비밀 댓글 여부 검사
+		String secretStatus = reply.getSecretStatus();
+
+		if (secretStatus == null || secretStatus.isBlank()) {
+			secretStatus = "N";
+		}
+
+		if (!"Y".equals(secretStatus) && !"N".equals(secretStatus)) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "잘못된 비밀 댓글 설정입니다."));
+		}
+
+		reply.setSecretStatus(secretStatus);
+
+		// 게시글 존재 여부 확인
+		Board board = cService.selectBoardDetail(reply.getBoardNo());
+
+		if (board == null) {
+			return ResponseEntity.status(404).body(Map.of("success", false, "message", "게시글을 찾을 수 없습니다."));
+		}
+
+		// 로그인 회원 번호 설정
 		reply.setMemberNo(loginUser.getMemberNo());
 
+		// 비밀댓글 설정값 확인
+		reply.setSecretStatus("Y".equals(reply.getSecretStatus()) ? "Y" : "N");
+
+		// 댓글 등록
 		int result = cService.insertReply(reply);
 
 		if (result <= 0) {
 			return ResponseEntity.status(409).body(Map.of("success", false, "message", "댓글 등록에 실패했습니다."));
 		}
 
-		// 새 댓글이 보이도록 마지막 페이지 조회
-		int replyCount = cService.selectReplyCount(reply.getBoardNo());
+		// 새 댓글과 답글 구분
+		if (reply.getParentReplyNo() == null) {
 
-		int lastPage = (int) Math.ceil((double) replyCount / CommunityService.REPLY_PAGE_SIZE);
+			// 일반 댓글 개수를 기준으로 마지막 페이지 계산
+			int parentReplyCount = cService.selectParentReplyCount(reply.getBoardNo());
 
-		return replyListResponse(reply.getBoardNo(), Math.max(1, lastPage), loginUser.getMemberNo(), "댓글이 등록되었습니다.");
+			int lastPage = (int) Math.ceil((double) parentReplyCount / CommunityService.REPLY_PAGE_SIZE);
+
+			return replyListResponse(reply.getBoardNo(), Math.max(1, lastPage), loginUser.getMemberNo(),
+					"댓글이 등록되었습니다.");
+
+		} else {
+
+			// 답글은 현재 일반 댓글 페이지 유지
+			if (replyPage < 1) {
+				replyPage = 1;
+			}
+
+			return replyListResponse(reply.getBoardNo(), replyPage, loginUser.getMemberNo(), "답글이 등록되었습니다.");
+		}
 	}
 
+	// 댓글 수정 (AJAX)
 	@PostMapping("/reply/update")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> updateReply(Reply reply,
 			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
 
+		// 로그인 여부 확인
 		if (loginUser == null) {
 			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스입니다."));
 		}
 
+		// 댓글 내용 검사
 		String validationMessage = validateReply(reply);
 
 		if (validationMessage != null) {
 			return ResponseEntity.badRequest().body(Map.of("success", false, "message", validationMessage));
 		}
 
+		// 비밀 댓글 여부 검사
+		String secretStatus = reply.getSecretStatus();
+
+		if (secretStatus == null || secretStatus.isBlank()) {
+			secretStatus = "N";
+		}
+
+		if (!"Y".equals(secretStatus) && !"N".equals(secretStatus)) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "잘못된 비밀 댓글 설정입니다."));
+		}
+
+		reply.setSecretStatus(secretStatus);
+
+		// 로그인 회원 번호 설정
 		reply.setMemberNo(loginUser.getMemberNo());
 
+		// 비밀댓글 설정값 확인
+		reply.setSecretStatus("Y".equals(reply.getSecretStatus()) ? "Y" : "N");
+
+		// 댓글 수정
 		int result = cService.updateReply(reply);
 
 		if (result <= 0) {
@@ -889,6 +967,45 @@ public class CommunityController {
 		}
 
 		return replyListResponse(boardNo, replyPage, loginUser.getMemberNo(), "댓글이 삭제되었습니다.");
+	}
+
+	// 답글 목록 조회 (AJAX, 10개씩)
+	@GetMapping("/reply/children")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> selectChildReplyList(@RequestParam("boardNo") int boardNo,
+			@RequestParam("parentReplyNo") int parentReplyNo,
+			@RequestParam(value = "page", defaultValue = "1") int page,
+			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
+
+		// 잘못된 번호 검사
+		if (boardNo <= 0 || parentReplyNo <= 0) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "잘못된 댓글 정보입니다."));
+		}
+
+		// 페이지 번호 검사
+		if (page < 1) {
+			page = 1;
+		}
+
+		// 게시글 존재 여부 확인
+		Board board = cService.selectBoardDetail(boardNo);
+
+		if (board == null) {
+			return ResponseEntity.status(404).body(Map.of("success", false, "message", "게시글을 찾을 수 없습니다."));
+		}
+
+		// 현재 조회 회원 번호
+		Integer viewerMemberNo = loginUser == null ? null : loginUser.getMemberNo();
+
+		// 해당 댓글의 답글 목록 조회
+		ArrayList<Reply> childReplyList = cService.selectChildReplyList(boardNo, parentReplyNo, page, viewerMemberNo);
+
+		// 현재 로그인 회원 번호 (비회원 0)
+		int loginMemberNo = loginUser == null ? 0 : loginUser.getMemberNo();
+
+		// 답글 목록 및 로그인 회원 번호 반환
+		return ResponseEntity.ok(Map.of("success", true, "replyList", childReplyList, "parentReplyNo", parentReplyNo,
+				"page", page, "loginMemberNo", loginMemberNo));
 	}
 
 	// 게시글 좋아요 등록 및 취소
@@ -1183,11 +1300,14 @@ public class CommunityController {
 	private ResponseEntity<Map<String, Object>> replyListResponse(int boardNo, int replyPage, int loginMemberNo,
 			String message) {
 
-		// 전체 댓글 개수
+		// 전체 댓글 개수 (일반 댓글 + 답글)
 		int replyCount = cService.selectReplyCount(boardNo);
 
-		// 전체 페이지 수
-		int replyMaxPage = (int) Math.ceil((double) replyCount / CommunityService.REPLY_PAGE_SIZE);
+		// 일반 댓글 개수 (페이지 계산용)
+		int parentReplyCount = cService.selectParentReplyCount(boardNo);
+
+		// 일반 댓글 기준으로 페이지 수 계산
+		int replyMaxPage = (int) Math.ceil((double) parentReplyCount / CommunityService.REPLY_PAGE_SIZE);
 
 		// 페이지 번호 검사
 		if (replyPage < 1) {
@@ -1201,7 +1321,7 @@ public class CommunityController {
 		}
 
 		// 현재 페이지 댓글 조회
-		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage);
+		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage, loginMemberNo);
 
 		// 페이지 번호 그룹
 		int replyPageLimit = 5;
@@ -1211,8 +1331,8 @@ public class CommunityController {
 		int replyEndPage = Math.min(replyStartPage + replyPageLimit - 1, replyMaxPage);
 
 		return ResponseEntity.ok(Map.of("success", true, "message", message, "replyList", replyList, "replyCount",
-				replyCount, "replyPage", replyPage, "replyMaxPage", replyMaxPage, "replyStartPage", replyStartPage,
-				"replyEndPage", replyEndPage, "loginMemberNo", loginMemberNo));
+				replyCount, "parentReplyCount", parentReplyCount, "replyPage", replyPage, "replyMaxPage", replyMaxPage,
+				"replyStartPage", replyStartPage, "replyEndPage", replyEndPage, "loginMemberNo", loginMemberNo));
 	}
 
 	private String validateReply(Reply reply) {

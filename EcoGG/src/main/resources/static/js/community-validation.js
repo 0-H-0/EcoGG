@@ -9,19 +9,25 @@ function updateCharCount(input) {
     const maxLength = Number(input.dataset.maxLength);
     const currentLength = getCharLength(input.value);
 
-    const countArea = input.nextElementSibling;
+    // 입력창이 속한 폼에서 글자 수 표시 영역 찾기
+    const countArea =
+        input.closest('form').querySelector('.char-count');
+
+    // 글자 수 표시 영역 안의 숫자 요소 찾기
     const countText = countArea.querySelector('span');
 
+    // 현재 글자 수 표시
     countText.textContent = currentLength.toLocaleString();
 
+    // 최대 글자 수 초과 여부
     const isOver = currentLength > maxLength;
 
+    // 입력창과 글자 수 표시 영역에 초과 스타일 적용
     input.classList.toggle('is-over', isOver);
     countArea.classList.toggle('is-over', isOver);
 
     return !isOver;
 }
-
 // 게시글 제목 입력창 가져오기
 const boardTitleInput = document.getElementById('boardTitle');
 

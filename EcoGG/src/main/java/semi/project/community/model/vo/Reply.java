@@ -25,6 +25,11 @@ public class Reply {
 	private String replyContent;
 	private String replyStatus;
 	
+	private Integer parentReplyNo; // 부모 댓글 번호 
+	private String secretStatus;   // 비밀 댓글 여부
+	private int childReplyCount; // 해당 댓글의 답글 개수
+	private String editedStatus; // 댓글 수정 여부
+	
 	private String memberNickname;
 	
 	// 관리자 댓글 관리 조회용

@@ -324,7 +324,9 @@
 		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:demo.counts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
 		};
 		renderRecords(); renderGoal(); renderCharts();
-		byId('customizeBtn').addEventListener('click',pending);
+		byId('customizeBtn').addEventListener('click',()=>{
+			location.href = '/member/profileCustomize';
+		});
 		byId('recordsBtn').addEventListener('click',pending);
 		byId('gradeGuideBtn').addEventListener('click',()=>alert('등급은 개인별 3개월 평가 기간을 기준으로 승급·유지·강등됩니다. 승급 시 새로운 평가 기간이 시작됩니다.'));
 

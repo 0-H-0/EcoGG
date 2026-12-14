@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>EcoGG - 프로필 꾸미기</title>
+	<link rel="stylesheet" th:href="@{/css/member/profileCustomize.css}">
+</head>
+<body>
+
+	<div th:replace="~{views/common/navbar :: navbar}"></div>
+
+	<main class="mypage-container">
+
+		<!-- 브레드크럼 -->
+		<div class="breadcrumb">
+			<a th:href="@{/home}">🏠 Home</a>
+			<span class="breadcrumb-separator">></span>
+			<a th:href="@{/member/mypage}">마이페이지</a>
+			<span class="breadcrumb-separator">></span>
+			<span class="current-page">프로필 꾸미기</span>
+		</div>
+
+		<!-- 상단 배너 -->
+		<section class="banner">
+			<div class="banner-text">
+				<div class="banner-label">PROFILE CUSTOMIZE</div>
+				<h1>프로필 꾸미기</h1>
+				<p id="bannerDescription">나만의 프로필 사진과 테두리로 개성을 표현해 보세요.</p>
+			</div>
+
+			<div class="banner-actions">
+				<div class="actions">
+					<button type="button" class="cancel-btn" id="cancelBtn">취소</button>
+					<button type="button" class="save-btn" id="saveBtn">저장하기</button>
+				</div>
+				<p id="saveStatus" role="status"></p>
+			</div>
+		</section>
+
+		<!-- 프로필 꾸미기 전체 영역 -->
+		<div class="customize-layout">
+
+			<!-- 왼쪽 프로필 미리보기 -->
+			<aside class="preview-panel">
+
+				<h2 class="section-title">프로필 미리보기</h2>
+
+				<div class="profile-preview">
+
+					<!-- 프로필 이미지 및 테두리 -->
+					<div class="preview-avatar" id="previewAvatar">
+						<div class="preview-border" id="previewBorder"></div>
+
+						<div class="preview-image" id="previewImage">
+							<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#79a98a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M12 22v-8"/>
+								<path d="M12 14C12 7 7 5 3 5c0 5 2 9 9 9Z"/>
+								<path d="M12 17c0-5 4-8 9-8 0 5-2 8-9 8Z"/>
+							</svg>
+						</div>
+					</div>
+
+					<!-- 회원 등급 -->
+					<div class="preview-level" id="previewLevel">LEVEL 1</div>
+
+					<!-- 대표 뱃지 및 닉네임 -->
+					<div class="preview-name">
+						<span class="preview-badge" id="previewBadge"></span>
+						<h2><span th:text="${session.loginUser.memberNickName}">닉네임</span>님</h2>
+					</div>
+
+					<!-- 가입 경과일 -->
+					<p class="preview-days">
+						EcoGG와 함께한 지 <span id="previewDays">-</span>일
+					</p>
+
+				</div>
+
+				<!-- 커뮤니티 표시 미리보기 -->
+				<div class="community-preview">
+					<p>커뮤니티 표시 미리보기</p>
+
+					<div class="community-name">
+						<span id="communityBadge"></span>
+						<strong th:text="${session.loginUser.memberNickName}">닉네임</strong>
+					</div>
+				</div>
+
+				<!-- 미리보기 안내 -->
+				<div class="preview-notice">
+					선택한 프로필을 미리 확인할 수 있어요.<br>
+					저장하기를 눌러 변경사항을 저장해 주세요.
+				</div>
+
+			</aside>
+
+			<!-- 오른쪽 프로필 설정 영역 -->
+			<section class="customize-panel">
+
+				<!-- 탭 및 스크롤 시 표시되는 버튼 -->
+				<div class="editor-top" id="editorTop">
+
+					<div class="editor-toolbar">
+
+						<div class="customize-tabs" role="tablist">
+							<button type="button" class="tab-btn active" id="appearanceTab" role="tab" aria-selected="true" aria-controls="appearancePanel">프로필 외형</button>
+							<button type="button" class="tab-btn" id="badgeTab" role="tab" aria-selected="false" aria-controls="badgePanel">명예 뱃지</button>
+						</div>
+
+						<div class="floating-actions" id="floatingActions" hidden>
+							<button type="button" class="cancel-btn" id="floatingCancelBtn">취소</button>
+							<button type="button" class="save-btn" id="floatingSaveBtn">저장하기</button>
+						</div>
+
+					</div>
+
+					<p id="floatingStatus" role="status" hidden></p>
+
+				</div>
+
+				<!-- 프로필 외형 탭 -->
+				<div class="appearance-panel" id="appearancePanel" role="tabpanel" aria-labelledby="appearanceTab">
+
+					<!-- 프로필 테두리 -->
+					<section class="border-section">
+
+						<h3 class="section-title">프로필 테두리</h3>
+						<p class="section-desc">현재 회원 등급 이하의 테두리를 사용할 수 있어요.</p>
+
+						<div class="border-list" id="borderList">
+
+							<button type="button" class="border-item selected" data-border="1">
+								<span class="border-art" data-level="1"></span>
+								<strong>Lv.1</strong>
+								<small>적용 중</small>
+							</button>
+
+							<button type="button" class="border-item locked" data-border="2">
+								<span class="border-art" data-level="2"></span>
+								<strong>Lv.2</strong>
+								<small>미해금</small>
+							</button>
+
+							<button type="button" class="border-item locked" data-border="3">
+								<span class="border-art" data-level="3"></span>
+								<strong>Lv.3</strong>
+								<small>미해금</small>
+							</button>
+
+							<button type="button" class="border-item locked" data-border="4">
+								<span class="border-art" data-level="4"></span>
+								<strong>Lv.4</strong>
+								<small>미해금</small>
+							</button>
+
+							<button type="button" class="border-item locked" data-border="5">
+								<span class="border-art" data-level="5"></span>
+								<strong>Lv.5</strong>
+								<small>미해금</small>
+							</button>
+
+						</div>
+
+						<!-- 테두리 선택 시 상세 정보 -->
+						<div class="selection-detail" id="borderDetail" hidden>
+							<div class="detail-text">
+								<strong id="borderDetailName"></strong>
+								<p id="borderDetailCondition"></p>
+							</div>
+							<button type="button" class="apply-btn" id="applyBorderBtn">적용하기</button>
+						</div>
+
+					</section>
+
+					<hr class="section-divider">
+
+					<!-- 기본 프로필 이미지 -->
+					<section class="default-image-section">
+
+						<h3 class="section-title">기본 프로필 이미지</h3>
+
+						<!-- JavaScript로 기본 SVG 목록 생성 -->
+						<div class="default-image-list" id="defaultImageList"></div>
+
+						<!-- 기본 이미지 선택 시 상세 정보 -->
+						<div class="selection-detail" id="defaultImageDetail" hidden>
+							<div class="detail-text">
+								<strong id="defaultImageName"></strong>
+								<p>선택한 이미지를 프로필에 적용합니다.</p>
+							</div>
+							<button type="button" class="apply-btn" id="applyDefaultImageBtn">적용하기</button>
+						</div>
+
+					</section>
+
+					<hr class="section-divider">
+
+					<!-- 개인 프로필 사진 -->
+					<section class="personal-image-section">
+
+						<h3 class="section-title">개인 프로필 사진</h3>
+
+						<div class="upload-area" id="uploadArea">
+
+							<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+
+							<!-- 등록된 사진이 없는 경우 -->
+							<div class="upload-empty" id="uploadEmpty">
+								<button type="button" class="upload-btn" id="uploadBtn">＋ 사진 등록하기</button>
+								<p>나만의 프로필 사진을 등록해 보세요.</p>
+								<small>JPG, PNG, WEBP</small>
+							</div>
+
+							<!-- 등록된 사진이 있는 경우 -->
+							<div class="upload-preview" id="uploadPreview" hidden>
+
+								<img id="uploadedImage" alt="등록한 프로필 사진">
+
+								<div class="upload-actions">
+									<button type="button" id="changePhotoBtn">사진 변경</button>
+									<button type="button" id="deletePhotoBtn">사진 삭제</button>
+								</div>
+
+							</div>
+
+						</div>
+
+						<!-- 개인 사진 적용 영역 -->
+						<div class="selection-detail" id="personalImageDetail" hidden>
+							<div class="detail-text">
+								<strong>개인 프로필 사진</strong>
+								<p>등록한 사진을 프로필에 적용합니다.</p>
+							</div>
+							<button type="button" class="apply-btn" id="applyPhotoBtn">적용하기</button>
+						</div>
+
+					</section>
+
+				</div>
+
+				<!-- 명예 뱃지 탭 -->
+				<div class="badge-panel" id="badgePanel" role="tabpanel" aria-labelledby="badgeTab" hidden>
+
+					<!-- 선택한 뱃지 상세 정보 -->
+					<div class="badge-detail-wrapper">
+
+						<div class="badge-detail" id="badgeDetail">
+
+							<div class="badge-detail-info">
+
+								<div class="badge-detail-image" id="badgeDetailImage"></div>
+
+								<div class="badge-detail-text">
+									<strong id="badgeDetailName">뱃지를 선택해 주세요.</strong>
+									<p id="badgeDetailDesc">뱃지의 설명과 획득 조건을 확인할 수 있어요.</p>
+									<p class="badge-condition" id="badgeDetailCondition"></p>
+								</div>
+
+							</div>
+
+							<button type="button" class="apply-btn" id="applyBadgeBtn" disabled>적용하기</button>
+
+						</div>
+
+					</div>
+
+					<!-- 뱃지 필터 -->
+					<div class="badge-toolbar">
+						<select id="badgeFilter" aria-label="뱃지 획득 상태">
+							<option value="all">전체</option>
+							<option value="owned">획득</option>
+							<option value="locked">미획득</option>
+						</select>
+					</div>
+
+					<!-- JavaScript로 명예 뱃지 목록 생성 -->
+					<div class="badge-list" id="badgeList"></div>
+
+				</div>
+
+			</section>
+
+		</div>
+
+	</main>
+
+	<div th:replace="~{views/common/footer :: footer}"></div>
+
+</body>
+</html>

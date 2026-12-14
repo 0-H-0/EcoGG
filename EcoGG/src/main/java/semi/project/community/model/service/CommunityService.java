@@ -24,6 +24,7 @@ public class CommunityService {
 
 	public static final int PAGE_SIZE = 10;
 	public static final int REPLY_PAGE_SIZE = 10;
+	public static final int CHILD_REPLY_PAGE_SIZE = 10;
 
 	public ArrayList<CommunityCategory> selectCategoryList() {
 		return mapper.selectCategoryList();
@@ -67,50 +68,66 @@ public class CommunityService {
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteBoard(int boardNo, int memberNo, List<BoardImage> imageList) {
 
-	    // 게시글 삭제
-	    int result = mapper.deleteBoard(boardNo, memberNo);
+		// 게시글 삭제
+		int result = mapper.deleteBoard(boardNo, memberNo);
 
-	    if (result <= 0) {
-	        return result;
-	    }
+		if (result <= 0) {
+			return result;
+		}
 
-	    // 게시글 이미지 정보 삭제
-	    for (BoardImage image : imageList) {
+		// 게시글 이미지 정보 삭제
+		for (BoardImage image : imageList) {
 
-	        int imageResult = mapper.deleteBoardImage(
-	                image.getImageNo(),
-	                boardNo
-	        );
+			int imageResult = mapper.deleteBoardImage(image.getImageNo(), boardNo);
 
-	        if (imageResult != 1) {
-	            throw new RuntimeException("게시글 이미지 정보 삭제에 실패했습니다.");
-	        }
-	    }
+			if (imageResult != 1) {
+				throw new RuntimeException("게시글 이미지 정보 삭제에 실패했습니다.");
+			}
+		}
 
-	    return result;
+		return result;
 	}
 
 	public int selectBoardCount(Integer categoryNo, String condition, String keyword, String region) {
 		return mapper.selectBoardCount(categoryNo, condition, keyword, region);
 	}
 
-	// 댓글 목록 조회
+	// 댓글 목록 조회 (첫 페이지)
 	public ArrayList<Reply> selectReplyList(int boardNo) {
-		return selectReplyList(boardNo, 1);
+		return selectReplyList(boardNo, 1, null);
 	}
 
 	// 댓글 페이징 조회
 	public ArrayList<Reply> selectReplyList(int boardNo, int page) {
+		return selectReplyList(boardNo, page, null);
+	}
+
+	// 댓글 목록 조회 (로그인 회원 번호 포함)
+	public ArrayList<Reply> selectReplyList(int boardNo, int page, Integer viewerMemberNo) {
 
 		int startRow = (page - 1) * REPLY_PAGE_SIZE + 1;
 		int endRow = page * REPLY_PAGE_SIZE;
 
-		return mapper.selectReplyList(boardNo, startRow, endRow);
+		return mapper.selectReplyList(boardNo, startRow, endRow, viewerMemberNo);
 	}
-	
+
 	// 전체 댓글 개수 조회
 	public int selectReplyCount(int boardNo) {
-	    return mapper.selectReplyCount(boardNo);
+		return mapper.selectReplyCount(boardNo);
+	}
+
+	// 일반 댓글 개수 조회 (페이지 계산용)
+	public int selectParentReplyCount(int boardNo) {
+		return mapper.selectParentReplyCount(boardNo);
+	}
+
+	// 답글 목록 조회 (10개씩 페이징)
+	public ArrayList<Reply> selectChildReplyList(int boardNo, int parentReplyNo, int page, Integer viewerMemberNo) {
+
+		int startRow = (page - 1) * CHILD_REPLY_PAGE_SIZE + 1;
+		int endRow = page * CHILD_REPLY_PAGE_SIZE;
+
+		return mapper.selectChildReplyList(boardNo, parentReplyNo, startRow, endRow, viewerMemberNo);
 	}
 
 	public Reply selectReportReply(int replyNo, int boardNo) {

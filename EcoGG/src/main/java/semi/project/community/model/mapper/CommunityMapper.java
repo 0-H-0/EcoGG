@@ -38,9 +38,18 @@ public interface CommunityMapper {
 
 	int updateBoardCount(@Param("boardNo") int boardNo);
 
-	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo, @Param("startRow") int startRow, @Param("endRow") int endRow);
-	
+	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo, @Param("startRow") int startRow,
+			@Param("endRow") int endRow, @Param("viewerMemberNo") Integer viewerMemberNo);
+
 	int selectReplyCount(@Param("boardNo") int boardNo);
+
+	// 일반 댓글 개수 조회 (페이지 계산용)
+	int selectParentReplyCount(@Param("boardNo") int boardNo);
+
+	// 특정 댓글의 답글 목록 조회
+	ArrayList<Reply> selectChildReplyList(@Param("boardNo") int boardNo, @Param("parentReplyNo") int parentReplyNo,
+			@Param("startRow") int startRow, @Param("endRow") int endRow,
+			@Param("viewerMemberNo") Integer viewerMemberNo);
 
 	Reply selectReportReply(@Param("replyNo") int replyNo, @Param("boardNo") int boardNo);
 

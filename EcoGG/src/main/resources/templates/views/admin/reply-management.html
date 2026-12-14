@@ -36,48 +36,10 @@
         }
 
         .page-header p {
-            color: #667085;
+            color: var(--text-muted);
             font-size: 15px;
         }
 
-        /* 3. 댓글 통계 카드 */
-		.summary {
-		    display: grid;
-		    grid-template-columns: repeat(4, 1fr);
-		    gap: 18px;
-		    margin-bottom: 25px;
-		}
-		
-		.summary-card {
-		    display: flex;
-		    align-items: center;
-		    gap: 16px;
-		    background: var(--bg-card);
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-card);
-		    box-shadow: var(--card-shadow);
-		    padding: 24px;
-		    
-		    height: 116px;
-    		box-sizing: border-box;
-		}
-		
-		.card-icon {
-		    width: 54px;
-		    height: 54px;
-		    border-radius: 16px;
-		    display: flex;
-		    align-items: center;
-		    justify-content: center;
-		    flex-shrink: 0;
-		}
-		
-		.card-icon svg {
-		    width: 25px;
-		    height: 25px;
-		    stroke-width: 1.8;
-		}
-		
 		/* 전체 댓글 */
 		.icon-green {
 		    background: #e5f2e1;
@@ -102,21 +64,6 @@
 		    color: #b99538;
 		}
 		
-		.card-info p {
-		    font-size: 14px;
-		    color: var(--text-muted);
-		    line-height: 20px;
-		    margin: 0 0 8px 0;
-		}
-		
-		.card-info h2 {
-		    font-size: 30px;
-		    font-weight: 800;
-		    color: var(--text-title);
-		    line-height: 36px;
-		    margin: 0;
-		}
-
         /* 4. 댓글 목록 영역 */
         .reply-section {
 		    background: var(--bg-card);
@@ -244,6 +191,8 @@
         /* 6. 댓글 테이블 */
         .table-wrapper {
 		    overflow-x: auto;
+		    border: 1px solid var(--border-color);
+		    border-radius: 8px;
 		}
 		
 		.reply-table {
@@ -281,6 +230,12 @@
 		    box-sizing: border-box;
 		}
 		
+		/* 댓글 번호 강조 */
+		.reply-table td:nth-child(2) {
+		    color: var(--primary);
+		    font-weight: 600;
+		}
+		
 		/* 마우스를 올렸을 때 */
 		.reply-table tbody tr:hover {
 		    background: #f5f8f3;
@@ -305,7 +260,7 @@
             padding: 0;
             border: none;
             background: transparent;
-            color: #333;
+            color: var(--text-main);
             font-size: inherit;
             text-align: left;
             white-space: nowrap;
@@ -314,7 +269,7 @@
         }
 
         .reply-content-link:hover {
-            color: #23866b;
+            color: var(--primary);
             text-decoration: underline;
         }
 
@@ -330,7 +285,7 @@
             padding: 5px 10px;
             border-radius: 20px;
             background: #e1f3e8;
-            color: #23866b;
+            color: var(--primary);
             font-size: 13px;
         }
 
@@ -407,59 +362,67 @@
 
         .bulk-actions span {
             font-size: 14px;
-            color: #667085;
+            color: var(--text-muted);
         }
 
-        .bulk-actions select {
-            height: 35px;
-        }
+        /* 일괄 처리 선택창 */
+		.bulk-actions select {
+		    height: 35px;
+		}
 
-        .apply-btn {
-            height: 35px;
-            padding: 0 18px;
-            border: none;
-            border-radius: 7px;
-            background: #2ca77e;
-            color: white;
-        }
-
-        .apply-btn:hover {
-            background: #21896a;
-        }
+        /* 일괄 처리 적용 버튼 */
+		.apply-btn {
+		    height: 35px;
+		    padding: 0 18px;
+		    border: none;
+		    border-radius: var(--radius-button);
+		    background: var(--primary);
+		    color: white;
+		    font-weight: 600;
+		}
+		
+		.apply-btn:hover:not(:disabled) {
+		    background: var(--primary-hover);
+		}
+		
+		.apply-btn:disabled {
+		    opacity: 0.5;
+		    cursor: not-allowed;
+		}
 
         /* 11. 페이지네이션 */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .pagination button {
-            min-width: 35px;
-            height: 35px;
-            padding: 0 8px;
-            background: white;
-            border: 1px solid #dce3e8;
-            border-radius: 7px;
-            color: #243340;
-        }
-
-        .pagination button.active,
-        .pagination button:hover:not(:disabled) {
-            background: #2ca77e;
-            border-color: #2ca77e;
-            color: white;
-        }
-
-        .pagination button:disabled {
-            opacity: 0.4;
-            cursor: default;
-        }
+		.pagination {
+		    display: flex;
+		    justify-content: center;
+		    align-items: center;
+		    gap: 7px;
+		}
+		
+		.pagination button {
+		    min-width: 35px;
+		    height: 35px;
+		    padding: 0 8px;
+		    background: white;
+		    border: 1px solid var(--border-color);
+		    border-radius: var(--radius-button);
+		    color: var(--text-main);
+		}
+		
+		.pagination button.active,
+		.pagination button:hover:not(:disabled) {
+		    background: var(--primary);
+		    border-color: var(--primary);
+		    color: white;
+		}
+		
+		.pagination button:disabled {
+		    opacity: 0.4;
+		    cursor: default;
+		}
 
         .empty {
             padding: 45px !important;
-            color: #7b8490;
+            color: var(--text-muted);
         }
 
         /* 12. 반응형 디자인 */
@@ -522,8 +485,8 @@
 		    width: 720px;
 		    max-width: 100%;
 		    max-height: 90vh;
-		    background: white;
-		    border-radius: 16px;
+		    background: var(--bg-card);
+			border-radius: var(--radius-card);
 		    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
 		    display: flex;
 		    flex-direction: column;
@@ -536,7 +499,7 @@
 		    justify-content: space-between;
 		    align-items: center;
 		    padding: 22px 25px;
-		    border-bottom: 1px solid #edf0f2;
+		    border-bottom: 1px solid var(--border-color);
 		    flex-shrink: 0;
 		}
 		
@@ -546,13 +509,13 @@
 		    gap: 10px;
 		    margin: 0;
 		    font-size: 22px;
-		    color: #243340;
+		    color: var(--text-title);
 		}
 		
 		.reply-modal-header h2 svg {
 		    width: 24px;
 		    height: 24px;
-		    color: #23866b;
+		    color: var(--primary);
 		}
 		
 		/* 우측 상단 닫기 버튼 */
@@ -565,7 +528,7 @@
 		    border: none;
 		    border-radius: 8px;
 		    background: transparent;
-		    color: #667085;
+		    color: var(--text-muted)
 		}
 		
 		.reply-modal-close:hover {
@@ -604,14 +567,14 @@
 		.reply-original-board p {
 		    margin: 0 0 8px;
 		    font-size: 13px;
-		    color: #7b8490;
+		    color: var(--text-muted);
 		}
 		
 		.reply-original-board h2 {
 		    margin: 0;
 		    font-size: 21px;
 		    line-height: 1.5;
-		    color: #243340;
+		    color: var(--text-title);
 		    overflow-wrap: anywhere;
 		}
 		
@@ -635,12 +598,12 @@
 		
 		.reply-info-item span {
 		    font-size: 13px;
-		    color: #7b8490;
+		    color: var(--text-muted);
 		}
 		
 		.reply-info-item strong {
 		    font-size: 15px;
-		    color: #243340;
+		    color: var(--text-title);
 		    overflow-wrap: anywhere;
 		}
 		
@@ -648,19 +611,19 @@
 		.reply-detail-content h3 {
 		    margin: 0 0 12px;
 		    font-size: 17px;
-		    color: #243340;
+		    color: var(--text-title);
 		}
 		
 		/* 댓글 내용 박스 */
 		.reply-content-box {
 		    min-height: 140px;
 		    padding: 18px;
-		    border: 1px solid #dce3e8;
+		    border: 1px solid var(--border-color);
 		    border-radius: 8px;
 		    background: white;
 		    font-size: 15px;
 		    line-height: 1.8;
-		    color: #333;
+		    color: var(--text-main);
 		    white-space: pre-wrap;
 		    overflow-wrap: anywhere;
 		}
@@ -672,7 +635,7 @@
 		    align-items: center;
 		    gap: 10px;
 		    padding: 18px 25px;
-		    border-top: 1px solid #edf0f2;
+		    border-top: 1px solid var(--border-color);
 		    flex-shrink: 0;
 		}
 		
@@ -681,7 +644,7 @@
 		    height: 40px;
 		    padding: 0 20px;
 		    border: none;
-		    border-radius: 7px;
+		    border-radius: var(--radius-button);
 		    font-size: 14px;
 		    font-weight: 500;
 		    cursor: pointer;
@@ -694,7 +657,7 @@
 		}
 		
 		.reply-close-btn:hover {
-		    background: #dce3e8;
+		    background: var(--border-color);
 		}
 		
 		/* 댓글 삭제 버튼 */
@@ -709,12 +672,12 @@
 		
 		/* 댓글 복구 버튼 */
 		.reply-restore-btn {
-		    background: #23866b;
+		    background: var(--primary);
 		    color: white;
 		}
 		
 		.reply-restore-btn:hover {
-		    background: #176d59;
+		    background: var(--primary-hover);
 		}
 		
 		/* 버튼 숨김 처리 */

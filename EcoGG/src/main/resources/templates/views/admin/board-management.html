@@ -21,81 +21,27 @@
         }
 
         /* 2. 페이지 제목 */
-        .page-header {
-		    display: flex;
-		    justify-content: space-between;
-		    align-items: center;
-		    margin-bottom: 25px;
-		}
-		
-		.page-header h1 {
-		    font-size: 29px;
-		    font-weight: 800;
-		    color: var(--text-title);
-		    margin-bottom: 12px;
-		}
-		
-		.page-header p {
-		    color: var(--text-muted);
-		    font-size: 15px;
-		}
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
 
-        /* 3. 게시글 통계 카드 */
-        .summary {
-		    display: grid;
-		    grid-template-columns: repeat(4, 1fr);
-		    gap: 18px;
-		    margin-bottom: 25px;
-		}
+.page-header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text-title);
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+}
 
-        /* 통계 카드 */
-		.summary-card {
-		    display: flex;
-		    align-items: center;
-		    gap: 16px;
-		    background: var(--bg-card);
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-card);
-		    box-shadow: var(--card-shadow);
-		    padding: 24px;
-		    
-		    height: 116px;
-    		box-sizing: border-box;
-		}
-
-        /* 통계 카드 아이콘 */
-		.card-icon {
-		    width: 54px;
-		    height: 54px;
-		    border-radius: 16px;
-		    display: flex;
-		    align-items: center;
-		    justify-content: center;
-		    flex-shrink: 0;
-		}
-		
-		.card-icon svg {
-		    width: 25px;
-		    height: 25px;
-		    stroke-width: 1.8;
-		}
-		
-		/* 통계 카드 설명 */
-		.card-info p {
-		    font-size: 14px;
-		    color: var(--text-muted);
-		    line-height: 20px;
-		    margin: 0 0 8px 0;
-		}
-		
-		/* 통계 카드 숫자 */
-		.card-info h2 {
-		    font-size: 30px;
-		    font-weight: 800;
-		    color: var(--text-title);
-		    line-height: 36px;
-		    margin: 0;
-		}
+.page-header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+}
 
         /* 전체 게시글 */
 		.icon-green {
@@ -109,13 +55,13 @@
 		    color: #5288c4;
 		}
 		
-		/* 신고된 게시글 */
+		/* 삭제 게시글 */
 		.icon-red {
 		    background: #f9e4e8;
 		    color: #c66b82;
 		}
 		
-		/* 삭제 게시글 */
+		/* 신고된 게시글 */
 		.icon-orange {
 		    background: #fcf2d9;
 		    color: #b99135;
@@ -176,7 +122,8 @@
             flex-wrap: wrap;
         }
 
-        select,
+        .search-area select,
+		.bulk-actions select,
 		.search-input {
 		    height: 42px;
 		    padding: 0 12px;
@@ -185,6 +132,7 @@
 		    background: var(--bg-card);
 		    outline: none;
 		    color: var(--text-main);
+		    transition: all 0.2s ease;
 		}
 
         .search-input {
@@ -192,11 +140,13 @@
             max-width: 100%;
         }
 
-        select:focus,
-        .search-input:focus {
-            border-color: #2ca77e;
-        }
-
+       .search-area select:focus,
+	   .bulk-actions select:focus,
+	   .search-input:focus {
+	       border-color: var(--primary);
+	       box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
+     	}
+		
         .search-btn {
 		    height: 42px;
 		    padding: 0 18px;
@@ -225,14 +175,21 @@
 		    gap: 7px;
 		    border: none;
 		    border-radius: var(--radius-button);
-		    background: #eef2ee;
-		    color: #58715f;
+		    background: #f0f3f0;
+			color: #56765e;
 		    font-weight: 600;
 		    transition: 0.2s;
 		}
 		
 		.reset-btn:hover {
 		    background: var(--primary-light);
+		    color: var(--primary);
+		}
+		
+		/* 검색 및 초기화 버튼 클릭 효과 */
+		.search-btn:active,
+		.reset-btn:active {
+		    transform: scale(0.96);
 		}
 		
 		/* 검색 및 초기화 버튼 아이콘 */
@@ -268,16 +225,28 @@
 		thead th:nth-child(9) { width: 6%; }   /* 신고 */
 		thead th:nth-child(10) { width: 6%; }  /* 상태 */
 
-        thead {
-		    background: #eef4ee;
+        /* 테이블 제목 영역 */
+		thead {
+		    background: #f0f5ef;
 		}
 		
+		/* 테이블 제목 */
 		th {
 		    padding: 17px 10px;
-		    font-weight: 700;
-		    font-size: 16px;
+		    font-weight: 600;
+		    font-size: 15px;
 		    color: #56765e;
 		    white-space: nowrap;
+		}
+		
+		/* 제목 왼쪽 모서리 */
+		thead th:first-child {
+		    border-radius: 10px 0 0 10px;
+		}
+		
+		/* 제목 오른쪽 모서리 */
+		thead th:last-child {
+		    border-radius: 0 10px 10px 0;
 		}
 
         td {
@@ -288,8 +257,13 @@
 		    white-space: nowrap;
 		}
 
-        tbody tr:hover {
-		    background: #f5f9f4;
+        /* 테이블 마우스 효과 */
+		tbody tr {
+		    transition: background 0.2s ease;
+		}
+		
+		tbody tr:hover {
+		    background: #f4f8f2;
 		}
 
        input[type="checkbox"] {

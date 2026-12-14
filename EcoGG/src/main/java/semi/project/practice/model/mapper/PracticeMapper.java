@@ -1,5 +1,6 @@
 package semi.project.practice.model.mapper;
 
+import java.sql.Date;
 import java.util.ArrayList;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -47,8 +48,17 @@ public interface PracticeMapper {
 	// 수정할 기존 실천활동 기록 조회
 	Practice selectPracticeOne(@Param("practiceNo") int practiceNo, @Param("memberNo") int memberNo);
 	
+	// 포인트 재계산 대상 실천기록 조회
+	ArrayList<Practice> selectDailyPracticeList(
+			@Param("memberNo") int memberNo,
+			@Param("activityNo") int activityNo,
+			@Param("practiceDate") Date practiceDate);
+	
 	// 실천활동 기록 수정
 	int updatePractice(Practice p);
+	
+	// 실천기록 적립 포인트 재계산 결과 반영
+	int updatePracticePoint(Practice p);
 	
 	// 실천활동 기록 삭제
 	int deletePractice(@Param("practiceNo") int[] practiceNo, @Param("memberNo") int memberNo);
@@ -58,6 +68,18 @@ public interface PracticeMapper {
 	
 	// 활동별 적립 포인트 조회
 	ArrayList<Practice> selectActivityPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);
+
+	// 당일 활동별 누적 실천 수량 조회
+	double selectDailyPracticeCount(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo);
+
+	// 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 수량 조회
+	double selectUpdateDailyPracticeCount(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo, @Param("practiceNo") int practiceNo);
+
+	// 당일 활동별 누적 적립 포인트 조회
+	int selectDailyActivityPoint(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo);
+
+	// 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 적립 포인트 조회
+	int selectUpdateDailyActivityPoint(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo, @Param("practiceNo")int practiceNo);
 	
 
 	

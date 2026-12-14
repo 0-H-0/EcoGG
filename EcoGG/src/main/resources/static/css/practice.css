@@ -743,6 +743,63 @@
 	padding: 0;
 }
 
+/* 10-5. 실천활동 일일 적립 한도 */
+
+/* 일일 적립 한도 정보 영역 */
+.practice-daily-limit {
+    background-color: #f5f7fa;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+}
+
+/* 일일 적립 한도 정보 배치 */
+.practice-daily-limit > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: var(--eco-muted);
+}
+
+/* 일일 적립 한도 수치 */
+.practice-daily-limit strong {
+    color: var(--eco-navy);
+    font-weight: 700;
+    text-align: right;
+}
+
+/* 남은 일일 적립 포인트 */
+.practice-daily-limit .practice-daily-remaining {
+    border-top: 1px solid var(--eco-border);
+    padding-top: 8px;
+    margin-bottom: 0;
+    color: var(--eco-blue);
+    font-weight: 700;
+}
+
+.practice-daily-remaining strong {
+    color: var(--eco-blue);
+}
+
+/* 적립 한도 초과 안내 */
+.practice-daily-guide {
+    color: var(--eco-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* 생활에너지 실천 수량 안내 */
+.practice-energy-guide {
+    color: var(--eco-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+
 /* 11. 실천활동 공통 팝업 */
 
 .practice-modal {

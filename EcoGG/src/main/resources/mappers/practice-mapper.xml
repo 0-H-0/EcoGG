@@ -22,6 +22,16 @@
     </select>
 	
     <insert id="insertPractice" parameterType="Practice">
+    
+    	<selectKey keyProperty="practiceNo"
+           		   resultType="int"
+           		   order="AFTER">
+
+    		SELECT SEQ_PRACTICE.CURRVAL
+    		FROM DUAL
+
+		</selectKey>
+			
         INSERT INTO PRACTICE
         VALUES (
             SEQ_PRACTICE.NEXTVAL, <!-- 실천활동 기록 번호 자동 생성 -->
@@ -41,6 +51,72 @@
     	AND PRACTICE_DATE >= TRUNC(SYSDATE, 'MM') <!-- 현재 날짜를 기준으로 이번달 1일 00시 반환 -->
     	AND PRACTICE_STATUS = 'Y'
     	AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) <!-- 지정한 날짜에 개월 수를 더해 현재 날짜와 비교 -->
+    </select>
+    
+    <!-- 당일 활동별 누적 실천 수량 조회 -->
+    <select id="selectDailyPracticeCount" resultType="double">
+    	SELECT NVL(SUM(PRACTICE_COUNT), 0)
+    	FROM PRACTICE
+    	WHERE MEMBER_NO = #{memberNo}
+    		AND ACTIVITY_NO = #{activityNo}
+    		AND PRACTICE_STATUS = 'Y'
+    		AND PRACTICE_DATE >= TRUNC(SYSDATE)
+    		AND PRACTICE_DATE &lt; TRUNC(SYSDATE) + 1
+    </select>
+    
+    <!-- 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 수량 조회 -->
+    <select id="selectUpdateDailyPracticeCount" resultType="double">
+    	SELECT NVL(SUM(P.PRACTICE_COUNT), 0)
+    	FROM PRACTICE P
+    	WHERE P.MEMBER_NO = #{memberNo}
+    		AND P.ACTIVITY_NO = #{activityNo}
+    		AND P.PRACTICE_STATUS = 'Y'
+    		AND P.PRACTICE_NO != #{practiceNo}
+    		AND P.PRACTICE_DATE >= (
+    			SELECT TRUNC(PRACTICE_DATE)
+    			FROM PRACTICE
+    			WHERE PRACTICE_NO = #{practiceNo}
+    				AND MEMBER_NO = #{memberNo}
+    		)
+    		AND P.PRACTICE_DATE &lt; (
+    			SELECT TRUNC(PRACTICE_DATE) + 1
+    			FROM PRACTICE
+    			WHERE PRACTICE_NO = #{practiceNo}
+    				AND MEMBER_NO = #{memberNo}
+    		)
+    </select>
+    
+    <!-- 당일 활동별 누적 적립 포인트 조회 -->
+    <select id="selectDailyActivityPoint" resultType="int">
+    	SELECT NVL(SUM(PRACTICE_POINT), 0)
+    	FROM PRACTICE
+    	WHERE MEMBER_NO = #{memberNo}
+    		AND ACTIVITY_NO = #{activityNo}
+    		AND PRACTICE_STATUS = 'Y'
+    		AND PRACTICE_DATE >= TRUNC(SYSDATE)
+    		AND PRACTICE_DATE &lt; TRUNC(SYSDATE) + 1
+    </select>
+    
+    <!-- 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 적립 포인트 조회 -->
+    <select id="selectUpdateDailyActivityPoint" resultType="int">
+    	SELECT NVL(SUM(P.PRACTICE_POINT), 0)
+    	FROM PRACTICE P
+    	WHERE P.MEMBER_NO = #{memberNo}
+    		AND P.ACTIVITY_NO = #{activityNo}
+    		AND P.PRACTICE_STATUS = 'Y'
+    		AND P.PRACTICE_NO != #{practiceNo}
+    		AND P.PRACTICE_DATE >= (
+    			SELECT TRUNC(PRACTICE_DATE)
+    			FROM PRACTICE
+    			WHERE PRACTICE_NO = #{practiceNo}
+    				AND MEMBER_NO = #{memberNo}
+    		)
+    		AND P.PRACTICE_DATE &lt; (
+    			SELECT TRUNC(PRACTICE_DATE) + 1
+    			FROM PRACTICE
+    			WHERE PRACTICE_NO = #{practiceNo}
+    				AND MEMBER_NO = #{memberNo}
+    		)
     </select>
     
     <!-- 개인별 실천활동 기록 조회 -->
@@ -205,6 +281,20 @@
     
     </select>
     
+    <!-- 포인트 재계산 대상 실천기록 조회 -->
+    <select id="selectDailyPracticeList" resultType="Practice">
+    	
+    	SELECT *
+    	FROM PRACTICE
+    	WHERE MEMBER_NO = #{memberNo}
+    	AND ACTIVITY_NO = #{activityNo}
+    	AND PRACTICE_STATUS = 'Y'
+    	AND PRACTICE_DATE >= TRUNC(#{practiceDate, jdbcType=DATE})
+    	AND PRACTICE_DATE &lt; TRUNC(#{practiceDate, jdbcType=DATE}) + 1
+    	ORDER BY PRACTICE_NO ASC
+    	
+    </select>
+    
     <!-- 실천활동 기록 수정 -->
     <update id="updatePractice" parameterType="Practice">
     	
@@ -218,6 +308,19 @@
     	AND PRACTICE_DATE >= TRUNC(SYSDATE, 'MM')
     	AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
    
+    </update>
+    
+    <!-- 실천기록 적립 포인트 재계산 결과 반영 -->
+    <update id="updatePracticePoint" parameterType="Practice">
+    
+    	UPDATE PRACTICE
+    	SET PRACTICE_POINT = #{practicePoint}
+    	WHERE PRACTICE_NO = #{practiceNo}
+    	AND MEMBER_NO =#{memberNo}
+    	AND PRACTICE_STATUS = 'Y'
+    	AND PRACTICE_DATE >= TRUNC(SYSDATE, 'MM')
+    	AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+    	
     </update>
     
     <!-- 실천활동 기록 삭제 -->

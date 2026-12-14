@@ -167,7 +167,7 @@
                     <td th:text="${p.practiceDate}"></td>
                     <td th:text="${p.activityCategory}"></td>
                     <td th:text="${p.practiceCount}"></td>
-                    <td th:text="${p.activityUnit}"></td>
+                    <td th:text="${p.activityNo == 1 ? '회' : p.activityUnit}"></td>
                     <td th:text="${p.practicePoint + 'P'}"></td>
                     
                     <!-- 실천기록 관리 -->
@@ -307,9 +307,46 @@
         						</select>
         					</div>
         					
+        					<!-- 수정 대상 날짜의 일일 적립 한도 정보 -->
+        					<div class="practice-daily-limit">
+        						
+        						<div>
+        							<span>일일 적립 한도</span>
+        							<strong id="updateDailyLimit">-</strong>
+        						</div>
+        						
+        						<div>
+        							<span>해당 날짜의 다른 실천 수량</span>
+        							<strong id="updateDailyCount">-</strong>
+        						</div>
+        						
+        						<div>
+        							<span>해당 날짜의 다른 적립 포인트</span>
+        							<strong id="updateDailyPoint">-</strong>
+        						</div>
+        						
+        						<div class="practice-daily-remaining">
+        							<span>수정 시 적립 가능 포인트</span>
+        							<strong id="updateDailyRemainingPoint">-</strong>
+        						</div>
+        						
+        					</div>
+        					
+        					<!-- 일일 적립 한도 조회 상태 안내 -->
+        					<p id="updateDailyMessage"
+        					   class="practice-daily-guide mb-3">
+        					</p>
+        					
         					<!-- 실천 수량 -->
         					<div class="mb-3">
-        						<label class="form-label">실천 수량</label>
+        						<label class="form-label">
+        							실천 수량
+        						
+        							<span id="updateEnergyGuide"
+        							  	class="practice-energy-guide d-none">
+        								(지난달 대비 감축량 기준)
+        							</span>
+        						</label>
         						
         						<div style="position: relative;">
         							<input type="number"
@@ -361,7 +398,9 @@
         							data-bs-dismiss="modal">취소</button>
         				
         					<button type="submit"
-        							class="btn practice-btn-primary">수정 완료</button>
+        							class="btn practice-btn-primary"
+        							id="updateSubmitBtn"
+        							disabled>수정 완료</button>
         				</div>
         				
         			</form>
@@ -406,11 +445,16 @@
         				
         				<button type="button"
         						class="btn practice-btn-outline"
-        						data-bs-dismiss="modal">취소</button>
+        						data-bs-dismiss="modal">
+        						취소
+        				</button>
         				
         				<button type="button"
         						class="btn btn-danger practice-btn-danger"
-        						id="confirmDeleteBtn">삭제 완료</button>
+        						id="confirmDeleteBtn"
+        						disabled>
+        						삭제 완료
+        				</button>
         						
         			</div>
         			
@@ -437,6 +481,7 @@
 			const updateActivityNo = document.getElementById('updateActivityNo');
 			const updatePracticeCount = document.getElementById('updatePracticeCount');
 			const updateUnitGuide = document.getElementById('updateUnitGuide');
+			const updateEnergyGuide = document.getElementById('updateEnergyGuide');
 			
 			// 수정 팝업 포인트 관련 요소
 			const updateExpectedPoint = document.getElementById('updateExpectedPoint');
@@ -448,13 +493,42 @@
 			// 기존 실천기록의 적립 포인트
 			let oldPoint = 0;
 			
+			// 수정 팝업 일일 적립 한도 관련 요소
+			const updateDailyLimit = document.getElementById('updateDailyLimit');
+			const updateDailyCount = document.getElementById('updateDailyCount');
+			const updateDailyPoint = document.getElementById('updateDailyPoint');
+			const updateDailyRemainingPoint = document.getElementById('updateDailyRemainingPoint');
+			const updateDailyMessage = document.getElementById('updateDailyMessage');
+			const updateSubmitBtn = document.getElementById('updateSubmitBtn');
+			
+			// 수정 시 남은 일일 적립 가능 포인트
+			let dailyRemainingPoint = 0;
+			
+			// 일일 적립 한도 조회 완료 여부
+			let dailyLimitLoaded = false;
+			
+			// 일일 적립 한도 조회 요청 번호
+			let dailyRequestNo = 0;
+			
+			let expectedRequestNo = 0;
+			
 			//실천활동 종류에 따른 단위 및 입력 조건 설정
 			function updateUnit(){
 				
 				const selectedOption = updateActivityNo.options[updateActivityNo.selectedIndex];
 				const unit = selectedOption.getAttribute('data-unit');
 				
-				updateUnitGuide.innerText = unit;
+				// 생활에너지 단위 및 안내 문구 설정
+				if(updateActivityNo.value == '1'){
+					updateUnitGuide.innerText = '회';
+					updateEnergyGuide.classList.remove('d-none');
+				}else{
+					
+					updateUnitGuide.innerText = unit;
+					updateEnergyGuide.classList.add('d-none');
+					
+				}
+				
 				
 				if(unit == 'km' || unit == 'kWh' || unit == 'm³' || unit == 'kg'){
 					updatePracticeCount.min = 0.01;
@@ -465,46 +539,193 @@
 				}
 			}
 			
+			// 수정 대상 날짜의 일일 적립 한도 정보 조회
+			function selectUpdateDailyLimit(){
+				const practiceNo = document.getElementById('updatePracticeNo').value;
+				const activityNo = updateActivityNo.value;
+				
+				//현재 조회 요청 번호 저장
+				const requestNo = ++dailyRequestNo;
+				
+				expectedRequestNo++;
+				
+				// 기존 조회 정보 초기화
+				dailyLimitLoaded = false;
+				dailyRemainingPoint = 0;
+				
+				updateSubmitBtn.disabled = true;
+				
+				updateDailyLimit.innerText = '-';
+				updateDailyCount.innerText = '-';
+				updateDailyPoint.innerText = '-';
+				updateDailyRemainingPoint.innerText = '-';
+				
+				updateDailyMessage.innerText = '일일 적립 한도 정보를 조회하고 있습니다.';
+				
+				updateExpectedPoint.innerText = '-';
+				pointDifference.innerText = '-';
+				
+				// 수정 대상 날짜의 적립 정보 요청
+				$.ajax({
+					
+					url: '/data/updateDailyLimit',
+					type: 'GET',
+					data: {
+						practiceNo: practiceNo,
+						activityNo: activityNo,
+					},
+					
+					dataType: 'json',
+					success: function(a){
+						
+						// 이전 조회 요청의 결과인 경우 제외
+						if(requestNo != dailyRequestNo){
+							return;
+						}
+						
+						// 조회 결과가 없는 경우
+						if(a == null){
+							
+							updateDailyMessage.innerText = '일일 적립 한도 정보를 조회하지 못했습니다.';
+							return;
+						}
+						
+						// 실천활동 단위 설정
+						const unit = a.activityNo == 1
+							? '회' : a.activityUnit;
+						
+						// 일일 적립 한도 정보 표시
+						updateDailyLimit.innerText = a.dailyLimit + unit + ' / ' + a.dailyMaxPoint + 'P';
+						
+						updateDailyCount.innerText = a.dailyCount + unit;
+						
+						updateDailyPoint.innerText = a.dailyPoint + 'P';
+						
+						updateDailyRemainingPoint.innerText = a.dailyRemainingPoint + 'P';
+						
+						// 남은 일일 적립 가능 포인트 저장
+						dailyRemainingPoint = a.dailyRemainingPoint;
+						
+						// 조회 완료
+						dailyLimitLoaded = true;
+						
+						updateDailyMessage.innerText = '수정 대상 기록을 제외한 적립 내역입니다. 적립 한도를 초과한 수량은 포인트 없이 기록됩니다.';
+						
+						// 수정 후 예상 포인트 계산
+						calculateUpdatePoint();
+							
+					},
+					
+					error: function(){
+						
+						// 이전 조회 요청의 결과인 경우 제외
+						if(requestNo != dailyRequestNo){
+							return;
+						}
+						
+						updateDailyMessage.innerText = '일일 적립 한도 정보를 조회하지 못했습니다. 수정 창을 다시 열어 주세요.';
+					}
+				});
+			}
+			
 			// 수정 후 예상 포인트 및 포인트 변동량 계산
 			function calculateUpdatePoint(){
-				
-				const selectedOption = updateActivityNo.options[updateActivityNo.selectedIndex];
-				
-				const activityPoint = Number(selectedOption.getAttribute('data-point'));
-				const practiceCount = Number(updatePracticeCount.value);
-				
-				// 유효하지 않은 수량인 경우
-				if(practiceCount <= 0 || !updatePracticeCount.checkValidity()){
-					updateExpectedPoint.innerText = '0P';
-					pointDifference.innerText = '0P';
-					return;
-				}
-				
-				// 수정 후 예상 포인트 계산
-				let point = Math.floor(activityPoint * practiceCount);
-				
-				// 기존 적립 포인트를 제외한 월간 잔여 한도
-				let remainingPoint = 7000 - (monthlyPoint - oldPoint);
-				
-				if(remainingPoint < 0){
-					remainingPoint = 0;
-				}
-				
-				if(point > remainingPoint){
-					point = remainingPoint;
-				}
-				
-				//수정 후 예상 포인트 표시
-				updateExpectedPoint.innerText = point + 'P';
-				
-				//포인트 변동량 계산
-				const difference = point - oldPoint;
-				
-				if(difference > 0){
-					pointDifference.innerText = '+' + difference + 'P';
-				}else{
-					pointDifference.innerText = difference + 'P';
-				}
+
+			    const requestNo = ++expectedRequestNo;
+
+			    // 예상 포인트 조회 전 수정 버튼 비활성화
+			    updateSubmitBtn.disabled = true;
+
+			    // 일일 적립 한도 조회가 완료되지 않은 경우
+			    if(!dailyLimitLoaded){
+
+			        updateExpectedPoint.innerText = '-';
+			        pointDifference.innerText = '-';
+
+			        return;
+			    }
+
+			    const practiceNo =
+			        document.getElementById('updatePracticeNo').value;
+
+			    const activityNo = updateActivityNo.value;
+
+			    const practiceCount = Number(updatePracticeCount.value);
+
+			    // 유효하지 않은 수량인 경우
+			    if(practiceCount <= 0 || !updatePracticeCount.checkValidity()){
+
+			        updateExpectedPoint.innerText = '-';
+			        pointDifference.innerText = '-';
+
+			        return;
+			    }
+
+			    updateExpectedPoint.innerText = '계산 중';
+			    pointDifference.innerText = '계산 중';
+
+			    // 수정 후 예상 포인트 조회
+			    $.ajax({
+
+			        url: '/data/updateExpectedPoint',
+
+			        type: 'GET',
+
+			        data: {
+			            practiceNo: practiceNo,
+			            activityNo: activityNo,
+			            practiceCount: practiceCount
+			        },
+
+			        dataType: 'json',
+
+			        success: function(result){
+
+			            // 이전 요청의 결과인 경우 제외
+			            if(requestNo != expectedRequestNo){
+			                return;
+			            }
+
+			            // 예상 포인트 조회 실패
+			            if(result == null){
+
+			                updateExpectedPoint.innerText = '-';
+			                pointDifference.innerText = '-';
+
+			                return;
+			            }
+
+			            // 수정 대상 기록의 예상 포인트
+			            updateExpectedPoint.innerText = result[0] + 'P';
+
+			            // 전체 적립 포인트 변동량
+			            const difference = result[1];
+
+			            if(difference > 0){
+
+			                pointDifference.innerText =
+			                    '+' + difference + 'P';
+
+			            }else{
+
+			                pointDifference.innerText =
+			                    difference + 'P';
+			            }
+
+			            // 수정 완료 버튼 활성화
+			            updateSubmitBtn.disabled = false;
+			        },
+
+			        error: function(){
+
+			            if(requestNo != expectedRequestNo){
+			                return;
+			            }
+
+			            updateExpectedPoint.innerText = '조회 실패';
+			            pointDifference.innerText = '-';
+			        }
+			    });
 			}
 			
 			// 실천기록 수정 버튼
@@ -534,7 +755,7 @@
 					updateUnit();
 					
 					// 수정 후 예상 포인트 계산
-					calculateUpdatePoint();
+					selectUpdateDailyLimit();
 					
 					// 수정 팝업 열기
 					$('#updateModal').modal('show');
@@ -545,8 +766,10 @@
 			updateActivityNo.addEventListener('change', () => {
 				updatePracticeCount.value = '';
 				updateUnit();
-				calculateUpdatePoint();
-			})
+				
+				// 변경한 실천활동의 일일 적립 한도 조회
+				selectUpdateDailyLimit();
+			});
 			
 			// 실천 수량 변경 시
 			updatePracticeCount.addEventListener('input', () => {
@@ -558,6 +781,10 @@
 			const deleteChecks = document.getElementsByClassName('deleteCheck');
 			const deleteBtn = document.getElementById('deleteBtn');
 			const deleteForm = document.getElementById('deleteForm');
+			const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+			const deletePoint = document.getElementById('deletePoint');
+
+			let deleteRequestNo = 0;
 			
 			// 삭제 버튼 활성화 및 전체 선택 상태 확인
 			function updateDeleteButton(){
@@ -601,48 +828,123 @@
 			
 			// 선택 삭제 버튼
 			deleteBtn.addEventListener('click', () => {
-				
-				let checkedCount = 0;
-				let totalDeletePoint = 0;
-				
-				// 선택한 실천기록 건수 및 포인트 합계 계산
-				for(const check of deleteChecks){
-					
-					if(check.checked){
-						
-						checkedCount++;
-						
-						totalDeletePoint += Number(
-								check.getAttribute('data-practice-point'));
-					}
-				}
-				
-				// 선택한 실천기록이 없는 경우
-				if(checkedCount == 0){
-					return;
-				}
-				
-				// 삭제 확인 팝업에 정보 표시
-				document.getElementById('deleteCount').innerText
-					= checkedCount + '건';
-				
-				document.getElementById('deletePoint').innerText
-					=-totalDeletePoint + 'P';
-				
-				// 삭제 확인 팝업 열기
-				$('#deleteModal').modal('show');
+
+			    // 현재 조회 요청 번호
+			    const requestNo = ++deleteRequestNo;
+
+			    // 삭제할 실천기록 번호 목록
+			    const practiceNoList = [];
+
+			    // 선택한 실천기록 번호 저장
+			    for(const check of deleteChecks){
+
+			        if(check.checked){
+
+			            practiceNoList.push(check.value);
+			        }
+			    }
+
+			    // 선택한 실천기록이 없는 경우
+			    if(practiceNoList.length == 0){
+
+			        return;
+			    }
+
+			    // 삭제할 실천기록 건수 표시
+			    document.getElementById('deleteCount').innerText =
+			        practiceNoList.length + '건';
+
+			    // 예상 포인트 조회 전 초기화
+			    deletePoint.innerText = '계산 중';
+
+			    deletePoint.classList.remove('text-danger');
+			    deletePoint.classList.remove('text-success');
+
+			    // 삭제 완료 버튼 비활성화
+			    confirmDeleteBtn.disabled = true;
+
+			    // 삭제 확인 팝업 열기
+			    $('#deleteModal').modal('show');
+
+			    // 삭제 후 예상 포인트 조회
+			    $.ajax({
+
+			        url: '/data/deleteExpectedPoint',
+
+			        type: 'GET',
+
+			        data: {
+			            practiceNo: practiceNoList
+			        },
+
+			        traditional: true,
+
+			        dataType: 'json',
+
+			        success: function(result){
+
+			            // 이전 요청의 결과인 경우 제외
+			            if(requestNo != deleteRequestNo){
+			                return;
+			            }
+
+			            // 예상 포인트 조회 실패
+			            if(result == null){
+
+			                deletePoint.innerText = '조회 실패';
+
+			                return;
+			            }
+
+			            // 전체 적립 포인트 변동량
+			            const difference = result[0];
+
+			            if(difference < 0){
+
+			                deletePoint.innerText = difference + 'P';
+
+			                deletePoint.classList.add('text-danger');
+
+			            }else if(difference > 0){
+
+			                deletePoint.innerText = '+' + difference + 'P';
+
+			                deletePoint.classList.add('text-success');
+
+			            }else{
+
+			                deletePoint.innerText = '0P';
+			            }
+
+			            // 삭제 완료 버튼 활성화
+			            confirmDeleteBtn.disabled = false;
+			        },
+
+			        error: function(){
+
+			            if(requestNo != deleteRequestNo){
+			                return;
+			            }
+
+			            deletePoint.innerText = '조회 실패';
+			        }
+			    });
 			});
 			
 			// 실천기록 삭제 완료 버튼
-			document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-				
-				// 선택한 실천기록이 없는 경우
-				if(deleteBtn.disabled){
-					return;
-				}
-				
-				// 실천기록 삭제 요청
-				deleteForm.submit();
+			confirmDeleteBtn.addEventListener('click', () => {
+
+			    // 삭제할 기록이 없거나 예상 포인트 조회가 완료되지 않은 경우
+			    if(deleteBtn.disabled || confirmDeleteBtn.disabled){
+
+			        return;
+			    }
+
+			    // 중복 삭제 요청 방지
+			    confirmDeleteBtn.disabled = true;
+
+			    // 실천기록 삭제 요청
+			    deleteForm.submit();
 			});
 		}
 		

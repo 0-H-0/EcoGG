@@ -94,7 +94,7 @@
       								
       								<span class="practice-select-point"
       									  th:text="${a.activityPoint
-      									  			+ 'P / ' + a.activityUnit}">
+      									  			+ 'P / ' + (a.activityNo == 1 ? '회' : a.activityUnit)}">
       								</span>
       								
       							</button>
@@ -247,10 +247,40 @@
             		 	<!-- 기준 포인트 -->
             		 	<div class="practice-base-point"
             		 		 th:text="${'기준 포인트 : ' + a.activityPoint
-            		 		 + 'P / ' + a.activityUnit}">
+            		 		 + 'P / ' + (a.activityNo == 1 ? '회' : a.activityUnit)}">
             		 	</div>
             		 	
-            		 	<!-- 실천활동 번호 -->
+            		 	<!-- 일일 적립 한도 및 당일 실천 정보 -->
+						<div class="practice-daily-limit">
+
+    						<div>
+        						<span>일일 적립 한도</span>
+        						<strong th:text="${#numbers.formatDecimal(a.dailyLimit, 1, 0)
+            						+ (a.activityNo == 1 ? '회' : a.activityUnit)
+            						+ ' / ' + a.dailyMaxPoint + 'P'}">
+        						</strong>
+    						</div>
+
+    						<div>
+        						<span>오늘 실천 수량</span>
+        						<strong th:text="${a.dailyCount
+    								+ (a.activityNo == 1 ? '회' : a.activityUnit)}">
+								</strong>
+    						</div>
+
+    						<div>
+        						<span>오늘 적립 포인트</span>
+        						<strong th:text="${a.dailyPoint + 'P'}"></strong>
+    						</div>
+
+    						<div class="practice-daily-remaining">
+        						<span>남은 일일 적립 포인트</span>
+        						<strong th:text="${a.dailyRemainingPoint + 'P'}"></strong>
+    						</div>
+
+						</div>
+            		 	
+            		 <!-- 실천활동 번호 -->
             		 <input type="hidden"
             		 		name="activityNo"
             		 		th:value="${a.activityNo}">
@@ -258,7 +288,13 @@
 					 <!-- 실천수량 -->
             		 <div class="mb-2">
 
-                		<label class="form-label">실천 수량</label>
+                		<label class="form-label">
+                			실천 수량
+                			<span th:if="${a.activityNo == 1}"
+                				  class="practice-energy-guide">
+                				  (지난달 대비 감축량 기준)
+                			</span>
+                		</label>
 
                 		<div class="input-group">
                     		
@@ -267,12 +303,13 @@
                            		   class="form-control practice-count"
                            		   th:data-unit="${a.activityUnit}"
                            		   th:data-point="${a.activityPoint}"
+                           		   th:data-daily-remaining-point="${a.dailyRemainingPoint}"
                            		   placeholder="0"
                            		   min="0"
                            		   step="1">
 
                     		<span class="input-group-text practice-unit"
-                    			  th:text="${a.activityUnit}">
+                    			  th:text="${a.activityNo == 1 ? '회' : a.activityUnit}">
                           	</span>
                           	
                 		</div>
@@ -281,13 +318,18 @@
             		
             		<!-- 활동별 예상 적립 포인트 -->
             		<div>
-            			<label class="form-label">예상 적립 포인트(한도 적용 전)</label>
+            			<label class="form-label">예상 적립 포인트(월간 한도 적용 전)</label>
             			
             			<div class="itemExpectedPoint">
             				0P
             			</div>
             			
             		</div>
+            		
+            		<!-- 일일 적립 한도 안내 -->
+            		<p class="practice-daily-guide">
+            			적립 한도를 초과한 수량은 포인트 없이 실천기록만 등록됩니다.
+            		</p>
             		
             	</div>
 
@@ -426,6 +468,10 @@
 				const count = Number(practiceCounts[i].value);
 				const activityPoint = Number(practiceCounts[i].dataset.point);
 				
+				// 남은 일일 적립 가능 포인트
+				const dailyRemainingPoint =
+					Number(practiceCounts[i].dataset.dailyRemainingPoint);
+				
 				let point = 0;
 				
 				// 실천활동 선택 여부 확인
@@ -433,7 +479,12 @@
 				
 				// 정상적인 수량이 입력된 경우
 				if(selected && count > 0 && practiceCounts[i].validity.valid) {
-					point = Math.floor(count * activityPoint);
+					
+					//입력 수량에 따른 적립 포인트 계산
+					point = Math.floor(count * activityPoint + 0.000001);
+					
+					// 일일 적립 한도 적용
+					point = Math.min(point, dailyRemainingPoint);
 					
 					totalPoint += point;
 					selectedCount++;

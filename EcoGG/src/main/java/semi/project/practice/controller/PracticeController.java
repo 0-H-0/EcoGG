@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
@@ -74,64 +75,134 @@ public class PracticeController {
     	
     }
 
- // 나의 실천기록 조회
- @GetMapping("/list")
- public String selectActivityList(
-		 @RequestParam(value = "cp", defaultValue = "1") int cp,
-		 @RequestParam(value = "startDate", required = false) String startDate,
-		 @RequestParam(value = "endDate", required = false) String endDate,
-		 @RequestParam(value = "activityNo", required = false) Integer activityNo,
-		 Model model, HttpSession session) {
+    // 나의 실천기록 조회
+    @GetMapping("/list")
+    public String selectActivityList(
+    		@RequestParam(value = "cp", defaultValue = "1") int cp,
+    		@RequestParam(value = "startDate", required = false) String startDate,
+    		@RequestParam(value = "endDate", required = false) String endDate,
+    		@RequestParam(value = "activityNo", required = false) Integer activityNo,
+    		Model model, HttpSession session) {
 
-     // 로그인 회원 정보 가져오기
-     Member loginUser = (Member) session.getAttribute("loginUser");
+    	// 로그인 회원 정보 가져오기
+    	Member loginUser = (Member) session.getAttribute("loginUser");
 
-     // 로그인 여부 확인
-     if (loginUser == null) {
-    	 session.setAttribute("beforeLoginURL", "/data/list"); // 로그인 이전 접근경로 세션에 저장
-         return "views/common/loginRequired";
-     }
+    	// 로그인 여부 확인
+    	if (loginUser == null) {
+    		session.setAttribute("beforeLoginURL", "/data/list"); // 로그인 이전 접근경로 세션에 저장
+    		return "views/common/loginRequired";
+    	}
 
-     // 로그인 회원 번호 가져오기
-     int memberNo = loginUser.getMemberNo();
+    	// 로그인 회원 번호 가져오기
+    	int memberNo = loginUser.getMemberNo();
 
-     // 실천기록 페이징 정보 계산
-     PageInfo pi = pService.selectSearchPageInfo(
-    		 memberNo, cp, startDate, endDate, activityNo);
+    	// 실천기록 페이징 정보 계산
+    	PageInfo pi = pService.selectSearchPageInfo(
+    			memberNo, cp, startDate, endDate, activityNo);
 
-     // 검색 조건에 따른 현재 페이지의 실천기록 조회
-     ArrayList<Practice> practiceList = pService.selectSearchPracticeList(
-    		 memberNo, pi, startDate, endDate, activityNo);
-     model.addAttribute("practiceList", practiceList);
+    	// 검색 조건에 따른 현재 페이지의 실천기록 조회
+    	ArrayList<Practice> practiceList = pService.selectSearchPracticeList(
+    			memberNo, pi, startDate, endDate, activityNo);
+    	model.addAttribute("practiceList", practiceList);
      
-     // 페이징 정보 전달
-     model.addAttribute("pi", pi);
+    	// 페이징 정보 전달
+    	model.addAttribute("pi", pi);
 
-     // 이번 달 적립 포인트
-     model.addAttribute("monthlyPoint",
-             pService.selectMonthlyPoint(memberNo));
+    	// 이번 달 적립 포인트
+    	model.addAttribute("monthlyPoint",
+    			pService.selectMonthlyPoint(memberNo));
      
-     // 검색용 전체 실천활동 목록 조회
-     model.addAttribute("list",pService.selectActivity());
+    	// 검색용 전체 실천활동 목록 조회
+    	model.addAttribute("list",pService.selectActivity());
      
-     // 검색 조건 유지
-     model.addAttribute("startDate", startDate);
-     model.addAttribute("endDate", endDate);
-     model.addAttribute("activityNo", activityNo);
+    	// 검색 조건 유지
+    	model.addAttribute("startDate", startDate);
+    	model.addAttribute("endDate", endDate);
+    	model.addAttribute("activityNo", activityNo);
      
-     // 검색 결과 건수
-     model.addAttribute("searchCount", pi.getListCount());
+    	// 검색 결과 건수
+    	model.addAttribute("searchCount", pi.getListCount());
 
-     // 활동별 적립 포인트 그래프 데이터
-     model.addAttribute("activityPointList",
-    		 pService.selectActivityPointList(
-    				 memberNo, startDate, endDate, activityNo));
+    	// 활동별 적립 포인트 그래프 데이터
+    	model.addAttribute("activityPointList",
+    			pService.selectActivityPointList(
+    					memberNo, startDate, endDate, activityNo));
      
-     // 현재 선택된 화면
-     model.addAttribute("activeTab", "list");
+    	// 현재 선택된 화면
+    	model.addAttribute("activeTab", "list");
      
-     return "views/practice/practice";
- }
+    	return "views/practice/practice";
+    }
+ 
+ 	// 실천기록 수정 시 일일 저립 한도 정보 조회
+    @ResponseBody
+    @GetMapping("/updateDailyLimit")
+    public Activity selectUpdateDailyLimit(
+    		@RequestParam("practiceNo") int practiceNo,
+    		@RequestParam("activityNo") int activityNo,
+    		HttpSession session) {
+    	
+    	// 로그인 회원 정보 가져오기
+    	Member loginUser = (Member) session.getAttribute("loginUser");
+    	
+    	// 로그인 여부 확인
+    	if (loginUser == null) {
+    		return null;
+    	}
+    	
+    	// 로그인 회원 번호 가져오기
+    	int memberNo = loginUser.getMemberNo();
+    	
+    	// 수정 대상 날짜의 일일 적립 한도 정보 조회
+    	return pService.selectUpdateDailyLimit(
+    			memberNo, activityNo, practiceNo);
+    }
+    
+    // 실천기록 수정 후 예상 포인트 조회
+    @ResponseBody
+    @GetMapping("/updateExpectedPoint")
+    public int[] selectUpdateExpectedPoint(
+            @RequestParam("practiceNo") int practiceNo,
+            @RequestParam("activityNo") int activityNo,
+            @RequestParam("practiceCount") double practiceCount,
+            HttpSession session) {
+
+        Member loginUser =
+                (Member) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return null;
+        }
+
+        int memberNo = loginUser.getMemberNo();
+
+        return pService.selectUpdateExpectedPoint(
+                memberNo, practiceNo, activityNo, practiceCount);
+    }
+    
+    // 실천기록 삭제 후 예상 포인트 조회
+    @ResponseBody
+    @GetMapping("/deleteExpectedPoint")
+    public int[] selectDeleteExpectedPoint(
+            @RequestParam("practiceNo") int[] practiceNo,
+            HttpSession session) {
+
+        // 로그인 회원 정보 가져오기
+        Member loginUser =
+                (Member) session.getAttribute("loginUser");
+
+        // 로그인 여부 확인
+        if (loginUser == null) {
+            return null;
+        }
+
+        // 로그인 회원 번호 가져오기
+        int memberNo = loginUser.getMemberNo();
+
+        // 삭제 후 예상 포인트 조회
+        return pService.selectDeleteExpectedPoint(
+                practiceNo, memberNo);
+    }
 
  	// 실천활동 등록 화면 조회
  	@GetMapping("/register")
@@ -150,7 +221,7 @@ public class PracticeController {
  		int memberNo = loginUser.getMemberNo();
  		
  		// 전체 실천활동 목록 조회
- 		ArrayList<Activity> list = pService.selectActivity();
+ 		ArrayList<Activity> list = pService.selectActivityWithDailyLimit(memberNo);
  		
  		model.addAttribute("list", list);
  		
@@ -166,7 +237,7 @@ public class PracticeController {
  	}
 
 
- // 실천활동 기록 일괄 등록
+ 	// 실천활동 기록 일괄 등록
  	@PostMapping("/insert")
  	public String insertPractice(
  	        @RequestParam("activityNo") int[] activityNo,

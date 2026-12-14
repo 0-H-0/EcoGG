@@ -80,6 +80,9 @@ public interface AdminMapper {
 	int detachMember(@Param("tableName") String tableName, 
 					 @Param("memberNo") int memberNo);
 	
+	// 영구 삭제 대상 회원의 대표 뱃지 연결 해제
+	int clearRepresentativeBadge(int memberNo);
+	
 	// 영구 삭제 대상 회원의 관련 기록 삭제
 	int deleteMemberRecords(@Param("tableName") String tableName, 
 							@Param("memberNo") int memberNo);

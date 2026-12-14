@@ -17,8 +17,19 @@
 	
 	<!-- 신규 회원 정보 삽입 -->
 	<insert id="insertMember">
-		insert into member 
-		values (seq_member.nextval, #{memberName}, #{memberNickName}, #{memberId}, #{memberPwd}, #{memberEmail}, default, default, default, default, default)
+		<!-- selectKey를 통해 INSERT 실행 전 회원 번호를 발급하고 Member 객체의 memberNo에 저장 -->
+		<!-- 발급된 회원 번호는 회원 정보 및 최초 등급 평가 이력 등록에 사용 -->
+		<selectKey keyProperty="memberNo" resultType="int" order="BEFORE">
+			select seq_member.nextval from dual
+		</selectKey>
+		insert into member
+    	values (#{memberNo}, #{memberName}, #{memberNickName}, #{memberId}, #{memberPwd}, #{memberEmail}, default, default, default, default, default, default, default, default, default)
+	</insert>
+	
+	<!-- 신규 회원 최초 등급 평가 이력 등록 -->
+	<insert id="insertGradeHistory">
+	    insert into member_grade_history
+	    values (seq_history_no.nextval, #{memberNo}, 1, sysdate, add_months(sysdate, 3), null, null, null)
 	</insert>
 	
 	<!-- 아이디 찾기를 위한 회원 정보 일치 여부 확인 (이름, 이메일) -->
@@ -176,11 +187,14 @@
 	</update>
 	
 	<!-- 회원번호, 비밀번호 해시값 및 정상 회원 여부를 검증하여 회원 탈퇴 처리 -->
+	<!-- 개인정보 제거 및 프로필 설정 초기화 -->
 	<update id="withdrawMember">
-		update member
-		set member_status = 'INACTIVE', update_date = sysdate, 
-			member_name = '탈퇴한회원_'|| member_no, member_nickname = '탈퇴한회원_'|| member_no, member_id = '탈퇴한회원_'|| member_no,
-			member_pwd = null, member_email = null 
-		where member_no = #{memberNo} and member_pwd = #{memberPwd} and member_status = 'ACTIVE'
+	    update member
+	    set member_status = 'INACTIVE', update_date = sysdate,
+	        member_name = '탈퇴한회원_'|| member_no, member_nickname = '탈퇴한회원_'|| member_no, member_id = '탈퇴한회원_'|| member_no,
+	        member_pwd = null, member_email = null,
+	        profile_type = 'SVG', profile_image = 'DEFAULT',
+	        profile_border = 1, representative_badge_no = null
+	    where member_no = #{memberNo} and member_pwd = #{memberPwd} and member_status = 'ACTIVE'
 	</update>
 </mapper>

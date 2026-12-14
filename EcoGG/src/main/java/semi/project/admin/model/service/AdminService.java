@@ -144,15 +144,19 @@ public class AdminService {
 			return 0;
 		}
 		
-		// 게시글, 댓글, 실천 활동의 회원 연결 해제
+		// 게시글, 댓글, 실천 활동, 대표 뱃지 회원 연결 해제
 		mapper.detachMember("BOARD", memberNo);
 		mapper.detachMember("REPLY", memberNo);
 		mapper.detachMember("PRACTICE", memberNo);
+		mapper.clearRepresentativeBadge(memberNo);
 		
 		// 좋아요, 비밀번호 재설정 토큰, 제재 기록 삭제
 		mapper.deleteMemberRecords("BOARD_LIKE", memberNo);
 		mapper.deleteMemberRecords("PASSWORD_RESET_TOKEN", memberNo);
 		mapper.deleteMemberRecords("SANCTION", memberNo);
+		// 획득 뱃지 및 등급 평가 이력 삭제
+		mapper.deleteMemberRecords("MEMBER_BADGE", memberNo);
+		mapper.deleteMemberRecords("MEMBER_GRADE_HISTORY", memberNo);
 		
 		// 탈퇴 회원 영구 삭제 및 결과 확인
 		int result = mapper.deleteWithdrawMember(memberNo);

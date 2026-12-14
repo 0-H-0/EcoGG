@@ -23,6 +23,9 @@ public interface MemberMapper {
 	// 신규 회원 정보 삽입
 	int insertMember(Member member);
 	
+	// 신규 회원 최초 등급 평가 이력 등록
+	int insertGradeHistory(int memberNo);
+	
 	// 아이디 찾기를 위한 회원 정보 일치 여부 확인
 	int checkMemberInfo(Member member);
 	

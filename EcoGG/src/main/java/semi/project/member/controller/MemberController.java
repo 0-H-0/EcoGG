@@ -203,9 +203,15 @@ public class MemberController {
 		member.setMemberPwd(bcrypt.encode(member.getMemberPwd()));
 		
 		// 신규 회원 등록
-		int result = mService.insertMember(member);
+		int result;
+		try {
+			result = mService.insertMember(member);
+		} catch(IllegalStateException e) {
+			throw new MemberException("회원가입 처리 중 오류가 발생했습니다.", "ENROLL");
+		}
+		
+		// 회원가입 성공 시 이메일 인증 관련 세션 정보 삭제
 		if(result > 0) {
-			// 회원가입 성공 시 이메일 인증 관련 세션 정보 삭제
 			session.removeAttribute("email");
 			session.removeAttribute("random");
 			session.removeAttribute("verifyEmail");

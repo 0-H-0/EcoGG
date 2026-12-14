@@ -1,434 +1,333 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EcoGG 마이페이지</title>
-<link rel="stylesheet" th:href="@{/css/home.css}">
-<link rel="stylesheet" th:href="@{/css/member/mypage.css}">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>EcoGG 마이페이지</title>
+	<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+<!-- 	<link rel="stylesheet" th:href="@{/css/home.css}"> -->
+	<link rel="stylesheet" th:href="@{/css/member/mypage.css}">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-<!-- 상단 네비게이션 -->
-<div th:replace="~{views/common/navbar :: navbar}"></div>
+	<!-- 상단 네비게이션 -->
+	<div th:replace="~{views/common/navbar :: navbar}"></div>
 
-<div class="mypage-container">
+	<main class="mypage-container">
 
-   <!-- 브레드크럼 -->
-	<div class="breadcrumb">
-	    <a th:href="@{/home}">🏠 Home</a>
-	    <span class="breadcrumb-separator">&gt;</span>
-	    <a th:href="@{/member/mypage}">마이페이지</a>
-	    <span class="breadcrumb-separator">&gt;</span>
-	    <span class="current-page">대시보드</span>
-	</div>
+		<!-- 브레드크럼 -->
+		<div class="breadcrumb">
+			<a th:href="@{/home}">🏠 Home</a> &gt; <span>마이페이지</span>
+		</div>
 
-    <div class="layout">
+		<!-- 프로필 배너 -->
+		<section class="banner">
 
-        <!-- 사이드바 -->
-        <aside class="sidebar">
+			<!-- 배너 배경 -->
+			<svg class="waves" preserveAspectRatio="none" viewBox="0 0 500 220">
+				<path d="M0 220C210 170 150 25 500 0V220Z" fill="#b3d8f2" opacity=".35"></path>
+				<path d="M100 220C300 130 220 60 500 40V220Z" fill="#a4cdec" opacity=".28"></path>
+				<g fill="none" opacity=".8" stroke="white">
+					<path d="M0 240C230 150 130 10 520 -20"></path>
+					<path d="M25 240C255 150 155 10 545 -20"></path>
+					<path d="M50 240C280 150 180 10 570 -20"></path>
+					<path d="M75 240C305 150 205 10 595 -20"></path>
+				</g>
+			</svg>
 
-		    <h2>♙ 마이페이지</h2>
-		
-		    <ul class="side-menu">
-		
-		        <li class="active">
-		            <span>▦</span> 대시보드
-		        </li>
-		
-		        <li onclick="location.href='/member/checkPwd'">
-		            <span>✎</span> 내 정보 수정
-		        </li>
-		        
-		       	<li>
-		       		<span>◉</span> 포인트 내역
-		       	</li>
-		       	
-		       	<li>
-		       		<span>▤</span> 작성한 게시글
-		       	</li>
-		       	
-		       	<li>
-		       		<span>☏</span> 작성한 댓글
-		       	</li>
-		       	
-		       	<li>
-		       		<span>♧</span> 활동 이력
-		       	</li>
-		       	
-	       	</ul>
-	       		
-		       	<hr class="sidebar-divider">
-		       	
-		       	<!-- 계정 관리 영역 -->
-    			<div class="account-menu">
-		       	
-		       <!-- 관리자 전용 버튼 -->
-		        <a th:if="${session.loginUser != null
-		                 and session.loginUser.separateMem == 'Y'}"
-		           th:href="@{/admin/home}"
-		           class="admin-move-btn">
-		
-		            <span>⚙</span>
-		            <span>관리자 페이지</span>
-		            <span class="admin-arrow">›</span>
-		
-		        </a>
-		
-		        <!-- 로그아웃 -->
-		        <a th:href="@{/member/logout}"
-		           class="logout-btn">
-		
-		            <span>⇥</span> 로그아웃
-		
-		        </a>
-		
+			<!-- 프로필 이미지 및 꾸미기 버튼 -->
+			<div class="avatar-wrap">
+				<div class="avatar">
+					<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#79a98a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 22v-8"/>
+						<path d="M12 14C12 7 7 5 3 5c0 5 2 9 9 9Z"/>
+						<path d="M12 17c0-5 4-8 9-8 0 5-2 8-9 8Z"/>
+					</svg>
+				</div>
 
-    </div>
-		
-		</aside>
+				<button type="button" class="customize-btn" id="customizeBtn" title="프로필 꾸미기" aria-label="프로필 꾸미기">
+					<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m16 3 5 5-12 12-6 1 1-6Z"></path>
+						<path d="m13 6 5 5"></path>
+					</svg>
+				</button>
+			</div>
 
-        <!-- 메인 콘텐츠 -->
-        <main class="main">
+			<!-- 회원 프로필 정보 -->
+			<div class="profile">
+				<div class="level">LEVEL 3</div>
+				<h1>
+					<span id="badge">🏅</span>
+					<span th:text="${session.loginUser.memberNickName}">에코지기</span>님
+				</h1>
+				<span class="muted">EcoGG와 함께하는 친환경 실천</span>
+			</div>
 
-            <!-- 환영 배너 -->
-			<section class="banner">
-			
-			    <div class="banner-text">
-			
-			        <div class="banner-label">
-			            EcoGG &nbsp;/&nbsp; MY PAGE
-			        </div>
-			
-			        <h1>
-			            [[${session.loginUser.memberNickName}]]님,<br>
-			            나의 친환경
-			            <span>발자국.</span>
-			        </h1>
-			
-			        <p>
-			            하루하루 쌓아가는 나만의 친환경 이야기.
-			        </p>
-			
-			    </div>
-			
-			    <img class="banner-character"
-			         th:src="@{/images/cow/eco-mypage-cow.png}"
-			         alt="마이페이지 캐릭터">
-			
+			<!-- 관리자 전용 버튼 -->
+			<a class="admin-link" th:href="@{/admin/home}" th:if="${session.loginUser != null and session.loginUser.separateMem == 'Y'}">🛡 관리자 페이지 ↗</a>
+
+		</section>
+
+		<!-- 마이페이지 제목 및 내 정보 수정 -->
+		<div class="between heading">
+			<h2>마이페이지</h2>
+			<a class="mp-button" th:href="@{/member/checkPwd}">⚙ 내 정보 수정</a>
+		</div>
+
+		<!-- 등급 성장 및 월간 목표 영역 -->
+		<div class="growth-grid">
+
+			<!-- 나의 성장 현황 -->
+			<section class="card growth">
+
+				<div class="between">
+					<h2>나의 성장 현황</h2>
+					<button type="button" class="link" id="gradeGuideBtn">등급 안내 ⓘ</button>
+				</div>
+
+				<!-- 현재 평가 포인트 및 남은 기간 -->
+				<div class="between growth-details">
+					<div>
+						<small>현재 평가 포인트</small>
+						<div class="big">3,200 P</div>
+					</div>
+					<div style="text-align: right;">
+						<small>다음 평가까지</small>
+						<div class="big" style="color: #111c34;">D-42</div>
+					</div>
+				</div>
+
+				<!-- 현재 등급 및 다음 등급 -->
+				<div class="between progress-heading">
+					<b>Lv.3</b>
+					<b>Lv.4</b>
+				</div>
+
+				<!-- 등급 진행 바 -->
+				<div class="track">
+					<div class="fill" style="width: 32%;"></div>
+					<div class="mark"></div>
+				</div>
+
+				<!-- 유지 및 승급 기준 -->
+				<div class="labels">
+					<span>유지 기준<br>4,000 P</span>
+					<span>승급 기준<br>10,000 P</span>
+				</div>
+
+				<!-- 남은 포인트 -->
+				<div class="between growth-status">
+					<b class="muted">유지까지 800 P</b>
+					<b style="color: #1261bd;">승급까지 6,800 P</b>
+				</div>
+
+				<!-- 등급 평가 기간 -->
+				<div class="evaluation-period">
+					<h3>나의 등급 평가 기간</h3>
+
+					<div class="evaluation-dates">
+						<div>
+							<small>평가 시작일</small>
+							<b>2026.10.25</b>
+						</div>
+
+						<span class="evaluation-arrow" aria-hidden="true">
+							<svg class="evaluation-arrow" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M4 12h16"/>
+								<path d="m13 5 7 7-7 7"/>
+							</svg>
+						</span>
+
+						<div>
+							<small>다음 평가일</small>
+							<b>2027.01.25</b>
+						</div>
+					</div>
+				</div>
+
+				<!-- 등급 안내 메시지 -->
+				<div class="hint">🌱 꾸준한 실천으로 다음 등급에 도전해 보세요!</div>
+
 			</section>
 
-            <!-- 통계 카드 -->
-            <section class="stats">
-
-                <div class="stat-card">
-                    <div class="stat-icon">🌿</div>
-                    <div class="stat-info">
-                        <p>누적 실천 횟수</p>
-                        <h2>28 <small>회</small></h2>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">🪙</div>
-                    <div class="stat-info">
-                        <p>누적 예상 포인트</p>
-                        <h2>15,240 <small>P</small></h2>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">☁️</div>
-                    <div class="stat-info">
-                        <p>예상 감축량</p>
-                        <h2>32.6 <small>kg</small></h2>
-                    </div>
-                </div>
-
-            </section>
-
-            <!-- 차트 영역 -->
-            <section class="chart-area">
-
-                <!-- 활동별 실천 비율 -->
-                <div class="card">
-
-                    <h3 class="card-title">
-                        <span>활동별 실천 비율</span>
-                    </h3>
-
-                    <div class="donut-layout">
-
-                        <div class="donut-chart">
-                            <canvas id="donutChart"></canvas>
-                        </div>
-
-                        <div class="legend">
-
-                            <div class="legend-item">
-                                <div class="legend-name">
-                                    <span class="dot"
-                                    style="background:#3985e7"></span>
-                                    에너지 절약
-                                </div>
-                                <span class="legend-value">39% (11회)</span>
-                            </div>
-
-                            <div class="legend-item">
-                                <div class="legend-name">
-                                    <span class="dot"
-                                    style="background:#70d7aa"></span>
-                                    자원순환
-                                </div>
-                                <span class="legend-value">25% (7회)</span>
-                            </div>
-
-                            <div class="legend-item">
-                                <div class="legend-name">
-                                    <span class="dot"
-                                    style="background:#91d8ef"></span>
-                                    친환경 이동
-                                </div>
-                                <span class="legend-value">18% (5회)</span>
-                            </div>
-
-                            <div class="legend-item">
-                                <div class="legend-name">
-                                    <span class="dot"
-                                    style="background:#c5a8f5"></span>
-                                    기타
-                                </div>
-                                <span class="legend-value">18% (5회)</span>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- 월별 실천 추이 -->
-                <div class="card">
-
-                    <h3 class="card-title">
-                        <span>월별 실천 추이</span>
-                    </h3>
-
-                    <div class="chart-content">
-                        <canvas id="barChart"></canvas>
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- 하단 영역 -->
-            <section class="bottom-area">
-
-                <!-- 최근 활동 이력 -->
-                <div class="card">
-
-                    <h3 class="card-title">
-                        <span>최근 활동 이력</span>
-
-                        <a href="/mypage/activity" class="more">
-                            더보기 ❯
-                        </a>
-                    </h3>
-
-                    <ul class="activity-list">
-
-                        <li>
-                            <span class="activity-date">2026-11-10</span>
-                            <span class="activity-icon">🥤</span>
-                            <span class="activity-name">다회용 컵 사용</span>
-                            <span class="activity-point">+300 P</span>
-                        </li>
-
-                        <li>
-                            <span class="activity-date">2026-11-08</span>
-                            <span class="activity-icon">♻️</span>
-                            <span class="activity-name">분리배출 실천</span>
-                            <span class="activity-point">+200 P</span>
-                        </li>
-
-                        <li>
-                            <span class="activity-date">2026-11-05</span>
-                            <span class="activity-icon">🚌</span>
-                            <span class="activity-name">대중교통 이용</span>
-                            <span class="activity-point">+500 P</span>
-                        </li>
-
-                    </ul>
-
-                </div>
-
-                <!-- 바로가기 -->
-                <div class="card">
-
-                    <h3 class="card-title">
-                        <span>바로가기</span>
-                    </h3>
-
-                    <div class="quick-links">
-
-                        <div class="quick-card"
-                             onclick="location.href='/data/activity'">
-
-                            <div class="quick-icon">▣</div>
-
-                            <div class="quick-text">
-                                실천 활동 기록하기<br>
-                                <small>(데이터 페이지)</small>
-                            </div>
-
-                            <div class="quick-arrow">›</div>
-
-                        </div>
-
-                        <div class="quick-card"
-                             onclick="location.href='/data/statistics'">
-
-                            <div class="quick-icon">▥</div>
-
-                            <div class="quick-text">
-                                상세 통계 보기<br>
-                                <small>(데이터 페이지)</small>
-                            </div>
-
-                            <div class="quick-arrow">›</div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
-</div>
-<div th:replace="~{views/common/footer :: footer}"></div>
-
-<script>
-// 활동별 실천 비율 도넛 차트
-const donutCtx = document.getElementById('donutChart');
-
-new Chart(donutCtx, {
-
-    type: 'doughnut',
-
-    data: {
-        labels: [
-            '에너지 절약',
-            '자원순환',
-            '친환경 이동',
-            '기타'
-        ],
-
-        datasets: [{
-            data: [39, 25, 18, 18],
-
-            backgroundColor: [
-                '#3985e7',
-                '#70d7aa',
-                '#91d8ef',
-                '#c5a8f5'
-            ],
-
-            borderWidth: 0,
-            hoverOffset: 5
-        }]
-    },
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '60%',
-
-        plugins: {
-            legend: {
-                display: false
-            },
-
-            tooltip: {
-                enabled: true
-            }
-        }
-    }
-});
-
-
-// 월별 실천 추이 막대 차트
-const barCtx = document.getElementById('barChart');
-
-new Chart(barCtx, {
-
-    type: 'bar',
-
-    data: {
-        labels: ['6월', '7월', '8월', '9월', '10월', '11월'],
-
-        datasets: [{
-            label: '실천 횟수',
-
-            data: [3, 4, 6, 5, 7, 3],
-
-            backgroundColor: [
-                '#b3d2fa',
-                '#b3d2fa',
-                '#b3d2fa',
-                '#b3d2fa',
-                '#0749bb',
-                '#b3d2fa'
-            ],
-
-            borderRadius: 7,
-            barThickness: 42
-        }]
-    },
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        plugins: {
-            legend: {
-                display: false
-            }
-        },
-
-        scales: {
-            y: {
-                beginAtZero: true,
-                max: 10,
-
-                ticks: {
-                    stepSize: 2
-                },
-
-                grid: {
-                    color: '#edf1f7'
-                }
-            },
-
-            x: {
-                grid: {
-                    display: false
-                }
-            }
-        }
-    }
-
-});
-
-</script>
-
+			<!-- 이번 달 실천 목표 -->
+			<section class="card monthly-goal">
+
+				<div class="between">
+					<h2>이번 달 실천 목표</h2>
+					<small>2026년 12월</small>
+				</div>
+
+				<!-- 월간 실천 횟수 및 달성률 -->
+				<div class="between goal-details">
+					<div>
+						<small>이번 달 실천 횟수</small>
+						<div class="big green"><span id="goalCount">6</span> / 20회</div>
+					</div>
+					<div style="text-align: right;">
+						<small>목표 달성률</small>
+						<div class="big green" id="goalPercent">30%</div>
+					</div>
+				</div>
+
+				<!-- 월간 목표 진행률 -->
+				<div class="between progress-heading">
+					<b>월간 실천 진행률</b>
+					<b>20회</b>
+				</div>
+
+				<!-- 월간 목표 진행 바 -->
+				<div class="goal-track" id="goalTrack" role="progressbar" aria-label="월간 실천 목표" aria-valuemin="0" aria-valuemax="20" aria-valuenow="6">
+					<div class="goal-fill" id="goalFill" style="width: 30%;"></div>
+				</div>
+
+				<!-- 월간 목표 기준 -->
+				<div class="between goal-scale">
+					<span>0회</span>
+					<span>10회</span>
+					<span>20회</span>
+				</div>
+
+				<!-- 월간 목표 상태 -->
+				<div class="between goal-status">
+					<b class="green">🌱 이번 달 실천 중</b>
+					<b id="goalRemaining">목표까지 14회</b>
+				</div>
+
+				<!-- 연속 실천 현황 -->
+				<div class="goal-streak">
+
+					<div class="between">
+						<h3>연속 실천일 <strong class="green"><span id="streakCount">5</span>일</strong></h3>
+						<small>최장 <b id="streakBest">5일</b></small>
+					</div>
+
+					<small>최근 7일 실천 현황</small>
+
+					<!-- 최근 7일 실천 기록 -->
+					<div class="streak-week" id="streakWeek"></div>
+
+				</div>
+
+				<!-- 월간 목표 안내 메시지 -->
+				<div class="hint" id="goalHint">🐮 소소한 실천을 이어가 보소!</div>
+
+			</section>
+
+		</div>
+
+		<!-- 활동 통계 제목 -->
+		<div class="between">
+			<h2>나의 활동 통계</h2>
+			<small>전체 활동 기준</small>
+		</div>
+
+		<!-- 활동 통계 카드 -->
+		<section class="stats">
+
+			<!-- 누적 포인트 -->
+			<article class="card">
+				<h3>누적 포인트</h3>
+				<div class="big">12,500 P</div>
+				<small>월별 획득 포인트</small>
+
+				<div class="mp-chart">
+					<canvas id="pointChart"></canvas>
+				</div>
+			</article>
+
+			<!-- 누적 탄소 감축량 -->
+			<article class="card">
+				<h3>누적 탄소 감축량</h3>
+				<div class="big green">82.4 kg</div>
+				<small>월별 누적 감축량 (CO₂e)</small>
+
+				<div class="mp-chart">
+					<canvas id="carbonChart"></canvas>
+				</div>
+			</article>
+
+			<!-- 분야별 실천 활동 -->
+			<article class="card">
+				<h3>나의 실천 활동</h3>
+
+				<div class="mp-chart">
+					<canvas id="activityChart"></canvas>
+				</div>
+
+				<div class="legend">
+					<span>🟠 에너지 32회</span>
+					<span>🔵 자동차 20회</span>
+					<span>🟢 녹색실천 76회</span>
+				</div>
+			</article>
+
+		</section>
+
+		<!-- 최근 실천 기록 -->
+		<section class="card records">
+
+			<div class="between">
+				<h2>최근 실천 기록</h2>
+				<button type="button" class="link" id="recordsBtn">더보기 ›</button>
+			</div>
+
+			<table>
+				<thead>
+					<tr>
+						<th>등록일</th>
+						<th>분야</th>
+						<th>실천 활동</th>
+						<th style="text-align: right;">포인트</th>
+					</tr>
+				</thead>
+				<tbody id="recent"></tbody>
+			</table>
+
+		</section>
+
+		<!-- 가데이터 안내 : 실제 데이터 연동 후 제거 -->
+		<p class="demo">화면 구현용 예시 데이터 · 실제 활동 데이터 연동 예정</p>
+
+	</main>
+
+	<!-- 하단 푸터 -->
+	<div th:replace="~{views/common/footer :: footer}"></div>
+	
+	<script th:inline="none">
+		// 화면 확인용 가데이터: 실제 API 연동 시 교체
+		const demo = { points: [600, 1100, 900, 2400, 3000, 4500], carbon: [8, 19, 30, 44, 61, 82.4], counts: [32, 20, 76], months: ['7월','8월','9월','10월','11월','12월'], records: [['2026-12-14','녹색실천','텀블러 사용',30],['2026-12-13','에너지','전기 사용량 절감',100],['2026-12-12','자동차','주행거리 감축',200],['2026-12-11','녹색실천','전자영수증 발급',1],['2026-12-10','녹색실천','다회용기 사용',50],['2026-12-08','녹색실천','텀블러 사용',30]] };
+		const byId = id => document.getElementById(id);
+		const colors = {'에너지':'#e99b32','자동차':'#1261bd','녹색실천':'#459b77'};
+		const pending = () => alert('실제 페이지 연결은 기능 구현 후 진행할 예정입니다.');
+		const renderRecords = () => {
+		    const body = byId('recent');
+		    demo.records.slice(0,5).forEach(record => {
+		        const tr = document.createElement('tr');
+		        record.forEach((value,i) => { const td = document.createElement('td'); td.textContent = i===3 ? `+${value.toLocaleString()} P` : value; if(i===1) td.style.color=colors[value]; if(i===3) td.className='points'; tr.append(td); });
+		        tr.tabIndex=0; tr.addEventListener('click',pending); tr.addEventListener('keydown',e=>{if(e.key==='Enter') pending();}); body.append(tr);
+		    });
+		};
+		const renderGoal = () => {
+		    const count=demo.records.length, percent=Math.round(count/20*100);
+		    byId('goalCount').textContent=count; byId('goalPercent').textContent=percent+'%'; byId('goalFill').style.width=Math.min(percent,100)+'%'; byId('goalTrack').setAttribute('aria-valuenow',Math.min(count,20)); byId('goalRemaining').textContent=`목표까지 ${Math.max(0,20-count)}회`;
+		    const dates=new Set(demo.records.map(r=>r[0]));
+		    for(let i=8;i<=14;i++){const day=document.createElement('div');const done=dates.has(`2026-12-${String(i).padStart(2,'0')}`);day.className='streak-day'+(done?' done':'');day.textContent=i+'일';const mark=document.createElement('b');mark.textContent=done?'✓':'–';day.append(mark);byId('streakWeek').append(day);}
+		};
+		const renderCharts = () => {
+		    if(typeof Chart==='undefined') return;
+		    const options={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{maxTicksLimit:4}}}};
+		    new Chart(byId('pointChart'),{type:'bar',data:{labels:demo.months,datasets:[{data:demo.points,backgroundColor:demo.points.map((_,i)=>i===5?'#1261bd':'#b5d7f0'),borderRadius:5}]},options});
+		    new Chart(byId('carbonChart'),{type:'line',data:{labels:demo.months,datasets:[{data:demo.carbon,borderColor:'#459b77',backgroundColor:'#e4f3eb',fill:true,tension:.3,pointRadius:2}]},options});
+		    const center={id:'centerCount',afterDraw:chart=>{const {ctx,chartArea:{left,right,top,bottom}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111c34';ctx.font='bold 24px sans-serif';ctx.fillText(demo.counts.reduce((a,b)=>a+b,0)+'회',(left+right)/2,(top+bottom)/2-7);ctx.font='11px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('전체 실천 횟수',(left+right)/2,(top+bottom)/2+15);ctx.restore();}};
+		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:demo.counts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
+		};
+		renderRecords(); renderGoal(); renderCharts();
+		byId('customizeBtn').addEventListener('click',pending);
+		byId('recordsBtn').addEventListener('click',pending);
+		byId('gradeGuideBtn').addEventListener('click',()=>alert('등급은 개인별 3개월 평가 기간을 기준으로 승급·유지·강등됩니다. 승급 시 새로운 평가 기간이 시작됩니다.'));
+
+	</script>
 </body>
 </html>

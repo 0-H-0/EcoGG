@@ -5,7 +5,6 @@
 <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EcoGG 마이페이지</title>
-<link rel="stylesheet" th:href="@{/css/home.css}">
 <link rel="stylesheet" th:href="@{/css/member/update.css}">
 
 </head>
@@ -22,124 +21,94 @@
 	    	<span class="breadcrumb-separator">&gt;</span>  
 	    	<span class="current-page">내 정보 수정</span>
 	   	</div>
-	    <div class="layout">
-	       
-	        <!-- 사이드바 -->
-	        <aside class="sidebar">
-			    <h2>♙ 마이페이지</h2>
-			    <ul class="side-menu">
-			        <li onclick="location.href='/member/mypage'"><span>▦</span> 대시보드</li>
-			        <li class="active"><span>✎</span> 내 정보 수정</li>
-			       	<li><span>◉</span> 포인트 내역</li>
-			       	<li><span>▤</span> 작성한 게시글</li>
-			       	<li><span>☏</span> 작성한 댓글</li>
-			       	<li><span>♧</span> 활동 이력</li>
-		       	</ul>
-		       	<hr class="sidebar-divider">
-			       	<!-- 계정 관리 영역 -->
-	   			<div class="account-menu">
-			       <!-- 관리자 전용 버튼 -->
-			        <a th:if="${session.loginUser != null and session.loginUser.separateMem == 'Y'}" th:href="@{/admin/home}" class="admin-move-btn">
-			            <span>⚙</span>
-			            <span>관리자 페이지</span>
-			            <span class="admin-arrow">›</span>
-			        </a>
-			        <!-- 로그아웃 -->
-			        <a th:href="@{/member/logout}" class="logout-btn">
-			            <span>⇥</span> 로그아웃
-			        </a>
-			
-	    		</div>
-			</aside>
 	
-	        <!-- 메인 콘텐츠 -->
-	        <main class="main">
-	            <!-- 환영 배너 -->
-				<section class="banner">
-				    <div class="banner-text">
-				        <div class="banner-label">EcoGG &nbsp;/&nbsp; MY PAGE</div>
-				        <h1>나의 소중한<br/><span>회원 정보 관리</span></h1>
-				        <p>안전하고 편리하게 나의 회원 정보를 관리해 보세요.</p>
-				    </div>
-				    <img class="banner-character" th:src="@{/images/cow/eco-update-cow.png}" alt="마스코트 작성중">
-				</section>
-				
-				<section class="update-info-area">
-					<form class="update-info-form" id="updateInfoForm" method="POST">
-						<h2 class="update-info-title">기본 회원 정보</h2>
-						<div class="update-info-row">
-							<label class="update-info-label" for="id">아이디</label>
-							<div class="update-info-input-group">
-								<input type="text" id="id" name="memberId" readonly th:value="${session.loginUser.memberId}"/>
-							</div>
+        <!-- 메인 콘텐츠 -->
+        <main class="main">
+            <!-- 환영 배너 -->
+			<section class="banner">
+			    <div class="banner-text">
+			        <div class="banner-label">EcoGG &nbsp;/&nbsp; MY PAGE</div>
+			        <h1>나의 소중한<br/><span>회원 정보 관리</span></h1>
+			        <p>안전하고 편리하게 나의 회원 정보를 관리해 보세요.</p>
+			    </div>
+			    <img class="banner-character" th:src="@{/images/cow/eco-update-cow.png}" alt="마스코트 작성중">
+			</section>
+			
+			<section class="update-info-area">
+				<form class="update-info-form" id="updateInfoForm" method="POST">
+					<h2 class="update-info-title">기본 회원 정보</h2>
+					<div class="update-info-row">
+						<label class="update-info-label" for="id">아이디</label>
+						<div class="update-info-input-group">
+							<input type="text" id="id" name="memberId" readonly th:value="${session.loginUser.memberId}"/>
 						</div>
-						<div class="update-info-row">
-							<label class="update-info-label" for="name">이름</label>
-							<div class="update-info-input-group">
-								<input type="text" id="name" name="memberName" required th:value="${session.loginUser.memberName}"/>
-							</div>
-						</div>
-						<div class="update-info-row">
-							<label class="update-info-label" for="nickname">닉네임</label>
-							<div class="update-info-input-group">
-								<div class="update-nickname-group">
-									<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="10" required th:value="${session.loginUser.memberNickName}" th:readonly="${!canChangeNickname}"/>
-									<button type="button" class="update-info-check-btn" id="nicknameCheckBtn" disabled>중복 확인</button>
-								</div>
-								<p class="update-nickname-guide">닉네임은 7일에 한 번 변경할 수 있습니다.<span class="update-nickname-limit" id="nicknameLimit" th:if="${!canChangeNickname}"> | 다음 변경 가능일: [[${#dates.format(nextNicknameUpdateDate, 'yyyy-MM-dd')}]]</span></p>
-								<div class="update-info-message" id="nicknameMessage"></div>
-							</div>
-						</div>
-						<div class="update-info-row">
-			                <label for="emailId" class="update-info-label">이메일</label>
-			                <div class="update-info-input-group">
-			                    <div class="update-email-group">
-			                        <input type="text" class="update-email-input" id="emailId" name="emailId" required th:value="${session.loginUser.memberEmail.split('@')[0]}">
-			                        <span class="update-email-at">@</span>
-			                        <select id="emailDomain" name="emailDomain" class="update-email-domain">
-			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'naver.com'}">naver.com</option>
-			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'gmail.com'}">gmail.com</option>
-			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'nate.com'}">nate.com</option>
-			                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'hanmail.net'}">hanmail.net</option>
-			                        </select>
-			                        <button type="button" class="update-info-check-btn" id="sendEmail" disabled>인증번호</button>
-			                    </div>
-			                    <div class="update-info-message" id="emailMessage"></div>
-			                </div>
-		            	</div>
-		            	
-		            	<div class="update-info-row" id="emailConfirmRow" style="display: none;">
-			                <label for="inputVerifyNum" class="update-info-label">인증번호</label>
-			                <div class="update-info-input-group">
-			                    <div class="update-email-verify-group">
-			                        <input type="text" id="inputVerifyNum" class="update-email-code" maxlength="5" inputmode="numeric">
-			                        <span class="update-email-timer" id="emailTimer"></span>
-			                        <button type="button" class="update-info-check-btn" id="verifyBtn">인증번호 확인</button>
-			                    </div>
-			                    <div class="update-info-message" id="emailVerifyMessage"></div>
-			                </div>
-			            </div>
-			            <div class="update-info-actions">
-			            	<button type="button" class="update-info-cancel-btn" id="cancelInfoBtn">취소</button>
-			            	<button type="submit" class="update-info-save-btn" id="saveInfoBtn">저장</button>
-			            </div>
-					</form>
-				</section>
-				
-				<section class="update-pwd-area">
-					<h2 class="update-info-title">비밀번호 변경</h2>
-					<div class="update-pwd-header">
-						<p class="update-pwd-desc">안전한 계정 관리를 위해 비밀번호를 변경해 보세요</p>
-						<button type="button" id="changePwdBtn" class="update-info-check-btn">비밀번호 변경</button>
 					</div>
-				</section>
-				
-				<div class="update-withdraw-area">
-					<span class="update-withdraw-desc">더 이상 EcoGG를 이용하지 않으시나요?</span>
-					<a class="update-withdraw-link" th:href="@{/member/withdraw}">회원탈퇴</a>
+					<div class="update-info-row">
+						<label class="update-info-label" for="name">이름</label>
+						<div class="update-info-input-group">
+							<input type="text" id="name" name="memberName" required th:value="${session.loginUser.memberName}"/>
+						</div>
+					</div>
+					<div class="update-info-row">
+						<label class="update-info-label" for="nickname">닉네임</label>
+						<div class="update-info-input-group">
+							<div class="update-nickname-group">
+								<input type="text" id="nickname" name="memberNickName" minlength="2" maxlength="10" required th:value="${session.loginUser.memberNickName}" th:readonly="${!canChangeNickname}"/>
+								<button type="button" class="update-info-check-btn" id="nicknameCheckBtn" disabled>중복 확인</button>
+							</div>
+							<p class="update-nickname-guide">닉네임은 7일에 한 번 변경할 수 있습니다.<span class="update-nickname-limit" id="nicknameLimit" th:if="${!canChangeNickname}"> | 다음 변경 가능일: [[${#dates.format(nextNicknameUpdateDate, 'yyyy-MM-dd')}]]</span></p>
+							<div class="update-info-message" id="nicknameMessage"></div>
+						</div>
+					</div>
+					<div class="update-info-row">
+		                <label for="emailId" class="update-info-label">이메일</label>
+		                <div class="update-info-input-group">
+		                    <div class="update-email-group">
+		                        <input type="text" class="update-email-input" id="emailId" name="emailId" required th:value="${session.loginUser.memberEmail.split('@')[0]}">
+		                        <span class="update-email-at">@</span>
+		                        <select id="emailDomain" name="emailDomain" class="update-email-domain">
+		                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'naver.com'}">naver.com</option>
+		                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'gmail.com'}">gmail.com</option>
+		                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'nate.com'}">nate.com</option>
+		                            <option th:selected="${session.loginUser.memberEmail.split('@')[1] == 'hanmail.net'}">hanmail.net</option>
+		                        </select>
+		                        <button type="button" class="update-info-check-btn" id="sendEmail" disabled>인증번호</button>
+		                    </div>
+		                    <div class="update-info-message" id="emailMessage"></div>
+		                </div>
+	            	</div>
+	            	
+	            	<div class="update-info-row" id="emailConfirmRow" style="display: none;">
+		                <label for="inputVerifyNum" class="update-info-label">인증번호</label>
+		                <div class="update-info-input-group">
+		                    <div class="update-email-verify-group">
+		                        <input type="text" id="inputVerifyNum" class="update-email-code" maxlength="5" inputmode="numeric">
+		                        <span class="update-email-timer" id="emailTimer"></span>
+		                        <button type="button" class="update-info-check-btn" id="verifyBtn">인증번호 확인</button>
+		                    </div>
+		                    <div class="update-info-message" id="emailVerifyMessage"></div>
+		                </div>
+		            </div>
+		            <div class="update-info-actions">
+		            	<button type="button" class="update-info-cancel-btn" id="cancelInfoBtn">취소</button>
+		            	<button type="submit" class="update-info-save-btn" id="saveInfoBtn">저장</button>
+		            </div>
+				</form>
+			</section>
+			
+			<section class="update-pwd-area">
+				<h2 class="update-info-title">비밀번호 변경</h2>
+				<div class="update-pwd-header">
+					<p class="update-pwd-desc">안전한 계정 관리를 위해 비밀번호를 변경해 보세요</p>
+					<button type="button" id="changePwdBtn" class="update-info-check-btn">비밀번호 변경</button>
 				</div>
-	        </main>
-	    </div>
+			</section>
+			
+			<div class="update-withdraw-area">
+				<span class="update-withdraw-desc">더 이상 EcoGG를 이용하지 않으시나요?</span>
+				<a class="update-withdraw-link" th:href="@{/member/withdraw}">회원탈퇴</a>
+			</div>
+        </main>
 	</div>
 	<div th:replace="~{views/common/footer :: footer}"></div>
 

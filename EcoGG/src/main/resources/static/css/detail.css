@@ -507,3 +507,84 @@
 			#reportDetail {
 			    resize: none;
 			}
+			
+			/* ==============================
+			   댓글 입력창 및 등록 버튼
+			============================== */
+			
+			/* 입력창과 버튼을 감싸는 영역 */
+			.reply-input-group {
+			    display: flex;
+			    align-items: center;
+			    gap: 8px;
+			    padding: 5px;
+			
+			    border: 1px solid #c9ddf1;
+			    border-radius: 10px;
+			    background-color: #ffffff;
+			
+			    transition: all 0.2s ease;
+			}
+			
+			/* 입력창에 포커스가 있을 때 */
+			.reply-input-group:focus-within {
+			    border-color: #1469c3;
+			    box-shadow: 0 0 0 3px rgba(20, 105, 195, 0.1);
+			}
+			
+			/* 댓글 textarea */
+			.reply-input-group textarea.form-control {
+			    flex: 1;
+			    min-width: 0;
+			    height: 46px;
+			    min-height: 46px;
+			    padding: 11px 12px;
+			
+			    border: none !important;
+			    border-radius: 6px;
+			    box-shadow: none !important;
+			
+			    font-size: 14px;
+			    line-height: 1.5;
+			    resize: none;
+			}
+			
+			/* 댓글 등록 버튼 */
+			.reply-submit-button {
+			    display: inline-flex;
+			    align-items: center;
+			    justify-content: center;
+			    gap: 6px;
+			
+			    height: 42px;
+			    padding: 0 18px;
+			
+			    border: none;
+			    border-radius: 8px;
+			
+			    background-color: #1469c3;
+			    color: #ffffff;
+			
+			    font-size: 13px;
+			    font-weight: 700;
+			    white-space: nowrap;
+			
+			    cursor: pointer;
+			    transition: background-color 0.2s ease;
+			}
+			
+			/* 버튼 마우스 오버 */
+			.reply-submit-button:hover {
+			    background-color: #1057a3;
+			}
+			
+			/* 버튼 클릭 */
+			.reply-submit-button:active {
+			    background-color: #0d498a;
+			}
+			
+			/* 버튼 비활성화 */
+			.reply-submit-button:disabled {
+			    opacity: 0.6;
+			    cursor: not-allowed;
+			}

@@ -29,28 +29,8 @@
 	</header>
 	<div class="board-columns">
     <aside class="board-side">
-        <nav aria-label="정보마당">
-            <h2>정보마당</h2>
-            <a th:href="@{/info/notice}" th:classappend="${boardPath == '/info/notice'} ? 'active'">◇　공지사항</a>
-            <a th:href="@{/info/guide}" th:classappend="${boardPath == '/info/guide'} ? 'active'">▤　실천 가이드</a>
-            <a th:href="@{/info/policy}">♧　탄소중립제도</a>
-        </nav>
-        <section class="board-help" th:if="${session.loginUser != null and session.loginUser.separateMem == 'Y'}">
-            <h2>회원 문의 관리</h2>
-            <p>회원이 남긴 1:1 문의를 확인하고 답변을 작성하세요.</p>
-            <a class="ask" th:href="@{/info/inquiry/admin}">문의 관리함 열기 →</a>
-        </section>
-        <section class="board-help" th:if="${session.loginUser != null and session.loginUser.separateMem != 'Y'}">
-            <h2>도움이 필요하신가요?</h2>
-            <p>EcoGG 이용 중 궁금한 사항을 문의해 주세요.</p>
-            <a class="ask" th:href="@{/info/inquiry/write}">1:1 문의하기 →</a>
-            <a th:href="@{/info/inquiry/my}">나의 문의 내역 ›</a>
-        </section>
-        <section class="board-help board-faq">
-            <h2><span class="faq-icon" aria-hidden="true">?</span> FAQ 안내</h2>
-            <p>자주 묻는 질문을 확인하고 빠르게 궁금증을 해결하세요.</p>
-            <a th:href="@{/info/inquiry#faq}">FAQ 바로가기 →</a>
-        </section>
+        <nav th:replace="~{views/info/board-menu :: boardMenu(${boardPath})}"></nav>
+        <section th:replace="~{views/info/board-menu :: boardHelp}"></section>
     </aside>
     <section class="info-panel">
         <div class="panel-heading">

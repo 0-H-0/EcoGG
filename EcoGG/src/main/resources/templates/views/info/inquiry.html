@@ -29,31 +29,6 @@
              alt="상담용 헤드셋을 쓴 EcoGG 송아지">
     </header>
 
-    <nav class="info-tabs" aria-label="정보 메뉴">
-        <a th:href="@{/info/notice}">공지사항</a>
-        <a th:href="@{/info/guide}">실천 가이드</a>
-        <a th:href="@{/info/policy}">탄소중립 제도</a>
-        <a th:href="@{/info/inquiry}" class="active">문의사항</a>
-    </nav>
-
-    <section class="inquiry-shortcuts">
-        <a class="inquiry-shortcut" href="#faq">
-            <span class="shortcut-icon">?</span>
-            <span>
-                <strong>자주 묻는 질문</strong>
-                <small>먼저 궁금한 내용을 찾아보세요.</small>
-            </span>
-        </a>
-
-        <a class="inquiry-shortcut" th:href="@{/info/inquiry/write}">
-            <span class="shortcut-icon">✎</span>
-            <span>
-               <strong>관리자 1:1 문의</strong>
-				<small>작성자와 관리자만 확인할 수 있는 문의를 남겨보세요.</small>
-            </span>
-        </a>
-    </section>
-
     <section id="faq" class="inquiry-panel">
         <div class="inquiry-section-heading">
             <p class="eyebrow">FAQ</p>

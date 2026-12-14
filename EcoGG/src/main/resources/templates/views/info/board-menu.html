@@ -1,0 +1,56 @@
+<nav th:fragment="boardMenu(currentPath)" aria-label="정보마당">
+            <h2>정보마당</h2>
+            <a th:href="@{/info/notice}"
+           th:classappend="${currentPath == '/info/notice'} ? 'active'"
+           th:attr="aria-current=${currentPath == '/info/notice'} ? 'page' : null"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H9L19 4V20L9 15H3Z M6 15L8 21H11L9 15V9 M22 11V13"/></svg>공지사항</a>
+            <a th:href="@{/info/guide}"
+           th:classappend="${currentPath == '/info/guide'} ? 'active'"
+           th:attr="aria-current=${currentPath == '/info/guide'} ? 'page' : null"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>실천 가이드</a>
+            <a th:href="@{/info/policy}"
+           th:classappend="${currentPath == '/info/policy'} ? 'active'"
+           th:attr="aria-current=${currentPath == '/info/policy'} ? 'page' : null"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 16 8 M6 18C0 5 13 4 22 3Q21 23 6 18Z"/></svg>탄소중립제도</a>
+        </nav>
+
+<section th:fragment="boardHelp" class="board-help board-faq"
+         th:with="admin=${session.loginUser != null and session.loginUser.separateMem == 'Y'}">
+    <th:block th:if="${admin}">
+        <h2>회원 문의 관리</h2>
+        <p>회원이 남긴 1:1 문의를 확인하고 답변을 작성하세요.</p>
+        <a th:href="@{/info/inquiry/admin}">문의 관리함 열기 →</a>
+    </th:block>
+    <th:block th:unless="${admin}">
+        <div class="faq-heading">
+            <h2>궁금한 점이<br><span>있으신가요?</span></h2>
+            <svg aria-hidden="true" viewBox="0 0 120 104" fill="#fff5f1" stroke="#472812" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+                <path fill="#ffedc6" d="M31 27C13 5 33-6 42 18M77 17C87-7 104 5 89 27"/>
+                <path d="M34 26C15 13-8 39 9 46Q21 51 35 38M85 25C107 13 128 38 110 45Q95 50 85 36"/>
+                <path d="M12 42L23 36M99 35L108 40" stroke="#ffb7b7" stroke-width="7"/>
+                <path d="M21 58C21 1 98 1 99 58Q103 92 60 94Q17 92 21 58Z"/>
+                <path fill="#c78c63" stroke="none" d="M60 17Q89 18 94 43Q58 44 60 17"/>
+                <path stroke="#ffb6b4" stroke-width="7" d="M34 67h5M80 66h5"/>
+                <circle cx="43" cy="55" r="4" fill="#472812"/>
+                <path fill="none" d="M71 55Q76 47 82 54M54 63Q60 71 66 63"/>
+                <path stroke-width="10" fill="none" d="M20 54C20 0 99 0 100 54"/>
+                <path stroke="#50abff" stroke-width="4" fill="none" d="M20 54C20 0 99 0 100 54"/>
+                <g fill="#3799f7">
+                    <rect x="11" y="44" width="16" height="29" rx="8"/>
+                    <rect x="93" y="44" width="16" height="29" rx="8"/>
+                    <path fill="none" d="M101 73Q100 82 77 81"/>
+                    <rect x="64" y="76" width="16" height="9" rx="4"/>
+                </g>
+                <ellipse cx="35" cy="92" rx="12" ry="9"/><ellipse cx="86" cy="92" rx="12" ry="9"/>
+                <path stroke="#ffae00" d="M105 85l7-4M107 91h9M105 96l7 4"/>
+            </svg>
+        </div>
+        <p>자주 묻는 질문에서 답을 찾아보세요.</p>
+        <p class="faq-step">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 18Q2 15 2 11a10 9 0 1 1 10 9l-3-.4L4 22Z"/><path d="M8 11h.1M12 11h.1M16 11h.1"/></svg>
+            <span><strong>1:1 문의하기</strong>로 질문을 남기고</span>
+        </p>
+        <p class="faq-step">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 13l4-9h12l4 9v7H2ZM2 13h6l2 3h4l2-3h6"/></svg>
+            <span><strong>나의 문의 내역</strong>에서 답변을 확인해요.</span>
+        </p>
+        <a th:href="@{/info/inquiry}">FAQ 바로가기 →</a>
+    </th:block>
+</section>

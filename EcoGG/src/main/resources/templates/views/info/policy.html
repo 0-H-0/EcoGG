@@ -28,75 +28,63 @@
         <img th:src="@{/images/cow/eco-info-policy.png}"
              alt="탄소중립 체크리스트를 든 EcoGG 송아지">
     </header>
-    <nav class="info-tabs" aria-label="정보 게시판">
-        <a th:href="@{/info/notice}">공지사항</a>
-        <a th:href="@{/info/guide}">실천 가이드</a>
-        <a class="active" th:href="@{/info/policy}">탄소중립 제도</a>
-        <a th:href="@{/info/inquiry}">문의사항</a>
-    </nav>
+    <div class="board-columns">
+        <aside class="board-side">
+            <nav th:replace="~{views/info/board-menu :: boardMenu('/info/policy')}"></nav>
+            <section th:replace="~{views/info/board-menu :: boardHelp}"></section>
+        </aside>
+        <div class="policy-content">
+            <aside class="policy-note">
+                <strong>신청 전 확인해 주세요</strong>
+                <p>
+                    제도별 모집 기간, 참여 조건, 포인트 기준은 변경될 수 있습니다.
+                    신청 전 각 공식 누리집의 최신 공지를 확인하세요.
+                </p>
+            </aside>
 
-    <aside class="policy-note">
-        <strong>신청 전 확인해 주세요</strong>
-        <p>
-            제도별 모집 기간, 참여 조건, 포인트 기준은 변경될 수 있습니다.
-            신청 전 각 공식 누리집의 최신 공지를 확인하세요.
-        </p>
-    </aside>
+            <section class="policy-grid" aria-label="탄소중립 제도 목록">
+                <article class="policy-card" data-category="daily">
+                    <span class="policy-tag"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 16 8 M6 18C0 5 13 4 22 3Q21 23 6 18Z"/></svg>생활 실천</span>
+                    <h2><a href="https://www.cpoint.or.kr/netzero/site/cntnts/CNTNTS_003.do" target="_blank" rel="noopener noreferrer" title="공식 누리집 새 창에서 열기">탄소중립포인트 녹색생활 실천</a></h2>
+                    <p>
+                        전자영수증, 다회용컵, 리필스테이션 등
+                        친환경 활동에 참여하고 실적에 따라 인센티브를 받을 수 있어요.
+                    </p>
+                    <ul>
+                        <li>참여 대상: 일상에서 친환경 활동을 실천하는 국민</li>
+                        <li>참여 방법: 공식 누리집 가입 후 활동별 참여 설정</li>
+                        <li>포인트와 지급 기준은 활동·운영 기준에 따라 달라질 수 있어요.</li>
+                    </ul>
+                </article>
 
-    <section class="policy-grid" aria-label="탄소중립 제도 목록">
-        <article class="policy-card" data-category="daily">
-            <span class="policy-tag">생활 실천</span>
-            <h2>탄소중립포인트 녹색생활 실천</h2>
-            <p>
-                전자영수증, 다회용컵, 리필스테이션 등
-                친환경 활동에 참여하고 실적에 따라 인센티브를 받을 수 있어요.
-            </p>
-            <ul>
-                <li>참여 대상: 일상에서 친환경 활동을 실천하는 국민</li>
-                <li>참여 방법: 공식 누리집 가입 후 활동별 참여 설정</li>
-                <li>포인트와 지급 기준은 활동·운영 기준에 따라 달라질 수 있어요.</li>
-            </ul>
-            <a href="https://www.cpoint.or.kr/netzero/site/cntnts/CNTNTS_003.do"
-               target="_blank" rel="noopener noreferrer">
-                참여 방법 확인하기 <span aria-hidden="true">↗</span>
-            </a>
-        </article>
+                <article class="policy-card" data-category="energy">
+                    <span class="policy-tag"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H18L13 10H20L8 22L11 14H4Z"/></svg>에너지</span>
+                    <h2><a href="https://cpoint.or.kr/user/guide/registGuide.do" target="_blank" rel="noopener noreferrer" title="공식 누리집 새 창에서 열기">탄소중립포인트 에너지</a></h2>
+                    <p>
+                        가정과 상업시설에서 전기·수도·도시가스 사용량을 줄이고
+                        감축 실적에 따라 인센티브를 받는 제도예요.
+                    </p>
+                    <ul>
+                        <li>참여 대상과 신청 가능 지역을 공식 안내에서 확인하세요.</li>
+                        <li>참여 방법과 인센티브 기준은 운영 기준에 따라 달라질 수 있어요.</li>
+                    </ul>
+                </article>
 
-        <article class="policy-card" data-category="energy">
-            <span class="policy-tag">에너지</span>
-            <h2>탄소중립포인트 에너지</h2>
-            <p>
-                가정과 상업시설에서 전기·수도·도시가스 사용량을 줄이고
-                감축 실적에 따라 인센티브를 받는 제도예요.
-            </p>
-            <ul>
-                <li>참여 대상과 신청 가능 지역을 공식 안내에서 확인하세요.</li>
-                <li>참여 방법과 인센티브 기준은 운영 기준에 따라 달라질 수 있어요.</li>
-            </ul>
-            <a href="https://cpoint.or.kr/user/guide/registGuide.do"
-               target="_blank" rel="noopener noreferrer">
-                참여 방법 확인하기 <span aria-hidden="true">↗</span>
-            </a>
-        </article>
-
-        <article class="policy-card" data-category="car">
-            <span class="policy-tag">자동차</span>
-            <h2>탄소중립포인트 자동차</h2>
-            <p>
-                자동차 주행거리를 줄여 온실가스 감축에 참여하고,
-                실적에 따라 인센티브를 받을 수 있어요.
-            </p>
-            <ul>
-                <li>모집 기간과 참여 가능한 차량 조건을 확인해야 해요.</li>
-                <li>지역별 모집 일정과 세부 기준은 공식 공지를 확인하세요.</li>
-            </ul>
-            <a href="https://car.cpoint.or.kr/guide/carCoPoint.do"
-               target="_blank" rel="noopener noreferrer">
-                제도와 참여 조건 확인하기 <span aria-hidden="true">↗</span>
-            </a>
-        </article>
-    </section>
-
+                <article class="policy-card" data-category="car">
+                    <span class="policy-tag"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V11L6 5H18L21 11V17Z M3 11H21 M6 14H8 M16 14H18 M5 17V20 M19 17V20"/></svg>자동차</span>
+                    <h2><a href="https://car.cpoint.or.kr/guide/carCoPoint.do" target="_blank" rel="noopener noreferrer" title="공식 누리집 새 창에서 열기">탄소중립포인트 자동차</a></h2>
+                    <p>
+                        자동차 주행거리를 줄여 온실가스 감축에 참여하고,
+                        실적에 따라 인센티브를 받을 수 있어요.
+                    </p>
+                    <ul>
+                        <li>모집 기간과 참여 가능한 차량 조건을 확인해야 해요.</li>
+                        <li>지역별 모집 일정과 세부 기준은 공식 공지를 확인하세요.</li>
+                    </ul>
+                </article>
+            </section>
+        </div>
+    </div>
 </main>
 
 <footer class="info-footer">

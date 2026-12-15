@@ -39,3 +39,67 @@
 .btn-join, .btn-primary-eco { --bs-btn-bg: #0754ae; --bs-btn-color: #fff; --bs-btn-hover-bg: #003e86; --bs-btn-hover-color: #fff; --bs-btn-border-color: transparent; --bs-btn-hover-border-color: transparent; }
 .btn-join { padding: 9px 20px; }
 .login-label { color: #152039; }
+.site-nav .nav-group { position: relative; }
+.site-nav .nav-group.is-open > .nav-link { color: var(--blue); }
+.site-nav .nav-group.is-open > .nav-link::after { transform: scaleX(1); }
+.site-nav .sub-toggle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 24px;
+    height: 45px;
+    border: 0;
+    background: transparent;
+    color: #526379;
+}
+.site-nav .sub-toggle::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-3px) rotate(45deg);
+}
+.site-nav .is-open .sub-toggle::after { transform: rotate(225deg); }
+.site-nav .sub-list {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 158px;
+    width: max-content;
+    padding: 7px;
+    margin: 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #e1e8ef;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px #1739571a;
+}
+.site-nav .is-open > .sub-list { display: block; }
+.site-nav .sub-list a {
+    display: block;
+    color: #334155;
+    text-decoration: none;
+    text-align: center;
+    padding: 10px 12px;
+    font: 500 15px/1.4 Pretendard, "Malgun Gothic", sans-serif;
+    border-radius: 7px;
+}
+.site-nav .sub-list a:is(:hover, :focus-visible) { background: #eaf4ff; color: #0754ae; }
+@media (max-width: 991.98px) {
+    .site-nav .nav-group > .nav-link { margin-right: 44px; }
+    .site-nav .sub-toggle { width: 44px; }
+    .site-nav .sub-list {
+        position: static;
+        transform: none;
+        width: 100%;
+        background: #f5f9fd;
+        box-shadow: none;
+    }
+    .site-nav .sub-list a { text-align: left; padding-left: 30px; }
+    .site-nav #navMenu.show { max-height: 80vh; overflow-y: auto; }
+}

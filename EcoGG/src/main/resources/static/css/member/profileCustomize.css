@@ -43,20 +43,22 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .section-title {font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 20px;}
 .section-title::before {content: ""; display: inline-block; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; margin-right: 8px; vertical-align: middle;}
 .profile-preview {background: #f8fafc; border-radius: 12px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;}
+.preview-border[data-level="2"] {border-color: #1261bd;}
 /* 프로필 이미지 및 테두리 */
 .preview-avatar {width: 130px; height: 130px; position: relative;}
 .preview-border {position: absolute; inset: 0; border-radius: 50%; border: 3px solid lightgray;}
 .preview-image {position: absolute; inset: 10px; border-radius: 50%; background: #eff6f0; display: flex; align-items: center; justify-content: center; overflow: hidden;}
 /* 회원 등급 및 닉네임 */
 .preview-level {font-size: 13px; font-weight: 800; color: var(--blue); letter-spacing: 2px;}
-.preview-name {display: flex; justify-content: center; align-items: center; gap: 6px;}
-.preview-name h2 {font-size: 24px; font-weight: 800; color: var(--navy);}
+.preview-name {display: flex; justify-content: center; align-items: center; gap: 3px;}
+.preview-name h2 {font-size: 24px; font-weight: 800; color: var(--navy); margin: 0;}
 .preview-badge {font-size: 22px;}
 .preview-days {font-size: 12px; color: #64748b;}
+#previewBadge img, #communityBadge img {display: block;}
 /* 커뮤니티 미리보기 및 안내 문구 */
 .community-preview {margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;}
 .community-preview p {font-size: 12px; color: #64748b; margin-bottom: 8px;}
-.community-name {display: flex; align-items: center; gap: 6px; background: #f8fafc; padding: 12px; border-radius: 8px;}
+.community-name {display: flex; align-items: center; gap: 3px; background: #f8fafc; padding: 12px; border-radius: 8px;}
 .community-name strong {font-size: 15px; font-weight: 700; color: var(--navy);}
 .preview-notice {margin-top: 16px; background: #eaf5ff; font-size: 12px; color: var(--blue); padding: 12px; border-radius: 10px; line-height: 1.7;}
 
@@ -103,7 +105,7 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 /* 기본 프로필 이미지 디자인 */
 .default-image-item svg {width: 32px; height: 32px;}
 .default-image-item:hover {border-color: #94a3b8;}
-.default-image-item.selected {background: #eaf5ff; border-color: var(--blue);}
+.default-image-list:not(.hide-selection) .default-image-item.selected {background: #eaf5ff; border-color: var(--blue);}
 /* 개인 프로필 사진 등록 영역 */
 .upload-area {min-height: 180px; background: #f8fafc; border: 2px dotted #cbd5e1; border-radius: 12px; padding: 20px; display: flex; justify-content: center; align-items: center;}
 .upload-empty {display: flex; flex-direction: column; align-items: center; gap: 8px;}
@@ -133,8 +135,12 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .badge-detail-text strong {font-size: 16px; font-weight: 700; color: var(--navy);}
 .badge-detail-text p {font-size: 13px; color: #64748b; margin-top: 4px; line-height: 1.5;}
 .badge-detail-text .badge-condition {font-size: 12px; color: var(--blue); font-weight: 600; margin-top: 6px;}
+#applyBadgeBtn {transition: background-color 180ms ease, border-color 180ms ease;}
+#applyBadgeBtn.is-applied {background-color: #eaf5ff; border-color: #b5d7f0; color: #1261bd;}
+/* 뱃지 해제와 적용 버튼의 바깥 크기 통일 */
+#clearBadgeBtn, #applyBadgeBtn {box-sizing: border-box; width: 100px; height: 40px;}
 /* 명예 뱃지 필터 및 목록 배치 */
-.badge-toolbar {display: flex; justify-content: flex-end; margin-bottom: 16px;}
+.badge-toolbar {display: flex; justify-content: flex-end; margin: 12px 0 0;}
 .badge-toolbar select {min-width: 110px; height: 36px; background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font-size: 13px; color: #475569; cursor: pointer;}
 .badge-list {display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;}
 /* 명예 뱃지 카드 디자인 */
@@ -215,4 +221,32 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
     .badge-detail-image {width: 52px; height: 52px;}
     .badge-detail-image img {width: 40px; height: 40px;}
     .apply-btn {width: 100%;}
+}
+
+/* 스크롤할 때 탭과 상세 안내 사이로 뱃지 카드가 비치지 않게 처리 */
+@media (min-width: 769px) {
+    .badge-detail-wrapper::before {
+        content: '';
+        position: absolute;
+        inset: -24px 0 100%;
+        background: white;
+        pointer-events: none;
+    }
+    /* 고정된 상세 영역 아래에서 카드가 부드럽게 가려지도록 처리 */
+	.badge-detail-wrapper::after {
+	    content: '';
+	    position: absolute;
+	    top: 100%;
+	    left: 0;
+	    right: 0;
+	    height: 10px;
+	    background: linear-gradient(to bottom, rgb(17 28 52 / 12%), transparent);
+	    opacity: 0;
+	    transition: opacity 180ms ease;
+	    pointer-events: none;
+	}
+	
+	.badge-detail-wrapper.is-stuck::after {
+	    opacity: 1;
+	}
 }

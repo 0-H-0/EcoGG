@@ -893,6 +893,13 @@ public class PracticeService {
 	    return result;
 	}
 	
+	// 달력 표시용 월별 실천기록 조회
+	public ArrayList<Practice> selectCalendarPracticeList(
+			int memberNo, String monthStartDate) {
+		return mapper.selectCalendarPracticeList(memberNo, monthStartDate);
+	}
+
+	
 	// 월별 적립 포인트 조회
 	public ArrayList<Practice> selectMonthlyPointList(int memberNo, String startDate, String endDate, Integer activityNo) {
 		return mapper.selectMonthlyPointList(
@@ -904,6 +911,14 @@ public class PracticeService {
 			int memberNo, String startDate, String endDate, Integer activityNo) {
 		return mapper.selectActivityPointList(
 				memberNo, startDate, endDate, activityNo);
+	}
+	
+	// 검색 조건에 따른 활동별 적립 포인트 조회
+	public ArrayList<Practice> selectSearchActivityPointList(
+	        int memberNo, String startDate, String endDate, Integer activityNo) {
+
+	    return mapper.selectSearchActivityPointList(
+	            memberNo, startDate, endDate, activityNo);
 	}
 
 	// 실천활동 기록 일괄 등록
@@ -932,5 +947,6 @@ public class PracticeService {
 	    return result;
 	}
 
+	
 	
 }

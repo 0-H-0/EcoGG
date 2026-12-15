@@ -62,13 +62,23 @@ public interface PracticeMapper {
 	
 	// 실천활동 기록 삭제
 	int deletePractice(@Param("practiceNo") int[] practiceNo, @Param("memberNo") int memberNo);
-
+	
+	// 달력 표시용 월별 실천기록 조회
+	ArrayList<Practice> selectCalendarPracticeList(@Param("memberNo") int memberNo, @Param("monthStartDate")String monthStartDate);
+	
 	// 월별 적립 포인트 조회
 	ArrayList<Practice> selectMonthlyPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);
 	
 	// 활동별 적립 포인트 조회
 	ArrayList<Practice> selectActivityPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);
 
+	// 검색 조건에 따른 활동별 적립 포인트 조회
+	ArrayList<Practice> selectSearchActivityPointList(
+	        @Param("memberNo") int memberNo,
+	        @Param("startDate") String startDate,
+	        @Param("endDate") String endDate,
+	        @Param("activityNo") Integer activityNo);
+	
 	// 당일 활동별 누적 실천 수량 조회
 	double selectDailyPracticeCount(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo);
 
@@ -80,6 +90,7 @@ public interface PracticeMapper {
 
 	// 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 적립 포인트 조회
 	int selectUpdateDailyActivityPoint(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo, @Param("practiceNo")int practiceNo);
+
 	
 
 	

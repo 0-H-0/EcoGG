@@ -45,36 +45,156 @@
      	th:text="${errorMessage}"
      	class="alert alert-danger">
 		</div>
-
-		<!-- 실천기록 검색 영역 -->
-		<form th:action="@{/data/list}" method="get"
-			  class="practice-search">
+	
+		<!-- 달력 및 날짜별 상세 기록 공통 영역 -->
+		<div class="practice-calendar-layout" id="calendarLayout">
 		
-			<!-- 날짜 검색 -->
-			<div class="row mb-3">
-				
-				<div class="col-md-6">
-					<label class="form-label">시작 날짜</label>
-					
-					<input type="date"
-						   name="startDate"
-						   id="startDate"
-						   class="form-control"
-						   th:value="${startDate}">
+			<!-- 실천기록 달력 영역 -->
+			<div class="practice-calendar">
+			
+				<!-- 달력 상단 영역 -->
+				<div class="practice-calendar-header">
+			
+					<!-- 이전 달 이동 버튼 -->
+					<button type="button"
+							class="btn practice-btn-outline"
+							id="prevCalendarBtn"
+							aria-label="이전 달">
+							◀
+					</button>
+			
+					<!-- 현재 표시 중인 연도 및 월 -->
+					<h4 id="calendarTitle"></h4>
+			
+					<!-- 다음 달 이동 버튼 -->
+					<button type="button"
+							class="btn practice-btn-outline"
+							id="nextCalendarBtn"
+							aria-label="다음 달">
+							▶
+					</button>
+			
 				</div>
+		
+				<!-- 달력 요일 영역 -->
+				<div class="practice-calendar-weekdays">
+			
+					<div class="calendar-sunday">일</div>
+					<div>월</div>
+					<div>화</div>
+					<div>수</div>
+					<div>목</div>
+					<div>금</div>
+					<div class="calendar-saturday">토</div>
+		
+				</div>
+		
+				<!-- 달력 날짜 영역 -->
+				<div class="practice-calendar-days"
+			 		id="calendarDays">
+				</div>
+			
+				<!-- 달력 실천기록 조회 상태 안내 -->
+				<p id="calendarMessage"
+				   class="practice-calendar-message"
+				   aria-live="polite">
+				</p>
+		
+			</div>
+			
+			<!-- 날짜별 상세 실천기록 영역 -->
+			<div class="practice-calendar-detail"
+				 id="calendarDetail"
+				 aria-hidden="true">
+				 
+				<div class="practice-calendar-detail-card">
 				
-				<div class="col-md-6">
-					<label class="form-label">종료 날짜</label>
+					<!-- 상세 기록 상단 영역 -->
+					<div class="practice-calendar-detail-header">
 					
-					<input type="date"
-						   name="endDate"
-						   id="endDate"
-						   class="form-control"
-						   th:value="${endDate}">
+						<h5>날짜별 실천기록</h5>
+						
+						<!-- 상세 기록 닫기 버튼 -->
+						<button type="button"
+								class="btn-close"
+								id="closeCalendarDetailBtn"
+								aria-label="상세 기록 닫기">
+						</button>
+						
+					</div>
+					
+					<!-- 선택한 날짜 -->
+					<div id="calendarDetailDate"
+						 class="practice-calendar-detail-date">
+					</div>
+					
+					<!-- 날짜별 상세 실천기록 출력 영역 -->
+					<div id="calendarDetailList"
+						 class="practice-calendar-detail-list">
+					</div>
+					
+					<!-- 해당 날짜의 총 적립 포인트 -->
+					<div class="practice-calendar-detail-total">
+						
+						<span>총 적립 포인트</span>
+						
+						<strong id="calendarDetailTotalPoint">0P</strong>
+					
+					</div>
+					
 				</div>
 				
 			</div>
 			
+		</div>
+		
+		<!-- 실천기록 검색 및 관리 영역 펼치기 버튼 -->
+		<button type="button"
+				id="togglePracticeRecordBtn"
+				class="btn practice-btn-outline practice-record-toggle"
+				aria-expanded="false"
+				aria-controls="practiceRecordArea">
+				실천기록 검색 및 관리 ▼
+		</button>
+		
+		<!-- 기존 실천기록 검색 및 관리 영역 -->
+		<div id="practiceRecordArea"
+			 class="practice-record-area"
+			 hidden>
+			 
+			 <!-- 검색 및 적립 포인트 그래프 공통 영역 -->
+			 <div class="practice-record-top">
+
+				<!-- 실천기록 검색 영역 -->
+				<form th:action="@{/data/list}" method="get"
+			  		class="practice-search">
+		
+					<!-- 시작 날짜 검색 -->
+					<div class="mb-3">
+
+    					<label class="form-label">시작 날짜</label>
+
+   						 <input type="date"
+           						name="startDate"
+           						id="startDate"
+           						class="form-control"
+           						th:value="${startDate}">
+
+					</div>
+
+					<!-- 종료 날짜 검색 -->
+					<div class="mb-3">
+
+    					<label class="form-label">종료 날짜</label>
+
+    					<input type="date"
+           					   name="endDate"
+           					   id="endDate"
+           					   class="form-control"
+           					   th:value="${endDate}">
+
+					</div>
+				
 			<!-- 실천활동 종류 -->
 			<div class="mb-3">
 				
@@ -103,13 +223,37 @@
 				</a>
 			
 				<button type="submit" class="btn practice-btn-primary">
-					검색
-				</button>
-			
-			</div>
-				  
+            		검색
+        		</button>
+
+    		</div>
+
 		</form>
-		
+
+    		<!-- 실천활동별 적립 포인트 그래프 영역 -->
+   			 <div class="practice-record-chart">
+
+        		<!-- 그래프 제목 -->
+        		<h5 class="practice-record-chart-title">
+            		실천활동별 적립 포인트
+        		</h5>
+
+        		<!-- 원형 그래프 출력 영역 -->
+        		<div class="practice-record-chart-body">
+
+            		<canvas id="activityPointChart"></canvas>
+            		
+            		<p id="activityPointChartMessage"
+            		   class="text-muted text-center"
+            		   hidden>
+            		</p>
+
+        		</div>
+
+    		</div>
+
+		</div>
+
 		<!-- 검색 결과 건수 및 삭제 버튼 -->
 		<div class="d-flex justify-content-between align-items-center mb-2">
 			<div>
@@ -259,7 +403,10 @@
                        		activityNo=${activityNo})}">»</a>
 
         	</div>
+        	
         </nav>
+        
+        </div>
         
 	</div>
 
@@ -474,8 +621,711 @@
     <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
-	<script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    
+	<script th:inline="javascript">
 		window.onload = () => {
+			
+			// 실천기록 달력 관련 요소
+			const calendarTitle = document.getElementById('calendarTitle');
+			const calendarDays = document.getElementById('calendarDays');
+			const prevCalendarBtn = document.getElementById('prevCalendarBtn');
+			const nextCalendarBtn = document.getElementById('nextCalendarBtn');
+			const calendarMessage = document.getElementById('calendarMessage');
+			
+			// 날자별 상세 기록 관련 요소
+			const calendarLayout = document.getElementById('calendarLayout');
+			const calendarDetail = document.getElementById('calendarDetail');
+			const calendarDetailDate = document.getElementById('calendarDetailDate');
+			const calendarDetailList = document.getElementById('calendarDetailList');
+			const calendarDetailTotalPoint = document.getElementById('calendarDetailTotalPoint');
+			const closeCalendarDetailBtn = document.getElementById('closeCalendarDetailBtn');
+			
+			// 월별 실천기록 조회 요청 번호
+			let calendarRequestNo = 0;
+			
+			// 현재 달력에 표시된 월의 실천기록
+			let calendarPracticeList = [];
+			
+			// 월별 실천기록 조회 상태
+			let calendarLoadStatus = 'loading';
+			
+			// 달력에서 선택한 날짜
+			let selectedCalendarDate = null;
+			
+			// 달력에서 표시할 날짜
+			const calendarDate = new Date();
+			
+			// 표시할 월의 1일로 설정
+			calendarDate.setDate(1);
+			
+			// 실천기록 달력 생성
+			const drawCalendar = () => {
+				
+				// 현재 표시할 연도 및 월
+				const year = calendarDate.getFullYear();
+				const month = calendarDate.getMonth();
+				
+				// 실천기록 조회에 사용할 연도 및 월 형식
+				const calendarMonth = year + '-' + String(month + 1).padStart(2, '0');
+				
+				// 오늘 날짜
+				const today = new Date();
+				
+				// 달력 상단 연도 및 월 표시
+				calendarTitle.innerText = year + '년 ' + (month + 1) + '월';
+				
+				// 상세 기록 영역 초기화
+				closeCalendarDetail();
+				
+				// 기존에 생성된 날짜 제거
+				calendarDays.innerHTML = '';
+				
+				// 해당 월의 첫 번째 날짜가 시작하는 요일
+				const firstDay = new Date(year, month, 1).getDay();
+				
+				//해당 월의 마지막 날짜
+				const lastDate = new Date(year, month + 1, 0).getDate();
+				
+				// 달력 날짜 칸 생성
+				for(let i = 0; i < 42; i++) {
+					
+					// 날짜 칸 생성
+					const calendarDay = document.createElement('div');
+					
+					calendarDay.classList.add('practice-calendar-day');
+					
+					// 해당 칸에 표시할 날짜 계산
+					const day = i - firstDay + 1;
+					
+					//해당 월에 포함되지 않는 날짜 칸
+					if(day < 1 || day > lastDate) {
+						calendarDay.classList.add('empty');
+					} else {
+						
+						// 날짜 표시
+						calendarDay.innerText = day;
+						
+						// 해당 날짜의 연도, 월, 일 정보 저장
+						const practiceDate = calendarMonth + '-' + String(day).padStart(2, '0');
+						
+						calendarDay.setAttribute('data-calendar-date', practiceDate);
+						
+						// 실천활동 대분류 아이콘 영역 생성
+						const calendarIcons = document.createElement('div');
+						
+						calendarIcons.classList.add('practice-calendar-icons');
+						calendarDay.appendChild(calendarIcons);
+						
+						// 날짜 선택 이벤트
+						calendarDay.addEventListener('click', () => {
+							selectCalendarDate(calendarDay);
+						});
+						
+						// 일요일
+						if(i %7 == 0) {
+							calendarDay.classList.add('calendar-sunday')
+						}
+						
+						// 토요일
+						if(i % 7 == 6) {
+							calendarDay.classList.add('calendar-saturday');
+						}
+						
+						// 오늘 날짜 강조
+						if(year == today.getFullYear()
+							&& month == today.getMonth()
+							&& day == today.getDate()) {
+							
+							calendarDay.classList.add('today');
+							
+						}
+					}
+
+					// 생성한 날짜 칸을 달력에 추가
+					calendarDays.appendChild(calendarDay);
+				}
+				
+				// 현재 표시 중인 월의 실천기록 조회
+				selectCalendarPracticeList(calendarMonth + '-01');
+			}
+			
+			// 달력 날짜 선택
+			function selectCalendarDate(calendarDay){
+				
+				// 기존에 선택한 날짜 칸 확인
+				const oldSelectedDay = calendarDays.querySelector(
+						'.practice-calendar-day.selected'
+				);
+				
+				// 기존 날짜 선택 해제
+				if(oldSelectedDay != null){
+					oldSelectedDay.classList.remove('selected');
+				}
+				
+				//선택한 날짜 정보 저장
+				selectedCalendarDate = calendarDay.getAttribute(
+					'data-calendar-date'
+				);
+				
+				// 선택한 날짜 칸 강조
+				calendarDay.classList.add('selected');
+				
+				// 선택한 날짜 표시
+				calendarDetailDate.innerText = selectedCalendarDate;
+				
+				// 달력 축소 및 상세 기록 영역 표시
+				calendarLayout.classList.add('detail-open');
+				calendarDetail.setAttribute('aria-hidden', 'false');
+				
+				// 선택한 날짜의 상세 실천기록 출력
+				drawCalendarDetail();
+				
+			}
+			
+			// 날짜별 상세 실천기록 영역 닫기
+			function closeCalendarDetail(){
+
+			    // 기존에 선택한 날짜 칸 확인
+			    const oldSelectedDay = calendarDays.querySelector(
+			        '.practice-calendar-day.selected'
+			    );
+
+			    // 기존 날짜 선택 해제
+			    if(oldSelectedDay != null){
+
+			        oldSelectedDay.classList.remove('selected');
+
+			    }
+
+			    // 선택한 날짜 초기화
+			    selectedCalendarDate = null;
+
+			    // 상세 기록 영역 닫기 및 달력 크기 복원
+			    calendarLayout.classList.remove('detail-open');
+
+			    calendarDetail.setAttribute('aria-hidden', 'true');
+
+			    // 상세 기록 내용 초기화
+			    calendarDetailDate.innerText = '';
+			    calendarDetailList.innerHTML = '';
+			    calendarDetailTotalPoint.innerText = '0P';
+
+			}
+			
+			// 실천기록 날짜를 현지 날짜 형식으로 변환
+			function getCalendarPracticeDate(practiceDate){
+				
+				if(practiceDate == null){
+					return null;
+				}
+				
+				const date = new Date(practiceDate);
+				
+				return date.getFullYear() + '-'
+					+ String(date.getMonth() + 1).padStart(2, '0') + '-'
+					+ String(date.getDate()).padStart(2, '0');
+			}
+			
+			// 선택한 날짜의 상세 실천기록 출력
+			function drawCalendarDetail(){
+
+			    // 선택한 날짜가 없는 경우
+			    if(selectedCalendarDate == null){
+			        return;
+			    }
+
+			    // 기존 상세 실천기록 초기화
+			    calendarDetailList.innerHTML = '';
+			    calendarDetailTotalPoint.innerText = '-';
+
+			    // 월별 실천기록 조회 중인 경우
+			    if(calendarLoadStatus == 'loading'){
+
+			        calendarDetailList.innerText =
+			            '실천기록을 조회하고 있습니다.';
+
+			        return;
+			    }
+
+			    // 월별 실천기록 조회에 실패한 경우
+			    if(calendarLoadStatus == 'error'){
+
+			        calendarDetailList.innerText =
+			            '실천기록을 조회하지 못했습니다.';
+
+			        return;
+			    }
+
+			    // 선택한 날짜의 실천기록 수
+			    let detailCount = 0;
+
+			    // 선택한 날짜의 총 적립 포인트
+			    let totalPoint = 0;
+
+			    // 월별 실천기록 확인
+			    for(const p of calendarPracticeList){
+
+			        // 실천 날짜 변환
+			        const practiceDate =
+			            getCalendarPracticeDate(p.practiceDate);
+
+			        // 선택한 날짜의 실천기록이 아닌 경우
+			        if(practiceDate != selectedCalendarDate){
+			            continue;
+			        }
+
+			        // 실천기록 수 증가
+			        detailCount++;
+
+			        // 적립 포인트 합산
+			        totalPoint += Number(p.practicePoint);
+
+			        // 실천활동 단위 설정
+			        const unit = p.activityNo == 1
+			            ? '회' : p.activityUnit;
+
+			        // 개별 실천기록 영역 생성
+			        const detailItem = document.createElement('div');
+
+			        detailItem.classList.add(
+			            'practice-calendar-detail-item'
+			        );
+
+			        // 실천활동 이름
+			        const activityName = document.createElement('div');
+
+			        activityName.classList.add(
+			            'practice-calendar-detail-name'
+			        );
+
+			        activityName.innerText = p.activityCategory;
+
+			        // 실천 수량 및 포인트 영역
+			        const detailInfo = document.createElement('div');
+
+			        detailInfo.classList.add(
+			            'practice-calendar-detail-info'
+			        );
+
+			        // 실천 수량 및 단위
+			        const practiceCount = document.createElement('span');
+
+			        practiceCount.innerText =
+			            p.practiceCount + unit;
+
+			        // 적립 포인트
+			        const practicePoint = document.createElement('strong');
+
+			        practicePoint.innerText =
+			            p.practicePoint + 'P';
+
+			        // 실천 수량 및 포인트 추가
+			        detailInfo.appendChild(practiceCount);
+			        detailInfo.appendChild(practicePoint);
+
+			        // 개별 실천기록 영역에 정보 추가
+			        detailItem.appendChild(activityName);
+			        detailItem.appendChild(detailInfo);
+
+			        // 상세 실천기록 목록에 추가
+			        calendarDetailList.appendChild(detailItem);
+			    }
+
+			    // 선택한 날짜에 실천기록이 없는 경우
+			    if(detailCount == 0){
+
+			        calendarDetailList.innerText =
+			            '해당 날짜에 등록된 실천기록이 없습니다.';
+			    }
+
+			    // 해당 날짜의 총 적립 포인트 표시
+			    calendarDetailTotalPoint.innerText =
+			        totalPoint + 'P';
+			}
+			
+			// 실천활동 번호에 따른 대분류 정보 조회
+			function getCalendarActivityGroup(activityNo){
+				switch(Number(activityNo)){
+				
+				// 교통·에너지
+				case 1:
+				case 7:
+				case 11:
+				case 16:
+					return {
+						name: '교통.에너지',
+						image: 'eco-transport.png'
+						
+				};
+				
+				// 생활 실천
+				case 2:
+				case 3:
+				case 5:
+				case 6:
+				case 8:
+				case 13:
+				case 14:
+				case 15:
+					return {
+					name: '생활 실천',
+					image: 'eco-lifestyle.png'
+				};
+				
+				// 자원순환
+				case 4:
+				case 9:
+				case 10:
+				case 12:
+					return {
+				    name: '자원순환',
+				    image: 'eco-recycle.png'
+				};
+				
+				// 해당하는 실천활동이 없는 경우
+				default:
+					return null;
+				}
+			}
+			
+			// 달력 날짜별 실천활동 대분류 아이콘 표시
+			function drawCalendarIcons(){
+				
+				// 조회한 월별 실천기록 확인
+				for(const p of calendarPracticeList){
+					
+					//실천 날짜 확인
+					const practiceDate = getCalendarPracticeDate(p.practiceDate);
+					
+					if(p.practiceDate == null){
+						continue;
+					}
+					
+					//해당 날짜의 달력 칸 찾기
+					const calendarDay = calendarDays.querySelector(
+							'[data-calendar-date="' + practiceDate + '"]'
+					);
+					
+					// 해당 날짜의 달력 칸이 없는 경우
+					if(calendarDay == null){
+						continue;
+					}
+					
+					// 실천활동 대분류 확인
+					const group = getCalendarActivityGroup(p.activityNo);
+					
+					if(group == null){
+						continue;
+					}
+					
+					// 해당 날짜의 아이콘 영역
+					const calendarIcons = calendarDay.querySelector(
+							'.practice-calendar-icons'
+					);
+					
+					// 동일한 대분류 아이콘이 이미 존재하는 경우
+					if(calendarIcons.querySelector(
+							'[data-group="' + group.image + '"]'
+					) != null){
+						
+						continue;
+					}
+					
+					// 실천활동 대분류 이미지 생성
+					const img = document.createElement('img');
+					
+					img.src = '/images/cow/' +group.image;
+					img.alt = group.name;
+					img.title = group.name;
+					
+					img.classList.add('practice-calendar-icon');
+					
+					img.setAttribute('data-group', group.image);
+					
+					// 달력 날짜 칸에 이미지 추가
+					calendarIcons.appendChild(img);
+				}
+			}
+			
+			// 달력 표시용 월별 실천기록 조회
+			function selectCalendarPracticeList(monthStartDate){
+
+			    // 현재 조회 요청 번호 저장
+			    const requestNo = ++calendarRequestNo;
+
+			    // 기존 월별 실천기록 초기화
+			    calendarPracticeList = [];
+
+			    // 월별 실천기록 조회 상태 변경
+			    calendarLoadStatus = 'loading';
+
+			    calendarMessage.innerText =
+			        '실천기록을 조회하고 있습니다.';
+
+			    // 월별 실천기록 조회 요청
+			    $.ajax({
+
+			        url: '/data/calendarList',
+
+			        type: 'GET',
+
+			        data: {
+			            monthStartDate: monthStartDate
+			        },
+
+			        dataType: 'json',
+
+			        success: function(result){
+
+			            // 이전 조회 요청의 결과인 경우 제외
+			            if(requestNo != calendarRequestNo){
+			                return;
+			            }
+
+			            // 정상적인 조회 결과가 아닌 경우
+			            if(!Array.isArray(result)){
+
+			                calendarLoadStatus = 'error';
+
+			                calendarMessage.innerText =
+			                    '실천기록을 조회하지 못했습니다.';
+
+			                drawCalendarDetail();
+
+			                return;
+			            }
+
+			            // 조회한 월별 실천기록 저장
+			            calendarPracticeList = result;
+
+			            // 실천기록 조회 완료
+			            calendarLoadStatus = 'success';
+
+			            // 날짜별 실천활동 아이콘 표시
+			            drawCalendarIcons();
+
+			            // 선택한 날짜의 상세 실천기록 출력
+			            drawCalendarDetail();
+
+			            // 조회 상태 안내 제거
+			            calendarMessage.innerText = '';
+			        },
+
+			        error: function(){
+
+			            // 이전 조회 요청의 결과인 경우 제외
+			            if(requestNo != calendarRequestNo){
+			                return;
+			            }
+
+			            // 실천기록 조회 실패
+			            calendarLoadStatus = 'error';
+
+			            calendarMessage.innerText =
+			                '실천기록을 조회하지 못했습니다. 다시 시도해 주세요.';
+
+			            // 상세 기록 영역에 조회 실패 안내
+			            drawCalendarDetail();
+			        }
+			    });
+			}
+			
+			// 날짜별 상세 기록 닫기 버튼
+			closeCalendarDetailBtn.addEventListener('click', () => {
+				closeCalendarDetail();
+			});
+			
+			// 이전 달 이동 버튼
+			prevCalendarBtn.addEventListener('click', () => {
+				calendarDate.setMonth(calendarDate.getMonth() - 1);
+				drawCalendar();
+			});
+					
+			//다음 달 이동 버튼
+			nextCalendarBtn.addEventListener('click', () => {
+				calendarDate.setMonth(calendarDate.getMonth() + 1);
+				drawCalendar();
+			});
+					
+			// 실천기록 달력 최초 출력
+			drawCalendar();
+			
+			// 기존 실천기록 검색 및 관리 관련 요소
+			const practiceRecordArea = document.getElementById('practiceRecordArea');
+			const togglePracticeRecordBtn = document.getElementById('togglePracticeRecordBtn');
+
+			// 기존 실천기록 조회 영역 펼침 상태
+			let practiceRecordExpanded = false;
+			
+			// 활동별 적립 포인트 그래프 관련 요소
+			const activityPointCanvas = document.getElementById('activityPointChart');
+			const activityPointChartMessage = document.getElementById('activityPointChartMessage');
+			
+			
+			// 활동별 적립 포인트 데이터
+			const activityPointList = /*[[${activityPointList}]]*/ [];
+			
+			// 활동별 적립 포인트 그래프
+			let activityPointChart = null;
+			
+			// 활동별 적립 포인트 원형 그래프 출력
+			function drawActivityPointChart(){
+				
+				// 이미 생성된 그래프가 있는 경우
+				if(activityPointChart != null){
+					activityPointChart.resize();
+					return;
+				}
+				
+				// 그래프에 사용할 활동 이름 및 포인트
+				const labels = [];
+				const points = [];
+				
+				// 활동별 적립 포인트 확인
+				for(const p of activityPointList){
+					
+					// 적립 포인트가 없는 활동 제외
+					if(p.practicePoint <= 0){
+						continue;
+					}
+					
+					labels.push(p.activityCategory);
+					points.push(p.practicePoint);
+				}
+				
+				// 적립 포인트가 없는 경우
+				if(points.length == 0){
+					
+					activityPointCanvas.hidden = true;
+					activityPointChartMessage.hidden = false;
+					
+					activityPointChartMessage.innerText = '적립된 포인트가 없습니다.';
+					
+					return;
+				}
+				
+				// Chart.js를 불러오지 못한 경우
+				if(typeof Chart == 'undefined'){
+					activityPointChartMessage.hidden = false;
+					activityPointChartMessage.innerText = '그래프를 표시하지 못했습니다.';
+					
+					return;
+				}
+				
+				// 활동별 적립 포인트 원형 그래프 생성
+				activityPointChart = new Chart(activityPointCanvas, {
+					
+					type: 'pie',
+					data: {
+						labels: labels,
+						datasets: [{
+							data: points,
+							backgroundColor: [
+								'#1469c3',
+								'#4caf50',
+			                    '#ff9800',
+			                    '#9c27b0',
+			                    '#00bcd4',
+			                    '#e91e63',
+			                    '#607d8b',
+			                    '#ffc107',
+			                    '#795548',
+			                    '#3f51b5',
+			                    '#009688',
+			                    '#f44336',
+			                    '#8bc34a',
+			                    '#673ab7',
+			                    '#03a9f4',
+			                    '#ff5722'
+							],
+							
+							borderColor: '#ffffff',
+							borderWidth: 2
+							
+						}]
+					},
+					
+					options: {
+						
+						responsive: true,
+						maintainAspectRatio: false,
+						
+						plugins: {
+							legend: {
+								position: 'right',
+								labels: {
+									boxWidth: 12,
+									font: {
+										size: 11
+									}
+								}
+							},
+							
+							tooltip: {
+								callbacks: {
+									label: function(context){
+										
+										return context.label + ': '
+											+ context.raw + 'P';
+									}
+								}
+							}
+						}
+					}
+				});
+			}
+			
+			// 기존 실천기록 조회 영역 표시 상태 변경
+			function setPracticeRecordExpanded(expanded){
+
+			    // 조회 영역 펼침 상태 저장
+			    practiceRecordExpanded = expanded;
+
+			    // 브라우저에 조회 영역 펼침 상태 저장
+			    sessionStorage.setItem(
+			        'ecoggPracticeRecordExpanded',
+			        String(expanded)
+			    );
+
+			    // 조회 영역 표시 및 숨김
+			    practiceRecordArea.hidden = !expanded;
+
+			    // 버튼의 펼침 상태 변경
+			    togglePracticeRecordBtn.setAttribute(
+			        'aria-expanded', expanded
+			    );
+
+			    // 버튼 문구 변경
+			    if(expanded){
+
+			        togglePracticeRecordBtn.innerText =
+			            '실천기록 검색 및 관리 ▲';
+			        
+			        // 활동별 적립 포인트 원형 그래프 출력
+			        drawActivityPointChart();
+
+			    }else{
+
+			        togglePracticeRecordBtn.innerText =
+			            '실천기록 검색 및 관리 ▼';
+
+			    }
+			}
+
+			// 기존 실천기록 조회 영역 펼치기 및 접기
+			togglePracticeRecordBtn.addEventListener('click', () => {
+
+			    setPracticeRecordExpanded(!practiceRecordExpanded);
+
+			});
+			
+			// 이전 실천기록 조회 영역 펼침 상태 확인
+			const savedPracticeRecordExpanded = sessionStorage.getItem('ecoggPracticeRecordExpanded');
+			
+			// 기존 조회 영역 펼침 상태 복원
+			setPracticeRecordExpanded(savedPracticeRecordExpanded == 'true');
 			
 			// 수정 팝업 입력 요소
 			const updateActivityNo = document.getElementById('updateActivityNo');

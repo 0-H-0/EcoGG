@@ -123,18 +123,47 @@ public class PracticeController {
     	// 검색 결과 건수
     	model.addAttribute("searchCount", pi.getListCount());
 
-    	// 활동별 적립 포인트 그래프 데이터
+    	// 검색 조건에 따른 활동별 적립 포인트 그래프 데이터
     	model.addAttribute("activityPointList",
-    			pService.selectActivityPointList(
-    					memberNo, startDate, endDate, activityNo));
+    	        pService.selectSearchActivityPointList(
+    	                memberNo, startDate, endDate, activityNo));
      
     	// 현재 선택된 화면
     	model.addAttribute("activeTab", "list");
      
     	return "views/practice/practice";
     }
+    
+    // 달력 표시용 월별 실천기록 조회
+    @ResponseBody
+    @GetMapping("/calendarList")
+    public ArrayList<Practice> selectCalendarPracticeList(
+    		@RequestParam("monthStartDate") String monthStartDate,
+    		HttpSession session) {
+    	
+    	// 로그인 회원 정보 가져오기
+    	Member loginUser = (Member) session.getAttribute("loginUser");
+    	
+    	// 로그인 여부 확인
+    	if (loginUser == null) {
+    		return null;
+    	}
+    	
+    	// 조회할 월의 시작 날짜 확인
+    	if (!monthStartDate.matches("[0-9]{4}-(0[1-9]|1[0-2])-01")
+    			|| monthStartDate.startsWith("0000")) {
+    		return null;
+    	}
+    	
+    	// 로그인 회원 번호 가져오기
+    	int memberNo = loginUser.getMemberNo();
+    	
+    	// 달력 표시용 월별 실천기록 조회
+    	return pService.selectCalendarPracticeList(
+    			memberNo, monthStartDate);
+    }
  
- 	// 실천기록 수정 시 일일 저립 한도 정보 조회
+ 	// 실천기록 수정 시 일일 적립 한도 정보 조회
     @ResponseBody
     @GetMapping("/updateDailyLimit")
     public Activity selectUpdateDailyLimit(

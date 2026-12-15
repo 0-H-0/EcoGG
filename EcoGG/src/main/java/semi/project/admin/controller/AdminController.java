@@ -74,6 +74,10 @@ public class AdminController {
 		int replyCount = aService.getReplyCount();
 		model.addAttribute("replyCount", replyCount);
 		
+		// 전체 신고 접수 수 조회
+		int reportCount = aService.getReportCount();
+		model.addAttribute("reportCount", reportCount);
+		
 		// 오늘 방문자 수 조회
 		int todayCount = getTodayVisitorCount();
 		model.addAttribute("todayCount", todayCount);

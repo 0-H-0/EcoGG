@@ -518,6 +518,40 @@ a.stat-footer:hover {
         width: 100%;
     }
 }
+
+/* 환경 보호 활동 그래프 중앙 문구 */
+.doughnut-center {
+    position: absolute;
+    top: 54%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* 중앙 상단 문구 */
+.center-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #77857c;
+}
+
+/* 중앙 활동 건수 */
+.center-value {
+    font-size: 42px;
+    font-weight: 800;
+    color: #244b35;
+    margin: 4px 0;
+}
+
+/* 중앙 하단 문구 */
+.center-desc {
+    font-size: 12px;
+    color: #8b968e;
+}
 </style>
 </head>
 
@@ -669,14 +703,14 @@ a.stat-footer:hover {
 	
 	            <div>
 	                <div class="stat-title">신고 접수 수</div>
-	                <div class="stat-number">-</div>
+	                <div class="stat-number">[[${reportCount}]]건</div>
 	            </div>
 	
 	        </div>
 	
 	        <div class="stat-footer">
-	            <span>연동 예정</span>
-	            <i data-lucide="clock"></i>
+	            <span>전체 신고 접수 현황</span>
+	            <i data-lucide="flag"></i>
 	        </div>
 	
 	    </div>
@@ -747,8 +781,15 @@ a.stat-footer:hover {
 		    <span class="chart-sample">예시 데이터</span>
 		</h3>
         <div class="chart-box">
-            <canvas id="activityChart"></canvas>
-        </div>
+		    <canvas id="activityChart"></canvas>
+		
+		    <!-- 환경 보호 활동 중앙 문구 -->
+		    <div class="doughnut-center">
+		        <span class="center-label">전체 실천 활동</span>
+		        <strong class="center-value">100</strong>
+		        <span class="center-desc">누적 실천 건수</span>
+		    </div>
+		</div>
     </div>
 
 	</section>

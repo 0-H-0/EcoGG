@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.mapper.AdminMapper;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
+import semi.project.common.service.S3Service;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
@@ -23,6 +24,7 @@ import semi.project.practice.model.vo.PageInfo;
 public class AdminService {
 	
 	private final AdminMapper mapper;
+	private final S3Service s3Service;
 	
 	// 회원 전체 조회
 	public int getMemberCount() {
@@ -37,6 +39,14 @@ public class AdminService {
 	// 댓글 수 전체 조회
 	public int getReplyCount() {
 		return mapper.getReplyCount();
+	}
+	
+	// 전체 신고 접수 수 조회
+	public int getReportCount() {
+		return (int) s3Service.listKeys("reports/")
+				.stream()
+				.filter(key -> key.endsWith(".json"))
+				.count();
 	}
 
 	// 최신 공지사항 조회

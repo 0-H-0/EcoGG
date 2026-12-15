@@ -492,6 +492,8 @@
 		 	imgBtn.addEventListener('click', ()=>{
 		 		// 클릭한 버튼의 data-image-code를 적용 후보로 기록
 				selectedImage = imgBtn.dataset.imageCode;
+		 		// 기본 이미지 카드를 다시 클릭하면 강조 표시 켜기
+		 		defaultImageList.classList.remove('hide-selection');
 				updateDefaultImageSelection();
 			 	// 기본 이미지 상세 영역(<div id="defaultImageDetail">) 열기
 				byId('defaultImageDetail').hidden = false;
@@ -541,6 +543,8 @@
 			// 선택한 사진을 미리보기에 사용할 임시 URL 생성
 			photoUrl = URL.createObjectURL(file);
 			byId('uploadedImage').src = photoUrl;
+			// 새 사진을 선택하면 기본 이미지 카드의 시각적 강조 숨기기
+			defaultImageList.classList.add('hide-selection');
 			// 선택한 사진을 보여주는 영역(<div id="uploadPreview">) 열기
 			byId('uploadPreview').hidden = false;
 			// 사진을 선택하면 개인 사진 적용 영역(<div id="personalImageDetail">) 열기
@@ -561,6 +565,8 @@
 			
 			// 편집 중인 프로필의 이미지 유형을 개인 사진으로 기록
 			draftProfile.profileType = 'PHOTO';
+			// 개인 사진을 적용하면 기본 이미지 카드의 강조만 숨기기
+			defaultImageList.classList.add('hide-selection');
 		})
 		
 		// '사진 변경' 버튼을 눌렀을 때 파일 선택 창 다시 열기

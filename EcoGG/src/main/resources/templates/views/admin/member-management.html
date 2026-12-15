@@ -144,63 +144,6 @@
 		    cursor: not-allowed;
 		}
 
-      .admin-logo-link {
-		  display: block;
-		  text-decoration: none;
-		  color: inherit;
-		  cursor: pointer;
-	  }
-
-/* 전체 회원 */
-.icon-green {
-    background: var(--primary-light);
-    color: var(--primary);
-}
-
-/* 오늘 방문 회원 */
-.icon-blue {
-    background: #e5edf9;
-    color: #5186bf;
-}
-
-/* 오늘 가입 회원 */
-.icon-mint {
-    background: #fff4d9;
-    color: #bd902d;
-}
-
-/* 정지 회원 */
-.icon-orange {
-    background: #fbe5e9;
-    color: #c86d82;
-}
-
-/* 정렬 가능한 테이블 제목 */
-.sortable {
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
-    transition: color 0.2s;
-}
-
-/* 정렬 아이콘 */
-.sortable svg {
-    width: 16px;
-    height: 16px;
-    margin-left: 4px;
-    vertical-align: middle;
-    color: var(--text-muted);
-    stroke-width: 2;
-    transition: color 0.2s;
-}
-
-/* 마우스 효과 및 현재 정렬 상태 */
-.sortable:hover,
-.sortable:hover svg,
-.sortable.sort-active svg {
-    color: var(--primary);
-}
-
 /* 탈퇴 회원 알람 */
 .withdraw-delete-badge {
 	position: absolute;
@@ -227,74 +170,6 @@
 /* =========================
    9. 회원 정지 모달
 ========================= */
-
-/* 모달 배경 */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-    padding: 20px;
-}
-
-/* 모달 숨기기 */
-.modal-overlay[hidden] {
-    display: none;
-}
-
-/* 모달 본체 */
-.suspend-modal {
-    background: var(--bg-card);
-    width: 450px;
-    max-width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 28px;
-    box-sizing: border-box;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-card);
-    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
-}
-
-/* 모달 제목 */
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 18px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.modal-header h2 {
-    margin: 0;
-    font-size: 21px;
-    font-weight: 700;
-    color: var(--text-title);
-}
-
-/* 닫기 버튼 */
-.modal-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: var(--radius-button);
-    background: transparent;
-    font-size: 28px;
-    color: var(--text-muted);
-    transition: all 0.2s ease;
-}
-
-.modal-close:hover {
-    background: #eef1ed;
-    color: var(--text-title);
-}
 
 /* 정지 대상 회원 정보 */
 .modal-member-info {
@@ -356,61 +231,6 @@
     box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
 }
 
-/* 모달 하단 버튼 영역 */
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border-color);
-}
-
-/* 공통 버튼 */
-.modal-cancel,
-.modal-submit {
-    height: 42px;
-    padding: 0 22px;
-    border: none;
-    border-radius: var(--radius-button);
-    font-size: 14px;
-    font-weight: 600;
-    transition: all 0.2s ease;
-}
-
-/* 취소 버튼 */
-.modal-cancel {
-    background: #eef1ed;
-    color: var(--text-muted);
-}
-
-.modal-cancel:hover {
-    background: #e3ebe3;
-    color: var(--text-title);
-}
-
-/* 정지 처리 버튼 */
-.modal-submit {
-    background: #f9e4e8;
-    color: #a94460;
-}
-
-.modal-submit:hover:not(:disabled) {
-    background: #f1d2da;
-    color: #963d53;
-}
-
-/* 중복 클릭 방지 상태 */
-.modal-submit:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* 버튼 클릭 효과 */
-.modal-cancel:active,
-.modal-submit:active:not(:disabled) {
-    transform: scale(0.96);
-}
-
 /* 오른쪽 회원 관리 영역 */
 .search-right {
     display: flex;
@@ -464,33 +284,6 @@
 /* =========================
    10. 탈퇴 회원 관리 모달
 ========================= */
-
-/* 모달 본체 */
-.withdraw-modal {
-    background: var(--bg-card);
-    width: 950px;
-    max-width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 28px;
-    box-sizing: border-box;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-card);
-    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
-}
-
-/* 모달 제목 */
-.withdraw-modal .modal-header h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.withdraw-modal .modal-header svg {
-    width: 24px;
-    height: 24px;
-    color: var(--primary);
-}
 
 /* 모달 설명 */
 .withdraw-description {
@@ -679,38 +472,7 @@
         grid-template-columns: 1fr;
     }
 }
-        /* =========================
-           11. 반응형 화면
-        ========================= */
-        @media (max-width: 1200px) {
-            .summary {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
 
-        @media (max-width: 700px) {
-
-            .summary {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-search-input {
-			    width: 100%;
-			}
-
-            .admin-list-card {
-			    padding: 15px;
-			}
-            
-            .page-header {
-            	display: block;
-            }
-            
-            .date {
-		        display: inline-block;
-		        margin-top: 15px;
-		    }
-        }
     </style>
 </head>
 
@@ -795,7 +557,7 @@
             </div>
 
             <div class="summary-card">
-                <div class="card-icon icon-mint">
+                <div class="card-icon icon-orange">
                 	<i data-lucide="user-plus"></i>
                 </div>
                 <div class="card-info">
@@ -805,7 +567,7 @@
             </div>
 
             <div class="summary-card">
-                <div class="card-icon icon-orange">
+                <div class="card-icon icon-red">
                 	<i data-lucide="user-x"></i>
                 </div>
                 <div class="card-info">
@@ -905,7 +667,7 @@
                             	<i data-lucide="chevrons-up-down" id="sort-grade"></i>
                             </th>
                             
-                            <th class="sortable sort-active" onclick="sortMembers('date')">
+                            <th class="sortable active" onclick="sortMembers('date')">
                             		가입일
                             	<i data-lucide="arrow-down" id="sort-date"></i>
                             </th>
@@ -930,97 +692,125 @@
     </main>
 	
 	<!-- 회원 정지 모달 -->
-	<div id="suspendModal" class="modal-overlay" hidden>
-
-    <div class="suspend-modal">
-
-        <!-- 모달 제목 -->
-        <div class="modal-header">
-            <h2>회원 정지 설정</h2>
-            <button type="button" class="modal-close"
-            		onclick="closeSuspendModal()">
-                &times;
-            </button>
-        </div>
-
-        <!-- 정지 대상 회원 -->
-        <div class="modal-member-info">
-
-            <p>정지 대상 회원</p>
-
-            <strong id="modalMemberName"></strong>
-
-            <p>
-                아이디 :
-                <span id="modalMemberId"></span>
-            </p>
-
-            <p>현재 상태 : 정상</p>
-
-        </div>
-
-        <!-- 회원 번호 저장 -->
-        <input type="hidden" id="modalMemberNo">
-
-        <!-- 정지 사유 -->
-        <div class="modal-form-group">
-
-            <label for="sanctionReason">정지 사유</label>
-
-            <select id="sanctionReason">
-                <option value="">정지 사유를 선택하세요</option>
-                
-                <option th:each="reason : ${reasonList}"
-                		th:value="${reason.reasonNo}"
-                		th:text="${reason.reasonName}">
-                </option>
-            </select>
-
-        </div>
-
-        <!-- 정지 기간 -->
-        <div class="modal-form-group">
-
-            <label for="sanctionDays">정지 기간</label>
-
-            <select id="sanctionDays">
-                <option value="1">1일</option>
-                <option value="3">3일</option>
-                <option value="7" selected>7일</option>
-                <option value="30">30일</option>
-                <option value="0">영구 정지</option>
-            </select>
-
-        </div>
-
-        <!-- 하단 버튼 -->
-        <div class="modal-footer">
-
-            <button type="button" class="modal-submit"
-			        onclick="submitSuspend()">정지 처리</button>
-			<button type="button" class="modal-cancel"
-			        onclick="closeSuspendModal()">취소</button>
-        </div>
-        </div>
-        </div>
+	<div id="suspendModal" class="admin-modal-overlay" hidden>
+	
+	    <div class="admin-modal modal-sm">
+	
+	        <!-- 모달 제목 -->
+	        <div class="admin-modal-header">
+	            <h2>
+	                <i data-lucide="user-round-x"></i>
+	                회원 정지 설정
+	            </h2>
+	
+	            <button type="button"
+	                    class="admin-modal-close"
+	                    aria-label="닫기"
+	                    onclick="closeSuspendModal()">
+	                &times;
+	            </button>
+	        </div>
+	
+	        <!-- 모달 본문 -->
+	        <div class="admin-modal-body">
+	
+	            <!-- 정지 대상 회원 -->
+	            <div class="modal-member-info">
+	
+	                <p>정지 대상 회원</p>
+	
+	                <strong id="modalMemberName"></strong>
+	
+	                <p>
+	                    아이디 :
+	                    <span id="modalMemberId"></span>
+	                </p>
+	
+	                <p>현재 상태 : 정상</p>
+	
+	            </div>
+	
+	            <!-- 회원 번호 저장 -->
+	            <input type="hidden" id="modalMemberNo">
+	
+	            <!-- 정지 사유 -->
+	            <div class="modal-form-group">
+	
+	                <label for="sanctionReason">정지 사유</label>
+	
+	                <select id="sanctionReason">
+	                    <option value="">정지 사유를 선택하세요</option>
+	
+	                    <option th:each="reason : ${reasonList}"
+	                            th:value="${reason.reasonNo}"
+	                            th:text="${reason.reasonName}">
+	                    </option>
+	                </select>
+	
+	            </div>
+	
+	            <!-- 정지 기간 -->
+	            <div class="modal-form-group">
+	
+	                <label for="sanctionDays">정지 기간</label>
+	
+	                <select id="sanctionDays">
+	                    <option value="1">1일</option>
+	                    <option value="3">3일</option>
+	                    <option value="7" selected>7일</option>
+	                    <option value="30">30일</option>
+	                    <option value="0">영구 정지</option>
+	                </select>
+	
+	            </div>
+	
+	        </div>
+	
+	        <!-- 하단 버튼 -->
+	        <div class="admin-modal-footer">
+	
+	            <button type="button"
+	                    id="suspendSubmitBtn"
+	                    class="admin-modal-btn danger"
+	                    onclick="submitSuspend()">
+	                정지 처리
+	            </button>
+	
+	            <button type="button"
+	                    class="admin-modal-btn cancel"
+	                    onclick="closeSuspendModal()">
+	                취소
+	            </button>
+	
+	        </div>
+	
+	    </div>
+	
+	</div>
         
         <!-- 탈퇴 회원 관리 모달 -->
-        <div id="withdrawModal" class="modal-overlay" hidden>
+        <div id="withdrawModal" class="admin-modal-overlay" hidden>
         	
-        	<div class="withdraw-modal">
+        	<div class="admin-modal modal-lg">
         		
         		<!-- 모달 제목 -->
-        		<div class="modal-header">
+        		<div class="admin-modal-header">
         			<h2>
         				<i data-lucide="user-round-minus"></i>
         				탈퇴 회원 관리
         			</h2>
         			
-        			<button type="button" class="modal-close" onclick="closeWithdrawModal()">
+        			<button type="button"
+					        class="admin-modal-close"
+					        aria-label="닫기"
+					        onclick="closeWithdrawModal()">
         				&times;
         			</button>
         		</div>
         		
+        		<!-- 모달 본문 -->
+				<div class="admin-modal-body">
+
         		<p class="withdraw-description">
         			탈퇴 회원의 개인정보 보관 및 삭제를 관리합니다.
         		</p>
@@ -1082,12 +872,16 @@
         		영구 삭제된 회원 정보는 복구할 수 없습니다.
         	</div>
         	
-        	<!-- 하단 버튼 -->
-        	<div class="modal-footer">
-        		<button type="button" class="modal-cancel" onclick="closeWithdrawModal()">
-        		닫기
-        		</button>
-        	</div>
+        	</div><!-- 모달 본문 종료 -->
+
+			<!-- 하단 버튼 -->
+			<div class="admin-modal-footer">
+			    <button type="button"
+			            class="admin-modal-btn cancel"
+			            onclick="closeWithdrawModal()">
+			        닫기
+			    </button>
+			</div>
         </div>
 	</div>
 	
@@ -1178,12 +972,12 @@
 					icon.setAttribute('data-lucide',
 						sortDirection === 'asc' ? 'arrow-up' : 'arrow-down');
 					
-					header.classList.add('sort-active');
+					header.classList.add('active');
 				} else {
 					
 					icon.setAttribute('data-lucide', 'chevrons-up-down');
 					
-					header.classList.remove('sort-active');
+					header.classList.remove('active');
 				}
 			});
 			
@@ -1569,8 +1363,13 @@
         	}
         	
         	// 2. 중복 클릭 방지
-        	const submitBtn = document.querySelector('.modal-submit');
-        	submitBtn.disabled = true;
+        	const submitBtn = document.getElementById('suspendSubmitBtn');
+
+			if (submitBtn.disabled) {
+			    return;
+			}
+			
+			submitBtn.disabled = true;
         	
         	// 3. Controller로 데이터 전달
         	fetch('/admin/suspend-member', {

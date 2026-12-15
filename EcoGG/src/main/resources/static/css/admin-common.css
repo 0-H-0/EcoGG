@@ -4,9 +4,19 @@
 
 :root {
     /* 기본 색상 */
-    --primary: #438b58;
-    --primary-hover: #367349;
-    --primary-light: #e5f2e1;
+	--primary: #438b58;
+	--primary-hover: #367349;
+	--primary-light: #e5f2e1;
+	
+	/* 통계 아이콘 색상 */
+	--icon-blue-bg: #e5edf9;
+	--icon-blue-color: #5787bd;
+	
+	--icon-red-bg: #f8e3e9;
+	--icon-red-color: #c66b85;
+	
+	--icon-orange-bg: #faf2d9;
+	--icon-orange-color: #b99538;
 
     /* 배경 색상 */
     --bg-main: #f4f7f4;
@@ -441,7 +451,7 @@ body {
 
 .summary {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 25px;
 }
@@ -811,4 +821,555 @@ body {
 .admin-pagination a[aria-disabled="true"] {
     opacity: 0.4;
     cursor: default;
+}
+
+/* =========================
+   16. 공통 반응형 디자인
+========================= */
+
+/* 작은 PC 및 태블릿 */
+@media (max-width: 1400px) {
+
+    .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* 모바일 */
+@media (max-width: 700px) {
+
+    .summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .summary-card {
+        padding: 18px;
+        height: auto;
+        min-height: 100px;
+    }
+
+    .card-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+    }
+
+    .card-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .card-info h2 {
+        font-size: 26px;
+        line-height: 32px;
+    }
+
+    .page-header {
+        display: block;
+    }
+
+    .page-header h1 {
+        font-size: 26px;
+    }
+
+    .page-header .date {
+        display: inline-block;
+        margin-top: 15px;
+    }
+
+    .admin-list-card {
+        padding: 15px;
+    }
+
+    .admin-list-title {
+        flex-wrap: wrap;
+    }
+
+    .admin-list-title h2 {
+        font-size: 18px;
+    }
+
+    .admin-search-input {
+        width: 100%;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .topbar .breadcrumb {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .topbar .right {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .topbar .admin {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* 작은 모바일 */
+@media (max-width: 480px) {
+
+    .topbar .right {
+        width: 100%;
+    }
+
+    .topbar .topbar-divider {
+        display: none;
+    }
+
+    .home-btn {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    .topbar .admin,
+    .topbar .logout-btn {
+        font-size: 12px;
+    }
+}
+
+/* =========================
+   17. 공통 통계 아이콘 색상
+========================= */
+
+/* 녹색 - 전체 및 정상 */
+.card-icon.icon-green,
+.stat-icon.icon-green {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* 파란색 - 오늘 등록 */
+.card-icon.icon-blue,
+.stat-icon.icon-blue {
+    background: var(--icon-blue-bg);
+    color: var(--icon-blue-color);
+}
+
+/* 분홍색 - 삭제 및 정지 */
+.card-icon.icon-red,
+.stat-icon.icon-red {
+    background: var(--icon-red-bg);
+    color: var(--icon-red-color);
+}
+
+/* 주황색 - 신고 및 대기 */
+.card-icon.icon-orange,
+.stat-icon.icon-orange {
+    background: var(--icon-orange-bg);
+    color: var(--icon-orange-color);
+}
+
+/* =========================
+   18. 공통 카테고리 배지
+========================= */
+
+.admin-table .category {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 65px;
+    max-width: 100%;
+    min-height: 28px;
+
+    padding: 0 12px;
+    border-radius: 999px;
+
+    background: var(--primary-light);
+    color: var(--primary-hover);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   19. 공통 정렬 버튼
+========================= */
+
+/* 정렬 버튼 기본 디자인 */
+.admin-table .sort-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    padding: 0;
+    border: none;
+    background: transparent;
+
+    font: inherit;
+    color: inherit;
+
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+
+    transition: color 0.2s ease;
+}
+
+/* 회원 관리 정렬 영역 */
+.admin-table .sortable {
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s ease;
+}
+
+/* 정렬 아이콘 공통 */
+.admin-table .sort-btn svg,
+.admin-table .sortable svg {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    stroke-width: 2;
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+
+/* 회원 관리 아이콘 간격 */
+.admin-table .sortable svg {
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+/* 마우스 선택 및 활성화 상태 */
+.admin-table .sort-btn:hover:not(:disabled),
+.admin-table .sort-btn.active,
+.admin-table .sortable:hover,
+.admin-table .sortable.active {
+    color: var(--primary);
+}
+
+/* 활성화 아이콘 색상 */
+.admin-table .sort-btn:hover:not(:disabled) svg,
+.admin-table .sort-btn.active svg,
+.admin-table .sortable:hover svg,
+.admin-table .sortable.active svg {
+    color: var(--primary);
+}
+
+/* 비활성화 상태 */
+.admin-table .sort-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+/* =========================
+   20. 공통 일괄 처리 영역
+========================= */
+
+/* 일괄 처리 영역 */
+.bulk-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* 선택된 항목 수 */
+.bulk-actions span {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* 일괄 처리 선택창 */
+.bulk-actions select {
+    height: 35px;
+    padding: 0 12px;
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-button);
+
+    background: var(--bg-card);
+    color: var(--text-main);
+
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+/* 선택창 포커스 효과 */
+.bulk-actions select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
+}
+
+/* 적용 버튼 */
+.bulk-actions button {
+    height: 35px;
+    min-width: 65px;
+    padding: 0 18px;
+
+    border: none;
+    border-radius: var(--radius-button);
+
+    background: var(--primary);
+    color: white;
+
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* 마우스 선택 효과 */
+.bulk-actions button:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+/* 버튼 클릭 효과 */
+.bulk-actions button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* 버튼 비활성화 */
+.bulk-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================
+   21. 공통 상세 모달
+========================= */
+
+/* 모달 배경 */
+.admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.45);
+
+    z-index: 1000;
+}
+
+/* 모달 기본 디자인 */
+.admin-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 720px;
+    max-width: 100%;
+    max-height: 90vh;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+
+    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
+
+    overflow: hidden;
+}
+
+/* 작은 모달 - 회원 정지 */
+.admin-modal.modal-sm {
+    width: 450px;
+}
+
+/* 큰 모달 - 탈퇴 회원 관리 */
+.admin-modal.modal-lg {
+    width: 950px;
+}
+
+/* 모달 상단 */
+.admin-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    padding: 22px 26px;
+
+    border-bottom: 1px solid var(--border-color);
+
+    flex-shrink: 0;
+}
+
+/* 모달 제목 */
+.admin-modal-header h2,
+.admin-modal-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-title);
+}
+
+/* 제목 아이콘 */
+.admin-modal-header h2 svg,
+.admin-modal-header h3 svg {
+    width: 22px;
+    height: 22px;
+
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+/* 모달 닫기 버튼 */
+.admin-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+    border-radius: var(--radius-button);
+
+    background: transparent;
+    color: var(--text-muted);
+
+    font-size: 28px;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    transition: 0.2s ease;
+}
+
+.admin-modal-close:hover {
+    background: #eef1ed;
+    color: var(--text-title);
+}
+
+.admin-modal-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* 모달 본문 */
+.admin-modal-body {
+    min-height: 0;
+    padding: 26px;
+
+    overflow-y: auto;
+}
+
+/* 모달 하단 */
+.admin-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    padding: 18px 26px;
+
+    border-top: 1px solid var(--border-color);
+
+    flex-shrink: 0;
+}
+
+/* =========================
+   22. 공통 모달 버튼
+========================= */
+
+.admin-modal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 76px;
+    height: 42px;
+    padding: 0 22px;
+
+    border: none;
+    border-radius: var(--radius-button);
+
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* 수정 및 저장 버튼 */
+.admin-modal-btn.primary {
+    background: var(--primary);
+    color: white;
+}
+
+.admin-modal-btn.primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+/* 삭제 및 정지 버튼 */
+.admin-modal-btn.danger {
+    background: #f9e4e8;
+    color: #a94460;
+}
+
+.admin-modal-btn.danger:hover:not(:disabled) {
+    background: #f1d2da;
+    color: #963d53;
+}
+
+/* 복구 버튼 */
+.admin-modal-btn.restore {
+    background: var(--primary-light);
+    color: var(--primary-hover);
+}
+
+.admin-modal-btn.restore:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+}
+
+/* 닫기 및 취소 버튼 */
+.admin-modal-btn.cancel {
+    background: #eef1ed;
+    color: var(--text-muted);
+}
+
+.admin-modal-btn.cancel:hover:not(:disabled) {
+    background: #dfe7dd;
+    color: var(--text-title);
+}
+
+/* 버튼 클릭 효과 */
+.admin-modal-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* 비활성화 상태 */
+.admin-modal-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 숨김 상태 */
+.admin-modal-btn[hidden],
+.admin-modal-overlay[hidden] {
+    display: none;
+}
+
+/* 회원 관리 모달 표시 */
+.admin-modal-overlay:not([hidden]) {
+    display: flex;
 }

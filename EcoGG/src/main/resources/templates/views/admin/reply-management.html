@@ -22,34 +22,9 @@
             cursor: pointer;
         }
 
-		/* 전체 댓글 */
-		.icon-green {
-		    background: var(--primary-light);
-		    color: var(--primary);
-		}
-		
-		/* 오늘 작성된 댓글 */
-		.icon-blue {
-		    background: #e5edf9;
-		    color: #5787bd;
-		}
-		
-		/* 삭제된 댓글 */
-		.icon-red {
-		    background: #f8e3e9;
-		    color: #c66b85;
-		}
-		
-		/* 신고된 댓글 */
-		.icon-orange {
-		    background: #faf2d9;
-		    color: #b99538;
-		}
-		
         /* 5. 검색 영역 */
 		.admin-search-area {
 		    justify-content: space-between;
-		    gap: 15px;
 		}
 		
 		.search-left,
@@ -111,7 +86,7 @@
 		}
 
         /* 카테고리 */
-		.category {
+		.reply-detail-top .category {
 		    display: inline-flex;
 		    align-items: center;
 		    justify-content: center;
@@ -128,44 +103,6 @@
 		    overflow-wrap: anywhere;
 		}
 
-        /* 9. 정렬 버튼 */
-		.sort-btn {
-		    display: inline-flex;
-		    align-items: center;
-		    justify-content: center;
-		    gap: 4px;
-		    padding: 0;
-		    border: none;
-		    background: transparent;
-		    color: inherit;
-		    font-size: inherit;
-		    font-weight: inherit;
-		    white-space: nowrap;
-		    user-select: none;
-		    transition: color 0.2s ease;
-		}
-		
-		.sort-btn svg {
-		    width: 16px;
-		    height: 16px;
-		    color: var(--text-muted);
-		    stroke-width: 2;
-		    flex-shrink: 0;
-		    transition: color 0.2s ease;
-		}
-		
-		.sort-btn:hover:not(:disabled),
-		.sort-btn:hover:not(:disabled) svg,
-		.sort-btn.sort-active,
-		.sort-btn.sort-active svg {
-		    color: var(--primary);
-		}
-		
-		.sort-btn:disabled {
-		    opacity: 0.6;
-		    cursor: default;
-		}
-
         /* 10. 하단 영역 */
         .table-footer {
             display: grid;
@@ -175,197 +112,22 @@
             margin-top: 25px;
         }
 
-        .bulk-actions {
-		    display: flex;
-		    align-items: center;
-		    flex-wrap: wrap;
-		    gap: 8px;
-		}
-		
-		.bulk-actions span {
-		    font-size: 14px;
-		    font-weight: 500;
-		    color: var(--text-muted);
-		    white-space: nowrap;
-		}
-
-        /* 일괄 처리 선택창 */
-		.bulk-actions select {
-		    height: 35px;
-		    padding: 0 12px;
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-button);
-		    background: var(--bg-card);
-		    color: var(--text-main);
-		    outline: none;
-		    cursor: pointer;
-		    transition: 0.2s ease;
-		}
-		
-		.bulk-actions select:focus {
-		    border-color: var(--primary);
-		    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
-		}
-
-        /* 일괄 처리 적용 버튼 */
-		.apply-btn {
-		    height: 35px;
-		    min-width: 65px;
-		    padding: 0 18px;
-		    border: none;
-		    border-radius: var(--radius-button);
-		    background: var(--primary);
-		    color: white;
-		    font-size: 14px;
-		    font-weight: 600;
-		    white-space: nowrap;
-		    transition: 0.2s ease;
-		}
-		
-		.apply-btn:hover:not(:disabled) {
-		    background: var(--primary-hover);
-		}
-		
-		.apply-btn:active:not(:disabled) {
-		    transform: scale(0.96);
-		}
-		
-		.apply-btn:disabled {
-		    opacity: 0.5;
-		    cursor: not-allowed;
-		}
-
         /* 11. 페이지네이션 */
 		.table-footer .admin-pagination {
 		    margin-top: 0;
 		}
 
-        /* 12. 반응형 디자인 */
-        @media (max-width: 1200px) {
-            .summary {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .table-footer {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 700px) {
-            .summary {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-search-input {
-			    width: 100%;
-			}
-
-            .admin-list-card {
-			    padding: 15px;
-			}
-
-            .page-header {
-                display: block;
-            }
-
-            .date {
-                display: inline-block;
-                margin-top: 15px;
-            }
-        }
+        /* 댓글 관리 전용 반응형 */
+		@media (max-width: 1200px) {
+		    .table-footer {
+		        display: flex;
+		        flex-wrap: wrap;
+		        justify-content: center;
+		    }
+		}
         
         /* 13. 댓글 상세보기 모달 */
 
-		/* 모달 배경 */
-		.reply-modal-overlay {
-		    position: fixed;
-		    inset: 0;
-		    background: rgba(0, 0, 0, 0.45);
-		    display: flex;
-		    justify-content: center;
-		    align-items: center;
-		    padding: 20px;
-		    z-index: 9999;
-		}
-		
-		/* 모달 숨김 처리 */
-		.reply-modal-overlay[hidden] {
-		    display: none;
-		}
-		
-		/* 모달 전체 영역 */
-		.reply-modal {
-		    width: 720px;
-		    max-width: 100%;
-		    max-height: 90vh;
-		    background: var(--bg-card);
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-card);
-		    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
-		    display: flex;
-		    flex-direction: column;
-		    overflow: hidden;
-		}
-		
-		/* 모달 상단 */
-		.reply-modal-header {
-		    display: flex;
-		    justify-content: space-between;
-		    align-items: center;
-		    padding: 22px 26px;
-		    border-bottom: 1px solid var(--border-color);
-		    flex-shrink: 0;
-		}
-		
-		.reply-modal-header h2 {
-		    display: flex;
-		    align-items: center;
-		    gap: 10px;
-		    margin: 0;
-		    font-size: 21px;
-		    font-weight: 700;
-		    color: var(--text-title);
-		}
-		
-		.reply-modal-header h2 svg {
-		    width: 22px;
-		    height: 22px;
-		    color: var(--primary);
-		}
-		
-		/* 우측 상단 닫기 버튼 */
-		.reply-modal-close {
-		    display: flex;
-		    justify-content: center;
-		    align-items: center;
-		    width: 34px;
-		    height: 34px;
-		    border: none;
-		    border-radius: var(--radius-button);
-		    background: transparent;
-		    color: var(--text-muted);
-		    transition: 0.2s ease;
-		}
-		
-		.reply-modal-close:hover {
-		    background: #eef1ed;
-		    color: var(--text-title);
-		}
-		
-		.reply-modal-close svg {
-		    width: 20px;
-		    height: 20px;
-		}
-		
-		/* 모달 본문 */
-		.reply-modal-body {
-		    padding: 26px;
-		    overflow-y: auto;
-		    min-height: 0;
-		}
-		
 		/* 카테고리 및 상태 */
 		.reply-detail-top {
 		    display: flex;
@@ -447,98 +209,22 @@
 		    overflow-wrap: anywhere;
 		}
 		
-		/* 모달 하단 */
-		.reply-modal-footer {
-		    display: flex;
-		    justify-content: flex-end;
-		    align-items: center;
-		    flex-wrap: wrap;
-		    gap: 10px;
-		    padding: 18px 26px;
-		    border-top: 1px solid var(--border-color);
-		    flex-shrink: 0;
-		}
-		
-		/* 모달 하단 버튼 공통 */
-		.reply-modal-footer button {
-		    min-width: 76px;
-		    height: 42px;
-		    padding: 0 22px;
-		    border: none;
-		    border-radius: var(--radius-button);
-		    font-size: 14px;
-		    font-weight: 600;
-		    cursor: pointer;
-		    transition: 0.2s ease;
-		}
-		
-		/* 닫기 버튼 */
-		.reply-close-btn {
-		    background: #eef1ed;
-		    color: var(--text-muted);
-		}
-		
-		.reply-close-btn:hover {
-		    background: #dfe7dd;
-		    color: var(--text-title);
-		}
-		
-		/* 댓글 삭제 버튼 */
-		.reply-delete-btn {
-		    background: #f9e4e8;
-		    color: #a94460;
-		}
-		
-		.reply-delete-btn:hover:not(:disabled) {
-		    background: #f1d2da;
-		    color: #963d53;
-		}
-		
-		/* 댓글 복구 버튼 */
-		.reply-restore-btn {
-		    background: var(--primary-light);
-		    color: var(--primary-hover);
-		}
-		
-		.reply-restore-btn:hover:not(:disabled) {
-		    background: var(--primary);
-		    color: white;
-		}
-		
-		/* 버튼 클릭 효과 */
-		.reply-modal-footer button:active:not(:disabled) {
-		    transform: scale(0.96);
-		}
-		
-		/* 버튼 숨김 처리 */
-		.reply-modal-footer button[hidden] {
-		    display: none;
-		}
-		
-		/* 버튼 비활성화 */
-		.reply-modal-footer button:disabled {
-		    opacity: 0.5;
-		    cursor: not-allowed;
-		}
-		
-		
-		/* 14. 댓글 상세보기 모달 반응형 */
-		
+		/* 댓글 상세보기 모달 반응형 */
 		@media (max-width: 600px) {
 		
-		    .reply-modal-overlay {
+		    .admin-modal-overlay {
 		        padding: 12px;
 		    }
 		
-		    .reply-modal-header {
+		    .admin-modal-header {
 		        padding: 18px;
 		    }
 		
-		    .reply-modal-header h2 {
+		    .admin-modal-header h2 {
 		        font-size: 19px;
 		    }
 		
-		    .reply-modal-body {
+		    .admin-modal-body {
 		        padding: 18px;
 		    }
 		
@@ -551,7 +237,7 @@
 		        font-size: 18px;
 		    }
 		
-		    .reply-modal-footer {
+		    .admin-modal-footer {
 		        padding: 15px 18px;
 		    }
 		}
@@ -781,7 +467,7 @@
                             <th>작성자</th>
 
                             <th>
-                                <button type="button" class="sort-btn sort-active"
+                                <button type="button" class="sort-btn active"
                                 		onclick="sortReply()">
                                     작성일
                                     <i th:attr="data-lucide=${sortOrder == 'asc' ? 'arrow-up' : 'arrow-down'}"></i>
@@ -877,10 +563,11 @@
                         <option value="Y">복구하기</option>
                     </select>
 
-                    <button type="button" class="apply-btn"
-                            id="bulkApplyBtn" onclick="updateReplyStatusList()">
-                        적용
-                    </button>
+                    <button type="button"
+					        id="bulkApplyBtn"
+					        onclick="updateReplyStatusList()">
+					    적용
+					</button>
 
                 </div>
 
@@ -927,18 +614,18 @@
     </main>
 	
 	<!-- 댓글 상세보기 모달 -->
-	<div class="reply-modal-overlay" id="replyDetailModal" hidden>
-		<div class="reply-modal" role="dialog" aria-modal="true"
-			 aria-labelledby="replyModalTitle">
+	<div class="admin-modal-overlay" id="replyDetailModal" hidden>
+	    <div class="admin-modal" role="dialog" aria-modal="true"
+	         aria-labelledby="replyModalTitle">
 			 
 			 <!-- 모달 상단 -->
-			 <div class="reply-modal-header">
+			 <div class="admin-modal-header">
 			 	<h2 id="replyModalTitle">
 			 		<i data-lucide="message-square"></i>
 			 		댓글 상세보기
 			 	</h2>
 			 	
-			 	<button type="button" class="reply-modal-close" aria-label="닫기"
+			 	<button type="button" class="admin-modal-close" aria-label="닫기"
 			 			onclick="closeReplyDetail()">
 			 			<i data-lucide="x"></i>
 			 	</button>
@@ -946,7 +633,7 @@
 			 </div>
 			 
 			 <!-- 모달 본문 -->
-			 <div class="reply-modal-body">
+			 <div class="admin-modal-body">
 			 	
 			 	<!-- 카테고리 및 상태 -->
 			 	<div class="reply-detail-top">
@@ -1008,22 +695,25 @@
 			 	
 			 </div>
 			 
-			 <!-- 모달 하단 버튼 -->
-			 <div class="reply-modal-footer">
-
-			    <button type="button" class="reply-delete-btn"
+			<!-- 모달 하단 버튼 -->
+			<div class="admin-modal-footer">
+			
+			    <button type="button"
+			            class="admin-modal-btn danger"
 			            id="deleteReplyBtn"
 			            onclick="updateReplyStatus('N')" hidden>
 			        댓글 삭제
 			    </button>
 			
-			    <button type="button" class="reply-restore-btn"
+			    <button type="button"
+			            class="admin-modal-btn restore"
 			            id="restoreReplyBtn"
 			            onclick="updateReplyStatus('Y')" hidden>
 			        댓글 복구
 			    </button>
 			
-			    <button type="button" class="reply-close-btn"
+			    <button type="button"
+			            class="admin-modal-btn cancel"
 			            onclick="closeReplyDetail()">
 			        닫기
 			    </button>
@@ -1252,7 +942,7 @@
         		document.body.style.overflow = 'hidden';
         		
         		// 닫기 버튼에 포커스
-        		document.querySelector('.reply-modal-close').focus();
+        		document.querySelector('#replyDetailModal .admin-modal-close').focus();
         		
         	})
         	.catch(err => {

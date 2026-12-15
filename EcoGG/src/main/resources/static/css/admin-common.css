@@ -83,8 +83,9 @@ body {
     flex-direction: column;
 }
 
-/* 사이드바 영구 삭제 가능 회원 알림 */
-.sidebar-withdraw-badge {
+/* 사이드바 공통 알림 배지 */
+.sidebar-withdraw-badge,
+.sidebar-report-badge {
     margin-left: auto;
     min-width: 24px;
     height: 24px;
@@ -100,8 +101,9 @@ body {
     flex-shrink: 0;
 }
 
-/* 삭제 가능 회원이 없는 경우 */
-.sidebar-withdraw-badge[hidden] {
+/* 알림 건수가 없는 경우 */
+.sidebar-withdraw-badge[hidden],
+.sidebar-report-badge[hidden] {
     display: none;
 }
 

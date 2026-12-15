@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/admin-common.css}"/>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <title>탄소중립 플랫폼 - 신고 관리</title>
+
+	<style>
+	
+	    /* 신고 대상 제목 */
+	    .admin-table .report-title {
+	        text-align: left;
+	    }
+	
+	    /* 신고 대상 제목 클릭 버튼 */
+	    .report-title-link {
+	        display: block;
+	        width: 100%;
+	        padding: 0;
+	        border: none;
+	        background: transparent;
+	        color: var(--text-main);
+	        font-family: inherit;
+	        font-size: inherit;
+	        text-align: left;
+	        white-space: nowrap;
+	        overflow: hidden;
+	        text-overflow: ellipsis;
+	        cursor: pointer;
+	    }
+	
+	    /* 신고 대상 제목 마우스 효과 */
+	    .report-title-link:hover {
+	        color: var(--primary);
+	        text-decoration: underline;
+	    }
+	    
+	    /* 신고 상세보기 모달 크기 */
+		#reportDetailModal .admin-modal {
+		    width: 680px;
+		    max-width: 95vw;
+		}
+		
+		/* 모달 숨김 처리 */
+		#reportDetailModal[hidden] {
+		    display: none;
+		}
+		
+		/* 신고 유형 및 상태 */
+		.report-detail-top {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    margin-bottom: 20px;
+		}
+		
+		/* 원본 게시글 제목 */
+		.report-original-board {
+		    margin-bottom: 20px;
+		}
+		
+		.report-original-board p {
+		    font-size: 13px;
+		    color: #78857c;
+		    margin-bottom: 8px;
+		}
+		
+		.report-original-board h2 {
+		    font-size: 20px;
+		    font-weight: 700;
+		    color: #234632;
+		    margin: 0;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 신고 상세정보 영역 */
+		.report-detail-info {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		    padding: 20px;
+		    background: #f4f7f4;
+		    border: 1px solid #e3ebe3;
+		    border-radius: 12px;
+		    margin-bottom: 24px;
+		}
+		
+		/* 신고 상세정보 항목 */
+		.report-info-item {
+		    display: flex;
+		    flex-direction: column;
+		    gap: 8px;
+		}
+		
+		.report-info-item span {
+		    font-size: 13px;
+		    color: #78857c;
+		}
+		
+		.report-info-item strong {
+		    font-size: 14px;
+		    font-weight: 600;
+		    color: #234632;
+		    overflow-wrap: anywhere;
+		}
+		
+		/* 신고 내용 영역 */
+		.report-detail-content {
+		    margin-bottom: 20px;
+		}
+		
+		.report-detail-content h3 {
+		    font-size: 15px;
+		    font-weight: 700;
+		    color: #234632;
+		    margin: 0 0 10px;
+		}
+		
+		/* 신고 내용 박스 */
+		.report-content-box {
+		    min-height: 80px;
+		    max-height: 180px;
+		    padding: 16px;
+		    border: 1px solid #e3ebe3;
+		    border-radius: 10px;
+		    background: #ffffff;
+		    font-size: 14px;
+		    line-height: 1.7;
+		    color: #34483b;
+		    white-space: pre-wrap;
+		    overflow-wrap: anywhere;
+		    overflow-y: auto;
+		}
+		
+		/* 비활성화 버튼 */
+		#reportDetailModal .admin-modal-btn:disabled {
+		    opacity: 0.5;
+		    cursor: not-allowed;
+		}
+		
+		/* 모달 신고 유형 배지 */
+		.report-detail-top .category {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    padding: 5px 12px;
+		    border-radius: 20px;
+		    background: #fce8e8;
+		    color: #c05050;
+		    font-size: 13px;
+		    font-weight: 600;
+		}
+	
+	</style>
+	
+	</head>
+
+<body>
+
+    <!-- 공통 관리자 사이드바 -->
+    <div th:replace="~{views/common/adminbar :: sidebar('report')}"></div>
+
+    <main class="main">
+
+        <!-- 상단 관리자 영역 -->
+        <header class="topbar">
+
+            <!-- 현재 메뉴 위치 -->
+            <div class="breadcrumb">
+                <i data-lucide="layout-dashboard"></i>
+                <span>관리자</span>
+                <i data-lucide="chevron-right"></i>
+                <strong class="current">신고 관리</strong>
+            </div>
+
+            <div class="right">
+
+                <!-- 홈으로 이동 -->
+                <a th:href="@{/home}" class="home-btn">
+                    <i data-lucide="house"></i>
+                    홈으로
+                </a>
+
+                <!-- 관리자 닉네임 -->
+                <span class="admin">
+                    [[${session.loginUser.memberNickName}]]님
+                </span>
+
+                <span class="topbar-divider"></span>
+
+                <!-- 로그아웃 -->
+                <a class="logout-btn" th:href="@{/member/logout}">
+                    <i data-lucide="log-out"></i>
+                    로그아웃
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- 페이지 제목 -->
+        <div class="page-header">
+
+            <div>
+                <h1>신고 관리</h1>
+                <p>접수된 신고 내역을 조회하고 관리할 수 있습니다.</p>
+            </div>
+
+            <div class="date" id="today"></div>
+
+        </div>
+
+        <!-- 신고 통계 카드 -->
+        <div class="summary">
+
+            <!-- 전체 신고 접수 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-blue">
+                    <i data-lucide="flag"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>전체 신고 접수</p>
+                    <h2>[[${reportCount}]]건</h2>
+                </div>
+
+            </div>
+
+            <!-- 미처리 신고 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-orange">
+                    <i data-lucide="clock"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>미처리 신고</p>
+                    <h2>[[${pendingReportCount}]]건</h2>
+                </div>
+
+            </div>
+
+            <!-- 처리 완료 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-green">
+                    <i data-lucide="check-circle"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>처리 완료</p>
+                    <h2>[[${resolvedReportCount}]]건</h2>
+                </div>
+
+            </div>
+
+            <!-- 반려 신고 -->
+            <div class="summary-card">
+
+                <div class="card-icon icon-red">
+                    <i data-lucide="x-circle"></i>
+                </div>
+
+                <div class="card-info">
+                    <p>반려 신고</p>
+                    <h2>[[${rejectedReportCount}]]건</h2>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 신고 목록 -->
+        <section class="admin-list-card">
+
+            <!-- 신고 목록 제목 -->
+            <div class="admin-list-title">
+
+                <i data-lucide="list"></i>
+                <h2>신고 목록</h2>
+
+                <span class="total-count">
+                    (TOTAL [[${listCount}]])
+                </span>
+
+            </div>
+
+            <!-- 검색 영역 -->
+            <form class="admin-search-area"
+                  method="get"
+                  th:action="@{/admin/report-management}">
+
+                <!-- 신고 유형 -->
+                <select name="reportType" aria-label="신고 유형">
+
+                    <option value="all"
+                            th:selected="${reportType == 'all'}">
+                        전체 유형
+                    </option>
+
+                    <option value="BOARD"
+                            th:selected="${reportType == 'BOARD'}">
+                        게시글 신고
+                    </option>
+
+                    <option value="REPLY"
+                            th:selected="${reportType == 'REPLY'}">
+                        댓글 신고
+                    </option>
+
+                </select>
+
+                <!-- 신고 상태 -->
+                <select name="reportStatus" aria-label="신고 상태">
+
+                    <option value="all"
+                            th:selected="${reportStatus == 'all'}">
+                        전체 상태
+                    </option>
+
+                    <option value="PENDING"
+                            th:selected="${reportStatus == 'PENDING'}">
+                        미처리
+                    </option>
+
+                    <option value="RESOLVED"
+                            th:selected="${reportStatus == 'RESOLVED'}">
+                        처리 완료
+                    </option>
+
+                    <option value="REJECTED"
+                            th:selected="${reportStatus == 'REJECTED'}">
+                        반려
+                    </option>
+
+                </select>
+
+                <!-- 검색어 -->
+                <input type="text"
+                       name="keyword"
+                       class="admin-search-input"
+                       th:value="${keyword}"
+                       placeholder="신고 제목, 내용, 상세 사유 검색"
+                       aria-label="검색어">
+
+                <!-- 검색 시 첫 페이지로 이동 -->
+                <input type="hidden" name="page" value="1">
+
+                <!-- 검색 버튼 -->
+                <button type="submit" class="admin-search-btn">
+                    <i data-lucide="search"></i>
+                    검색
+                </button>
+
+                <!-- 초기화 버튼 -->
+                <button type="button"
+                        class="admin-reset-btn"
+                        onclick="resetSearch()">
+                    <i data-lucide="rotate-ccw"></i>
+                    초기화
+                </button>
+
+            </form>
+
+            <!-- 신고 테이블 -->
+            <div class="admin-table-wrap">
+
+                <table class="admin-table"
+                       style="min-width: 1000px; table-layout: fixed;">
+
+                    <!-- 테이블 열 너비 -->
+                    <colgroup>
+                        <col style="width: 6%">
+                        <col style="width: 10%">
+                        <col style="width: 24%">
+                        <col style="width: 15%">
+                        <col style="width: 11%">
+                        <col style="width: 11%">
+                        <col style="width: 13%">
+                        <col style="width: 10%">
+                    </colgroup>
+
+                    <!-- 테이블 제목 -->
+                    <thead>
+
+                        <tr>
+                            <th>순번</th>
+                            <th>유형</th>
+                            <th>신고 대상</th>
+                            <th>신고 사유</th>
+                            <th>신고자 번호</th>
+                            <th>대상 회원 번호</th>
+                            <th>접수일</th>
+                            <th>상태</th>
+                        </tr>
+
+                    </thead>
+
+                    <!-- 테이블 내용 -->
+                    <tbody id="reportTable">
+
+                        <tr th:each="r, stat : ${reportList}">
+
+                            <!-- 순번 -->
+                            <td class="table-number"
+                                th:text="${(pi.currentPage - 1) * pi.boardLimit + stat.count}">
+                            </td>
+
+                            <!-- 신고 유형 -->
+                            <td>
+
+                                <span class="category"
+                                      th:text="${r.reportType == 'BOARD' ? '게시글' : (r.reportType == 'REPLY' ? '댓글' : r.reportType)}">
+                                </span>
+
+                            </td>
+
+                            <!-- 신고 대상 제목 -->
+							<td class="report-title">
+							
+							    <button type="button"
+							            class="report-title-link"
+							            th:text="${r.targetTitle}"
+							            th:title="${r.targetTitle}"
+							            th:attr="data-report-type=${r.reportType},
+							                     data-board-no=${r.boardNo},
+							                     data-reply-no=${r.replyNo},
+							                     data-reporter-no=${r.reporterNo},
+							                     data-target-member-no=${r.targetMemberNo},
+							                     data-target-title=${r.targetTitle},
+							                     data-target-content=${r.targetContent},
+							                     data-report-reason=${r.reportReason},
+							                     data-report-detail=${r.reportDetail},
+							                     data-report-date=${r.reportDate},
+							                     data-report-status=${r.reportStatus}"
+							            onclick="openReportDetail(this)">
+							    </button>
+							
+							</td>
+
+                            <!-- 신고 사유 -->
+                            <td th:switch="${r.reportReason}">
+
+                                <span th:case="'ABUSE'">
+                                    욕설 및 비방
+                                </span>
+
+                                <span th:case="'SPAM'">
+                                    도배
+                                </span>
+
+                                <span th:case="'AD'">
+                                    광고 및 홍보
+                                </span>
+
+                                <span th:case="'FALSE_INFO'">
+                                    허위 정보
+                                </span>
+
+                                <span th:case="'PRIVACY'">
+                                    개인정보 침해
+                                </span>
+
+                                <span th:case="'INAPPROPRIATE'">
+                                    부적절한 내용
+                                </span>
+
+                                <span th:case="'IMPERSONATION'">
+                                    사칭
+                                </span>
+
+                                <span th:case="'FRAUD'">
+                                    사기
+                                </span>
+
+                                <span th:case="'DISRUPTION'">
+                                    이용 방해
+                                </span>
+
+                                <span th:case="'OTHER'">
+                                    기타
+                                </span>
+
+                                <span th:case="*"
+                                      th:text="${r.reportReason}">
+                                </span>
+
+                            </td>
+
+                            <!-- 신고자 번호 -->
+                            <td th:text="${r.reporterNo}"></td>
+
+                            <!-- 대상 회원 번호 -->
+                            <td th:text="${r.targetMemberNo != null ? r.targetMemberNo : '-'}">
+                            </td>
+
+                            <!-- 신고 접수일 -->
+                            <td th:text="${r.reportDate != null and #strings.length(r.reportDate) >= 10
+                                          ? #strings.substring(r.reportDate, 0, 10) : '-'}">
+                            </td>
+
+                            <!-- 신고 상태 -->
+                            <td th:switch="${r.reportStatus}">
+
+                                <!-- 미처리 -->
+                                <span th:case="'PENDING'"
+                                      class="admin-status reported">
+                                    미처리
+                                </span>
+
+                                <!-- 처리 완료 -->
+                                <span th:case="'RESOLVED'"
+                                      class="admin-status normal">
+                                    처리 완료
+                                </span>
+
+                                <!-- 반려 -->
+                                <span th:case="'REJECTED'"
+                                      class="admin-status deleted">
+                                    반려
+                                </span>
+
+                                <!-- 기타 상태 -->
+                                <span th:case="*"
+                                      class="admin-status inactive">
+                                    기타
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- 조회된 신고가 없는 경우 -->
+                        <tr th:if="${#lists.isEmpty(reportList)}">
+
+                            <td colspan="8" class="empty">
+                                조회된 신고가 없습니다.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div class="admin-pagination" id="pagination">
+
+                <!-- 처음 페이지 -->
+                <button type="button"
+                        th:disabled="${pi.currentPage <= 1 or pi.listCount == 0}"
+                        onclick="movePage(1)">
+                    ❮❮
+                </button>
+
+                <!-- 이전 페이지 -->
+                <button type="button"
+                        th:disabled="${pi.currentPage <= 1 or pi.listCount == 0}"
+                        th:onclick="|movePage(${pi.currentPage - 1})|">
+                    ❮
+                </button>
+
+                <!-- 페이지 번호 -->
+                <th:block th:if="${pi.listCount > 0}">
+
+                    <button type="button"
+                            th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+                            th:text="${p}"
+                            th:classappend="${p == pi.currentPage ? 'active' : ''}"
+                            th:onclick="|movePage(${p})|">
+                    </button>
+
+                </th:block>
+
+                <!-- 다음 페이지 -->
+                <button type="button"
+                        th:disabled="${pi.currentPage >= pi.maxPage or pi.listCount == 0}"
+                        th:onclick="|movePage(${pi.currentPage + 1})|">
+                    ❯
+                </button>
+
+                <!-- 마지막 페이지 -->
+                <button type="button"
+                        th:disabled="${pi.currentPage >= pi.maxPage or pi.listCount == 0}"
+                        th:onclick="|movePage(${pi.maxPage})|">
+                    ❯❯
+                </button>
+
+            </div>
+
+        </section>
+        
+        <!-- 신고 상세보기 모달 -->
+        <div class="admin-modal-overlay" id="reportDetailModal" hidden>
+        	<div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+        	
+        	<!-- 모달 상단 -->
+        	<div class="admin-modal-header">
+        	
+        		<h2 id="reportModalTitle">
+        			<i data-lucide="flag"></i>
+        			신고 상세보기
+        		</h2>
+        		
+        		<button type="button" class="admin-modal-close" aria-label="닫기"
+        				onclick="closeReportDetail()">
+        				<i data-lucide="x"></i>
+        		</button>
+        		
+        	</div>
+        	
+        	<!-- 모달 본문 -->
+        	<div class="admin-modal-body">
+        		
+        		<!-- 신고 유형 및 상태 -->
+        		<div class="report-detail-top">
+        			
+        			<span class="category" id="detailReportType"></span>
+        			<span class="admin-status" id="detailReportStatus"></span>
+        			
+        		</div>
+        		
+        		<!-- 원본 게시글 제목 -->
+        		<div class="report-original-board">
+        			
+        			<p>원본 게시글</p>
+        			
+        			<h2 id="detailTargetTitle"></h2>
+        			
+        		</div>
+        		
+        		<!-- 신고 상세정보 -->
+        		<div class="report-detail-info">
+        			
+        			<!-- 신고자 -->
+        			<div class="report-info-item">
+        				<span>신고자 번호</span>
+        				<strong id="detailReporterNo"></strong>
+        			</div>
+        			
+        			<!-- 신고 대상 회원 -->
+        			<div class="report-info-item">
+        				<span>대상 회원 번호</span>
+        				<strong id="detailTargetMemberNo"></strong>
+        			</div>
+        			
+        			<!-- 게시글 번호 -->
+        			<div class="report-info-item">
+        				<span>게시글 번호</span>
+        				<strong id="detailBoardNo"></strong>
+        			</div>
+        			
+        			<!-- 댓글 번호 -->
+        			<div class="report-info-item">
+        				<span>댓글 번호</span>
+        				<strong id="detailReplyNo"></strong>
+        			</div>
+        			
+        			<!-- 신고 사유 -->
+        			<div class="report-info-item">
+        				<span>신고 사유</span>
+        				<strong id="detailReportReason"></strong>
+        			</div>
+        			
+        			<!-- 신고 접수일 -->
+        			<div class="report-info-item">
+        				<span>신고 접수일</span>
+        				<strong id="detailReportDate"></strong>
+        			</div>
+        			
+        		</div>
+        		
+        		<!-- 신고 대상 내용 -->
+        		<div class="report-detail-content">
+        		
+        			<h3>신고 대상 내용</h3>
+        			
+        			<div class="report-content-box" id="detailTargetContent"></div>
+        			
+        		</div>
+        		
+        		<!-- 상세 신고 사유 -->
+        		<div class="report-detail-content">
+        		
+        			<h3>상세 신고 사유</h3>
+        			
+        			<div class="report-content-box" id="detailReportReasonContent"></div>
+        			
+        		</div>
+        		
+   			</div>
+        		
+        		<!-- 모달 하단 버튼 -->
+        		<div class="admin-modal-footer">
+        		
+        			<!-- 신고 처리 완료 -->
+        			<button type="button" class="admin-modal-btn restore"
+        					id="resolveReportBtn" disabled>
+        					처리 완료
+        			</button>
+        			
+        			<!-- 신고 반려 -->
+        			<button type="button" class="admin-modal-btn danger"
+        					id="rejectReportBtn" disabled>
+        					신고 반려
+        			</button>
+       			
+        			
+        			<!-- 닫기 -->
+        			<button type="button" class="admin-modal-btn cancel"
+        					onclick="closeReportDetail()">
+        					닫기
+        			</button>
+        			
+        		</div>
+        		
+        	</div>
+        	
+       	</div>
+
+	</main>
+
+    <script th:inline="javascript">
+
+        // 신고 관리 페이지 주소
+        const reportUrl =
+            /*[[@{/admin/report-management}]]*/ "/admin/report-management";
+
+        // Lucide 아이콘 생성
+        if(typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // 오늘 날짜 출력
+        const today = new Date();
+
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+
+        document.getElementById('today').textContent =
+            '📅 ' + year + '년 ' + month + '월 ' + day + '일';
+
+        // 검색 초기화
+        function resetSearch() {
+
+            location.href = reportUrl;
+
+        }
+
+        // 신고 페이지 이동
+        function movePage(page) {
+
+            // 기존 검색 조건 가져오기
+            const params = new URLSearchParams(window.location.search);
+
+            // 이동할 페이지 설정
+            params.set('page', page);
+
+            // 신고 목록 재조회
+            location.href = reportUrl + '?' + params.toString();
+        }
+        
+         // 신고 사유 한글 변환
+            const reportReasonMap = {
+                ABUSE: '욕설 및 비방',
+                SPAM: '도배',
+                AD: '광고 및 홍보',
+                FALSE_INFO: '허위 정보',
+                PRIVACY: '개인정보 침해',
+                INAPPROPRIATE: '부적절한 내용',
+                IMPERSONATION: '사칭',
+                FRAUD: '사기',
+                DISRUPTION: '이용 방해',
+                OTHER: '기타'
+            };
+
+            // 신고 상태 한글 변환
+            const reportStatusMap = {
+                PENDING: '미처리',
+                RESOLVED: '처리 완료',
+                REJECTED: '반려'
+            };
+
+            // 신고 상태 CSS 클래스
+            const reportStatusClassMap = {
+                PENDING: 'reported',
+                RESOLVED: 'normal',
+                REJECTED: 'deleted'
+            };
+            
+            // 신고 상세보기 모달 열기
+            function openReportDetail(button) {
+            	
+            	//클릭한 버튼의 신고 데이터 가져오기
+            	const data = button.dataset;
+            	
+            	// 신고 유형
+            	document.getElementById('detailReportType').textContent = 
+            		data.reportType === 'BOARD' ? '게시글 신고' :
+            		data.reportType === 'REPLY' ? '댓글 신고' : '기타';
+            	
+            	// 신고 상태
+            	const status = document.getElementById('detailReportStatus');
+            	
+            	status.textContent = reportStatusMap[data.reportStatus] ?? '기타';
+            	status.className = 'admin-status ' + (reportStatusClassMap[data.reportStatus] ?? 'inactive');
+            	
+            	// 원본 게시글 제목
+            	document.getElementById('detailTargetTitle').textContent = data.targetTitle || '-';
+            	
+            	// 신고자 번호
+            	document.getElementById('detailReporterNo').textContent = data.reporterNo || '-';
+            	
+            	// 대상 회원 번호
+            	document.getElementById('detailTargetMemberNo').textContent = data.targetMemberNo || '-';
+            	
+            	// 게시글 번호
+            	document.getElementById('detailBoardNo').textContent = data.boardNo || '-';
+            	
+            	// 댓글 번호
+            	document.getElementById('detailReplyNo').textContent = data.replyNo || '-';
+            	
+            	// 신고 사유
+            	document.getElementById('detailReportReason').textContent = reportReasonMap[data.reportReason] ?? data.reportReason ?? '-';
+            	
+            	// 신고 접수일
+            	document.getElementById('detailReportDate').textContent = data.reportDate
+            															  ? data.reportDate.substring(0, 10) : '-';
+        															  
+            	// 신고 대상 내용
+            	document.getElementById('detailTargetContent').textContent = data.targetContent || '저장된 내용이 없습니다.';
+            	
+            	// 상세 신고 사유
+            	document.getElementById('detailReportReasonContent').textContent = data.reportDetail || '작성된 상세 신고 사유가 없습니다.';
+            	
+            	// 모달 열기
+            	document.getElementById('reportDetailModal').hidden = false;
+            	
+            	// 배경 스크롤 방지
+            	document.body.style.overflow = 'hidden';
+            	
+            	// 닫기 버튼에 포커스 이동
+            	document.querySelector('#reportDetailModal .admin-modal-close').focus();
+            
+        	}
+        
+        // 신고 상세보기 모달 닫기
+        function closeReportDetail() {
+        	
+        	// 모달 숨기기
+        	document.getElementById('reportDetailModal').hidden = true;
+        	
+        	// 배경 스크롤 복구
+        	document.body.style.overflow = '';
+        }
+
+    </script>
+
+</body>
+</html>

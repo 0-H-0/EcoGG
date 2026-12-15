@@ -1,6 +1,8 @@
 package semi.project.admin.model.service;
 
 import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,9 +15,11 @@ import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.common.service.S3Service;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.CommunityReport;
 import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.model.vo.PageInfo;
+import tools.jackson.databind.json.JsonMapper;
 
 
 @Service
@@ -25,6 +29,7 @@ public class AdminService {
 	
 	private final AdminMapper mapper;
 	private final S3Service s3Service;
+	private final JsonMapper jsonMapper;
 	
 	// 회원 전체 조회
 	public int getMemberCount() {
@@ -266,6 +271,180 @@ public class AdminService {
 	// 관리자 댓글 일괄 삭제 및 복구
 	public int updateAdminReplyStatusList(ArrayList<Integer> replyNos, String replyStatus) {
 		return mapper.updateAdminReplyStatusList(replyNos, replyStatus);
+	}
+	
+	// 신고 상태별 건수 조회
+	private int getReportCountByStatus(String status) {
+		
+		int count = 0;
+		
+		for(String key : s3Service.listKeys("reports/")) {
+			if(!key.endsWith(".json")) {
+				continue;
+			}
+			
+			byte[] jsonData = s3Service.downloadBytes(key);
+			
+			if(jsonData == null) {
+				continue;
+			}
+			
+			CommunityReport report = jsonMapper.readValue(jsonData, CommunityReport.class);
+			
+			if(status.equals(report.getReportStatus())) {
+				count++;
+			}
+		}
+		
+		return count;
+	}
+	
+	// 미처리 신고 건수 조회
+	public int getPendingReportCount() {
+		return getReportCountByStatus("PENDING");
+	}
+	
+	// 처리 완료 신고 건수 조회
+	public int getResolvedReportCount() {
+		return getReportCountByStatus("RESOLVED");
+	}
+	
+	// 반려 신고 건수 조회
+	public int getRejectedReportCount() {
+		return getReportCountByStatus("REJECTED");
+	}
+	
+	// 관리자 전체 신고 목록 조회
+	public List<CommunityReport> getAdminReportList() {
+		
+		List<CommunityReport> reportList = new ArrayList<>();
+		
+		for(String key : s3Service.listKeys("reports/")) {
+			
+			// JSON 파일만 조회
+			if(!key.endsWith(".json")) {
+				continue;
+			}
+			
+			// S3에 저장된 신고 JSON 데이터 읽기
+			byte[] jsonData = s3Service.downloadBytes(key);
+			
+			// 파일 존재 여부 확인
+			if(jsonData == null) {
+				continue;
+			}
+			
+			// JSON 데이터를 자바 객체로 변환
+			CommunityReport report = jsonMapper.readValue(jsonData, CommunityReport.class);
+			
+			// 신고 목록에 추가
+			reportList.add(report);
+		}
+		
+		return reportList;
+	}
+	
+	// 관리자 신고 목록 검색 및 필터
+	public List<CommunityReport> filterReportList(List<CommunityReport> reportList,
+												  String reportType,
+												  String reportStatus,
+												  String keyword) {
+		List<CommunityReport> filteredList = new ArrayList<>();
+		
+		for(CommunityReport report : reportList) {
+			
+			// 신고 유형 필터
+			if(!"all".equals(reportType) && !reportType.equals(report.getReportType())) {
+				continue;
+			}
+			
+			// 신고 상태 필터
+			if(!"all".equals(reportStatus) && !reportStatus.equals(report.getReportStatus())) {
+				continue;
+			}
+			
+			// 검색어 필터
+			if(!keyword.isBlank()) {
+				
+				boolean titleMatch = report.getTargetTitle() != null
+						&& report.getTargetTitle().contains(keyword);
+				
+				boolean contentMatch = report.getTargetContent() != null
+						&& report.getTargetContent().contains(keyword);
+				
+				boolean detailMatch = report.getReportDetail() != null
+						&& report.getReportDetail().contains(keyword);
+				
+				if(!titleMatch && !contentMatch && !detailMatch) {
+					continue;
+				}
+ 			}
+			
+			// 검색 조건에 맞는 신고 추가
+			filteredList.add(report);
+		}
+		
+		return filteredList;
+	}
+	
+	// 관리자 신고 처리 완료 및 반려
+	public int updateAdminReportStatus(String reportType, int targetNo, int reporterNo, String reportStatus,
+									   int processedBy) {
+		// 신고 유형에 따른 S3 저장 경로 생성
+		String key;
+		
+		if("BOARD".equals(reportType)) {
+			
+			key = "reports/board/" + targetNo + "/" + reporterNo + ".json";
+			
+		} else if("REPLY".equals(reportType)) {
+			
+			key = "reports/reply/" + targetNo + "/" + reporterNo + ".json";
+			
+		} else {
+			return -2;
+		}
+		
+		// 변경할 신고 상태 검증
+		if(!"RESOLVED".equals(reportStatus) && !"REJECTED".equals(reportStatus)) {
+			return -2;
+			
+		}
+		
+		// S3 신고 데이터 및 ETag 조회
+		var storedReport = s3Service.downloadBytesWithETag(key);
+		
+		// 신고 데이터 존재 여부 확인
+		if(storedReport == null) {
+			return 0;
+			
+		}
+		
+		// JSON 데이터를 Community 객체로 변환
+		CommunityReport report = jsonMapper.readValue(storedReport.data(), CommunityReport.class);
+		
+		// 이미 처리된 신고인지 확인
+		if(!"PENDING".equals(report.getReportStatus())) {
+		    return -1;
+		    
+		}
+		
+		// 신고  처리 정보 변경
+		report.setReportStatus(reportStatus);
+		report.setProcessedBy(processedBy);
+		report.setProcessedDate(OffsetDateTime.now(
+									ZoneId.of("Asia/Seoul")).toString());
+		
+		// 변경된 신고 객체를 JSON으로 변환
+		byte[] jsonData = jsonMapper.writeValueAsBytes(report);
+		
+		// 기존 파일이 변경되지 않을 경우에만 저장
+		boolean updated = s3Service.uploadBytesIfMatch(key, jsonData, "application/json", storedReport.eTag());
+		
+		// 처리 결과 반환
+		
+		return updated ? 1 : -1;
+		
 	}
 	
 	

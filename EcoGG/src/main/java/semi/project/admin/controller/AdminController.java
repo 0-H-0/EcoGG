@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -33,11 +34,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
+import semi.project.community.model.vo.CommunityReport;
 import semi.project.community.model.vo.Reply;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
@@ -59,7 +62,7 @@ public class AdminController {
 	@Value("${image.upload.path:${user.home}/Documents/EcoGG-upload/}")
 	private String imageUploadPath;
 	private static final Path LOG_PATH = Path.of("logs", "visitor", "visitor.log");
-	
+
 	@GetMapping("/home")
 	public String moveToMainAdmin(Model model) throws IOException {
 		// 회원 수 전체 조회
@@ -585,6 +588,157 @@ public class AdminController {
 		return ResponseEntity.ok(result);
 	}
 	
+	// 신고 관리 페이지 이동
+	@GetMapping("/report-management")
+	public String reportManagement(@RequestParam(value = "reportType", defaultValue = "all") String reportType, 
+								   @RequestParam(value = "reportStatus", defaultValue = "all") String reportStatus,
+								   @RequestParam(value = "keyword", defaultValue = "") String keyword,
+								   @RequestParam(value = "page", defaultValue = "1") int currentPage,
+								   Model model) {
+		// 신고 유형 검증
+		if(!"all".equals(reportType) && !"BOARD".equals(reportType) && !"REPLY".equals(reportType)) {
+			
+			reportType = "all";
+		}
+		
+		// 신고 상태 검증
+		if(!"all".equals(reportStatus) && !"PENDING".equals(reportStatus)
+									   && !"RESOLVED".equals(reportStatus)
+									   && !"REJECTED".equals(reportStatus)) {
+			
+			reportStatus = "all";
+		}
+		
+		// 검색어 앞뒤 공백 제거
+		keyword = keyword.trim();
+		
+		// 전체 신고 목록 조회
+		List<CommunityReport> reportList = aService.getAdminReportList();
+		
+		// 전체 신고 접수 수 조회
+		int reportCount = reportList.size();
+		
+		// 신고 상태별 건수 초기화
+		int pendingReportCount = 0;
+		int resolvedReportCount = 0;
+		int rejectedReportCount = 0;
+		
+		// 신고 상태별 건수 계산
+		for(CommunityReport report : reportList) {
+			
+			if("PENDING".equals(report.getReportStatus())) {
+				pendingReportCount++;
+				
+			} else if("RESOLVED".equals(report.getReportStatus())) {
+				resolvedReportCount++;
+				
+			} else if("REJECTED".equals(report.getReportStatus())) {
+				rejectedReportCount++;
+			}
+		}
+		
+		// 신고 목록 검색 및 필터
+		List<CommunityReport> filteredList = aService.filterReportList(reportList, reportType, reportStatus, keyword);
+		
+		// 신고 접수일 기준 최신순 정렬
+		filteredList.sort(Comparator.comparing(
+							(CommunityReport report) -> 
+								OffsetDateTime.parse(report.getReportDate())).reversed());
+		
+		// 검색 조건에 해당하는 신고 건수
+		int listCount = filteredList.size();
+		
+		// 페이지네이션 계산
+		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
+		
+		// 현재 페이지의 시작 및 종료 위치
+		int startIndex = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+		int endIndex = Math.min(startIndex + pi.getBoardLimit(), listCount);
+		
+		// 현재 페이지에 해당하는 신고 목록 추출
+		List<CommunityReport> pagedList = filteredList.subList(startIndex, endIndex);
+		
+		// 검색 조건 유지
+		model.addAttribute("reportType", reportType);
+		model.addAttribute("reportStatus", reportStatus);
+		model.addAttribute("keyword", keyword);
+		
+		// 신고 통계 데이터 전달
+		model.addAttribute("reportCount", reportCount);
+		model.addAttribute("pendingReportCount", pendingReportCount);
+		model.addAttribute("resolvedReportCount", resolvedReportCount);
+		model.addAttribute("rejectedReportCount", rejectedReportCount);
+		
+		// 현재 페이지 신고 목록 데이터 전달
+		model.addAttribute("reportList", pagedList);
+		
+		// 페이지네이션 정보 전달
+		model.addAttribute("pi", pi);
+		
+		// 검색 결과 전체 건수 전달
+		model.addAttribute("listCount", listCount);
+		
+		return "views/admin/report-management";
+	}
+	
+	// 관리자 신고 처리 완료 및 반려
+	@PatchMapping("/report/status")
+	@ResponseBody
+	public ResponseEntity<Integer> updateAdminReportStatus(@RequestParam("reportType") String reportType,
+														   @RequestParam("targetNo") int targetNo,
+														   @RequestParam("reporterNo") int reporterNo,
+														   @RequestParam("reportStatus") String reportStatus,
+														   HttpSession session) {
+		// 로그인 회원 확인
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		
+		if(loginUser == null) {
+			return ResponseEntity.status(401).body(0);
+		}
+		
+		// 관리자 권한 확인
+		if(!"Y".equals(loginUser.getSeparateMem())) {
+			return ResponseEntity.status(403).body(0);
+		}
+		
+		// 신고 유형 검증
+		if(!"BOARD".equals(reportType) && !"REPLY".equals(reportType)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 신고 대상 번호 및 신고자 번호 검증
+		if(targetNo <= 0 || reporterNo <= 0) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 변경할 신고 상태 검증
+		if(!"RESOLVED".equals(reportStatus) && !"REJECTED".equals(reportStatus)) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 처리 관리자 번호
+		int processedBy = loginUser.getMemberNo();
+		
+		// 신고 상태 변경
+		int result = aService.updateAdminReportStatus(reportType, targetNo, reporterNo,
+													  reportStatus, processedBy);
+		
+		// 처리 결과 반환
+		if(result == 1) {
+			return ResponseEntity.ok(1);
+			
+		} else if(result == 0) {
+			return ResponseEntity.status(404).body(0);
+			
+		} else if(result == -1) {
+			return ResponseEntity.status(409).body(-1);
+			
+		}
+		
+		return ResponseEntity.internalServerError().body(0);
+		
+	}
+	
 	
 	
 	
@@ -690,7 +844,8 @@ public class AdminController {
 		// 영구 탈퇴 가능 회원 관리 사이드 바 알람
 		model.addAttribute("deletableMemberCount", aService.getDeletableMemberCount());
 		
-		// 신고
+		// 미처리 신고 관리 사이드바 알림
+		model.addAttribute("pendingReportCount", aService.getPendingReportCount());
 	}
 	
 	

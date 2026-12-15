@@ -54,6 +54,10 @@
                 <a th:href="@{/admin/report-management}">
                     <i data-lucide="flag"></i>
                     <span class="menu-name">신고 관리</span>
+                    <span id="sidebarReportBadge" class="sidebar-report-badge"
+                    	  th:text="${pendingReportCount}"
+                    	  th:attr="hidden=${pendingReportCount == null or pendingReportCount == 0 ? 'hidden' : null}">
+                  	</span>
                 </a>
             </li>
             

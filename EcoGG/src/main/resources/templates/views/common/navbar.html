@@ -56,14 +56,8 @@
                         <li><a th:href="@{/community/list(categoryNo=4)}">실천공유게시판</a></li>
                     </ul>
                 </li>
-                <li class="nav-item nav-group">
+                <li class="nav-item">
                     <a class="nav-link" th:href="@{/member/mypage}">마이페이지</a>
-                    <button type="button" class="sub-toggle" aria-label="마이페이지 하위 메뉴" aria-expanded="false" aria-controls="sub-member"></button>
-                    <ul class="sub-list" id="sub-member">
-                        <li><a th:href="@{/member/mypage}">마이페이지</a></li>
-                        <li><a th:href="${session.loginUser == null} ? @{/member/login} : @{/member/checkPwd}">내 정보 수정</a></li>
-                        <li><a th:href="${session.loginUser == null} ? @{/member/login} : @{/member/profileCustomize}">프로필 꾸미기</a></li>
-                    </ul>
                 </li>
             </ul>
             <div class="d-flex col-lg-4 justify-content-lg-end align-items-center gap-3 mt-3 mt-lg-0">
@@ -94,13 +88,16 @@
             groups.forEach(group => setOpen(group, group === selected));
         }
 
-        groups.forEach(group => {
-            const link = group.querySelector('.nav-link');
-            const toggle = group.querySelector('.sub-toggle');
+        navbar.querySelectorAll('.nav-link').forEach(link => {
             const section = link.pathname.replace(/\/mypage$/, '');
             if (location.pathname === section || location.pathname.startsWith(section + '/')) {
                 link.classList.add('active');
             }
+        });
+
+        groups.forEach(group => {
+            const link = group.querySelector('.nav-link');
+            const toggle = group.querySelector('.sub-toggle');
             group.addEventListener('pointerenter', event => {
                 if (event.pointerType === 'mouse' && innerWidth >= 992) showOnly(group);
             });

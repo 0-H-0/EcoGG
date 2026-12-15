@@ -1530,7 +1530,7 @@
         function updateBoardStatusList() {
         	
         	// 중복 요청 방지
-        	if(isSaving) return;
+        	if (isSaving || isLoading) return;
         	
         	// 선택한 체크박스 가져오기
         	const checkedBoards = document.querySelectorAll('.board-check:checked');

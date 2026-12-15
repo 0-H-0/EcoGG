@@ -1188,7 +1188,9 @@
 			});
 			
 			// Lucide 아이콘 다시 생성
-			lucide.createIcons();
+			if (typeof lucide !== 'undefined') {
+				    lucide.createIcons();
+				}
 		}
 
         // 회원 목록 출력
@@ -1241,17 +1243,17 @@
                             </span>
                         </td>
 
-                        <td>${member.id}</td>
+                        <td>${escapeHtml(member.id)}</td>
 
-                        <td>${member.email}</td>
+                        <td>${escapeHtml(member.email)}</td>
 
                         <td>
                             <span class="grade ${gradeClass}">
-                                ${member.grade}
+                           		 ${escapeHtml(member.grade)}
                             </span>
                         </td>
 
-                        <td>${member.date}</td>
+                        <td>${escapeHtml(member.date)}</td>
 
                         <td>
 	                        <span class="admin-status
@@ -1502,7 +1504,9 @@
         	});
         	
         	// Lucide 아이콘 다시 생성
-        	lucide.createIcons();
+        	if (typeof lucide !== 'undefined') {
+			    lucide.createIcons();
+			}
         }
         
         function deleteWithdrawMember(memberNo, deleteBtn){
@@ -1787,7 +1791,9 @@
 
     </script>
 	<script>
-    	lucide.createIcons();
+		if (typeof lucide !== 'undefined') {
+		    lucide.createIcons();
+		}
 	</script>
 </body>
 </html>

@@ -22,28 +22,10 @@
             cursor: pointer;
         }
 
-        /* 2. 페이지 제목 */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .page-header h1 {
-            font-size: 29px;
-            margin-bottom: 12px;
-        }
-
-        .page-header p {
-            color: var(--text-muted);
-            font-size: 15px;
-        }
-
 		/* 전체 댓글 */
 		.icon-green {
-		    background: #e5f2e1;
-		    color: #438b58;
+		    background: var(--primary-light);
+		    color: var(--primary);
 		}
 		
 		/* 오늘 작성된 댓글 */
@@ -64,53 +46,10 @@
 		    color: #b99538;
 		}
 		
-        /* 4. 댓글 목록 영역 */
-        .reply-section {
-		    background: var(--bg-card);
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-card);
-		    padding: 25px;
-		    box-shadow: var(--card-shadow);
-		}
-
-        .section-title {
-		    display: flex;
-		    align-items: center;
-		    gap: 12px;
-		    margin-bottom: 25px;
-		}
-		
-		.section-title h2 {
-		    display: flex;
-		    align-items: center;
-		    gap: 10px;
-		    font-size: 21px;
-		    font-weight: 700;
-		    color: var(--text-title);
-		    margin: 0;
-		}
-		
-		.section-title h2 svg {
-		    width: 22px;
-		    height: 22px;
-		    color: var(--primary);
-		    stroke-width: 1.8;
-		}
-
-        .total-count {
-		    color: var(--primary);
-		    font-size: 14px;
-		    font-weight: 600;
-		}
-
         /* 5. 검색 영역 */
-		.search-area {
-		    display: flex;
+		.admin-search-area {
 		    justify-content: space-between;
-		    align-items: center;
 		    gap: 15px;
-		    margin-bottom: 20px;
-		    flex-wrap: wrap;
 		}
 		
 		.search-left,
@@ -121,124 +60,16 @@
 		    flex-wrap: wrap;
 		}
 		
-		/* 검색창 및 선택창 */
-		select,
-		.search-input {
-		    height: 42px;
-		    padding: 0 12px;
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-button);
-		    background: white;
-		    outline: none;
-		    color: var(--text-main);
-		}
-		
-		.search-input {
-		    width: 300px;
-		    max-width: 100%;
-		}
-		
-		select:focus,
-		.search-input:focus {
-		    border-color: var(--primary);
-		}
-		
-		/* 검색 버튼 */
-		.search-btn {
-		    height: 42px;
-		    padding: 0 25px;
-		    background: var(--primary);
-		    border: none;
-		    border-radius: var(--radius-button);
-		    color: white;
-		    display: inline-flex;
-		    align-items: center;
-		    justify-content: center;
-		    gap: 7px;
-		    font-weight: 600;
-		}
-		
-		.search-btn:hover {
-		    background: var(--primary-hover);
-		}
-		
-		/* 초기화 버튼 */
-		.reset-btn {
-		    height: 42px;
-		    padding: 0 18px;
-		    border: none;
-		    border-radius: var(--radius-button);
-		    background: #eef1ed;
-		    color: #526457;
-		    display: inline-flex;
-		    align-items: center;
-		    justify-content: center;
-		    gap: 7px;
-		}
-		
-		.reset-btn:hover {
-		    background: #dfe7dd;
-		}
-		
-		/* 버튼 아이콘 */
-		.search-btn svg,
-		.reset-btn svg {
-		    width: 16px;
-		    height: 16px;
-		    stroke-width: 2;
-		}
-
         /* 6. 댓글 테이블 */
-        .table-wrapper {
-		    overflow-x: auto;
-		    border: 1px solid var(--border-color);
-		    border-radius: 8px;
-		}
-		
-		.reply-table {
-		    width: 100%;
+		.admin-table {
 		    min-width: 1100px;
-		    border-collapse: collapse;
-		    text-align: center;
 		    table-layout: fixed;
 		}
 		
-		/* 테이블 상단 */
-		.reply-table thead {
-		    background: #edf3eb;
-		}
-		
-		.reply-table th {
-		    padding: 17px 10px;
-		    font-weight: bold;
-		    font-size: 16px;
-		    white-space: nowrap;
-		    color: var(--text-title);
-		}
-		
-		/* 테이블 본문 */
-		.reply-table td {
-		    padding: 17px 10px;
-		    border-bottom: 1px solid var(--border-color);
+		.admin-table td:not(.empty) {
 		    white-space: nowrap;
 		    overflow: hidden;
 		    text-overflow: ellipsis;
-		}
-		
-		.reply-table th,
-		.reply-table td {
-		    box-sizing: border-box;
-		}
-		
-		/* 댓글 번호 강조 */
-		.reply-table td:nth-child(2) {
-		    color: var(--primary);
-		    font-weight: 600;
-		}
-		
-		/* 마우스를 올렸을 때 */
-		.reply-table tbody tr:hover {
-		    background: #f5f8f3;
 		}
 		
 		/* 체크박스 */
@@ -250,9 +81,9 @@
 		}
 
         /* 7. 댓글 내용 */
-        .reply-content {
-            text-align: left;
-        }
+		.admin-table .reply-content {
+		    text-align: left;
+		}
 
         .reply-content-link {
             display: block;
@@ -274,76 +105,66 @@
         }
 
         /* 원본 게시글 */
-        .board-title {
-            text-align: left;
-            color: var(--text-muted);
-        }
+		.admin-table .board-title {
+		    text-align: left;
+		    color: var(--text-muted);
+		}
 
         /* 카테고리 */
-        .category {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background: var(--primary-light);
-            color: var(--primary);
-            font-size: 13px;
-        }
-
-        /* 8. 댓글 상태 */
-        .status {
-            display: inline-block;
-            min-width: 65px;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            box-sizing: border-box;
-        }
-
-        .status-active {
-            background: #dcf5e6;
-            color: #20966a;
-        }
-
-        .status-deleted {
-            background: #ffe2e6;
-            color: #d64d61;
-        }
+		.category {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    min-width: 65px;
+		    max-width: 100%;
+		    min-height: 28px;
+		    padding: 0 12px;
+		    border-radius: 999px;
+		    background: var(--primary-light);
+		    color: var(--primary-hover);
+		    font-size: 13px;
+		    font-weight: 600;
+		    white-space: normal;
+		    overflow-wrap: anywhere;
+		}
 
         /* 9. 정렬 버튼 */
-        .sort-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            padding: 0;
-            border: none;
-            background: transparent;
-            color: inherit;
-            font-size: inherit;
-            font-weight: inherit;
-            white-space: nowrap;
-        }
-
-        .sort-btn svg {
-            width: 15px;
-            height: 15px;
-            color: var(--text-muted);
-            flex-shrink: 0;
-        }
-
-        .sort-btn.sort-active,
+		.sort-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 4px;
+		    padding: 0;
+		    border: none;
+		    background: transparent;
+		    color: inherit;
+		    font-size: inherit;
+		    font-weight: inherit;
+		    white-space: nowrap;
+		    user-select: none;
+		    transition: color 0.2s ease;
+		}
+		
+		.sort-btn svg {
+		    width: 16px;
+		    height: 16px;
+		    color: var(--text-muted);
+		    stroke-width: 2;
+		    flex-shrink: 0;
+		    transition: color 0.2s ease;
+		}
+		
+		.sort-btn:hover:not(:disabled),
+		.sort-btn:hover:not(:disabled) svg,
+		.sort-btn.sort-active,
 		.sort-btn.sort-active svg {
 		    color: var(--primary);
 		}
 		
-		.sort-btn:not(:disabled):hover {
-		    color: var(--primary-hover);
+		.sort-btn:disabled {
+		    opacity: 0.6;
+		    cursor: default;
 		}
-
-        .sort-btn:disabled {
-            opacity: 0.6;
-            cursor: default;
-        }
 
         /* 10. 하단 영역 */
         .table-footer {
@@ -355,34 +176,58 @@
         }
 
         .bulk-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .bulk-actions span {
-            font-size: 14px;
-            color: var(--text-muted);
-        }
+		    display: flex;
+		    align-items: center;
+		    flex-wrap: wrap;
+		    gap: 8px;
+		}
+		
+		.bulk-actions span {
+		    font-size: 14px;
+		    font-weight: 500;
+		    color: var(--text-muted);
+		    white-space: nowrap;
+		}
 
         /* 일괄 처리 선택창 */
 		.bulk-actions select {
 		    height: 35px;
+		    padding: 0 12px;
+		    border: 1px solid var(--border-color);
+		    border-radius: var(--radius-button);
+		    background: var(--bg-card);
+		    color: var(--text-main);
+		    outline: none;
+		    cursor: pointer;
+		    transition: 0.2s ease;
+		}
+		
+		.bulk-actions select:focus {
+		    border-color: var(--primary);
+		    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
 		}
 
         /* 일괄 처리 적용 버튼 */
 		.apply-btn {
 		    height: 35px;
+		    min-width: 65px;
 		    padding: 0 18px;
 		    border: none;
 		    border-radius: var(--radius-button);
 		    background: var(--primary);
 		    color: white;
+		    font-size: 14px;
 		    font-weight: 600;
+		    white-space: nowrap;
+		    transition: 0.2s ease;
 		}
 		
 		.apply-btn:hover:not(:disabled) {
 		    background: var(--primary-hover);
+		}
+		
+		.apply-btn:active:not(:disabled) {
+		    transform: scale(0.96);
 		}
 		
 		.apply-btn:disabled {
@@ -391,39 +236,9 @@
 		}
 
         /* 11. 페이지네이션 */
-		.pagination {
-		    display: flex;
-		    justify-content: center;
-		    align-items: center;
-		    gap: 7px;
+		.table-footer .admin-pagination {
+		    margin-top: 0;
 		}
-		
-		.pagination button {
-		    min-width: 35px;
-		    height: 35px;
-		    padding: 0 8px;
-		    background: white;
-		    border: 1px solid var(--border-color);
-		    border-radius: var(--radius-button);
-		    color: var(--text-main);
-		}
-		
-		.pagination button.active,
-		.pagination button:hover:not(:disabled) {
-		    background: var(--primary);
-		    border-color: var(--primary);
-		    color: white;
-		}
-		
-		.pagination button:disabled {
-		    opacity: 0.4;
-		    cursor: default;
-		}
-
-        .empty {
-            padding: 45px !important;
-            color: var(--text-muted);
-        }
 
         /* 12. 반응형 디자인 */
         @media (max-width: 1200px) {
@@ -443,13 +258,13 @@
                 grid-template-columns: 1fr;
             }
 
-            .search-input {
-                width: 100%;
-            }
+            .admin-search-input {
+			    width: 100%;
+			}
 
-            .reply-section {
-                padding: 15px;
-            }
+            .admin-list-card {
+			    padding: 15px;
+			}
 
             .page-header {
                 display: block;
@@ -486,8 +301,9 @@
 		    max-width: 100%;
 		    max-height: 90vh;
 		    background: var(--bg-card);
-			border-radius: var(--radius-card);
-		    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+		    border: 1px solid var(--border-color);
+		    border-radius: var(--radius-card);
+		    box-shadow: 0 15px 40px rgba(35, 70, 50, 0.15);
 		    display: flex;
 		    flex-direction: column;
 		    overflow: hidden;
@@ -498,7 +314,7 @@
 		    display: flex;
 		    justify-content: space-between;
 		    align-items: center;
-		    padding: 22px 25px;
+		    padding: 22px 26px;
 		    border-bottom: 1px solid var(--border-color);
 		    flex-shrink: 0;
 		}
@@ -508,13 +324,14 @@
 		    align-items: center;
 		    gap: 10px;
 		    margin: 0;
-		    font-size: 22px;
+		    font-size: 21px;
+		    font-weight: 700;
 		    color: var(--text-title);
 		}
 		
 		.reply-modal-header h2 svg {
-		    width: 24px;
-		    height: 24px;
+		    width: 22px;
+		    height: 22px;
 		    color: var(--primary);
 		}
 		
@@ -523,26 +340,28 @@
 		    display: flex;
 		    justify-content: center;
 		    align-items: center;
-		    width: 35px;
-		    height: 35px;
+		    width: 34px;
+		    height: 34px;
 		    border: none;
-		    border-radius: 8px;
+		    border-radius: var(--radius-button);
 		    background: transparent;
 		    color: var(--text-muted);
+		    transition: 0.2s ease;
 		}
 		
 		.reply-modal-close:hover {
 		    background: #eef1ed;
+		    color: var(--text-title);
 		}
 		
 		.reply-modal-close svg {
-		    width: 22px;
-		    height: 22px;
+		    width: 20px;
+		    height: 20px;
 		}
 		
 		/* 모달 본문 */
 		.reply-modal-body {
-		    padding: 25px;
+		    padding: 26px;
 		    overflow-y: auto;
 		    min-height: 0;
 		}
@@ -553,10 +372,6 @@
 		    align-items: center;
 		    gap: 8px;
 		    margin-bottom: 20px;
-		}
-		
-		.reply-detail-top .status {
-		    text-align: center;
 		}
 		
 		/* 원본 게시글 제목 */
@@ -572,7 +387,8 @@
 		
 		.reply-original-board h2 {
 		    margin: 0;
-		    font-size: 21px;
+		    font-size: 23px;
+		    font-weight: 700;
 		    line-height: 1.5;
 		    color: var(--text-title);
 		    overflow-wrap: anywhere;
@@ -585,8 +401,9 @@
 		    gap: 20px;
 		    padding: 20px;
 		    background: #f4f7f4;
-		    border-radius: 10px;
-		    margin-bottom: 25px;
+		    border: 1px solid var(--border-color);
+		    border-radius: var(--radius-button);
+		    margin-bottom: 26px;
 		}
 		
 		/* 개별 정보 */
@@ -603,26 +420,28 @@
 		
 		.reply-info-item strong {
 		    font-size: 15px;
-		    color: var(--text-title);
+		    font-weight: 600;
+		    color: var(--text-main);
 		    overflow-wrap: anywhere;
 		}
 		
 		/* 댓글 내용 영역 */
 		.reply-detail-content h3 {
 		    margin: 0 0 12px;
-		    font-size: 17px;
+		    font-size: 15px;
+		    font-weight: 700;
 		    color: var(--text-title);
 		}
 		
 		/* 댓글 내용 박스 */
 		.reply-content-box {
 		    min-height: 140px;
-		    padding: 18px;
+		    padding: 20px;
 		    border: 1px solid var(--border-color);
-		    border-radius: 8px;
-		    background: white;
-		    font-size: 15px;
-		    line-height: 1.8;
+		    border-radius: var(--radius-button);
+		    background: var(--bg-card);
+		    font-size: 14px;
+		    line-height: 1.9;
 		    color: var(--text-main);
 		    white-space: pre-wrap;
 		    overflow-wrap: anywhere;
@@ -633,21 +452,24 @@
 		    display: flex;
 		    justify-content: flex-end;
 		    align-items: center;
+		    flex-wrap: wrap;
 		    gap: 10px;
-		    padding: 18px 25px;
+		    padding: 18px 26px;
 		    border-top: 1px solid var(--border-color);
 		    flex-shrink: 0;
 		}
 		
 		/* 모달 하단 버튼 공통 */
 		.reply-modal-footer button {
-		    height: 40px;
-		    padding: 0 20px;
+		    min-width: 76px;
+		    height: 42px;
+		    padding: 0 22px;
 		    border: none;
 		    border-radius: var(--radius-button);
 		    font-size: 14px;
-		    font-weight: 500;
+		    font-weight: 600;
 		    cursor: pointer;
+		    transition: 0.2s ease;
 		}
 		
 		/* 닫기 버튼 */
@@ -657,27 +479,35 @@
 		}
 		
 		.reply-close-btn:hover {
-		    background: var(--border-color);
+		    background: #dfe7dd;
+		    color: var(--text-title);
 		}
 		
 		/* 댓글 삭제 버튼 */
 		.reply-delete-btn {
-		    background: #dc4444;
-		    color: white;
+		    background: #f9e4e8;
+		    color: #a94460;
 		}
 		
-		.reply-delete-btn:hover {
-		    background: #c73535;
+		.reply-delete-btn:hover:not(:disabled) {
+		    background: #f1d2da;
+		    color: #963d53;
 		}
 		
 		/* 댓글 복구 버튼 */
 		.reply-restore-btn {
+		    background: var(--primary-light);
+		    color: var(--primary-hover);
+		}
+		
+		.reply-restore-btn:hover:not(:disabled) {
 		    background: var(--primary);
 		    color: white;
 		}
 		
-		.reply-restore-btn:hover {
-		    background: var(--primary-hover);
+		/* 버튼 클릭 효과 */
+		.reply-modal-footer button:active:not(:disabled) {
+		    transform: scale(0.96);
 		}
 		
 		/* 버튼 숨김 처리 */
@@ -745,7 +575,7 @@
 		        <i data-lucide="layout-dashboard"></i>
 		        <span>관리자</span>
 		        <i data-lucide="chevron-right"></i>
-		        <strong>댓글 관리</strong>
+		        <strong class="current">댓글 관리</strong>
 		    </div>
 		
 		    <div class="right">
@@ -761,7 +591,7 @@
 		            [[${session.loginUser.memberNickName}]]님
 		        </span>
 		
-		        <span class="topbar-divider">│</span>
+		        <span class="topbar-divider"></span>
 		
 		        <!-- 로그아웃 -->
 		        <a class="logout-btn" th:href="@{/member/logout}">
@@ -847,23 +677,21 @@
         </div>
 
         <!-- 댓글 목록 -->
-        <section class="reply-section">
+        <section class="admin-list-card">
 
-            <div class="section-title">
+            <div class="admin-list-title">
 
-                <h2>
-                    <i data-lucide="list"></i>
-                    댓글 목록
-                </h2>
-
-                <span class="total-count" id="listCount">
-                    (TOTAL [[${pi.listCount}]])
-                </span>
-
-            </div>
+			    <i data-lucide="list"></i>
+			    <h2>댓글 목록</h2>
+			
+			    <span class="total-count" id="listCount">
+			        (TOTAL [[${pi.listCount}]])
+			    </span>
+			
+			</div>
 
             <!-- 검색 영역 -->
-			<div class="search-area">
+			<div class="admin-search-area">
 			    <div class="search-left">
 			
 			        <!-- 카테고리 -->
@@ -887,13 +715,13 @@
 			        <!-- 검색어 -->
 			        <input type="text"
 			               id="keyword"
-			               class="search-input"
+			               class="admin-search-input"
 			               th:value="${keyword}"
 			               placeholder="댓글 정보를 입력하세요.">
 			
 			        <!-- 검색 버튼 -->
 			        <button type="button"
-					        class="search-btn"
+					        class="admin-search-btn"
 					        onclick="searchReply()">
 					    <i data-lucide="search"></i>
 					    검색
@@ -901,7 +729,7 @@
 			
 			        <!-- 초기화 버튼 -->
 			        <button type="button"
-					        class="reset-btn"
+					        class="admin-reset-btn"
 					        onclick="resetSearch()">
 					    <i data-lucide="rotate-ccw"></i>
 					    초기화
@@ -920,22 +748,22 @@
 			</div>
 
             <!-- 댓글 테이블 -->
-            <div class="table-wrapper">
+            <div class="admin-table-wrap">
 
-                <table class="reply-table">
+                <table class="admin-table">
 
                     <!-- 테이블 열 너비 고정 -->
                     <colgroup>
-                        <col style="width: 4%">
-                        <col style="width: 6%">
-                        <col style="width: 23%">
-                        <col style="width: 19%">
-                        <col style="width: 14%">
-                        <col style="width: 10%">
-                        <col style="width: 11%">
-                        <col style="width: 6%">
-                        <col style="width: 7%">
-                    </colgroup>
+					    <col style="width: 4%">  <!-- 체크박스 -->
+					    <col style="width: 6%">  <!-- 번호 -->
+					    <col style="width: 21%"> <!-- 댓글 내용 -->
+					    <col style="width: 18%"> <!-- 원본 게시글 -->
+					    <col style="width: 14%"> <!-- 카테고리 -->
+					    <col style="width: 10%"> <!-- 작성자 -->
+					    <col style="width: 12%"> <!-- 작성일 -->
+					    <col style="width: 7%">  <!-- 신고 -->
+					    <col style="width: 8%">  <!-- 상태 -->
+					</colgroup>
 
                     <thead>
                         <tr>
@@ -983,7 +811,7 @@
                     		</td>
                     		
                     		<!-- 댓글 번호 -->
-                    		<td>[[${r.replyNo}]]</td>
+                    		<td class="table-number">[[${r.replyNo}]]</td>
                     		
                     		<!-- 댓글 내용 -->
                     		<td class="reply-content">
@@ -1012,13 +840,13 @@
                     		
                     		<!-- 댓글 상태 -->
                     		<td>
-                    			<span class="status status-active"
-                    				  th:if="${r.replyStatus == 'Y'}">
+                    			<span class="admin-status normal"
+      								  th:if="${r.replyStatus == 'Y'}">
                     				  정상
                     			</span>
 								
-								<span class="status status-deleted"
-									  th:if="${r.replyStatus == 'N'}">
+								<span class="admin-status deleted"
+      								  th:if="${r.replyStatus == 'N'}">
 									  삭제
 								</span>                    		
                     		</td>
@@ -1057,25 +885,38 @@
                 </div>
 
                 <!-- 페이지네이션 -->
-                <div class="pagination" id="pagination">
-                	<!-- 처음  페이지 -->
-                    <button type="button" th:disabled="${pi.currentPage == 1}"
-                    		onclick="movePage(1)">❮❮</button>
-                    <!-- 이전 페이지 -->
-                    <button type="button" th:disabled="${pi.currentPage == 1}"
-                    		th:onclick="|movePage(${pi.currentPage - 1})|">❮</button>
-					<!-- 페이지 번호 -->
-                    <button type="button" th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
-                    		th:text="${p}" th:classappend="${p == pi.currentPage ? 'active' : ''}"
-                    		th:onclick="|movePage(${p})|"></button>
-                    <!-- 다음 페이지 -->
-                    <button type="button" th:disabled="${pi.currentPage == pi.maxPage}"
-                    		th:onclick="|movePage(${pi.currentPage + 1})|">❯</button>
-                  	<!-- 마지막 페이지 -->	
-                    <button type="button" th:disabled="${pi.currentPage == pi.maxPage}"
-                    		th:onclick="|movePage(${pi.maxPage})|">❯❯</button>
-
-                </div>
+				<div class="admin-pagination" id="pagination">
+				
+				    <!-- 처음 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage <= 1 or pi.listCount == 0}"
+				            onclick="movePage(1)">❮❮</button>
+				
+				    <!-- 이전 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage <= 1 or pi.listCount == 0}"
+				            th:onclick="|movePage(${pi.currentPage - 1})|">❮</button>
+				
+				    <!-- 페이지 번호 -->
+				    <th:block th:if="${pi.listCount > 0}">
+				        <button type="button"
+				                th:each="p : ${#numbers.sequence(pi.startPage, pi.endPage)}"
+				                th:text="${p}"
+				                th:classappend="${p == pi.currentPage ? 'active' : ''}"
+				                th:onclick="|movePage(${p})|"></button>
+				    </th:block>
+				
+				    <!-- 다음 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage >= pi.maxPage or pi.listCount == 0}"
+				            th:onclick="|movePage(${pi.currentPage + 1})|">❯</button>
+				
+				    <!-- 마지막 페이지 -->
+				    <button type="button"
+				            th:disabled="${pi.currentPage >= pi.maxPage or pi.listCount == 0}"
+				            th:onclick="|movePage(${pi.maxPage})|">❯❯</button>
+				
+				</div>
 
                 <div></div>
 
@@ -1110,7 +951,7 @@
 			 	<!-- 카테고리 및 상태 -->
 			 	<div class="reply-detail-top">
 			 		<span class="category" id="detailCategory"></span>
-			 		<span class="status" id="detailStatus"></span>
+			 		<span class="admin-status" id="detailStatus"></span>
 			 	</div>
 			 	
 			 	<!-- 원본 게시글 제목 -->
@@ -1169,22 +1010,25 @@
 			 
 			 <!-- 모달 하단 버튼 -->
 			 <div class="reply-modal-footer">
-			 
-			 	<button type="button" class="reply-close-btn" onclick="closeReplyDetail()">
-			 	닫기
-			 	</button>
-			 	
-			 	<button type="button" class="reply-delete-btn" id="deleteReplyBtn" 
-			 			onclick="updateReplyStatus('N')" hidden>
-			 	댓글 삭제
-			 	</button>
-			 	
-			 	<button type="button" class="reply-restore-btn" id="restoreReplyBtn" 
-			 			onclick="updateReplyStatus('Y')" hidden>
-			 	댓글 복구
-			 	</button>
-			 	
-			 </div>
+
+			    <button type="button" class="reply-delete-btn"
+			            id="deleteReplyBtn"
+			            onclick="updateReplyStatus('N')" hidden>
+			        댓글 삭제
+			    </button>
+			
+			    <button type="button" class="reply-restore-btn"
+			            id="restoreReplyBtn"
+			            onclick="updateReplyStatus('Y')" hidden>
+			        댓글 복구
+			    </button>
+			
+			    <button type="button" class="reply-close-btn"
+			            onclick="closeReplyDetail()">
+			        닫기
+			    </button>
+			
+			</div>
 		
 		</div>
 	
@@ -1192,8 +1036,10 @@
 	
     <script>
 
-        // Lucide 아이콘 생성
-        lucide.createIcons();
+		// Lucide 아이콘 생성
+		   if(typeof lucide !== 'undefined') {
+		       lucide.createIcons();
+		   }
 
         // 오늘 날짜 출력
         const today = new Date();
@@ -1205,7 +1051,7 @@
         document.getElementById('today').textContent =
             '📅 ' + year + '년 ' + month + '월 ' + day + '일';
 
-        // 전체 댓글 선택
+    	// 전체 댓글 선택
         function selectAll(source) {
 
             const checkboxes = document.querySelectorAll('.reply-check');
@@ -1214,7 +1060,36 @@
                 check.checked = source.checked;
             });
 
+            syncCheckAll();
         }
+
+        // 전체 선택 체크박스 상태 동기화
+        function syncCheckAll() {
+
+            const checkAll = document.getElementById('checkAll');
+
+            const total = document.querySelectorAll('.reply-check').length;
+
+            const checked = document.querySelectorAll('.reply-check:checked').length;
+
+            checkAll.checked = total > 0 && total === checked;
+
+            checkAll.indeterminate = checked > 0 && checked < total;
+
+            checkAll.disabled = total === 0;
+        }
+
+        // 개별 댓글 체크박스 변경 감지
+        document.getElementById('replyTable').addEventListener('change', function(event) {
+
+            if(event.target.classList.contains('reply-check')) {
+                syncCheckAll();
+            }
+
+        });
+
+        // 초기 체크박스 상태 설정
+        syncCheckAll();
 
         // 검색 초기화
         function resetSearch() {
@@ -1275,15 +1150,26 @@
         	location.href = '/admin/reply-management?' + params.toString();
         }
         
-        // 현재 조회 중인 댓글 정보
+     	// 현재 조회 중인 댓글 정보
         let currentReply = null;
-        
+
         // 댓글 상태 변경 진행 여부
         let isSaving = false;
-        
+
+        // 댓글 상세조회 진행 여부
+        let isLoading = false;
+
         // 댓글 상세보기
         function openReplyDetail(replyNo) {
-        	fetch('/admin/reply-detail/' + replyNo)
+
+            // 중복 요청 방지
+            if(isLoading || isSaving) {
+                return;
+            }
+
+            isLoading = true;
+
+            fetch('/admin/reply-detail/' + replyNo)
         	.then(res => {
         		
         		if(!res.ok) {
@@ -1330,13 +1216,13 @@
         		const restoreBtn = document.getElementById('restoreReplyBtn');
         		
         		// 기존 상태 초기화
-        		status.classList.remove('status-active', 'status-deleted');
+        		status.classList.remove('normal', 'deleted', 'inactive');
         		
         		// 정상 댓글
         		if(data.replyStatus === 'Y') {
         			
         			status.textContent = '정상';
-        			status.classList.add('status-active');
+        			status.classList.add('normal');
         			
         			deleteBtn.hidden = false;
         			restoreBtn.hidden = true;
@@ -1345,7 +1231,7 @@
         		} else if(data.replyStatus === 'N') {
         			
         			status.textContent = '삭제';
-        			status.classList.add('status-deleted');
+        			status.classList.add('deleted');
         			
         			deleteBtn.hidden = true;
         			restoreBtn.hidden = false;
@@ -1353,6 +1239,7 @@
         		} else {
         			
         			status.textContent = '알 수 없음';
+        			status.classList.add('inactive');
         			
         			deleteBtn.hidden = true;
         			restoreBtn.hidden = true;
@@ -1369,8 +1256,11 @@
         		
         	})
         	.catch(err => {
-        		console.error(err);
-        		alert('댓글 정보를 불러오는 중 오류가 발생했습니다.')
+        	    console.error(err);
+        	    alert('댓글 정보를 불러오는 중 오류가 발생했습니다.');
+        	})
+        	.finally(() => {
+        	    isLoading = false;
         	});
         }
         
@@ -1466,8 +1356,8 @@
         function updateReplyStatusList() {
         	
         	// 중복 요청 방지
-        	if(isSaving) {
-        		return;
+        	if(isSaving || isLoading) {
+        	    return;
         	}
         	
         	// 선택한 댓글 가져오기

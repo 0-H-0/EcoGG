@@ -795,4 +795,184 @@
 			
 			.like-count-button {
 		    color: var(--eco-navy);
-}
+			}
+			
+			
+			/* ==============================
+			   고정댓글 영역
+			============================== */
+			
+			/* 고정댓글 영역 */
+			.pinned-reply-area {
+			    margin-bottom: 20px;
+			}
+			
+			/* 고정댓글 카드 */
+			.pinned-reply-card {
+			    padding: 16px 18px;
+			
+			    border: 1px solid #cfe2f5;
+			    border-left: 4px solid var(--eco-blue);
+			    border-radius: 12px;
+			
+			    background: linear-gradient(
+			        135deg,
+			        #f4f9ff 0%,
+			        #ffffff 100%
+			    );
+			
+			    box-shadow: 0 4px 14px rgba(23, 35, 61, 0.05);
+			}
+			
+			/* 고정댓글 상단 정보 */
+			.pinned-reply-header {
+			    display: flex;
+			    align-items: center;
+			    justify-content: space-between;
+			    flex-wrap: wrap;
+			    gap: 10px;
+			
+			    margin-bottom: 12px;
+			}
+			
+			/* 고정 댓글 배지 */
+			.pinned-reply-label {
+			    display: inline-flex;
+			    align-items: center;
+			    gap: 6px;
+			
+			    padding: 5px 10px;
+			
+			    border-radius: 20px;
+			
+			    background-color: var(--eco-light-blue);
+			    color: var(--eco-blue);
+			
+			    font-size: 12px;
+			    font-weight: 700;
+			}
+			
+			/* 고정댓글 작성자 및 날짜 */
+			.pinned-reply-info {
+			    display: inline-flex;
+			    align-items: center;
+			    flex-wrap: wrap;
+			    gap: 8px;
+			
+			    font-size: 13px;
+			}
+			
+			/* 고정댓글 본문 */
+			.pinned-reply-content {
+			    color: var(--eco-text);
+			
+			    font-size: 14px;
+			    line-height: 1.7;
+			
+			    white-space: pre-wrap;
+			    overflow-wrap: anywhere;
+			}
+			
+			/* 고정 해제 버튼 영역 */
+			.pinned-reply-actions {
+			    display: flex;
+			    justify-content: flex-end;
+			
+			    margin-top: 12px;
+			}
+			
+			
+			/* ==============================
+			   고정댓글 핀 버튼	
+			============================== */
+			
+			/* 기본 핀 버튼 */
+			.reply-pin-button {
+			    color: #3478bd;
+			    background-color: #edf5ff;
+			    border-color: #d8e8fa;
+			}
+			
+			/* 핀 버튼 마우스 오버 */
+			.reply-pin-button:hover {
+			    color: #ffffff;
+			    background-color: #3478bd;
+			    border-color: #3478bd;
+			}
+			
+			/* 고정된 댓글의 핀 버튼 */
+			.reply-pin-button.is-pinned {
+			    color: #ffffff;
+			    background-color: var(--eco-blue);
+			    border-color: var(--eco-blue);
+			}
+			
+			/* 고정된 버튼 마우스 오버 */
+			.reply-pin-button.is-pinned:hover {
+			    background-color: #1057a3;
+			    border-color: #1057a3;
+			}
+			
+			/* 버튼 비활성화 */
+			.reply-pin-button:disabled {
+			    opacity: 0.55;
+			    cursor: not-allowed;
+			}
+			
+			
+			/* ==============================
+			   목록으로 돌아가기 버튼
+			============================== */
+			
+			.detail-list-button {
+			    display: flex;
+			    align-items: center;
+			    justify-content: center;
+			    gap: 9px;
+			
+			    width: fit-content;
+			    min-height: 44px;
+			    margin: 28px auto 0 0;
+			    padding: 0 20px;
+			
+			    border: 1px solid var(--eco-navy);
+			    border-radius: 10px;
+			
+			    background-color: var(--eco-navy);
+			    color: #ffffff;
+			
+			    font-size: 14px;
+			    font-weight: 700;
+			    text-decoration: none;
+			
+			    transition: all 0.2s ease;
+			}
+			
+			/* 화살표 아이콘 */
+			.detail-list-button svg {
+			    flex-shrink: 0;
+			    transition: transform 0.2s ease;
+			}
+			
+			/* 마우스 오버 */
+			.detail-list-button:hover {
+			    border-color: var(--eco-blue);
+			    background-color: var(--eco-blue);
+			    color: #ffffff;
+			}
+			
+			/* 마우스 오버 시 화살표 이동 */
+			.detail-list-button:hover svg {
+			    transform: translateX(-3px);
+			}
+			
+			/* 클릭 */
+			.detail-list-button:active {
+			    transform: scale(0.98);
+			}
+			
+			/* 키보드 포커스 */
+			.detail-list-button:focus-visible {
+			    outline: 3px solid #a8cfff;
+			    outline-offset: 3px;
+			}

@@ -19,41 +19,41 @@
                     <a class="nav-link" th:href="@{/info}">정보</a>
                     <button type="button" class="sub-toggle" aria-label="정보 하위 메뉴" aria-expanded="false" aria-controls="sub-info"></button>
                     <ul class="sub-list" id="sub-info">
-                        <li><a th:href="@{/info/notice}">공지사항</a></li>
-                        <li><a th:href="@{/info/guide}">실천 가이드</a></li>
-                        <li><a th:href="@{/info/policy}">탄소중립제도</a></li>
-                        <li><a th:href="@{/info/inquiry}">FAQ · 문의</a></li>
+                        <li><a th:href="@{/info/notice}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H8L17 4V19L8 14H3Z M8 9V14L10 20H6L5 14M20 8l2-2M20 12h3M20 16l2 2"/></svg>공지사항</a></li>
+                        <li><a th:href="@{/info/guide}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>실천 가이드</a></li>
+                        <li><a th:href="@{/info/policy}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21L15 9M6 18C1 5 13 4 21 3Q21 22 6 18Z"/></svg>탄소중립제도</a></li>
+                        <li><a th:href="@{/info/inquiry}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 18Q2 15 2 11a10 9 0 1 1 10 9l-3-.4L4 22ZM10 8a2.3 2.3 0 1 1 3 2.5Q12 11 12 12M12 15h.1"/></svg>FAQ · 문의</a></li>
                     </ul>
                 </li>
                 <li class="nav-item nav-group">
                     <a class="nav-link" th:href="@{/data}">데이터</a>
                     <button type="button" class="sub-toggle" aria-label="데이터 하위 메뉴" aria-expanded="false" aria-controls="sub-data"></button>
                     <ul class="sub-list" id="sub-data">
-                        <li><a th:href="@{/data}">실천활동 홈</a></li>
-                        <li><a th:href="@{/data/list}">나의 실천기록 조회</a></li>
-                        <li><a th:href="@{/data/register}">실천활동 등록</a></li>
+                        <li><a th:href="@{/data}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9"/></svg>실천활동 홈</a></li>
+                        <li><a th:href="@{/data/list}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3V21H22M8 16V11M13 16V5M18 16V8"/></svg>나의 실천기록 조회</a></li>
+                        <li><a th:href="@{/data/register}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4H4V20H20V11M9 15L10 11L19 2L22 5L13 14Z"/></svg>실천활동 등록</a></li>
                     </ul>
                 </li>
                 <li class="nav-item nav-group">
                     <a class="nav-link" th:href="@{/product}">친환경제품</a>
                     <button type="button" class="sub-toggle" aria-label="친환경제품 하위 메뉴" aria-expanded="false" aria-controls="sub-product"></button>
                     <ul class="sub-list" id="sub-product">
-                        <li><a th:href="@{/product/list(category='all')}">전체</a></li>
-                        <li><a th:href="@{/product/list(category='패션용품')}">패션용품</a></li>
-                        <li><a th:href="@{/product/list(category='생활용품')}">생활용품</a></li>
-                        <li><a th:href="@{/product/list(category='욕실용품')}">욕실용품</a></li>
-                        <li><a th:href="@{/product/list(category='주방용품')}">주방용품</a></li>
+                        <li><a th:href="@{/product/list(category='all')}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>전체</a></li>
+                        <li><a th:href="@{/product/list(category='패션용품')}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3Q12 9 16 3L22 6L20 12L17 11V21H7V11L4 12L2 6Z"/></svg>패션용품</a></li>
+                        <li><a th:href="@{/product/list(category='생활용품')}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8H20L21 21H3ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>생활용품</a></li>
+                        <li><a th:href="@{/product/list(category='욕실용품')}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12H22M3 12Q3 19 8 19H16Q21 19 21 12M5 12V5Q6 1 10 5L8 7M7 19L6 21M17 19L18 21"/></svg>욕실용품</a></li>
+                        <li><a th:href="@{/product/list(category='주방용품')}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10H21V17Q21 20 18 20H6Q3 20 3 17ZM2 7H22M10 7V4H14V7M3 13H1M21 13H23"/></svg>주방용품</a></li>
                     </ul>
                 </li>
                 <li class="nav-item nav-group">
                     <a class="nav-link" th:href="@{/community}">커뮤니티</a>
                     <button type="button" class="sub-toggle" aria-label="커뮤니티 하위 메뉴" aria-expanded="false" aria-controls="sub-community"></button>
                     <ul class="sub-list" id="sub-community">
-                        <li><a th:href="@{/community/list}">전체</a></li>
-                        <li><a th:href="@{/community/list(categoryNo=1)}">자유게시판</a></li>
-                        <li><a th:href="@{/community/list(categoryNo=2)}">자랑게시판</a></li>
-                        <li><a th:href="@{/community/list(categoryNo=3)}">나눔게시판</a></li>
-                        <li><a th:href="@{/community/list(categoryNo=4)}">실천공유게시판</a></li>
+                        <li><a th:href="@{/community/list}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>전체</a></li>
+                        <li><a th:href="@{/community/list(categoryNo=1)}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V17H10L4 21V17H3ZM7 9H17M7 13H13"/></svg>자유게시판</a></li>
+                        <li><a th:href="@{/community/list(categoryNo=2)}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3H17V9a5 5 0 0 1-10 0ZM7 5H2Q2 12 8 12M17 5H22Q22 12 16 12M12 14V21M7 21H17"/></svg>자랑게시판</a></li>
+                        <li><a th:href="@{/community/list(categoryNo=3)}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8H22V12H2ZM4 12V21H20V12M12 8V21M12 8C1 8 6-3 12 8C18-3 23 8 12 8Z"/></svg>나눔게시판</a></li>
+                        <li><a th:href="@{/community/list(categoryNo=4)}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V13Q2 14 2 5Q12 5 12 13M12 10Q13 2 22 3Q22 11 12 11M6 21Q12 17 18 21"/></svg>실천공유게시판</a></li>
                     </ul>
                 </li>
                 <li class="nav-item">

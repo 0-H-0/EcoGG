@@ -111,6 +111,12 @@ public class CommunityService {
 		return mapper.selectReplyList(boardNo, startRow, endRow, viewerMemberNo);
 	}
 
+	// 고정댓글 조회
+	public Reply selectPinnedReply(int boardNo, Integer viewerMemberNo) {
+
+		return mapper.selectPinnedReply(boardNo, viewerMemberNo);
+	}
+
 	// 전체 댓글 개수 조회
 	public int selectReplyCount(int boardNo) {
 		return mapper.selectReplyCount(boardNo);
@@ -176,14 +182,56 @@ public class CommunityService {
 
 	}
 
+	// 댓글 삭제 (작성자 및 관리자)
+	@Transactional(rollbackFor = Exception.class)
 	public int deleteReply(int replyNo, int memberNo, int boardNo) {
+
 		Board board = mapper.selectBoardDetail(boardNo);
 
 		if (board == null) {
 			return 0;
 		}
 
-		return mapper.deleteReply(replyNo, boardNo, memberNo);
+		// 댓글 삭제
+		int result = mapper.deleteReply(replyNo, boardNo, memberNo);
+
+		if (result > 0) {
+
+			// 삭제된 댓글이 고정댓글이면 고정 해제
+			mapper.clearPinnedReply(boardNo, replyNo);
+		}
+
+		return result;
+	}
+
+	// 게시글 작성자의 고정댓글 설정 및 해제
+	@Transactional(rollbackFor = Exception.class)
+	public int togglePinnedReply(int boardNo, int replyNo, int memberNo) {
+
+		// 잘못된 번호 확인
+		if (boardNo <= 0 || replyNo <= 0 || memberNo <= 0) {
+			return 0;
+		}
+
+		// 게시글 조회
+		Board board = mapper.selectBoardDetail(boardNo);
+
+		// 게시글 존재 여부 및 작성자 확인
+		if (board == null || !Objects.equals(board.getMemberNo(), memberNo)) {
+			return 0;
+		}
+
+		// 이미 고정된 댓글인지 확인
+		if (Objects.equals(board.getPinnedReplyNo(), replyNo)) {
+
+			// 같은 댓글이면 고정 해제
+			return mapper.updatePinnedReply(boardNo, null, memberNo);
+
+		} else {
+
+			// 다른 댓글이면 기존 고정댓글을 교체
+			return mapper.updatePinnedReply(boardNo, replyNo, memberNo);
+		}
 	}
 
 	// 게시글 좋아요 등록 및 취소

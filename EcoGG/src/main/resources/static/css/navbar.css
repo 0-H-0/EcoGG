@@ -69,7 +69,7 @@
     top: 100%;
     left: 50%;
     transform: translateX(-50%);
-    min-width: 158px;
+    min-width: 194px;
     width: max-content;
     padding: 7px;
     margin: 0;
@@ -77,19 +77,46 @@
     background: #fff;
     border: 1px solid #e1e8ef;
     border-radius: 12px;
-    box-shadow: 0 8px 22px #1739571a;
+    box-shadow: 0 9px 26px #17395720;
 }
 .site-nav .is-open > .sub-list { display: block; }
 .site-nav .sub-list a {
-    display: block;
-    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #25364a;
     text-decoration: none;
-    text-align: center;
-    padding: 10px 12px;
+    padding: 11px 12px;
     font: 500 15px/1.4 Pretendard, "Malgun Gothic", sans-serif;
-    border-radius: 7px;
+    border-radius: 9px;
+    transition: background-color .15s, color .15s;
 }
-.site-nav .sub-list a:is(:hover, :focus-visible) { background: #eaf4ff; color: #0754ae; }
+.site-nav .sub-list svg {
+    width: 21px;
+    height: 21px;
+    flex: none;
+    fill: none;
+    stroke: #1565d8;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.site-nav .sub-list a::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border: solid #3387ed;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    opacity: 0;
+}
+.site-nav .sub-list a:is(:hover, :focus-visible) {
+    background: #e6f1ff;
+    color: #095ac6;
+    font-weight: 700;
+}
+.site-nav .sub-list a:is(:hover, :focus-visible)::after { opacity: 1; }
 @media (max-width: 991.98px) {
     .site-nav .nav-group > .nav-link { margin-right: 44px; }
     .site-nav .sub-toggle { width: 44px; }
@@ -97,9 +124,9 @@
         position: static;
         transform: none;
         width: 100%;
-        background: #f5f9fd;
+        box-sizing: border-box;
         box-shadow: none;
     }
-    .site-nav .sub-list a { text-align: left; padding-left: 30px; }
+    .site-nav .sub-list a { padding-left: 18px; }
     .site-nav #navMenu.show { max-height: 80vh; overflow-y: auto; }
 }

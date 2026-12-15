@@ -29,6 +29,7 @@ public class Board {
     private String boardRegion;
     private String boardStatus;
     private String shareStatus;
+    private Integer pinnedReplyNo;
     private String boardContentType;
 
     

@@ -301,6 +301,12 @@ public class CommunityController {
 		// 현재 댓글을 조회하는 회원 번호
 		Integer viewerMemberNo = loginUser == null ? null : loginUser.getMemberNo();
 
+		// 고정댓글 조회
+		Reply pinnedReply = cService.selectPinnedReply(boardNo, viewerMemberNo);
+
+		// 화면에 고정댓글 전달
+		model.addAttribute("pinnedReply", pinnedReply);
+
 		// 현재 페이지 댓글 목록 조회
 		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage, viewerMemberNo);
 
@@ -969,6 +975,46 @@ public class CommunityController {
 		return replyListResponse(boardNo, replyPage, loginUser.getMemberNo(), "댓글이 삭제되었습니다.");
 	}
 
+	// 고정댓글 설정 및 해제 (AJAX)
+	@PostMapping("/reply/pin")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> togglePinnedReply(@RequestParam("replyNo") int replyNo,
+			@RequestParam("boardNo") int boardNo, @RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
+			@SessionAttribute(value = "loginUser", required = false) Member loginUser) {
+
+		// 로그인 여부 확인
+		if (loginUser == null) {
+			return ResponseEntity.status(401).body(Map.of("success", false, "message", "로그인이 필요한 서비스입니다."));
+		}
+
+		// 게시글 및 댓글 번호 확인
+		if (boardNo <= 0 || replyNo <= 0) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "잘못된 댓글 정보입니다."));
+		}
+
+		// 게시글 조회
+		Board board = cService.selectBoardDetail(boardNo);
+
+		if (board == null) {
+			return ResponseEntity.status(404).body(Map.of("success", false, "message", "게시글을 찾을 수 없습니다."));
+		}
+
+		// 게시글 작성자 여부 확인
+		if (!Objects.equals(board.getMemberNo(), loginUser.getMemberNo())) {
+			return ResponseEntity.status(403).body(Map.of("success", false, "message", "게시글 작성자만 고정댓글을 설정할 수 있습니다."));
+		}
+
+		// 고정댓글 설정 또는 해제
+		int result = cService.togglePinnedReply(boardNo, replyNo, loginUser.getMemberNo());
+
+		if (result <= 0) {
+			return ResponseEntity.status(409).body(Map.of("success", false, "message", "고정댓글 변경에 실패했습니다."));
+		}
+
+		// 변경된 댓글 목록 반환
+		return replyListResponse(boardNo, replyPage, loginUser.getMemberNo(), "고정댓글이 변경되었습니다.");
+	}
+
 	// 답글 목록 조회 (AJAX, 10개씩)
 	@GetMapping("/reply/children")
 	@ResponseBody
@@ -1323,6 +1369,9 @@ public class CommunityController {
 		// 현재 페이지 댓글 조회
 		ArrayList<Reply> replyList = cService.selectReplyList(boardNo, replyPage, loginMemberNo);
 
+		// 고정댓글 조회
+		Reply pinnedReply = cService.selectPinnedReply(boardNo, loginMemberNo);
+
 		// 페이지 번호 그룹
 		int replyPageLimit = 5;
 
@@ -1330,9 +1379,22 @@ public class CommunityController {
 
 		int replyEndPage = Math.min(replyStartPage + replyPageLimit - 1, replyMaxPage);
 
-		return ResponseEntity.ok(Map.of("success", true, "message", message, "replyList", replyList, "replyCount",
-				replyCount, "parentReplyCount", parentReplyCount, "replyPage", replyPage, "replyMaxPage", replyMaxPage,
-				"replyStartPage", replyStartPage, "replyEndPage", replyEndPage, "loginMemberNo", loginMemberNo));
+		// 응답 데이터 생성
+		Map<String, Object> response = new HashMap<>();
+
+		response.put("success", true);
+		response.put("message", message);
+		response.put("replyList", replyList);
+		response.put("pinnedReply", pinnedReply);
+		response.put("replyCount", replyCount);
+		response.put("parentReplyCount", parentReplyCount);
+		response.put("replyPage", replyPage);
+		response.put("replyMaxPage", replyMaxPage);
+		response.put("replyStartPage", replyStartPage);
+		response.put("replyEndPage", replyEndPage);
+		response.put("loginMemberNo", loginMemberNo);
+
+		return ResponseEntity.ok(response);
 	}
 
 	private String validateReply(Reply reply) {

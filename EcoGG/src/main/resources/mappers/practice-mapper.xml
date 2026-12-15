@@ -207,6 +207,20 @@
     	
     </select>
     
+    <!-- 달력 표시용 월별 실천기록 조회 -->
+    <select id="selectCalendarPracticeList" resultType="Practice">
+    	
+    	SELECT P.*, A.ACTIVITY_CATEGORY, A.ACTIVITY_UNIT
+    	FROM PRACTICE P
+    	JOIN ACTIVITY A ON P.ACTIVITY_NO = A.ACTIVITY_NO
+    	WHERE P.MEMBER_NO = #{memberNo}
+    	AND P.PRACTICE_STATUS = 'Y'
+    	AND P.PRACTICE_DATE >= TO_DATE(#{monthStartDate}, 'YYYY-MM-DD')
+    	AND P.PRACTICE_DATE &lt; ADD_MONTHS(TO_DATE(#{monthStartDate}, 'YYYY-MM-DD'), 1)
+    	ORDER BY P.PRACTICE_DATE ASC, P.PRACTICE_NO ASC
+    	
+    </select>
+    
     <!-- 월별 적립 포인트 조회 -->
     <select id="selectMonthlyPointList" resultType="Practice">
     	SELECT TO_CHAR(PRACTICE_DATE, 'YYYY-MM') AS PRACTICE_MONTH,
@@ -267,6 +281,35 @@
     	GROUP BY A.ACTIVITY_CATEGORY
     	ORDER BY PRACTICE_POINT DESC
     </select>
+    
+    <!-- 검색 조건에 따른 활동별 적립 포인트 조회 -->
+	<select id="selectSearchActivityPointList" resultType="Practice">
+
+    	SELECT A.ACTIVITY_CATEGORY,
+           	SUM(P.PRACTICE_POINT) AS PRACTICE_POINT
+
+    	FROM PRACTICE P
+    	JOIN ACTIVITY A ON P.ACTIVITY_NO = A.ACTIVITY_NO
+
+    	WHERE P.MEMBER_NO = #{memberNo}
+    	AND P.PRACTICE_STATUS = 'Y'
+
+    	<if test="startDate != null and startDate != ''">
+        	AND P.PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
+    	</if>
+
+    	<if test="endDate != null and endDate != ''">
+        	AND P.PRACTICE_DATE &lt; TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1
+    	</if>
+
+    	<if test="activityNo != null">
+        	AND P.ACTIVITY_NO = #{activityNo}
+    	</if>
+
+    	GROUP BY A.ACTIVITY_CATEGORY
+    	ORDER BY PRACTICE_POINT DESC
+
+	</select>
     
     <!-- 수정할 기존 실천활동 기록 조회 -->
     <select id="selectPracticeOne" resultType="Practice">

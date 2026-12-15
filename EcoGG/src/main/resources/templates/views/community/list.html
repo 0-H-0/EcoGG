@@ -67,13 +67,29 @@
 
 			<!-- 카테고리 -->
 			<div class="category-area">
-				<a th:href="@{/community/list}" class="category-chip"
-					th:classappend="${categoryNo == null} ? ' active' : ''"> 전체 </a> <a
-					th:each="category : ${categoryList}"
-					th:href="@{/community/list(categoryNo=${category.categoryNo})}"
-					th:text="${category.categoryName}" class="category-chip"
-					th:classappend="${categoryNo != null and categoryNo == category.categoryNo} ? ' active' : ''">
-					카테고리 </a>
+
+				<!-- 카테고리 제목 및 설명 -->
+				<div class="category-heading">
+					<p class="category-eyebrow">COMMUNITY CATEGORIES</p>
+
+					<h3>게시판 둘러보기</h3>
+
+					<p>관심 있는 주제를 선택해 다양한 이야기를 만나보세요.</p>
+				</div>
+
+				<!-- 카테고리 버튼 -->
+				<div class="category-chips">
+
+					<a th:href="@{/community/list}" class="category-chip"
+						th:classappend="${categoryNo == null} ? ' active' : ''"> 전체 </a> <a
+						th:each="category : ${categoryList}"
+						th:href="@{/community/list(categoryNo=${category.categoryNo})}"
+						th:text="${category.categoryName}" class="category-chip"
+						th:classappend="${categoryNo != null and categoryNo == category.categoryNo} ? ' active' : ''">
+						카테고리 </a>
+
+				</div>
+
 			</div>
 
 			<!-- 게시글 헤더 -->

@@ -117,8 +117,8 @@ communityEditor.events.on('change', function() {
     updateEditorCharCount();
 
     updateEditorImageInfo();
-	
-	updateThumbnailPreview();
+
+    updateThumbnailPreview();
 
 });
 
@@ -128,8 +128,8 @@ communityEditor.waitForReady().then(function() {
     updateEditorCharCount();
 
     updateEditorImageInfo();
-	
-	updateThumbnailPreview();
+
+    updateThumbnailPreview();
 
 });
 
@@ -478,6 +478,7 @@ function getEditorImageState() {
     };
 }
 
+
 // 대표 이미지 미리보기 갱신
 function updateThumbnailPreview() {
 
@@ -487,56 +488,113 @@ function updateThumbnailPreview() {
     const thumbnailIndex =
         document.getElementById('thumbnailIndex');
 
+    const thumbnailSelectGroup =
+        document.getElementById('thumbnailSelectGroup');
+
+    // 필요한 요소가 없으면 종료
+    if (!previewList || !thumbnailIndex || !thumbnailSelectGroup) {
+        return;
+    }
+
+    // 현재 선택된 대표 이미지 주소 저장
+    const selectedThumbnailSrc =
+        thumbnailSelectGroup.dataset.selectedThumbnailSrc || '';
+
     // 현재 에디터 본문의 이미지 가져오기
     const images =
-        communityEditor.editor.querySelectorAll('img');
+        Array.from(communityEditor.editor.querySelectorAll('img'));
 
-    // 기존 미리보기 내용 초기화
-    previewList.innerHTML = '';
+    // 기존 미리보기 초기화
+    previewList.replaceChildren();
 
     // 이미지가 없는 경우
     if (images.length === 0) {
 
-        previewList.innerHTML =
-            '<p class="thumbnail-empty">본문에 이미지를 첨부하면 여기에 표시됩니다.</p>';
+        const emptyMessage = document.createElement('p');
+
+        emptyMessage.className = 'thumbnail-empty';
+
+        emptyMessage.textContent =
+            '본문에 이미지를 첨부하면 여기에 표시됩니다.';
+
+        previewList.appendChild(emptyMessage);
 
         thumbnailIndex.value = 0;
 
+        // 선택된 이미지 정보 초기화
+        delete thumbnailSelectGroup.dataset.selectedThumbnailSrc;
+
         return;
     }
-	
-	// 이미지마다 미리보기 생성
-	images.forEach(function(img, index) {
 
-	    // 미리보기 이미지 생성
-	    const previewImage = document.createElement('img');
+    // 기존에 선택했던 이미지가 현재 본문에 있는지 확인
+    let selectedIndex = images.findIndex(function(img) {
 
-	    // 에디터 이미지 주소 사용
-	    previewImage.src = img.getAttribute('src');
+        return img.getAttribute('src') === selectedThumbnailSrc;
 
-	    // 미리보기 이미지 CSS 클래스 지정
-	    previewImage.className = 'thumbnail-preview-image';
-		
-		// 미리보기 영역에 이미지 추가
-		previewList.appendChild(previewImage);
-		
-		// 이미지 클릭 시 대표 이미지 선택
-		previewImage.addEventListener('click', function() {
-			
-			// 모든 이미지의 선택 표시 제거
-			previewList.querySelectorAll('img').forEach(function(image) {
-				image.classList.remove('selected');
-			});
-			
-			// 클릭한 이미지에 선택 표시 추가
-			previewImage.classList.add('selected');
-			
-			// 클릭한 이미지의 순서 저장
-			thumbnailIndex.value = index;
-			
-		})
+    });
 
-	});
+    // 기존 선택 이미지가 없다면 첫 번째 이미지 선택
+    if (selectedIndex === -1) {
+
+        selectedIndex = 0;
+
+    }
+
+    // 이미지마다 미리보기 생성
+    images.forEach(function(img, index) {
+
+        // 미리보기 이미지 생성
+        const previewImage = document.createElement('img');
+
+        // 에디터 이미지 주소 사용
+        const imageSrc = img.getAttribute('src');
+
+        previewImage.src = imageSrc;
+
+        // 미리보기 CSS 클래스 지정
+        previewImage.className = 'thumbnail-preview-image';
+
+        // 현재 대표 이미지에 선택 표시
+        if (index === selectedIndex) {
+
+            previewImage.classList.add('selected');
+
+        }
+
+        // 이미지 클릭 시 대표 이미지 선택
+        previewImage.addEventListener('click', function() {
+
+            // 모든 이미지의 선택 표시 제거
+            previewList.querySelectorAll('img').forEach(function(image) {
+
+                image.classList.remove('selected');
+
+            });
+
+            // 클릭한 이미지에 선택 표시
+            previewImage.classList.add('selected');
+
+            // 선택한 이미지 순서 저장
+            thumbnailIndex.value = index;
+
+            // 선택한 이미지 주소 저장
+            thumbnailSelectGroup.dataset.selectedThumbnailSrc =
+                imageSrc;
+
+        });
+
+        // 미리보기 영역에 이미지 추가
+        previewList.appendChild(previewImage);
+
+    });
+
+    // 현재 대표 이미지의 순서 저장
+    thumbnailIndex.value = selectedIndex;
+
+    // 현재 선택된 이미지 주소 저장
+    thumbnailSelectGroup.dataset.selectedThumbnailSrc =
+        images[selectedIndex].getAttribute('src');
 
 }
 

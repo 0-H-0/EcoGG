@@ -176,18 +176,24 @@
 				</div>
 
 				<!-- 대표 이미지 선택 -->
-				<div class="thumbnail-select-group" id="thumbnailSelectGroup">
+				<div class="thumbnail-select-group" id="thumbnailSelectGroup"
+					th:attr="data-selected-thumbnail-src=${#lists.isEmpty(imageList)
+				        ? ''
+				        : '/community/image/' + imageList[0].imageRename}">
 
 					<label class="form-label">대표 이미지 선택</label>
 
 					<p class="thumbnail-guide">대표 이미지를 선택하지 않으면 첫 번째 이미지가 자동으로 대표
 						이미지로 지정됩니다.</p>
 
+					<!-- 에디터 이미지 미리보기 -->
 					<div id="thumbnailPreviewList" class="thumbnail-preview-list">
+
 						<p class="thumbnail-empty">본문에 이미지를 첨부하면 여기에 표시됩니다.</p>
+
 					</div>
 
-					<!-- 선택한 이미지의 순서 저장 -->
+					<!-- 선택한 대표 이미지 순서 -->
 					<input type="hidden" id="thumbnailIndex" name="thumbnailIndex"
 						value="0">
 
@@ -220,10 +226,6 @@
 		</div>
 
 	</main>
-
-	<footer class="insert-footer">
-		<p>EcoGG · 작은 실천이 만드는 지속 가능한 내일</p>
-	</footer>
 
 	<script th:src="@{/js/community-validation.js}"></script>
 	<script th:src="@{/js/community-image.js}"></script>

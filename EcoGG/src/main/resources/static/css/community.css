@@ -182,14 +182,85 @@
 }
 
 /* ==============================
-   카테고리
+   카테고리 영역
 ============================== */
 
 .category-area {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 17px;
+
     margin-bottom: 35px;
+    padding: 25px 20px 27px;
+
+    border: 1px solid #e5eef8;
+    border-radius: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #f7fbff,
+        #eef6ff
+    );
+
+    text-align: center;
+}
+
+/* 카테고리 제목 영역 */
+
+.category-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 상단 영문 문구 */
+
+.category-eyebrow {
+    margin: 0;
+
+    color: var(--eco-blue);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+/* 카테고리 제목 */
+
+.category-heading h3 {
+    margin: 0;
+
+    color: var(--eco-navy);
+
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+/* 설명 문구 */
+
+.category-heading p:last-child {
+    margin: 0;
+
+    color: var(--eco-muted);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 카테고리 버튼 묶음 */
+
+.category-chips {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
 }
 
 .category-chip {

@@ -41,6 +41,8 @@ public interface CommunityMapper {
 	ArrayList<Reply> selectReplyList(@Param("boardNo") int boardNo, @Param("startRow") int startRow,
 			@Param("endRow") int endRow, @Param("viewerMemberNo") Integer viewerMemberNo);
 
+	Reply selectPinnedReply(@Param("boardNo") int boardNo, @Param("viewerMemberNo") Integer viewerMemberNo);
+
 	int selectReplyCount(@Param("boardNo") int boardNo);
 
 	// 일반 댓글 개수 조회 (페이지 계산용)
@@ -58,6 +60,13 @@ public interface CommunityMapper {
 	int updateReply(Reply reply);
 
 	int deleteReply(@Param("replyNo") int replyNo, @Param("boardNo") int boardNo, @Param("memberNo") int memberNo);
+
+	// 게시글 작성자의 고정댓글 설정 및 해제
+	int updatePinnedReply(@Param("boardNo") int boardNo, @Param("replyNo") Integer replyNo,
+			@Param("memberNo") int memberNo);
+
+	// 댓글 삭제 시 해당 댓글이 고정되어 있으면 고정 해제
+	int clearPinnedReply(@Param("boardNo") int boardNo, @Param("replyNo") int replyNo);
 
 	int insertBoardLike(@Param("memberNo") int memberNo, @Param("boardNo") int boardNo);
 

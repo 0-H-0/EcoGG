@@ -3,10 +3,12 @@ package semi.project.member.model.mapper;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import semi.project.member.model.vo.Badge;
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.PasswordResetToken;
 import semi.project.member.model.vo.SanctionInfo;
@@ -91,4 +93,7 @@ public interface MemberMapper {
 
 	// 회원 프로필 설정 변경
 	int updateProfile(Member member);
+
+	// 전체 뱃지 목록 및 회원의 획득 여부 조회
+	List<Badge> selectBadges(int memberNo);
 }

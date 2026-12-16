@@ -1,10 +1,19 @@
 package semi.project.fetch.controller;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.metadata.IIOMetadata;
+import javax.imageio.stream.ImageInputStream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -14,9 +23,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.thymeleaf.context.Context;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -593,24 +606,94 @@ public class FetchController {
 	}
 	
 	@PostMapping("/updateProfile")
-	public int updateProfile(@RequestBody Member member, HttpSession session) {
+	public int updateProfile(@RequestPart("profile") Member member, @RequestPart(value="photo", required= false) MultipartFile photo, HttpSession session) {
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) return -1;
 		member.setMemberNo(loginUser.getMemberNo());
-		// 프로필 이미지 유형 검증 (개인 사진 업로드 구현 전까지 SVG만 허용)
-		if(!"SVG".equals(member.getProfileType())) return -2;
 		
-		//기본 프로필 이미지 코드 검증
-		List<String> allowedImages = List.of("DEFAULT", "PROFILE", "CALF", "EARTH", "SUN", "WATER", "SMILE", "HEART", "STAR", "FLOWER", "CAT", "DOG");
-		if(member.getProfileImage() == null || !allowedImages.contains(member.getProfileImage())) return -2;
+		// 프로필 이미지 유형 검증 (SVG, PHOTO만 허용)
+		if(!"SVG".equals(member.getProfileType()) && !"PHOTO".equals(member.getProfileType())) return -2;
+		
+		if(member.getProfileType().equals("SVG")) {
+			if(photo != null) return -4;
+			//기본 프로필 이미지 코드 검증
+			List<String> allowedImages = List.of("DEFAULT", "PROFILE", "CALF", "EARTH", "SUN", "WATER", "SMILE", "HEART", "STAR", "FLOWER", "CAT", "DOG");
+			if(member.getProfileImage() == null || !allowedImages.contains(member.getProfileImage())) return -2;
+		} else {
+			if(photo != null && photo.isEmpty()) return -4;
+			if(photo != null && !photo.isEmpty()) {
+				if(photo.getSize() > 5*1024*1024) return -3;
+				List<String> allowedPhoto = List.of("image/jpeg", "image/png", "image/gif");
+				String contentType = photo.getContentType();
+				if(contentType == null || !allowedPhoto.contains(contentType)) return -4;
+				ImageReader reader = null;
+				try (InputStream inputStream = photo.getInputStream();
+						ImageInputStream imageInputStream = ImageIO.createImageInputStream(inputStream)) {
+					if(imageInputStream == null) return -4;
+					Iterator<ImageReader> readers = ImageIO.getImageReaders(imageInputStream);
+					if(!readers.hasNext()) return -4;
+					reader = readers.next();
+					reader.setInput(imageInputStream);
+					String formatName = reader.getFormatName().toLowerCase(Locale.ROOT);
+					if(!("image/"+formatName).equals(contentType)) return -4;
+					int frameCount = 1;
+					if("gif".equals(formatName)) {
+						IIOMetadata metadata = reader.getStreamMetadata();
+						if(metadata == null) return -4;
+						Node root = metadata.getAsTree("javax_imageio_gif_stream_1.0");
+						Node child = root.getFirstChild();
+						while(child != null) {
+							if(child.getNodeName().equals("LogicalScreenDescriptor")) break;
+							child = child.getNextSibling();
+						}
+						if(child == null) return -4;
+						// GIF 전체 캔버스의 속성 목록 가져오기
+						NamedNodeMap attributes = child.getAttributes();
+						if(attributes == null) return -4;
+						// 가로·세로 크기 속성 가져오기
+						Node widthNode = attributes.getNamedItem("logicalScreenWidth");
+						Node heightNode = attributes.getNamedItem("logicalScreenHeight");
+						// 필요한 속성이 존재하는지 확인
+						if(widthNode == null || heightNode == null) return -4;
+						// 속성값을 정수로 변환
+						int canvasWidth = Integer.parseInt(widthNode.getNodeValue());
+						int canvasHeight = Integer.parseInt(heightNode.getNodeValue());
+						if(canvasWidth <= 0 || canvasHeight <= 0) return -4;
+						if(canvasWidth > 2048 || canvasHeight > 2048) return -5;
+						
+						frameCount = reader.getNumImages(true);
+						if(frameCount <= 0) return -4;
+						if(frameCount > 100) return -6;
+						for(int i = 1; i < frameCount; i++) {
+							int frameWidth = reader.getWidth(i);
+							int frameHeight = reader.getHeight(i);
+							if(frameWidth > 2048 || frameHeight > 2048) return -5;
+						}
+					}
+					int width = reader.getWidth(0);
+					int height = reader.getHeight(0);
+					if(width > 2048 || height > 2048) return -5;
+					for(int i = 0; i < frameCount; i++) {
+						BufferedImage bi = reader.read(i);
+						if(bi == null) return -4;
+						bi.flush();
+					}
+				} catch(IOException | NumberFormatException e) {
+					e.printStackTrace();
+					return -4;
+				} finally {
+					if(reader!= null) reader.dispose();
+				}
+			}
+		}
 		
 		// 프로필 테두리 번호 범위 검증 (미적용 시 null 허용)
-		if(member.getProfileBorder() != null || member.getProfileBorder() < 1 || member.getProfileBorder() > 5) return -2;
+		if(member.getProfileBorder() != null && (member.getProfileBorder() < 1 || member.getProfileBorder() > 5)) return -2;
 		
 		// 대표 뱃지 번호 검증 (미설정 시 null 허용)
 		if(member.getRepresentativeBadgeNo() != null && member.getRepresentativeBadgeNo() < 1) return -2;
 		
-		int result = mService.updateProfile(member);
+		int result = mService.updateProfile(member, photo);
 		
 		if(result > 0) {
 			loginUser.setProfileType(member.getProfileType());

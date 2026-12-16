@@ -253,6 +253,62 @@
 		    gap: 20px;
 		}
 		
+		/* 신고 대상 현재 상태 영역 */
+		.report-target-status-area {
+		    grid-column: 1 / -1;
+		    display: flex;
+		    align-items: center;
+		    justify-content: space-between;
+		    gap: 16px;
+		    padding-top: 20px;
+		    border-top: 1px solid var(--border-color);
+		}
+		
+		/* 신고 대상 삭제 버튼 */
+		.report-delete-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 6px;
+		    flex-shrink: 0;
+		    padding: 10px 14px;
+		    background: #fce8e8;
+		    color: #c05050;
+		    border: 1px solid #e4b4b4;
+		    border-radius: 8px;
+		    font-family: inherit;
+		    font-size: 13px;
+		    font-weight: 600;
+		    white-space: nowrap;
+		    cursor: pointer;
+		    transition: none;
+		}
+		
+		/* 삭제 버튼 아이콘 */
+		.report-delete-btn svg {
+		    width: 16px;
+		    height: 16px;
+		}
+		
+		/* 삭제 버튼 마우스 효과 */
+		.report-delete-btn:hover:not(:disabled) {
+		    background: #c05050;
+		    border-color: #c05050;
+		    color: #ffffff;
+		}
+		
+		/* 삭제 버튼 비활성화 */
+		.report-delete-btn:disabled {
+		    background: #eeeeee;
+		    color: #999999;
+		    border-color: #dddddd;
+		    cursor: not-allowed;
+		}
+		
+		/* 신고 대상 조회 중 버튼 숨김 */
+		.report-delete-btn.loading {
+		    visibility: hidden;
+		}
 	</style>
 	
 	</head>
@@ -937,7 +993,19 @@
         
         // 원본 게시글 상세조회 주소
         const originalBoardUrl = /*[[@{/community/detail}]]*/ "/community/detail";
-
+		
+    	// 관리자 게시글 상세조회 주소
+        const boardDetailUrl = /*[[@{/admin/board-detail}]]*/ "/admin/board-detail";
+            
+        // 관리자 댓글 상세조회 주소
+        const replyDetailUrl = /*[[@{/admin/reply-detail}]]*/ "/admin/reply-detail";
+        
+        // 관리자 게시글 상태 변경 주소
+        const boardStatusUrl = /*[[@{/admin/board}]]*/ "/admin/board";
+        
+        // 관리자 댓글 상태 변경 주소
+        const replyStatusUrl = /*[[@{/admin/reply}]]*/ "/admin/reply";
+        
         // Lucide 아이콘 생성
         if(typeof lucide !== 'undefined') {
             lucide.createIcons();
@@ -1015,13 +1083,14 @@
             	
             	// 현재 선택한 신고 정보 저장
             	selectedReport = {
-            			reportType: data.reportType,
-            			boardNo: Number(data.boardNo),
-            			targetNo: data.reportType === 'BOARD'
-            				? Number(data.boardNo)
-            				: Number(data.replyNo),
-           				reporterNo: Number(data.reporterNo),
-           				reportStatus: data.reportStatus
+            	    reportType: data.reportType,
+            	    boardNo: Number(data.boardNo),
+            	    targetNo: data.reportType === 'BOARD'
+            	        ? Number(data.boardNo)
+            	        : Number(data.replyNo),
+            	    reporterNo: Number(data.reporterNo),
+            	    reportStatus: data.reportStatus,
+            	    targetStatus: null
             	};
             	
             	// 신고 유형
@@ -1108,8 +1177,246 @@
             	
             	// 닫기 버튼에 포커스 이동
             	document.querySelector('#reportDetailModal .admin-modal-close').focus();
+            	
+            	// 신고 대상 현재 상태 조회
+            	loadReportTargetStatus();
             
         	}
+        
+        // 신고 대상 현재 상태 조회
+        async function loadReportTargetStatus() {
+        	
+        	// 선택 신고 정보 확인
+        	if(!selectedReport) {
+        		return;
+        	}
+        	
+        	const report = selectedReport;
+        	
+        	// 상태 표시 및 삭제 버튼 가져오기
+        	const status = document.getElementById('detailTargetStatus');
+        	const deleteBtn = document.getElementById('deleteTargetBtn');
+        	const deleteBtnText = document.getElementById('deleteTargetBtnText');
+        	
+        	// 게시글 신고 여부
+        	const isBoard = report.reportType === 'BOARD';
+        	
+        	// 초기 상태 설정
+        	report.targetStatus = null;
+        	deleteBtn.classList.add('loading');
+        	
+        	status.textContent = '확인 중';
+        	status.className = 'admin-status inactive';
+        	
+        	deleteBtn.disabled = true;
+        	deleteBtnText.textContent = isBoard ? '게시글 삭제' : '댓글 삭제';
+        	
+        	// 신고 유형 및 대상 번호 검사
+        	if((report.reportType !== 'BOARD' && report.reportType !== 'REPLY')
+        					|| !Number.isInteger(report.targetNo)
+        					|| report.targetNo <= 0) {
+        		
+        		status.textContent = '확인 불가';
+        		deleteBtn.classList.remove('loading');
+        		return;
+        	}
+        	
+        	// 신고 유형에 따른 상세조회 주소
+        	const url = isBoard ? boardDetailUrl + '/' + report.targetNo
+        						: replyDetailUrl + '/' + report.targetNo;
+        	
+        	try {
+        		
+        		//현재 사애 조회 요청
+        		const response = await fetch(url, {
+        			method: 'GET',
+        			cache: 'no-store'
+        		});
+        		
+        		// 다른 신고를 선택했거나 모달을 닫은 경우
+        		if(selectedReport !== report) {
+        			return;
+        		}
+        		
+        		// 신고 대상이 없는 경우
+        		if(response.status === 404) {
+        			status.textContent = '대상 없음';
+        			return;
+        		}
+        		
+        		// 조회 실패
+        		if(!response.ok) {
+        			throw new Error('신고 대상 조회 실패');
+        		}
+        		
+        		const result = await response.json();
+        		
+        		// 이전 조회 결과가 다른 신고에 적용되는 것 방지
+        		if(selectedReport !== report) {
+        			return;
+        		}
+        		
+        		// 게시글 또는 댓글 상태 가져오기
+        		report.targetStatus = isBoard ? result.boardStatus
+        									  : result.replyStatus;
+        		
+        		// 정상 상태
+        		if(report.targetStatus === 'Y') {
+        			
+        			status.textContent = '정상';
+        			status.className = 'admin-status normal';
+        			
+        			deleteBtn.disabled = isProcessing;
+        			
+       			// 삭제 상태
+        		} else if(report.targetStatus === 'N') {
+        			
+        			status.textContent = '삭제됨';
+        			status.className = 'admin-status deleted';
+        			
+        			deleteBtnText.textContent = '이미 삭제됨';
+        			
+        		} else {
+        			status.textContent = '확인 불가';
+        			
+        		}
+        		
+        	} catch(error) {
+        		
+        		if(selectedReport !== report) {
+        			return;
+        		}
+        		
+        		console.error(error);
+        		
+        		report.targetStatus = null;
+        		status.textContent = '확인 불가';
+        		status.className = 'admin-status inactive';
+        		
+        		deleteBtn.disabled = true;
+        		
+        	} finally {
+        		
+        		// 현재 선택한 신고가 동일한 경우에만 버튼 표시
+        		if(selectedReport === report) {
+        			deleteBtn.classList.remove('loading');
+        		}
+        	}
+        	
+        }
+        
+        // 신고 대상 삭제
+        async function deleteReportTarget() {
+        	
+        	// 선택한 신고 및 중복 요청 확인
+        	if(!selectedReport || isProcessing) {
+        		return;
+        	}
+        	
+        	const report = selectedReport;
+        	
+        	// 정상 상태인 대상만 삭제 가능
+        	if(report.targetStatus !== 'Y') {
+        		alert('삭제할 수 없는 대상입니다.');
+        		return;
+        	}
+        	
+        	// 신고 유형 확인
+        	if(report.reportType !== 'BOARD' && report.reportType !== 'REPLY') {
+        		return;
+        	}
+        	
+        	// 대상 번호 확인
+        	if(!Number.isInteger(report.targetNo) || report.targetNo <= 0) {
+        		return;
+        	}
+        	
+        	const isBoard = report.reportType === 'BOARD';
+        	const targetName = isBoard ? '게시글' : '댓글';
+        	
+        	// 삭제 여부 확인
+        	if(!confirm('해당 ' + targetName + '을(를) 삭제하시겠습니까?')) {
+        		return;
+        	}
+        	
+        	// 중복 요청 방지
+        	isProcessing = true;
+        	
+        	// 버튼 비활성화
+        	const deleteBtn = document.getElementById('deleteTargetBtn');
+        	const resolveBtn = document.getElementById('resolveReportBtn');
+        	const rejectBtn = document.getElementById('rejectReportBtn');
+        	
+        	deleteBtn.disabled = true;
+        	resolveBtn.disabled = true;
+        	rejectBtn.disabled = true;
+        	
+        	// 신고 유형에 따른 삭제 요청 주소
+        	const url = isBoard ? boardStatusUrl + '/' + report.targetNo + '/status?boardStatus=N'
+    							: replyStatusUrl + '/' + report.targetNo + '/status?replyStatus=N';
+        	
+        	try {
+        		
+        		// 삭제 요청
+        		const response = await fetch(url, {
+        			method: 'PATCH'
+        		});
+        		
+        		// 로그인 및 관리자 권한 확인
+        		if(response.status === 401 || response.status === 403){
+        			alert('로그인 또는 관리자 권한을 확인해주세요.');
+        			return;
+        		}
+        		
+        		// 대상이 없거나 이미 삭제된 경우
+        		if(response.status === 404) {
+        			alert('대상이 없거나 이미 삭제되었습니다');
+        			return;
+        		}
+        		
+        		// 삭제 요청 실패
+        		if(!response.ok) {
+        			throw new Error('삭제 요청 실패');
+        		}
+        		
+        		// 삭제 요청 결과 가져오기
+        		const result = await response.json();
+        		
+        		// 삭제 성공
+        		if(result === 1) {
+        			
+        			report.targetStatus = 'N';
+        			
+        			alert(targetName + '이(가) 삭제되었습니다.');
+        			
+        		} else {
+        			
+        			alert('삭제에 실패했습니다.');
+        			
+        		}
+        		
+        	} catch(error) {
+        		console.error(error);
+        		alert('삭제 처리 중 오류가 발생했습니다.');
+        		
+        	} finally {
+
+        	    // 현재 상태 다시 조회
+        	    await loadReportTargetStatus();
+
+        	    // 처리 상태 초기화
+        	    isProcessing = false;
+
+        	    // 미처리 신고 여부 확인
+        	    const isPending = selectedReport?.reportStatus === 'PENDING';
+
+        	    // 버튼 상태 복구
+        	    resolveBtn.disabled = !isPending;
+        	    rejectBtn.disabled = !isPending;
+        	    deleteBtn.disabled = selectedReport?.targetStatus !== 'Y';
+
+        	}
+        }
         
         // 원본 게시글 이동
         function openOriginalBoard() {
@@ -1191,6 +1498,7 @@
         	// 처리 버튼 비활성화
         	document.getElementById('resolveReportBtn').disabled = true;
         	document.getElementById('rejectReportBtn').disabled = true;
+        	document.getElementById('deleteTargetBtn').disabled = true;
         	
         	// Controller에 전달할 데이터
         	const params = new URLSearchParams({
@@ -1265,6 +1573,7 @@
        			
        			document.getElementById('resolveReportBtn').disabled = !isPending;
        			document.getElementById('rejectReportBtn').disabled = !isPending;
+       			document.getElementById('deleteTargetBtn').disabled = selectedReport?.targetStatus !== 'Y';
        		}
         }
 		

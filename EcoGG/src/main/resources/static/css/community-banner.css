@@ -1,0 +1,407 @@
+/* ==============================
+   EcoGG Community shared banner
+============================== */
+/* The update page keeps the form narrow while matching the list banner width. */
+.community-banner-wrap {
+	max-width: 1140px;
+	margin: 0 auto;
+	padding-top: 65px;
+}
+
+.update-form-wrap {
+	padding-top: 0;
+}
+
+.community-heading {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	min-height: 270px;
+	height: 270px;
+	padding: 32px 48px;
+	margin-bottom: 38px;
+	border-radius: 18px;
+	background: linear-gradient(115deg, #D4EBFF 0%, #91C5ED 100%);
+	animation: bannerEnter 0.75s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+.community-heading::before,
+.community-heading::after {
+	content: "";
+	position: absolute;
+	z-index: 0;
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.community-heading::before {
+	width: 260px;
+	height: 260px;
+	left: 40%;
+	bottom: -205px;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.community-heading::after {
+	width: 370px;
+	height: 370px;
+	right: -100px;
+	top: -160px;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.hero-content {
+	position: relative;
+	z-index: 3;
+	width: 48%;
+	max-width: 520px;
+}
+
+.community-eyebrow {
+	margin: 0 0 17px;
+	color: #216CA6;
+	font-size: 12px;
+	font-weight: 750;
+	letter-spacing: 2px;
+}
+
+.community-heading h1 {
+	margin: 0;
+	color: #193650;
+	font-size: 44px;
+	font-weight: 850;
+	line-height: 1.3;
+	letter-spacing: -1.6px;
+}
+
+.community-heading h1 span {
+	color: #1875B8;
+}
+
+.community-description {
+	max-width: 430px;
+	margin: 17px 0 0;
+	color: #536F85;
+	font-size: 15px;
+	line-height: 1.8;
+	word-break: keep-all;
+}
+
+/* Globe illustration: independent CSS elements make the motion lightweight. */
+.hero-visual {
+	position: absolute;
+	z-index: 1;
+	left: 43.5%;
+	top: 42px;
+	width: 180px;
+	height: 185px;
+	pointer-events: none;
+}
+
+.hero-orbit {
+	position: absolute;
+	left: 1px;
+	top: 38px;
+	width: 174px;
+	height: 94px;
+	border: 2px solid rgba(255, 255, 255, 0.76);
+	border-radius: 50%;
+	transform: rotate(-24deg);
+	box-shadow: 0 0 14px rgba(255, 255, 255, 0.28);
+	animation: orbitDrift 9s ease-in-out infinite;
+}
+
+.hero-globe {
+	position: absolute;
+	left: 31px;
+	top: 28px;
+	width: 116px;
+	height: 116px;
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, 0.62);
+	border-radius: 50%;
+	background: radial-gradient(circle at 31% 25%, #DDF7FF 0%, #83D0F2 22%, #399CD8 62%, #226BAE 100%);
+	box-shadow: inset -12px -13px 22px rgba(17, 72, 129, 0.22), 0 12px 24px rgba(37, 111, 169, 0.2);
+	animation: globeFloat 4.8s ease-in-out infinite;
+}
+
+.hero-globe::before {
+	content: "";
+	position: absolute;
+	left: 13px;
+	top: 8px;
+	width: 46px;
+	height: 27px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.28);
+	filter: blur(7px);
+}
+
+.hero-continent {
+	position: absolute;
+	display: block;
+	background: linear-gradient(135deg, #A8E39B, #4CAE78);
+	box-shadow: inset -3px -3px 5px rgba(37, 125, 83, 0.12);
+}
+
+.hero-continent-one {
+	left: 18px;
+	top: 24px;
+	width: 39px;
+	height: 32px;
+	border-radius: 58% 42% 54% 46%;
+	transform: rotate(-22deg);
+	clip-path: polygon(12% 13%, 42% 0, 57% 17%, 91% 14%, 100% 49%, 75% 62%, 65% 100%, 36% 80%, 22% 57%, 0 43%);
+}
+
+.hero-continent-two {
+	right: 17px;
+	bottom: 17px;
+	width: 34px;
+	height: 43px;
+	border-radius: 48% 52% 39% 61%;
+	transform: rotate(24deg);
+	clip-path: polygon(24% 0, 79% 9%, 100% 43%, 73% 61%, 84% 100%, 41% 85%, 15% 55%, 0 25%);
+}
+
+.hero-leaf {
+	position: absolute;
+	width: 17px;
+	height: 10px;
+	border-radius: 100% 0 100% 0;
+	background: linear-gradient(135deg, #B8E9A6, #4BAE78);
+	box-shadow: 0 3px 7px rgba(45, 126, 85, 0.16);
+	animation: leafDrift 4.2s ease-in-out infinite;
+}
+
+.hero-leaf-one {
+	left: 8px;
+	top: 20px;
+	transform: rotate(24deg);
+}
+
+.hero-leaf-two {
+	right: 3px;
+	bottom: 27px;
+	width: 13px;
+	height: 8px;
+	animation-delay: -1.7s;
+}
+
+.hero-leaf-three {
+	left: 25px;
+	bottom: 4px;
+	width: 12px;
+	height: 8px;
+	animation-delay: -2.5s;
+}
+
+.hero-spark {
+	position: absolute;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.95);
+	box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+	animation: sparkPulse 2.4s ease-in-out infinite;
+}
+
+.hero-spark-one {
+	top: 8px;
+	right: 27px;
+}
+
+.hero-spark-two {
+	left: 2px;
+	bottom: 45px;
+	width: 4px;
+	height: 4px;
+	animation-delay: -1.2s;
+}
+
+/* Floating message cards */
+.hero-cards {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	right: 6%;
+	pointer-events: none;
+	width: 46%;
+	height: 100%;
+}
+
+.hero-card {
+	position: absolute;
+	min-width: 225px;
+	padding: 12px 18px;
+	border: 1px solid rgba(255, 255, 255, 0.72);
+	border-radius: 14px;
+	background-color: #FFFFFF;
+	box-shadow: 0 8px 25px rgba(55, 107, 155, 0.1);
+	color: #244C66;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.35;
+	white-space: nowrap;
+	animation: cardFloat 4.4s ease-in-out infinite;
+	will-change: transform;
+}
+
+.hero-card small {
+	display: block;
+	margin: 3px 0 0 40px;
+	color: #718DA0;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.hero-card-first {
+	top: 24px;
+	right: 8%;
+	animation-delay: -0.4s;
+}
+
+.hero-card-second {
+	top: 112px;
+	right: 38%;
+	background-color: #E5F4EB;
+	animation-delay: -1.8s;
+}
+
+.hero-card-third {
+	top: 200px;
+	right: 0;
+	animation-delay: -3.1s;
+}
+
+.hero-symbol {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background-color: #E5F1FC;
+	color: #287FB8;
+	font-size: 20px;
+	vertical-align: middle;
+}
+
+.hero-card-second .hero-symbol {
+	background-color: #CCE7D8;
+	color: #DC3545;
+}
+
+.hero-dot {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 7px;
+	border-radius: 50%;
+	background-color: #388DC4;
+	box-shadow: 0 0 0 3px rgba(56, 141, 196, 0.13);
+	animation: dotBlink 2s ease-in-out infinite;
+}
+
+@keyframes bannerEnter {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes globeFloat {
+	0%, 100% { transform: translateY(0) rotate(-3deg); }
+	50% { transform: translateY(-9px) rotate(3deg); }
+}
+
+@keyframes orbitDrift {
+	0%, 100% { transform: rotate(-24deg) scaleY(1); }
+	50% { transform: rotate(-15deg) scaleY(0.92); }
+}
+
+@keyframes leafDrift {
+	0%, 100% { translate: 0 0; rotate: -7deg; }
+	50% { translate: 4px -8px; rotate: 10deg; }
+}
+
+@keyframes cardFloat {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-9px); }
+}
+
+@keyframes dotBlink {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.35; }
+}
+
+@keyframes sparkPulse {
+	0%, 100% { opacity: 0.45; scale: 0.85; }
+	50% { opacity: 1; scale: 1.15; }
+}
+
+@media (max-width: 900px) {
+	.community-heading {
+		height: 250px;
+		min-height: 250px;
+		padding: 26px 30px;
+	}
+	.hero-content { width: 47%; }
+	.community-heading h1 { font-size: 34px; }
+	.community-description { font-size: 12px; }
+	.hero-visual { left: 42%; top: 42px; transform: scale(0.82); transform-origin: top left; }
+	.hero-cards { right: 3%; width: 49%; }
+	.hero-card { min-width: 185px; padding: 10px 13px; font-size: 13px; }
+	.hero-card small { margin-left: 34px; font-size: 10px; }
+	.hero-symbol { width: 27px; height: 27px; font-size: 17px; }
+	.hero-card-first { top: 14px; right: 0; }
+	.hero-card-second { top: 98px; right: 27%; }
+	.hero-card-third { top: 182px; right: 0; }
+}
+
+@media (max-width: 768px) {
+	.community-banner-wrap { padding-top: 35px; }
+}
+
+@media (max-width: 600px) {
+	.community-heading {
+		align-items: flex-start;
+		height: 325px;
+		min-height: 325px;
+		padding: 22px 20px;
+		margin-bottom: 28px;
+	}
+	.hero-content { width: 100%; max-width: 100%; }
+	.community-eyebrow { margin-bottom: 12px; font-size: 10px; }
+	.community-heading h1 { font-size: 28px; }
+	.community-description { max-width: 73%; margin-top: 10px; font-size: 11px; line-height: 1.55; }
+	.hero-visual { left: auto; right: 2px; top: 14px; transform: scale(0.65); transform-origin: top right; opacity: 0.85; }
+	.hero-cards { left: 15px; right: 15px; top: auto; bottom: 12px; width: auto; height: 112px; }
+	.hero-card { top: auto; bottom: 4px; width: 31.5%; min-width: 0; padding: 9px 6px; border-radius: 11px; font-size: 10px; line-height: 1.35; text-align: center; white-space: normal; }
+	.hero-card small { margin: 5px 0 0; font-size: 9px; line-height: 1.3; white-space: normal; }
+	.hero-symbol { display: flex; width: 24px; height: 24px; margin: 0 auto 5px; font-size: 15px; }
+	.hero-card-first { left: 0; right: auto; animation-delay: -0.4s; }
+	.hero-card-second { left: 34.25%; right: auto; bottom: 12px; animation-delay: -1.8s; }
+	.hero-card-third { left: auto; right: 0; animation-delay: -3.1s; }
+}
+
+@media (max-width: 380px) {
+	.community-heading h1 { font-size: 25px; }
+	.community-description { max-width: 68%; font-size: 10px; }
+	.hero-card { font-size: 9px; }
+	.hero-card small { font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.community-heading,
+	.hero-globe,
+	.hero-orbit,
+	.hero-leaf,
+	.hero-spark,
+	.hero-card,
+	.hero-dot {
+		animation: none !important;
+		will-change: auto;
+	}
+}

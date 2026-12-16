@@ -73,6 +73,9 @@
     transform: translateY(-3px) rotate(45deg);
 }
 .site-nav .is-open .sub-toggle::after { transform: rotate(225deg); }
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+    .site-nav .sub-toggle { display: none; }
+}
 .site-nav .sub-list {
     display: none;
     position: absolute;

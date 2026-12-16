@@ -82,4 +82,13 @@ public interface MemberMapper {
 	
 	// 문의 접수 시점 이전의 가장 최근 회원 제재 사유 조회
 	String findInquirySanctionReason(@Param("memberNo") int memberNo, @Param("inquiryDate") LocalDateTime inquiryDate);
+
+	// 현재 회원 등급 조회
+	String selectMemberGrade(int memberNo);
+	
+	// 회원 뱃지 보유 여부 확인
+	int checkMemberBadge(@Param("memberNo") int memberNo, @Param("badgeNo") int badgeNo);
+
+	// 회원 프로필 설정 변경
+	int updateProfile(Member member);
 }

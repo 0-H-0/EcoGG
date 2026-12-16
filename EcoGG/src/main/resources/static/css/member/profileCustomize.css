@@ -43,10 +43,9 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .section-title {font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 20px;}
 .section-title::before {content: ""; display: inline-block; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; margin-right: 8px; vertical-align: middle;}
 .profile-preview {background: #f8fafc; border-radius: 12px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;}
-.preview-border[data-level="2"] {border-color: #1261bd;}
 /* 프로필 이미지 및 테두리 */
-.preview-avatar {width: 130px; height: 130px; position: relative;}
-.preview-border {position: absolute; inset: 0; border-radius: 50%; border: 3px solid lightgray;}
+.preview-avatar {width: 160px; height: 160px; position: relative;}
+.preview-border {position: absolute; inset: -18px; border-radius: 50%; border: none; z-index: 1;}
 .preview-image {position: absolute; inset: 10px; border-radius: 50%; background: #eff6f0; display: flex; align-items: center; justify-content: center; overflow: hidden;}
 /* 회원 등급 및 닉네임 */
 .preview-level {font-size: 13px; font-weight: 800; color: var(--blue); letter-spacing: 2px;}
@@ -83,11 +82,13 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .border-art {width: 68px; height: 68px; border-radius: 50%; border: 3px solid #94a3b8;}
 /* 테두리 버튼 상태별 디자인 */
 .border-item:hover {border-color: #94a3b8;}
-.border-item.selected {background: #eaf5ff; border-color: var(--blue);}
+.border-item.selected {background: white; border-color: var(--blue);}
 .border-item.selected small {color: var(--blue); font-weight: 600;}
 .border-item.locked {background: #f8fafc;}
 .border-item.locked .border-art {opacity: 0.4;}
 .border-item.locked strong {color: #94a3b8;}
+/* 현재 클릭한 테두리 카드 강조 */
+.border-item.is-focused {background: #eaf5ff; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue);}
 /* 선택한 테두리 상세 영역 */
 .selection-detail {background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;}
 .detail-text {flex: 1;}
@@ -97,6 +98,14 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .apply-btn {height: 38px; padding: 0 16px; border-radius: 8px; background: var(--blue); color: white; border: none; font-size: 13px; font-weight: 600; flex-shrink: 0; transition: background-color 0.2s ease;}
 .apply-btn:not(:disabled):hover {background: #0e4f9c;}
 .apply-btn:disabled {background: #e2e8f0; color: #94a3b8; cursor: not-allowed;}
+#clearBorderBtn, #applyBorderBtn {width: 100px; height: 38px; padding: 0 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0; text-align: center;}
+/* 테두리 */
+.border-art[data-level="1"] {background-size: 125%;}
+.preview-border[data-level="1"], .border-art[data-level="1"] {border: none; background: url("/images/profile/profile1.png") center/ contain no-repeat;}
+.preview-border[data-level="2"], .border-art[data-level="2"] {border: none; background: url("/images/profile/profile2.png") center/ contain no-repeat;}
+.preview-border[data-level="3"], .border-art[data-level="3"] {border: none; background: url("/images/profile/profile3.png") center/ contain no-repeat;}
+.preview-border[data-level="4"], .border-art[data-level="4"] {border: none; background: url("/images/profile/profile4.png") center/ contain no-repeat;}
+.preview-border[data-level="5"], .border-art[data-level="5"] {border: none; background: url("/images/profile/profile5.png") center/ contain no-repeat;}
 
 /* 기본 프로필 이미지 목록 */
 .section-divider {border: none; border-top: 1px solid #e2e8f0; margin: 28px 0;}
@@ -105,7 +114,8 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 /* 기본 프로필 이미지 디자인 */
 .default-image-item svg {width: 32px; height: 32px;}
 .default-image-item:hover {border-color: #94a3b8;}
-.default-image-list:not(.hide-selection) .default-image-item.selected {background: #eaf5ff; border-color: var(--blue);}
+.default-image-list:not(.hide-selection) .default-image-item.selected {background: white; border-color: var(--blue);}
+.default-image-list:not(.hide-selection) .default-image-item.is-focused {background: #eaf5ff; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue)}
 /* 개인 프로필 사진 등록 영역 */
 .upload-area {min-height: 180px; background: #f8fafc; border: 2px dotted #cbd5e1; border-radius: 12px; padding: 20px; display: flex; justify-content: center; align-items: center;}
 .upload-empty {display: flex; flex-direction: column; align-items: center; gap: 8px;}
@@ -149,10 +159,11 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .badge-item strong {font-size: 12px; font-weight: 600; color: var(--navy); text-align: center; line-height: 1.4;}
 /* 명예 뱃지 상태별 디자인 */
 .badge-item:hover {border-color: #94a3b8;}
-.badge-item.selected {background: #eaf5ff; border-color: var(--blue);}
+.badge-item.selected {background: white; border-color: var(--blue);}
 .badge-item.locked {background: #f8fafc;}
 .badge-item.locked img {opacity: 0.4; filter: grayscale(100%);}
 .badge-item.locked strong {color: #94a3b8;}
+.badge-item.is-focused {background: #eaf5ff; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue);}
 
 /* 스크롤 시 고정 영역 */
 .preview-panel {position: sticky; top: 90px;}

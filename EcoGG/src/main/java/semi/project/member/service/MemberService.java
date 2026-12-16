@@ -269,4 +269,29 @@ public class MemberService {
 	public String findInquirySanctionReason(int memberNo, LocalDateTime inquiryDate) {
 		return mapper.findInquirySanctionReason(memberNo, inquiryDate);
 	}
+
+
+	/** 회원 프로필 설정 변경
+	 * @param member 변경할 프로필 정보
+	 * @return 프로필 설정 변경 결과
+	 */
+	public int updateProfile(Member member) {
+		// 현재 회원 등급 조회
+		String memberGrade = mapper.selectMemberGrade(member.getMemberNo());
+		
+		// 회원 등급 조회 실패
+		if(memberGrade == null) return 0;
+		
+		// 일반 회원의 프로필 테두리 사용 권한 검증
+		if(member.getProfileBorder() != null && !"Y".equals(memberGrade)) {
+			if(member.getProfileBorder() > Integer.parseInt(memberGrade)) return -2;
+		}
+		
+		// 대표 뱃지 보유 여부 검증
+		if(member.getRepresentativeBadgeNo() != null) {
+			int badgeCount = mapper.checkMemberBadge(member.getMemberNo(), member.getRepresentativeBadgeNo());
+			if(badgeCount == 0) return -2;
+		}
+		return mapper.updateProfile(member);
+	}
 }

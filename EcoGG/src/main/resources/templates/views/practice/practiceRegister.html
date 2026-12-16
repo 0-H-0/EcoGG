@@ -38,7 +38,8 @@
         
 		<!-- 실천활동 일괄 등록 -->
 		<form th:action="@{/data/insert}" method="post"
-      		  class="practice-register">
+      		  class="practice-register"
+      		  id="practiceRegisterForm">
       		
       		<!-- 실천활동 선택 영역 -->
       		<div class="practice-select-area">
@@ -387,6 +388,84 @@
 
         	실천활동 등록
         </button>
+        
+        <!-- 실천활동 등록 확인 팝업 -->
+        <div class="modal fade" id="registerConfirmModal"
+        	 tabindex="-1" aria-hidden="true">
+        	
+        	<div class="modal-dialog">
+        		<div class="modal-content practice-modal">
+        			
+        			<div class="modal-body p-4">
+        				<h4 class="practice-modal-title">
+        					실천활동 등록
+        				</h4>
+        				
+        				<!-- 등록할 실천활동 건수 -->
+        				<div class="mb-3">
+        					<label class="form-label">
+        						등록할 실천활동
+        					</label>
+        					
+        					<div id="confirmActivityCount"
+        						 class="form-control bg-light">
+        						0건
+        					</div>
+        				</div>
+        				
+        				<!-- 전체 예상 적립 포인트 -->
+        				<div class="mb-3">
+        					<label class="form-label">
+        						전체 예상 적립 포인트
+        					</label>
+        					
+        					<div id="confirmExpectedPoint"
+        						 class="form-control bg-light">
+        						0P
+        					</div>
+        				</div>
+        				
+        				<!-- 실천활동 메모 -->
+        				<div class="mb-3">
+        					<label class="form-label"
+        						   for="practiceMemo">
+        						메모 (선택)
+        					</label>
+        					
+        					<textarea id="practiceMemo"
+        							  name="practiceMemo"
+        							  class="form-control"
+        							  maxlength="30"
+        							  rows="3"
+        							  placeholder="실천활동에 대한 메모를 작성해 주세요."></textarea>
+        				
+        					<!-- 메모 글자 수 -->
+        					<div class="text-end text-muted">
+        						<span id="practiceMemoCount">0</span>/30
+        					</div>
+        					
+        				</div>
+        				
+        			</div>
+        			
+        			<div class="modal-footer">
+        				<button type="button"
+        						class="btn practice-btn-outline"
+        						data-bs-dismiss="modal">
+        					취소
+        				</button>
+        				
+        				<button type="submit"
+        						id="confirmRegisterBtn"
+        						class="btn practice-btn-primary">
+        					등록 완료
+        				</button>
+        				
+        			</div>
+        			
+        		</div>
+        	</div> 
+        </div>
 
         </form>
 
@@ -394,6 +473,9 @@
 
 	<!-- 공통 푸터 -->
 	<div th:replace="~{views/common/footer :: footer}"></div>
+	
+	<!-- Bootstrap JavaScript -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 	
 	<script>
 		
@@ -423,6 +505,27 @@
 		
 		// 실천활동 등록 버튼
 		const registerBtn = document.getElementById("registerBtn");
+		
+		// 실천활동 등록form
+		const practiceRegisterForm = document.getElementById("practiceRegisterForm");
+		
+		// 등록 확인 모달 관련 요소
+		const registerConfirmModalElement = document.getElementById("registerConfirmModal");
+		
+		const registerConfirmModal = new bootstrap.Modal(registerConfirmModalElement);
+		
+		// 등록 확인 정보
+		const confirmActivityCount = document.getElementById("confirmActivityCount");
+		
+		const confirmExpectedPoint = document.getElementById("confirmExpectedPoint");
+		
+		// 메모 관련 요소
+		const practiceMemo = document.getElementById("practiceMemo");
+		
+		const practiceMemoCount = document.getElementById("practiceMemoCount");
+		
+		// 등록 완료 버튼
+		const confirmRegisterBtn = document.getElementById("confirmRegisterBtn");
 		
 		// 활동별 예상 적립 포인트
 		const itemExpectedPoints = document.getElementsByClassName("itemExpectedPoint");
@@ -680,6 +783,54 @@
 		    });
 
 		}
+		
+		// 실천활동 등록 요청 제어
+		practiceRegisterForm.addEventListener("submit", function(event) {
+
+		    // 등록할 실천활동이 없는 경우
+		    if (registerBtn.disabled) {
+		        event.preventDefault();
+		        return;
+		    }
+
+		    // 모달에서 등록 완료 버튼을 클릭한 경우
+		    if (event.submitter == confirmRegisterBtn
+		        && registerConfirmModalElement.classList.contains("show")) {
+
+		        // 메모 길이 확인
+		        if (practiceMemo.value.length > 30) {
+		            event.preventDefault();
+		            alert("메모는 최대 30자까지 작성할 수 있습니다.");
+		            return;
+		        }
+
+		        // 중복 등록 방지
+		        confirmRegisterBtn.disabled = true;
+		        registerBtn.disabled = true;
+
+		        return;
+		    }
+
+		    // 기존 등록 요청 중단
+		    event.preventDefault();
+
+		    // 등록할 실천활동 건수 및 예상 포인트 표시
+		    confirmActivityCount.innerText =
+		        selectedActivityCount.innerText;
+
+		    confirmExpectedPoint.innerText =
+		        expectedPoint.innerText;
+
+		    // 등록 확인 모달 표시
+		    registerConfirmModal.show();
+		});
+
+		// 메모 글자 수 표시
+		practiceMemo.addEventListener("input", function() {
+
+		    practiceMemoCount.innerText = practiceMemo.value.length;
+
+		});
 	
 	</script>
 

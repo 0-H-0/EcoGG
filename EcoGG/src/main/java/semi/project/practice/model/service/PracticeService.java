@@ -926,9 +926,15 @@ public class PracticeService {
 	public int insertPracticeList(ArrayList<Practice> practiceList) {
 
 	    int result = 0;
+	    
+	    // 일괄 등록 번호 발급
+	    int practiceBatchNo = mapper.selectPracticeBatchNo();
 
 	    // 활동별 실천기록 등록
 	    for (Practice p : practiceList) {
+	    	
+	    	// 동일한 일괄 등록 번호 설정
+	    	p.setPracticeBatchNo(practiceBatchNo);
 
 	        int insertResult = insertPractice(p);
 

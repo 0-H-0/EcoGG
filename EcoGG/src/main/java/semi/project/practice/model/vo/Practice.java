@@ -24,6 +24,10 @@ public class Practice {
 	private	int practicePoint;
 	private String practiceStatus;
 	
+	// 일괄 등록 정보
+	private Integer practiceBatchNo;
+	private String practiceMemo;
+	
 	//ACTIVITY 테이블 JOIN 조회용
 	private String activityCategory;
 	private String activityUnit;

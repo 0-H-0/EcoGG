@@ -863,6 +863,9 @@
 
 			    // 선택한 날짜의 총 적립 포인트
 			    let totalPoint = 0;
+			    
+			    // 일괄 등록별 실천기록 영역 관리
+			    const batchGroups =  new Map();
 
 			    // 월별 실천기록 확인
 			    for(const p of calendarPracticeList){
@@ -929,9 +932,47 @@
 			        detailItem.appendChild(activityName);
 			        detailItem.appendChild(detailInfo);
 
-			        // 상세 실천기록 목록에 추가
-			        calendarDetailList.appendChild(detailItem);
+			    // 일괄 등록 번호가 없는 기존 실천기록
+			    if(p.practiceBatchNo == null){
+			    	
+			    	calendarDetailList.appendChild(detailItem);
+			    	
+			    }else{
+			    	
+			    	// 동일한 일괄 등록 영역 조회
+			    	let batchGroup = batchGroups.get(p.practiceBatchNo);
+			    	
+			    	//해당 일괄 등록 영역이 없는 경우
+			    	if(batchGroup == null) {
+			    		
+			    		// 일괄 등록 영역 생성
+			    		batchGroup = document.createElement('div');
+			    		batchGroup.classList.add('practice-calendar-batch');
+			    		
+			    		//메모가 작성된 경우
+			    		if(p.practiceMemo != null && p.practiceMemo.trim() != ''){
+			    			
+			    			const memo = document.createElement('div');
+			    			
+			    			memo.classList.add('practice-calendar-memo');
+			    			
+			    			memo.innerText = '메모: ' + p.practiceMemo;
+			    			
+			    			batchGroup.appendChild(memo);
+			    		}
+			    		
+			    		// 일괄 등록 영역 저장
+			    		batchGroups.set(p.practiceBatchNo, batchGroup);
+			    		
+			    		//상세 실천기록 목록에 일괄 등록 영역 추가
+			    		calendarDetailList.appendChild(batchGroup);
+			    		
+			    	}
+			    	
+			    	// 일괄 등록 영역에 개별 실천기록 추가
+			    	batchGroup.appendChild(detailItem);
 			    }
+				}
 
 			    // 선택한 날짜에 실천기록이 없는 경우
 			    if(detailCount == 0){
@@ -956,7 +997,7 @@
 				case 16:
 					return {
 						name: '교통.에너지',
-						image: 'eco-transport.png'
+						image: 'calendar-transport.png'
 						
 				};
 				
@@ -971,7 +1012,7 @@
 				case 15:
 					return {
 					name: '생활 실천',
-					image: 'eco-lifestyle.png'
+					image: 'calendar-lifestyle.png'
 				};
 				
 				// 자원순환
@@ -981,7 +1022,7 @@
 				case 12:
 					return {
 				    name: '자원순환',
-				    image: 'eco-recycle.png'
+				    image: 'calendar-recycle.png'
 				};
 				
 				// 해당하는 실천활동이 없는 경우

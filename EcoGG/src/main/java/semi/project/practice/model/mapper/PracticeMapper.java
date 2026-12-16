@@ -19,6 +19,9 @@ public interface PracticeMapper {
     // 특정 실천활동 조회
     Activity selectActivityOne(int activityNo);
     
+    // 일괄 등록 번호 발급
+	int selectPracticeBatchNo();
+    
     // 실천활동 기록 등록
 	int insertPractice(Practice p);
 	
@@ -90,6 +93,7 @@ public interface PracticeMapper {
 
 	// 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 적립 포인트 조회
 	int selectUpdateDailyActivityPoint(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo, @Param("practiceNo")int practiceNo);
+
 
 	
 

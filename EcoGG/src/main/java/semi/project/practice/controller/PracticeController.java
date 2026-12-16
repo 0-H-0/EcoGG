@@ -271,6 +271,7 @@ public class PracticeController {
  	public String insertPractice(
  	        @RequestParam("activityNo") int[] activityNo,
  	        @RequestParam("practiceCount") String[] practiceCount,
+ 	        @RequestParam(value = "practiceMemo", required = false) String practiceMemo,
  	        HttpSession session,
  	        RedirectAttributes ra) {
 
@@ -281,6 +282,28 @@ public class PracticeController {
  	    if (loginUser == null) {
  	        return "redirect:/member/login";
  	    }
+ 	    
+ 	    // 메모 입력값 검증
+ 	   if (practiceMemo != null) {
+
+ 	       // 줄바꿈 형식 통일
+ 	       practiceMemo = practiceMemo.replace("\r\n", "\n")
+ 	                                  .replace('\r', '\n');
+
+ 	       // 메모 최대 길이 확인
+ 	       if (practiceMemo.length() > 30) {
+
+ 	           ra.addFlashAttribute("errorMessage",
+ 	                   "메모는 최대 30자까지 작성할 수 있습니다.");
+
+ 	           return "redirect:/data/register";
+ 	       }
+
+ 	       // 비어 있는 메모 처리
+ 	       if (practiceMemo.isBlank()) {
+ 	           practiceMemo = null;
+ 	       }
+ 	   }
 
  	    // 전달받은 활동 번호와 수량의 개수 확인
  	    if (activityNo.length != practiceCount.length) {
@@ -335,6 +358,8 @@ public class PracticeController {
  	        p.setActivityNo(activityNo[i]);
  	        p.setPracticeCount(count);
  	        p.setMemberNo(loginUser.getMemberNo());
+ 	        
+ 	        p.setPracticeMemo(practiceMemo);
 
  	        // 등록할 실천활동 목록에 추가
  	        practiceList.add(p);

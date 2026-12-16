@@ -155,7 +155,62 @@
 		    font-size: 13px;
 		    font-weight: 600;
 		}
-	
+		
+		/* 신고 관련 회원 닉네임 */
+		.report-member-name {
+		    font-size: 14px;
+		    font-weight: 600;
+		    color: var(--text-main);
+		    overflow: hidden;
+		    text-overflow: ellipsis;
+		    white-space: nowrap;
+		}
+		
+		/* 신고 관련 회원 번호 */
+		.report-member-no {
+		    margin-top: 4px;
+		    font-size: 12px;
+		    font-weight: 400;
+		    color: var(--text-muted);
+		}
+		
+		/* 신고 처리 정보 영역 */
+		.report-process-info {
+		    grid-column: 1 / -1;
+		    padding-top: 20px;
+		    border-top: 1px solid var(--border-color);
+		}
+		
+		/* 신고 처리 정보 숨김 */
+		.report-process-info[hidden] {
+		    display: none;
+		}
+		
+		/* 신고 처리 정보 제목 */
+		.report-process-title {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    margin: 0 0 18px;
+		    font-size: 15px;
+		    font-weight: 700;
+		    color: var(--text-title);
+		}
+		
+		/* 신고 처리 정보 아이콘 */
+		.report-process-title svg {
+		    width: 18px;
+		    height: 18px;
+		    color: var(--primary);
+		}
+		
+		/* 신고 처리 정보 배치 */
+		.report-process-grid {
+		    display: grid;
+		    grid-template-columns: repeat(2, minmax(0, 1fr));
+		    gap: 20px;
+		}
+		
 	</style>
 	
 	</head>
@@ -392,10 +447,10 @@
                         <tr>
                             <th>순번</th>
                             <th>유형</th>
-                            <th>신고 대상</th>
+                            <th>신고 내용</th>
                             <th>신고 사유</th>
-                            <th>신고자 번호</th>
-                            <th>대상 회원 번호</th>
+                            <th>신고자</th>
+                            <th>대상 회원</th>
                             <th>접수일</th>
                             <th>상태</th>
                         </tr>
@@ -433,11 +488,16 @@
 							                     data-reply-no=${r.replyNo},
 							                     data-reporter-no=${r.reporterNo},
 							                     data-target-member-no=${r.targetMemberNo},
+							                     data-reporter-name=${reportMemberMap[r.reporterNo] ?: '확인 불가'},
+												 data-target-member-name=${r.targetMemberNo != null ? (reportMemberMap[r.targetMemberNo] ?: '확인 불가') : '확인 불가'},
 							                     data-target-title=${r.targetTitle},
 							                     data-target-content=${r.targetContent},
 							                     data-report-reason=${r.reportReason},
 							                     data-report-detail=${r.reportDetail},
 							                     data-report-date=${r.reportDate},
+							                     data-processed-by=${r.processedBy},
+												 data-processed-name=${r.processedBy != null ? (reportMemberMap[r.processedBy] ?: '확인 불가') : '-'},
+												 data-processed-date=${r.processedDate},
 							                     data-report-status=${r.reportStatus}"
 							            onclick="openReportDetail(this)">
 							    </button>
@@ -493,12 +553,30 @@
 
                             </td>
 
-                            <!-- 신고자 번호 -->
-                            <td th:text="${r.reporterNo}"></td>
-
-                            <!-- 대상 회원 번호 -->
-                            <td th:text="${r.targetMemberNo != null ? r.targetMemberNo : '-'}">
-                            </td>
+                            <!-- 신고자 -->
+							<td>
+							    <div class="report-member-name"
+							         th:text="${reportMemberMap[r.reporterNo] ?: '확인 불가'}">
+							    </div>
+							
+							    <div class="report-member-no"
+							         th:text="|회원번호 ${r.reporterNo}|">
+							    </div>
+							</td>
+							
+							<!-- 대상 회원 -->
+							<td>
+							    <div class="report-member-name"
+							         th:text="${r.targetMemberNo != null
+							                  ? (reportMemberMap[r.targetMemberNo] ?: '확인 불가')
+							                  : '확인 불가'}">
+							    </div>
+							
+							    <div class="report-member-no"
+							         th:if="${r.targetMemberNo != null}"
+							         th:text="|회원번호 ${r.targetMemberNo}|">
+							    </div>
+							</td>
 
                             <!-- 신고 접수일 -->
                             <td th:text="${r.reportDate != null and #strings.length(r.reportDate) >= 10
@@ -641,16 +719,18 @@
         		<div class="report-detail-info">
         			
         			<!-- 신고자 -->
-        			<div class="report-info-item">
-        				<span>신고자 번호</span>
-        				<strong id="detailReporterNo"></strong>
-        			</div>
-        			
-        			<!-- 신고 대상 회원 -->
-        			<div class="report-info-item">
-        				<span>대상 회원 번호</span>
-        				<strong id="detailTargetMemberNo"></strong>
-        			</div>
+					<div class="report-info-item">
+					    <span>신고자</span>
+					    <strong id="detailReporterName"></strong>
+					    <span id="detailReporterNo"></span>
+					</div>
+					
+					<!-- 신고 대상 회원 -->
+					<div class="report-info-item">
+					    <span>대상 회원</span>
+					    <strong id="detailTargetMemberName"></strong>
+					    <span id="detailTargetMemberNo"></span>
+					</div>
         			
         			<!-- 게시글 번호 -->
         			<div class="report-info-item">
@@ -674,6 +754,34 @@
         			<div class="report-info-item">
         				<span>신고 접수일</span>
         				<strong id="detailReportDate"></strong>
+        			</div>
+        			
+        			<!-- 신고 처리 정보 -->
+        			<div class="report-process-info" id="reportProcessInfo" hidden>
+        			
+        				<h3 class="report-process-title">
+        					<i data-lucide="shield-check"></i>
+        					신고 처리 정보
+        				</h3>
+        				
+        				<div class="report-process-grid">
+        				
+        					<!-- 처리 관리자 -->
+        					<div class="report-info-item">
+        						<span>처리 관리자</span>
+        						<strong id="detailProcessedName"></strong>
+        						<span id="detailProcessedBy"></span>
+        					</div>
+        					
+        					<!-- 처리 일시 -->
+        					<div class="report-info-item">
+        						<span>처리 일시</span>
+        						<strong id="detailProcessedDate"></strong>
+        						<span id="detailProcessedTime"></span>
+        					</div>
+        					
+        				</div>
+        			
         			</div>
         			
         		</div>
@@ -702,18 +810,19 @@
         		<div class="admin-modal-footer">
         		
         			<!-- 신고 처리 완료 -->
-        			<button type="button" class="admin-modal-btn restore"
-        					id="resolveReportBtn" disabled>
-        					처리 완료
-        			</button>
-        			
-        			<!-- 신고 반려 -->
-        			<button type="button" class="admin-modal-btn danger"
-        					id="rejectReportBtn" disabled>
-        					신고 반려
-        			</button>
+					<button type="button" class="admin-modal-btn restore"
+					        id="resolveReportBtn"
+					        onclick="updateReportStatus('RESOLVED')" disabled>
+					    처리 완료
+					</button>
+					
+					<!-- 신고 반려 -->
+					<button type="button" class="admin-modal-btn danger"
+					        id="rejectReportBtn"
+					        onclick="updateReportStatus('REJECTED')" disabled>
+					    신고 반려
+					</button>
        			
-        			
         			<!-- 닫기 -->
         			<button type="button" class="admin-modal-btn cancel"
         					onclick="closeReportDetail()">
@@ -733,6 +842,9 @@
         // 신고 관리 페이지 주소
         const reportUrl =
             /*[[@{/admin/report-management}]]*/ "/admin/report-management";
+        
+        // 신고 상태 변경 요청 주소
+        const reportStatusUrl = /*[[@{/admin/report/status}]]*/ "/admin/report/status";
 
         // Lucide 아이콘 생성
         if(typeof lucide !== 'undefined') {
@@ -797,11 +909,27 @@
                 REJECTED: 'deleted'
             };
             
+            // 현재 선택한 신고 정보
+            let selectedReport = null;
+            
+            // 신고 처리 요청 진행 여부
+            let isProcessing = false;
+            
             // 신고 상세보기 모달 열기
             function openReportDetail(button) {
             	
             	//클릭한 버튼의 신고 데이터 가져오기
             	const data = button.dataset;
+            	
+            	// 현재 선택한 신고 정보 저장
+            	selectedReport = {
+            			reportType: data.reportType,
+            			targetNo: data.reportType === 'BOARD'
+            				? Number(data.boardNo)
+            				: Number(data.replyNo),
+           				reporterNo: Number(data.reporterNo),
+           				reportStatus: data.reportStatus
+            	};
             	
             	// 신고 유형
             	document.getElementById('detailReportType').textContent = 
@@ -814,14 +942,29 @@
             	status.textContent = reportStatusMap[data.reportStatus] ?? '기타';
             	status.className = 'admin-status ' + (reportStatusClassMap[data.reportStatus] ?? 'inactive');
             	
+            	// 미처리 신고 여부 확인
+            	const isPending = data.reportStatus === 'PENDING';
+            	
+            	// 신고 상태에 따른 버튼 활성화
+            	document.getElementById('resolveReportBtn').disabled = !isPending;
+            	document.getElementById('rejectReportBtn').disabled = !isPending;
+            	
             	// 원본 게시글 제목
             	document.getElementById('detailTargetTitle').textContent = data.targetTitle || '-';
             	
-            	// 신고자 번호
-            	document.getElementById('detailReporterNo').textContent = data.reporterNo || '-';
-            	
-            	// 대상 회원 번호
-            	document.getElementById('detailTargetMemberNo').textContent = data.targetMemberNo || '-';
+            	// 신고자 정보
+            	document.getElementById('detailReporterName').textContent =
+            	    data.reporterName || '확인 불가';
+
+            	document.getElementById('detailReporterNo').textContent =
+            	    data.reporterNo ? '회원번호 ' + data.reporterNo : '-';
+
+            	// 대상 회원 정보
+            	document.getElementById('detailTargetMemberName').textContent =
+            	    data.targetMemberName || '확인 불가';
+
+            	document.getElementById('detailTargetMemberNo').textContent =
+            	    data.targetMemberNo ? '회원번호 ' + data.targetMemberNo : '-';
             	
             	// 게시글 번호
             	document.getElementById('detailBoardNo').textContent = data.boardNo || '-';
@@ -835,7 +978,29 @@
             	// 신고 접수일
             	document.getElementById('detailReportDate').textContent = data.reportDate
             															  ? data.reportDate.substring(0, 10) : '-';
-        															  
+        		
+            	// 신고 처리 여부 확인
+            	const isProcessed = data.reportStatus === 'RESOLVED'
+            	                 || data.reportStatus === 'REJECTED';
+
+            	// 신고 처리 정보 표시 여부
+            	document.getElementById('reportProcessInfo').hidden = !isProcessed;
+
+            	// 처리 관리자 닉네임
+            	document.getElementById('detailProcessedName').textContent =
+            	    data.processedName || '확인 불가';
+
+            	// 처리 관리자 회원 번호
+            	document.getElementById('detailProcessedBy').textContent =
+            	    data.processedBy ? '회원번호 ' + data.processedBy : '-';
+
+            	// 신고 처리 날짜
+            	document.getElementById('detailProcessedDate').textContent =
+            	    data.processedDate ? data.processedDate.substring(0, 10) : '-';
+
+            	// 신고 처리 시간
+            	document.getElementById('detailProcessedTime').textContent =
+            	    data.processedDate ? data.processedDate.substring(11, 19) : '-';
             	// 신고 대상 내용
             	document.getElementById('detailTargetContent').textContent = data.targetContent || '저장된 내용이 없습니다.';
             	
@@ -856,13 +1021,136 @@
         // 신고 상세보기 모달 닫기
         function closeReportDetail() {
         	
+        	// 신고 처리 중에는 모달 닫기 방지
+        	if(isProcessing) {
+        		return;
+        	}
+        	
         	// 모달 숨기기
         	document.getElementById('reportDetailModal').hidden = true;
         	
         	// 배경 스크롤 복구
         	document.body.style.overflow = '';
+        	
+        	// 선택한 신고 정보 초기화
+        	selectedReport = null;
+        	
+        	// 처리 버튼 비활성화
+        	document.getElementById('resolveReportBtn').disabled = true;
+        	document.getElementById('rejectReportBtn').disabled = true;
         }
-
+        
+        // 신고 상태 변경
+        async function updateReportStatus(reportStatus) {
+        	
+        	// 선택한 신고 및 처리 진행 여부 확인
+        	if(!selectedReport || isProcessing) {
+        		return;
+        	}
+        	
+        	// 미처리 신고인지 확인
+        	if(selectedReport.reportStatus !== 'PENDING') {
+        		alert('이미 처리된 신고입니다.');
+        		return;
+        	}
+        	
+        	// 변경할 상태 확인
+        	if(reportStatus !== 'RESOLVED' && reportStatus !== 'REJECTED') {
+        		return;
+        	}
+        	
+        	// 처리 확인 메세지
+        	const message = reportStatus === 'RESOLVED'
+        		? '해당 신고를 처리 완료하시겠습니까?'
+       			: '해당 신고를 반려하시겠습니까?';
+        	
+        	if(!confirm(message)) {
+        		return;
+        	}
+        	
+        	// 중복 요청 방지
+        	isProcessing = true;
+        	
+        	// 처리 버튼 비활성화
+        	document.getElementById('resolveReportBtn').disabled = true;
+        	document.getElementById('rejectReportBtn').disabled = true;
+        	
+        	// Controller에 전달할 데이터
+        	const params = new URLSearchParams({
+        		reportType: selectedReport.reportType,
+        		targetNo: selectedReport.targetNo,
+        		reporterNo: selectedReport.reporterNo,
+        		reportStatus: reportStatus
+        	});
+        	
+        	try {
+        		
+        		// 신고 상태 변경 요청
+        		const response = await fetch(
+        				reportStatusUrl + '?' + params.toString(), {
+        					method: 'PATCH'
+        				}
+        		);
+        		
+        		// 이미 처리된 신고
+        		if(response.status === 409) {
+        			alert('이미 처리되었거나 변경된 신고입니다.');
+        			location.reload();
+        			return;
+       			}
+        		
+        		// 신고 데이터가 없는 경우
+        		if(response.status === 404) {
+        			alert('신고 정보를 찾을 수 없습니다.');
+        			location.reload();
+        			return;
+        		}
+        		
+        		// 로그인 및 관리자 권한 확인
+        		if(response.status === 401 || response.status === 403) {
+        			alert('로그인 또는 관리자 권한을 확인해주세요.');
+        			return;
+        		}
+        		
+        		// 기타 요청 오류
+        		if(!response.ok) {
+        			throw new Error('신고 처리 요청 실패');
+        		}
+        		
+        		const result = await response.json();
+        		
+        		// 처리 성공
+        		if(result === 1) {
+        			
+        			selectedReport.reportStatus = reportStatus;
+        			
+        			alert(reportStatus === 'RESOLVED'
+        				? '신고 처리가 완료되었습니다.'
+       					: '신고가 반려되었습니다.');
+        			
+        			location.reload();
+        			
+        		} else {
+        			alert('신고 처리에 실패했습니다.');
+        		}
+       		} catch(error) {
+       			
+       			console.error(error);
+       			alert('신고 처리 중 오류가 발생했습니다.');
+       			
+       		} finally {
+       			
+       			// 처리 진행 상태 초기화
+       			isProcessing = false;
+       			
+       			// 미처리 신고인 경우에만 버튼 활성화
+       			const isPending = selectedReport?.reportStatus === 'PENDING';
+       			
+       			document.getElementById('resolveReportBtn').disabled = !isPending;
+       			document.getElementById('rejectReportBtn').disabled = !isPending;
+       		}
+        }
+		
     </script>
 
 </body>

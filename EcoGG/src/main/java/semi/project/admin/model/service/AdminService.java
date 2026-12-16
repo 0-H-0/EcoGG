@@ -4,7 +4,11 @@ import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -342,6 +346,44 @@ public class AdminService {
 		}
 		
 		return reportList;
+	}
+	
+	// 신고 관련 회원 닉네임 조회
+	public Map<Integer, String> getReportMemberMap(List<CommunityReport> reportList) {
+		
+		Set<Integer> memberNos = new HashSet<>();
+		Map<Integer, String> memberMap = new HashMap<>();
+		
+		// 신고 관련 회원 번호 수집
+		for(CommunityReport report : reportList) {
+			
+			memberNos.add(report.getReporterNo());
+			
+			if(report.getTargetMemberNo() != null) {
+				memberNos.add(report.getTargetMemberNo());
+			}
+			
+			// 처리 관리자 번호 수집
+			if(report.getProcessedBy() != null) {
+				memberNos.add(report.getProcessedBy());
+			}
+		}
+		
+		// 조회할 회원이 없는 경우
+		if(memberNos.isEmpty()) {
+			return memberMap;
+		}
+		
+		// 회원 정보 조회
+		List<Member> memberList = mapper.getReportMemberList(new ArrayList<>(memberNos));
+		
+		// 회원 번호와 닉네임 저장
+		for(Member member : memberList) {
+			memberMap.put(member.getMemberNo(), member.getMemberNickName());
+			
+		}
+		
+		return memberMap;
 	}
 	
 	// 관리자 신고 목록 검색 및 필터

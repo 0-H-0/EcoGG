@@ -658,6 +658,9 @@ public class AdminController {
 		// 현재 페이지에 해당하는 신고 목록 추출
 		List<CommunityReport> pagedList = filteredList.subList(startIndex, endIndex);
 		
+		// 신고 관련 회원 닉네임 조회
+		Map<Integer, String> reportMemberMap = aService.getReportMemberMap(pagedList);
+		
 		// 검색 조건 유지
 		model.addAttribute("reportType", reportType);
 		model.addAttribute("reportStatus", reportStatus);
@@ -671,6 +674,9 @@ public class AdminController {
 		
 		// 현재 페이지 신고 목록 데이터 전달
 		model.addAttribute("reportList", pagedList);
+		
+		// 신고 관련 회원 닉네임 전달
+		model.addAttribute("reportMemberMap", reportMemberMap);
 		
 		// 페이지네이션 정보 전달
 		model.addAttribute("pi", pi);

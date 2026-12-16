@@ -2,7 +2,11 @@ package semi.project.common.service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -12,19 +16,14 @@ import lombok.RequiredArgsConstructor;
 import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-
-import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
-import software.amazon.awssdk.services.s3.model.S3Exception;
 
 @Service
 @RequiredArgsConstructor
@@ -36,7 +35,7 @@ public class S3Service {
     @Value("${aws.s3.bucket}")
     private String bucket;
     
-    public record StoredObject(byte[] data, String eTage) {}
+    public record StoredObject(byte[] data, String eTag) {}
     	
     
 
@@ -187,14 +186,57 @@ public class S3Service {
     }
     
     // S3 파일 데이터 및 ETage 조회
-    public StoredObject downloadBytesWithEtag(String key) {
+    public StoredObject downloadBytesWithETag(String key) {
     	
     	try {
-    		ResponseBytes<GetObjectResponse> reponse = s3Client.getObjectAsBytes();
-    																			 
-    																
-    						
+    		ResponseBytes<GetObjectResponse> response = s3Client.getObjectAsBytes(GetObjectRequest
+    														   .builder()
+    														   .bucket(bucket)
+    														   .key(key)
+    														   .build());
+    	
+    		return new StoredObject(response.asByteArray(), response.response().eTag());
+    		
+    	} catch(S3Exception e) {
+    		
+    		// 파일이 존재하지 않는 경우
+    		if(e.statusCode() == 404) {
+    			return null;
+    		}
+    		
+    		throw e;
     	}
+    }
+    
+    // 기존 ETage가 일치하는 경우에만 파일 갱신
+    public boolean uploadBytesIfMatch(
+            String key,
+            byte[] data,
+            String contentType,
+            String eTag) {
+
+        PutObjectRequest request = PutObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .contentType(contentType)
+                .ifMatch(eTag)
+                .build();
+    	
+    try {
+    	
+    	s3Client.putObject(request, RequestBody.fromBytes(data));
+    	
+    	return true;
+    } catch(S3Exception e) {
+    	
+    	// 다른 요청으로 파일이 변경되거나 충돌한 경우
+    	if(e.statusCode() == 412 || e.statusCode() == 409) {
+    		
+    		return false;
+    	}
+    	
+    	throw e;
+    }
     }
 }
 

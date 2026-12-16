@@ -38,6 +38,8 @@ public interface AdminMapper {
 	// 전체 회원 목록 조회
 	List<Member> getMemberList();
 	
+	// 신고 관련 회원 닉네임 조회
+	List<Member> getReportMemberList(@Param("memberNos") List<Integer> memberNos);
 	// 회원 정지
 	int suspendMember(int memberNo);
 	

@@ -65,6 +65,21 @@
 	    ORDER BY ENROLL_DATE DESC, MEMBER_NO DESC
 	</select>
 	
+	<!-- 신고 관련 회원 닉네임 조회 -->
+	<select id="getReportMemberList" resultType="Member">
+		SELECT MEMBER_NO,
+	           CASE WHEN MEMBER_STATUS = 'INACTIVE'
+	                THEN '탈퇴한 회원'
+	                ELSE MEMBER_NICKNAME
+	           END AS MEMBER_NICKNAME
+	    FROM MEMBER
+	    WHERE MEMBER_NO IN
+	    <foreach collection="memberNos" item="memberNo"
+	             open="(" separator="," close=")">
+	        #{memberNo}
+	    </foreach>
+	</select>
+	
 	<!-- 회원 정지 -->
 	<update id="suspendMember">
 		UPDATE MEMBER

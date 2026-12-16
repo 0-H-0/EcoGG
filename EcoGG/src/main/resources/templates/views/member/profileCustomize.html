@@ -169,6 +169,7 @@
 								<strong id="borderDetailName"></strong>
 								<p id="borderDetailCondition"></p>
 							</div>
+							<button type="button" class="cancel-btn" id="clearBorderBtn" hidden>테두리 해제</button>
 							<button type="button" class="apply-btn" id="applyBorderBtn">적용하기</button>
 						</div>
 
@@ -380,7 +381,7 @@
 	
 	<script th:inline="none">
 		const byId = id => document.getElementById(id); 	//공통 요소 조회 함수
-		const memberGrade = 3; 								// 임시 회원 정보
+		const memberGrade = 5; 								// 임시 회원 정보
 		
 		// 기존 프로필 설정
 		const originalProfile = {
@@ -444,10 +445,14 @@
 				// 잠금 여부와 적용 여부에 따라 상태 문구 갱신
 				statusText.textContent = isLocked ? '미해금' : (isApplied ? '적용 중' : '사용 가능');
 			}
+			// 테두리 적용 여부에 따른 해제 버튼 표시
+			byId('clearBorderBtn').hidden = draftProfile.profileBorder === null;
 		}
 		
 		// 페이지를 처음 열 때 테두리 카드의 상태 표시
 		renderBorderItems();
+		// 현재 적용된 프로필 테두리를 미리보기에 반영
+		byId('previewBorder').dataset.level = draftProfile.profileBorder;
 		for(const item of borderItems){
 			// data-border 값을 숫자로 변환
 			const borderLevel = Number(item.dataset.border);
@@ -457,6 +462,12 @@
 				const isLocked = borderLevel > memberGrade;
 				// 클릭한 카드의 등급을 적용할 후보로 기록
 				selectedBorder = borderLevel;
+				// 기존에 클릭했던 테두리 카드의 강조 표시 제거
+				for(const borderItem of borderItems){
+					borderItem.classList.remove('is-focused');
+				}
+				// 현재 클릭한 테두리 카드 강조
+				item.classList.add('is-focused');
 				// 테두리 상세 영역(<div id="borderDetail">) 열기
 				byId('borderDetail').hidden = false;
 				// 상세 영역의 제목(<strong id="borderDetailName">)에 테두리 이름 표시
@@ -467,6 +478,18 @@
 				byId('applyBorderBtn').disabled = isLocked;
 			})
 		}
+		
+		// 테두리 해제 버튼 클릭 이벤트
+		byId('clearBorderBtn').addEventListener('click', ()=>{
+			// 편집 중인 프로필의 테두리 해제
+			draftProfile.profileBorder = null;
+			
+			// 미리보기 테두리 제거
+			delete byId('previewBorder').dataset.level;
+			
+			// 테두리 카드의 적용 상태 갱신
+			renderBorderItems();
+		});
 		
 		// '적용하기' 버튼을 눌렀을 때 선택한 테두리를 편집 중인 프로필에 반영
 		byId('applyBorderBtn').addEventListener('click', ()=>{
@@ -494,27 +517,34 @@
 				selectedImage = imgBtn.dataset.imageCode;
 		 		// 기본 이미지 카드를 다시 클릭하면 강조 표시 켜기
 		 		defaultImageList.classList.remove('hide-selection');
-				updateDefaultImageSelection();
 			 	// 기본 이미지 상세 영역(<div id="defaultImageDetail">) 열기
 				byId('defaultImageDetail').hidden = false;
+			 	updateDefaultImageSelection();
 				// 클릭한 버튼의 aria-label을 상세 제목에 표시
 			 	byId('defaultImageName').textContent = imgBtn.getAttribute('aria-label');
 		 	})
 		}
 		
-		// 현재 클릭한 기본 이미지 카드에만 파란 테두리 표시
+		// 기본 프로필 이미지의 적용 및 선택 상태 갱신
 		const updateDefaultImageSelection = () => {
 			const cards = defaultImageList.querySelectorAll('.default-image-item');
 			for(const card of cards){
-				const isSelected = card.dataset.imageCode === selectedImage;
-				card.classList.toggle('selected', isSelected);
+				// 현재 적용 중인 기본 이미지 확인
+				const isApplied = draftProfile.profileType === 'SVG' && card.dataset.imageCode === draftProfile.profileImage;
+				// 현재 클릭한 기본 이미지 확인
+				const isFocused = !byId('defaultImageDetail').hidden && card.dataset.imageCode === selectedImage;
+				card.classList.toggle('selected', isApplied);
+				card.classList.toggle('is-focused', isFocused);
 			}
 		}
+		
+		// 페이지 최초 접속 시 기본 이미지 적용 상태 표시
+		updateDefaultImageSelection();
 		
 		// 기본 이미지의 '적용하기' 버튼 클릭 이벤트 등록
 		byId('applyDefaultImageBtn').addEventListener('click', ()=>{
 			// 현재 선택한 기본 이미지 카드에서 SVG 가져오기
-			const selectedSvg = defaultImageList.querySelector('.default-image-item.selected svg');
+			const selectedSvg = defaultImageList.querySelector('.default-image-item.is-focused svg');
 			// 선택한 이미지가 없으면 적용하지 않고 종료
 			if (selectedSvg === null) return;
 			// 프로필 이미지 유형을 기본 SVG 이미지로 설정
@@ -523,6 +553,8 @@
 			draftProfile.profileImage = selectedImage;
 			// 선택한 기본 이미지의 SVG 복사본으로 프로필 미리보기 교체
 			byId('previewImage').replaceChildren(selectedSvg.cloneNode(true));
+			// 기본 이미지 카드의 적용 상태 갱신
+			updateDefaultImageSelection();
 		});
 		
 		// **************************************************************************
@@ -598,16 +630,21 @@
 		
 		// **************************************************************************
 		
-		// 배너의 '취소'를 누르면 변경사항을 저장하지 않고 마이페이지로 이동
-		const goToMypage = () => {
+		const isProfileChanged = () => {
 			// 편집 전과 비교해 적용한 테두리나 이미지가 바뀌었는지 확인
 			const isBorderChanged = draftProfile.profileBorder !== originalProfile.profileBorder;
 			// 편집 전과 비교해 적용한 이미지의 유형이나 코드가 바뀌었는지 확인
 			const isImageChanged = draftProfile.profileType !== originalProfile.profileType || draftProfile.profileImage !== originalProfile.profileImage;
 			// 편집 전과 비교해 적용한 대표 뱃지가 바뀌었는지 확인
 			const isBadgeChanged = draftProfile.representativeBadgeNo !== originalProfile.representativeBadgeNo;
+			return	isBorderChanged || isImageChanged || isBadgeChanged;
+		}
+		
+		
+		// 배너의 '취소'를 누르면 변경사항을 저장하지 않고 마이페이지로 이동
+		const goToMypage = () => {
 			// 테두리, 이미지, 대표 뱃지 중 변경사항이 있으면 나가기 여부 확인
-			if(isBorderChanged || isImageChanged || isBadgeChanged) {
+			if(isProfileChanged()) {
 				if(!confirm('저장하지 않은 변경사항이 있어요. 마이페이지로 돌아갈까요?')) return;
 			}
 			location.href = '/member/mypage'
@@ -615,6 +652,46 @@
 		
 		byId('cancelBtn').addEventListener('click', ()=> goToMypage())
 		byId('floatingCancelBtn').addEventListener('click', ()=> goToMypage())
+		
+		// **************************************************************************
+		
+		// 변경된 프로필 설정 저장
+		const saveProfile = () => {
+			if(!isProfileChanged()){
+				goToMypage();
+				return;
+			}
+			fetch('/member/updateProfile', {
+				method: 'POST',
+				headers: {'content-type' : 'application/json'},
+				body: JSON.stringify(draftProfile)
+			})
+			.then(res => {
+				if(!res.ok) throw new Error('HTTP 에러 발생');
+				return res.json();
+			})
+			.then(data => {
+				if(data == 1){
+					alert('프로필 설정이 저장되었습니다.');
+					location.href = '/member/mypage';
+				} else if(data == -1) {
+					alert('로그인 후 이용해 주세요.');
+					location.href = '/member/login';
+				} else if(data == -2) {
+					alert('사용할 수 없는 테두리 또는 뱃지 입니다.');
+				} else {
+					alert('프로필 설정 저장에 실패했습니다.');
+				}
+			})
+			.catch(err => {
+				console.log(err);
+				alert('프로필 저장 중 오류가 발생했습니다.');
+			})
+		}
+		
+		// 저장하기 버튼 클릭 이벤트
+		byId('saveBtn').addEventListener('click', ()=> saveProfile());
+		byId('floatingSaveBtn').addEventListener('click', ()=> saveProfile());
 		
 		// **************************************************************************
 		
@@ -666,8 +743,6 @@
 		// 전달받은 뱃지 목록으로 화면의 뱃지 버튼을 다시 그리기
 		const renderBadges = (visibleBadges) =>{
 			badgeList.replaceChildren();	
-			// 목록을 다시 그릴 때 전달받은 뱃지 배열 확인
-			console.log('그릴 뱃지 목록', visibleBadges);
 			for(const badge of visibleBadges){
 				// 현재 뱃지를 선택할 <button> 요소 생성
 				const bgBtn = document.createElement('button');
@@ -677,6 +752,8 @@
 				bgBtn.classList.add('badge-item');
 				// 현재 대표 뱃지로 적용된 카드에만 selected 클래스 표시
 				bgBtn.classList.toggle('selected', badge.badgeNo === draftProfile.representativeBadgeNo);
+				// 현재 클릭한 뱃지 카드에만 is-focused 클래스 표시
+				bgBtn.classList.toggle('is-focused', selectedBadge !== null && badge.badgeNo === selectedBadge.badgeNo);
 				// 미획득 뱃지 카드에 locked 클래스를 붙여 흐리게 표시
 				bgBtn.classList.toggle('locked', !badge.owned);
 				bgBtn.textContent = badge.name;
@@ -690,6 +767,12 @@
 				
 				bgBtn.addEventListener('click', ()=>{
 					selectedBadge = badge; // 클릭한 뱃지 객체를 적용 후보로 기록
+					// 기존 뱃지 카드의 클릭 강조 표시 제거
+					for(const badgeItem of badgeList.querySelectorAll('.badge-item')){
+						badgeItem.classList.remove('is-focused');
+					}
+					// 현재 클릭한 뱃지 카드 강조 표시
+					bgBtn.classList.add('is-focused');
 					// 뱃지 상세 영역(<div id="badgeDetailImage">)에 클릭한 뱃지의 SVG 표시
 					const badgeImg = document.createElement('img');
 					badgeImg.src = `/images/badge/${selectedBadge.imageFile}`;

@@ -26,7 +26,7 @@ public class Member {
 	private Date updateDate;			// 회원 정보 수정일
 	private Date nicknameUpdateDate;	// 마지막 닉네임 변경 일시
 	private String profileType;		// 프로필 유형(SVG, PHOTO)
-	private String prifileImage;		// 프로필 이미지
-	private int profileBorder;			// 프로필 테두리 번호
+	private String profileImage;		// 프로필 이미지
+	private Integer profileBorder;			// 프로필 테두리 번호
 	private Integer representativeBadgeNo;	// 대표 뱃지 번호
 }

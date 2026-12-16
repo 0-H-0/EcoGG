@@ -39,6 +39,17 @@
 .btn-join, .btn-primary-eco { --bs-btn-bg: #0754ae; --bs-btn-color: #fff; --bs-btn-hover-bg: #003e86; --bs-btn-hover-color: #fff; --bs-btn-border-color: transparent; --bs-btn-hover-border-color: transparent; }
 .btn-join { padding: 9px 20px; }
 .login-label { color: #152039; }
+.site-nav .admin-shortcut {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #1261bd;
+    color: #fff;
+}
+.site-nav .admin-shortcut:hover { background: #084992; }
+.site-nav .admin-shortcut:focus-visible { outline: 2px solid #084992; outline-offset: 3px; }
 .site-nav .nav-group { position: relative; }
 .site-nav .nav-group.is-open > .nav-link { color: var(--blue); }
 .site-nav .nav-group.is-open > .nav-link::after { transform: scaleX(1); }
@@ -62,6 +73,9 @@
     transform: translateY(-3px) rotate(45deg);
 }
 .site-nav .is-open .sub-toggle::after { transform: rotate(225deg); }
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+    .site-nav .sub-toggle { display: none; }
+}
 .site-nav .sub-list {
     display: none;
     position: absolute;

@@ -45,6 +45,23 @@ body{background:#fff;color:#18243a}.product-page{padding:40px 0 72px;min-height:
     .product-like[aria-pressed="true"] .product-like-heart { color: #ce4c49; }
     .product-like:hover { background: #f6f8fb; }
     .product-like:focus-visible { outline: 2px solid #1769c2; outline-offset: 2px; }
+        .category-tabs a {
+            transition: color .25s ease, border-color .25s ease, background-color .25s ease,
+                        transform .25s ease, box-shadow .25s ease;
+        }
+        .category-tabs a:is(:hover, :focus-visible) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(20, 105, 195, .12);
+        }
+        .category-tabs a:not(.active):is(:hover, :focus-visible) {
+            border-color: #1469c3;
+            color: #1469c3;
+            background-color: #eaf5ff;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .category-tabs a { transition: none; }
+            .category-tabs a:is(:hover, :focus-visible) { transform: none; }
+        }
     </style>
 </head>
 

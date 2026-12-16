@@ -61,6 +61,10 @@
 		
 		/* 원본 게시글 제목 */
 		.report-original-board {
+		    display: flex;
+		    align-items: center;
+		    justify-content: space-between;
+		    gap: 16px;
 		    margin-bottom: 20px;
 		}
 		
@@ -76,6 +80,44 @@
 		    color: #234632;
 		    margin: 0;
 		    overflow-wrap: anywhere;
+		}
+		
+		/* 원본 게시글 제목 영역 */
+		.report-board-title {
+		    flex: 1;
+		    min-width: 0;
+		}
+		
+		/* 원본 게시글 보기 버튼 */
+		.report-original-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 6px;
+		    flex-shrink: 0;
+		    padding: 10px 14px;
+		    background: var(--primary-light);
+		    color: var(--primary);
+		    border: 1px solid var(--primary);
+		    border-radius: 8px;
+		    font-family: inherit;
+		    font-size: 13px;
+		    font-weight: 600;
+		    white-space: nowrap;
+		    cursor: pointer;
+		    transition: all 0.2s ease;
+		}
+		
+		/* 원본 게시글 버튼 아이콘 */
+		.report-original-btn svg {
+		    width: 16px;
+		    height: 16px;
+		}
+		
+		/* 원본 게시글 버튼 마우스 효과 */
+		.report-original-btn:hover {
+		    background: var(--primary);
+		    color: #ffffff;
 		}
 		
 		/* 신고 상세정보 영역 */
@@ -708,12 +750,26 @@
         		
         		<!-- 원본 게시글 제목 -->
         		<div class="report-original-board">
+        			<div class="report-board-title">
         			
-        			<p>원본 게시글</p>
+	        			<p>원본 게시글</p>
+	        			
+	        			<h2 id="detailTargetTitle"></h2>
         			
-        			<h2 id="detailTargetTitle"></h2>
-        			
-        		</div>
+        			</div>
+        		
+	        		<!-- 원본 게시글 이동 버튼 -->
+	        		<button type="button"
+	        				class="report-original-btn"
+	        				id="originalBoardBtn"
+	        				onclick="openOriginalBoard()">
+	        				
+	        			<i data-lucide="external-link"></i>
+	        			원본 게시글 보기
+	        				
+	        		</button>
+	        		
+       			</div>
         		
         		<!-- 신고 상세정보 -->
         		<div class="report-detail-info">
@@ -756,6 +812,39 @@
         				<strong id="detailReportDate"></strong>
         			</div>
         			
+        			<!-- 신고 대상 현재 상태 및 삭제 -->
+					<div class="report-target-status-area">
+					
+					    <!-- 신고 대상 현재 상태 -->
+					    <div class="report-info-item">
+					
+					        <span>신고 대상 현재 상태</span>
+					
+					        <div>
+					            <span class="admin-status inactive"
+					                  id="detailTargetStatus"
+					                  aria-live="polite">
+					                확인 중
+					            </span>
+					        </div>
+					
+					    </div>
+					
+					    <!-- 신고 대상 삭제 버튼 -->
+					    <button type="button"
+					            class="report-delete-btn"
+					            id="deleteTargetBtn"
+					            onclick="deleteReportTarget()"
+					            disabled>
+					
+					        <i data-lucide="trash-2"></i>
+					
+					        <span id="deleteTargetBtnText">삭제하기</span>
+					
+					    </button>
+					
+					</div>
+      			
         			<!-- 신고 처리 정보 -->
         			<div class="report-process-info" id="reportProcessInfo" hidden>
         			
@@ -845,6 +934,9 @@
         
         // 신고 상태 변경 요청 주소
         const reportStatusUrl = /*[[@{/admin/report/status}]]*/ "/admin/report/status";
+        
+        // 원본 게시글 상세조회 주소
+        const originalBoardUrl = /*[[@{/community/detail}]]*/ "/community/detail";
 
         // Lucide 아이콘 생성
         if(typeof lucide !== 'undefined') {
@@ -924,6 +1016,7 @@
             	// 현재 선택한 신고 정보 저장
             	selectedReport = {
             			reportType: data.reportType,
+            			boardNo: Number(data.boardNo),
             			targetNo: data.reportType === 'BOARD'
             				? Number(data.boardNo)
             				: Number(data.replyNo),
@@ -1017,6 +1110,30 @@
             	document.querySelector('#reportDetailModal .admin-modal-close').focus();
             
         	}
+        
+        // 원본 게시글 이동
+        function openOriginalBoard() {
+        	
+        	// 선택한 신고 정보 확인
+        	if(!selectedReport) {
+        		return;
+        	}
+        	
+        	// 게시글 번호 가져오기
+        	const boardNo = selectedReport.boardNo;
+        	
+        	// 게시글 번호 유효성 검사
+        	if(!Number.isInteger(boardNo) || boardNo <= 0) {
+        		alert('원본 게시글 정보를 찾을 수 없습니다.');
+        		return;
+        	}
+        	
+        	// 원본 게시글 새 탭에서 열기
+        	window.open(
+        		originalBoardUrl + '?boardNo=' + boardNo, '_blank', 'noopener,noreferrer'	
+        			
+        	);
+        }
         
         // 신고 상세보기 모달 닫기
         function closeReportDetail() {

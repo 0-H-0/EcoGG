@@ -622,7 +622,8 @@
 
 												<!-- 댓글 신고 -->
 												<button type="button"
-													class="detail-action-btn report-action reply-report-button d-none"
+													class="detail-action-btn report-action reply-report-button"
+													th:classappend="${session.loginUser != null and session.loginUser.memberNo == reply.memberNo} ? ' d-none' : ''"
 													title="댓글 신고" aria-label="댓글 신고"
 													th:if="${session.loginUser != null and board.categoryNo >= 1 and board.categoryNo <= 4}"
 													data-bs-toggle="modal" data-bs-target="#reportModal"

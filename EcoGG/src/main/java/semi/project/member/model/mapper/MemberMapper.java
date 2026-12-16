@@ -96,4 +96,6 @@ public interface MemberMapper {
 
 	// 전체 뱃지 목록 및 회원의 획득 여부 조회
 	List<Badge> selectBadges(int memberNo);
+	
+	Badge selectRepresentativeBadge(int memberNo);
 }

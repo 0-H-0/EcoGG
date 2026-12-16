@@ -375,4 +375,8 @@ public class MemberService {
 	public List<Badge> selectBadges(int memberNo) {
 		return mapper.selectBadges(memberNo);
 	}
+	
+	public Badge selectRepresentativeBadge(int memberNo) {
+		return mapper.selectRepresentativeBadge(memberNo);
+	}
 }

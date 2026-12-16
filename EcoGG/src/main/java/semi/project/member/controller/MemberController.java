@@ -1,5 +1,7 @@
 package semi.project.member.controller;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -228,14 +230,36 @@ public class MemberController {
 	
 	// 마이페이지 이동
 	@GetMapping("/mypage")
-	public String mypage(HttpSession session) {
+	public String mypage(HttpSession session, Model model) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
 		
-		if(session.getAttribute("loginUser") == null) {
+		if(loginUser == null) {
 			session.setAttribute("beforeLoginURL", "/member/mypage");
 			
 			return "views/common/loginRequired";
 		}
+		
+		model.addAttribute("gradeLabel", getGradeLabel(loginUser));
+		
+		if("PHOTO".equals(loginUser.getProfileType())) {
+			String profilePhotoUrl = sService.getImageUrl(loginUser.getProfileImage());
+			model.addAttribute("profilePhotoUrl", profilePhotoUrl);
+		}
+		
+		Badge representativeBadge = mService.selectRepresentativeBadge(loginUser.getMemberNo());
+		model.addAttribute("representativeBadge", representativeBadge);
+		
 		return "views/member/mypage";
+	}
+	
+	private String getGradeLabel(Member loginUser) {
+		if("Y".equals(loginUser.getSeparateMem())) return "관리자";
+		if("1".equals(loginUser.getSeparateMem())) return "푸른 새싹";
+		if("2".equals(loginUser.getSeparateMem())) return "작은 실천가";
+		if("3".equals(loginUser.getSeparateMem())) return "푸른빛 생활가";
+		if("4".equals(loginUser.getSeparateMem())) return "지구의 동반자";
+		if("5".equals(loginUser.getSeparateMem())) return "지구의 수호자";
+		return "등급 정보 없음";
 	}
 	
 	// 로그아웃
@@ -574,12 +598,16 @@ public class MemberController {
 	public String profileCustomizeView(HttpSession session, Model model) {
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) return "redirect:/common/loginRequired";
+		model.addAttribute("gradeLabel", getGradeLabel(loginUser));
 		if("PHOTO".equals(loginUser.getProfileType())) {
 			String profilePhotoUrl = sService.getImageUrl(loginUser.getProfileImage());
 			model.addAttribute("profilePhotoUrl", profilePhotoUrl);
 		}
 		List<Badge> badges = mService.selectBadges(loginUser.getMemberNo());
 		model.addAttribute("badges", badges);
+		
+		long memberDays = ChronoUnit.DAYS.between(loginUser.getEnrollDate().toLocalDate(), LocalDate.now());
+		model.addAttribute("memberDays", memberDays+1);
 		return "views/member/profileCustomize";
 	}
 }

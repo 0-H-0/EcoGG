@@ -39,12 +39,12 @@
 			<!-- 프로필 이미지 및 꾸미기 버튼 -->
 			<div class="avatar-wrap">
 				<div class="avatar">
-					<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#79a98a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M12 22v-8"/>
-						<path d="M12 14C12 7 7 5 3 5c0 5 2 9 9 9Z"/>
-						<path d="M12 17c0-5 4-8 9-8 0 5-2 8-9 8Z"/>
-					</svg>
+					<th:block th:if="${session.loginUser.profileType == 'SVG'}" th:with="iconSelector=|button[data-image-code='${session.loginUser.profileImage}']/svg|">
+						<span th:replace="~{views/member/profileCustomize::${iconSelector}}"></span>
+					</th:block>
+					<img th:if="${session.loginUser.profileType == 'PHOTO'}" th:src="${profilePhotoUrl}" alt="개인 프로필">
 				</div>
+				<div class="avatar-border" th:attr="data-level=${session.loginUser.profileBorder}"></div>
 
 				<button type="button" class="customize-btn" id="customizeBtn" title="프로필 꾸미기" aria-label="프로필 꾸미기">
 					<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -56,10 +56,10 @@
 
 			<!-- 회원 프로필 정보 -->
 			<div class="profile">
-				<div class="level">LEVEL 3</div>
+				<div class="level" th:text="${gradeLabel}"></div>
 				<h1>
-					<span id="badge">🏅</span>
-					<span th:text="${session.loginUser.memberNickName}">에코지기</span>님
+					<img id="badge" th:if="${representativeBadge != null}" th:src="|/images/badge/${representativeBadge.badgeImage}|" th:alt="${representativeBadge.badgeName}"/>
+					<span th:text="${session.loginUser.memberNickName}" style="font-weight: 700; color: #1E3A5F;">에코지기</span>&nbsp;님
 				</h1>
 				<span class="muted">EcoGG와 함께하는 친환경 실천</span>
 			</div>

@@ -223,4 +223,10 @@
 		from badge b left join member_badge mb on b.badge_no = mb.badge_no and mb.member_no = #{memberNo}
 		order by b.badge_no
 	</select>
+	
+	<select id="selectRepresentativeBadge" resultType="Badge">
+		select badge_image, badge_name
+		from badge join member on badge.badge_no = member.representative_badge_no
+		where member.member_no = #{memberNo}
+	</select>
 </mapper>

@@ -46,9 +46,9 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 /* 프로필 이미지 및 테두리 */
 .preview-avatar {width: 160px; height: 160px; position: relative;}
 .preview-border {position: absolute; inset: -18px; border-radius: 50%; border: none; z-index: 1;}
-.preview-image {position: absolute; inset: 10px; border-radius: 50%; background: #eff6f0; display: flex; align-items: center; justify-content: center; overflow: hidden;}
+.preview-image {position: absolute; inset: 10px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden;}
 /* 회원 등급 및 닉네임 */
-.preview-level {font-size: 13px; font-weight: 800; color: var(--blue); letter-spacing: 2px;}
+.preview-level {font-size: 12px; font-weight: 800; background: #eaf3ff; color: var(--blue); border: 1px solid #b7d2ee; border-radius: 999px; padding: 3px 10px; white-space: nowrap; letter-spacing: 0px; display: inline-block;}
 .preview-name {display: flex; justify-content: center; align-items: center; gap: 3px;}
 .preview-name h2 {font-size: 24px; font-weight: 800; color: var(--navy); margin: 0;}
 .preview-badge {font-size: 22px;}

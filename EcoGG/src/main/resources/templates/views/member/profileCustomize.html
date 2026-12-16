@@ -63,7 +63,7 @@
 					</div>
 
 					<!-- 회원 등급 -->
-					<div class="preview-level" id="previewLevel">LEVEL 1</div>
+					<div class="preview-level" id="previewLevel" th:text="${gradeLabel}"></div>
 
 					<!-- 대표 뱃지 및 닉네임 -->
 					<div class="preview-name">
@@ -73,7 +73,7 @@
 
 					<!-- 가입 경과일 -->
 					<p class="preview-days">
-						EcoGG와 함께한 지 <span id="previewDays">-</span>일
+						EcoGG와 함께한 지 <span id="previewDays">[[${memberDays}]]</span>일
 					</p>
 
 				</div>
@@ -133,31 +133,31 @@
 
 							<button type="button" class="border-item selected" data-border="1">
 								<span class="border-art" data-level="1"></span>
-								<strong>Lv.1</strong>
+								<strong>푸른 새싹</strong>
 								<small>적용 중</small>
 							</button>
 
 							<button type="button" class="border-item locked" data-border="2">
 								<span class="border-art" data-level="2"></span>
-								<strong>Lv.2</strong>
+								<strong>작은 실천가</strong>
 								<small>미해금</small>
 							</button>
 
 							<button type="button" class="border-item locked" data-border="3">
 								<span class="border-art" data-level="3"></span>
-								<strong>Lv.3</strong>
+								<strong>푸른색 생활가</strong>
 								<small>미해금</small>
 							</button>
 
 							<button type="button" class="border-item locked" data-border="4">
 								<span class="border-art" data-level="4"></span>
-								<strong>Lv.4</strong>
+								<strong>지구의 동반자</strong>
 								<small>미해금</small>
 							</button>
 
 							<button type="button" class="border-item locked" data-border="5">
 								<span class="border-art" data-level="5"></span>
-								<strong>Lv.5</strong>
+								<strong>지구의 수호자</strong>
 								<small>미해금</small>
 							</button>
 

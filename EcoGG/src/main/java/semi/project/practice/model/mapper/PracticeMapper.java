@@ -2,6 +2,7 @@ package semi.project.practice.model.mapper;
 
 import java.sql.Date;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -94,7 +95,23 @@ public interface PracticeMapper {
 	// 수정 대상 기록을 제외한 해당 날짜의 활동별 누적 적립 포인트 조회
 	int selectUpdateDailyActivityPoint(@Param("memberNo") int memberNo, @Param("activityNo") int activityNo, @Param("practiceNo")int practiceNo);
 
+	// 연속 실천 배지 계산을 위한 실천 날짜 조회
+	List<java.sql.Date> selectPracticeDates(int memberNo);
 
+	// 지정한 활동 번호에 해당하는 누적 실천 기록 수 조회
+	int selectPracticeCountByActivityNos(
+			@Param("memberNo") int memberNo, 
+			@Param("activityNos") List<Integer> activityNos);
+	
+	// 회원이 실천한 활동 종류 수 조회
+	int selectDistinctActivityCount(int memberNo);
+	
+	// 하루 동안 실천한 분야 수의 최댓값 조회
+	int selectMaxDailyCategoryCount(int memberNo);
+	
+	// 날짜별 실천활동 종류 조회
+	List<Practice> selectPracticeDaysAndActivities(int memberNo);
+	
 	
 
 	

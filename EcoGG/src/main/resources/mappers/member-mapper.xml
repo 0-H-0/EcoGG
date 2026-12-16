@@ -229,4 +229,24 @@
 		from badge join member on badge.badge_no = member.representative_badge_no
 		where member.member_no = #{memberNo}
 	</select>
+	
+	<insert id="insertMemberBadge">
+		insert into member_badge
+		values (#{memberNo}, #{badgeNo}, sysdate)
+	</insert>
+	
+	<select id="countMaintainedGrade" resultType="int">
+	    select count(*) 
+	    from member_grade_history
+	    where member_no = #{memberNo} and member_grade = #{grade} and evaluation_result = 'MAINTAIN' and completed_date is not null
+	</select>
+	
+	<select id="countRepromotions" resultType="int">
+		select count(*)
+		from member_grade_history p
+		where p.member_no = #{memberNo} and p.evaluation_result = 'PROMOTION' and p.completed_date is not null
+			and exists (select 1
+						from member_grade_history d
+						where d.member_no = p.member_no and d.evaluation_result = 'DEMOTION' and d.completed_date is not null and p.completed_date > d.completed_date)
+	</select>
 </mapper>

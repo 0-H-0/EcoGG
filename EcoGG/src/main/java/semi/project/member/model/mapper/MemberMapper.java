@@ -98,4 +98,11 @@ public interface MemberMapper {
 	List<Badge> selectBadges(int memberNo);
 	
 	Badge selectRepresentativeBadge(int memberNo);
+	
+	int insertMemberBadge(@Param("memberNo") int memberNo, @Param("badgeNo") int badgeNo);
+	
+	int countMaintainedGrade(@Param("memberNo") int memberNo, @Param("grade") int grade);
+	
+	// 강등 이후 재승급한 평가 이력 수 조회
+	int countRepromotions(int memberNo);
 }

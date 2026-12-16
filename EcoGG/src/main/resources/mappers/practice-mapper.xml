@@ -406,4 +406,66 @@
 
 	</update>
 
+	<!-- 회원의 실천 날짜를 중복 없이 날짜순으로 조회 -->
+	<select id="selectPracticeDates" parameterType="int" resultType="java.sql.Date">
+		<!-- 실천 날짜의 시간 제거 및 동일 날짜 중복 제거 -->
+	    SELECT DISTINCT TRUNC(PRACTICE_DATE) AS PRACTICE_DAY
+	    FROM PRACTICE
+	    WHERE MEMBER_NO = #{memberNo}
+		AND PRACTICE_STATUS = 'Y'
+		AND PRACTICE_DATE IS NOT NULL
+		ORDER BY PRACTICE_DAY
+	</select>
+	
+	<!-- 지정한 활동 번호의 누적 실천기록 수 조회 -->
+	<select id="selectPracticeCountByActivityNos" resultType="int">
+	    SELECT COUNT(*)
+	    FROM PRACTICE
+	    WHERE MEMBER_NO = #{memberNo}
+	    AND PRACTICE_STATUS = 'Y'
+	    AND ACTIVITY_NO IN
+	    <foreach collection="activityNos" item="activityNo"
+	             open="(" separator="," close=")">
+	        #{activityNo}
+	    </foreach>
+	</select>
+	
+	<!-- 중복을 제외한 실천활동 종류 수 조회 -->
+	<select id="selectDistinctActivityCount" resultType="int">
+	    SELECT COUNT(DISTINCT ACTIVITY_NO)
+	    FROM PRACTICE
+	    WHERE MEMBER_NO = #{memberNo}
+	    AND PRACTICE_STATUS = 'Y'
+	</select>
+	
+	<!-- 날짜별 실천 분야 수를 계산한 뒤 최댓값 조회 -->
+	<select id="selectMaxDailyCategoryCount" resultType="int">
+	    SELECT NVL(MAX(DAILY_CATEGORY_COUNT), 0)
+	    FROM (
+	        SELECT COUNT(DISTINCT
+	            CASE
+	                WHEN ACTIVITY_NO = 1 THEN 1
+	                WHEN ACTIVITY_NO = 16 THEN 2
+	                WHEN ACTIVITY_NO BETWEEN 2 AND 15 THEN 3
+	            END
+	        ) AS DAILY_CATEGORY_COUNT
+	        FROM PRACTICE
+	        WHERE MEMBER_NO = #{memberNo}
+	        AND PRACTICE_STATUS = 'Y'
+	        AND PRACTICE_DATE IS NOT NULL
+	        GROUP BY TRUNC(PRACTICE_DATE)
+	    )
+	</select>
+	
+	<!-- 날짜와 활동 번호의 중복을 제거하여 조회 -->
+	<select id="selectPracticeDaysAndActivities" resultType="Practice">
+	    SELECT DISTINCT TRUNC(PRACTICE_DATE) AS PRACTICE_DATE,
+	                    ACTIVITY_NO
+	    FROM PRACTICE
+	    WHERE MEMBER_NO = #{memberNo}
+	    AND PRACTICE_STATUS = 'Y'
+	    AND PRACTICE_DATE IS NOT NULL
+	    ORDER BY TRUNC(PRACTICE_DATE), ACTIVITY_NO
+	</select>
+	
 </mapper>

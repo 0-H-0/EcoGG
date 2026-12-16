@@ -3,6 +3,7 @@ package semi.project.admin.model.service;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import semi.project.admin.model.mapper.AdminMapper;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
@@ -23,9 +25,11 @@ import semi.project.community.model.vo.CommunityReport;
 import semi.project.community.model.vo.Reply;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.model.vo.PageInfo;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -76,6 +80,11 @@ public class AdminService {
 	// 전체 회원 목록 조회
 	public List<Member> getMemberList() {
 		return mapper.getMemberList();
+	}
+	
+	// 신고 대상 회원 현재 상태 조회
+	public Member getReportMemberStatus(int memberNo) {
+		return mapper.getReportMemberStatus(memberNo);
 	}
 	
 	// 회원 정지
@@ -277,6 +286,71 @@ public class AdminService {
 		return mapper.updateAdminReplyStatusList(replyNos, replyStatus);
 	}
 	
+	// 신고 JSON 데이터 안전하게 변환
+	private CommunityReport parseReport(byte[] jsonData, String key) {
+		
+		// 파일이 없거나 비어 있는 경우
+		if(jsonData == null || jsonData.length == 0) {
+			log.warn("신고 파일이 없거나 비어 있습니다. key={}", key);
+			return null;
+		}
+		
+		try {
+			CommunityReport report = jsonMapper.readValue(jsonData, CommunityReport.class);
+			
+			if(report == null) {
+				log.warn("신고 데이터가 null입니다. key={}", key);
+				return null;
+			}
+			
+			// 신고 유형 검증
+			if(!"BOARD".equals(report.getReportType()) && !"REPLY".equals(report.getReportType())) {
+				log.warn("잘못된 신고 유형입니다. key={}", key);
+				return null;
+			}
+			
+			// 신고 상태 검증
+			if(!"RESOLVED".equals(report.getReportStatus())
+					&& !"RESOLVED".equals(report.getReportStatus())
+					&& !"REJECTED".equals(report.getReportStatus())) {
+				log.warn("잘못된 신고 상태입니다. key={}", key);
+				return null;
+			}
+			
+			// 신고자 및 게시글 번호 검증
+			if(report.getReporterNo() <= 0 || report.getBoardNo() <= 0) {
+				log.warn("잘못된 신고 번호입니다. key={}", key);
+				return null;
+			}
+			
+			// 댓글 신고 번호 검증
+			if("REPLY".equals(report.getReportType())
+			        && (report.getReplyNo() == null || report.getReplyNo() <= 0)) {
+			    log.warn("잘못된 댓글 번호입니다. key={}", key);
+			    return null;
+			}
+
+			// 신고 날짜 누락 검증
+			if(report.getReportDate() == null || report.getReportDate().isBlank()) {
+			    log.warn("신고 날짜가 누락되었습니다. key={}", key);
+			    return null;
+			}
+
+			// 신고 날짜 형식 검증
+			try {
+			    OffsetDateTime.parse(report.getReportDate());
+			} catch(DateTimeParseException e) {
+			    log.warn("잘못된 신고 날짜입니다. key={}", key);
+			    return null;
+			}
+			
+			return report;
+			
+		} catch(JacksonException e) {
+			log.warn("신고 JSON 변환 실패. key={}", key);
+			return null;
+		}
+	}
 	// 신고 상태별 건수 조회
 	private int getReportCountByStatus(String status) {
 		
@@ -289,15 +363,19 @@ public class AdminService {
 			
 			byte[] jsonData = s3Service.downloadBytes(key);
 			
-			if(jsonData == null) {
+			// 신고 JSON 데이터 안전하게 변환
+			CommunityReport report = parseReport(jsonData, key);
+			
+			// 비정상 신고 데이터 건너뛰기
+			if(report == null) {
 				continue;
 			}
 			
-			CommunityReport report = jsonMapper.readValue(jsonData, CommunityReport.class);
-			
+			// 신고 상태별 건수 계산
 			if(status.equals(report.getReportStatus())) {
 				count++;
 			}
+			
 		}
 		
 		return count;
@@ -333,16 +411,17 @@ public class AdminService {
 			// S3에 저장된 신고 JSON 데이터 읽기
 			byte[] jsonData = s3Service.downloadBytes(key);
 			
-			// 파일 존재 여부 확인
-			if(jsonData == null) {
+			// 신고 JSON 데이터 안전하게 변환
+			CommunityReport report = parseReport(jsonData, key);
+			
+			// 비정상 신고 데이터 건너뛰기
+			if(report == null) {
 				continue;
 			}
 			
-			// JSON 데이터를 자바 객체로 변환
-			CommunityReport report = jsonMapper.readValue(jsonData, CommunityReport.class);
-			
 			// 신고 목록에 추가
 			reportList.add(report);
+			
 		}
 		
 		return reportList;
@@ -431,7 +510,7 @@ public class AdminService {
 	
 	// 관리자 신고 처리 완료 및 반려
 	public int updateAdminReportStatus(String reportType, int targetNo, int reporterNo, String reportStatus,
-									   int processedBy) {
+									   int processedBy, String processReason) {
 		// 신고 유형에 따른 S3 저장 경로 생성
 		String key;
 		
@@ -474,6 +553,7 @@ public class AdminService {
 		// 신고  처리 정보 변경
 		report.setReportStatus(reportStatus);
 		report.setProcessedBy(processedBy);
+		report.setProcessReason(processReason);
 		report.setProcessedDate(OffsetDateTime.now(
 									ZoneId.of("Asia/Seoul")).toString());
 		
@@ -488,6 +568,5 @@ public class AdminService {
 		return updated ? 1 : -1;
 		
 	}
-	
 	
 }

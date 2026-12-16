@@ -309,6 +309,151 @@
 		.report-delete-btn.loading {
 		    visibility: hidden;
 		}
+		
+		/* 신고 대상 회원 관리 버튼 */
+		.report-member-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 6px;
+		    flex-shrink: 0;
+		
+		    padding: 10px 14px;
+		
+		    background: var(--primary-light);
+		    color: var(--primary);
+		    border: 1px solid var(--primary);
+		    border-radius: 8px;
+		
+		    font-family: inherit;
+		    font-size: 13px;
+		    font-weight: 600;
+		    white-space: nowrap;
+		
+		    cursor: pointer;
+		    transition: none;
+		}
+		
+		/* 회원 관리 버튼 아이콘 */
+		.report-member-btn svg {
+		    width: 16px;
+		    height: 16px;
+		}
+		
+		/* 마우스를 올렸을 때 */
+		.report-member-btn:hover:not(:disabled) {
+		    background: var(--primary);
+		    color: white;
+		}
+		
+		/* 회원 관리 버튼 비활성화 */
+		.report-member-btn:disabled {
+		    background: #eeeeee;
+		    color: #999999;
+		    border-color: #dddddd;
+		    cursor: not-allowed;
+		}
+		
+		/* 관리자 처리 사유 필수 표시 */
+		.report-required {
+		    margin-left: 6px;
+		    font-size: 12px;
+		    font-weight: 600;
+		    color: #c05050;
+		}
+		
+		/* 관리자 처리 사유 입력창 */
+		.report-process-textarea {
+		    display: block;
+		    width: 100%;
+		    min-height: 110px;
+		    padding: 14px 16px;
+		    box-sizing: border-box;
+		
+		    background: #ffffff;
+		    border: 1px solid var(--border-color);
+		    border-radius: 10px;
+		
+		    font-family: inherit;
+		    font-size: 14px;
+		    line-height: 1.7;
+		    color: var(--text-main);
+		
+		    outline: none;
+		    resize: vertical;
+		
+		    transition: border-color 0.2s ease,
+		                box-shadow 0.2s ease;
+		}
+		
+		/* 입력창 안내 문구 */
+		.report-process-textarea::placeholder {
+		    color: #99a49c;
+		}
+		
+		/* 입력창 선택 효과 */
+		.report-process-textarea:focus:not([readonly]) {
+		    border-color: var(--primary);
+		    box-shadow: 0 0 0 3px rgba(67, 139, 88, 0.1);
+		}
+		
+		/* 처리 완료 및 반려된 신고 */
+		.report-process-textarea[readonly] {
+		    background: var(--bg-main);
+		    border-color: var(--border-color);
+		    cursor: default;
+		    resize: none;
+		}
+		
+		/* 안내 문구 및 글자 수 영역 */
+		.report-process-bottom {
+		    display: flex;
+		    align-items: center;
+		    justify-content: space-between;
+		    gap: 12px;
+		    margin-top: 8px;
+		
+		    font-size: 12px;
+		    color: var(--text-muted);
+		}
+		
+		/* 글자 수 줄바꿈 방지 */
+		#processReasonCount {
+		    white-space: nowrap;
+		    flex-shrink: 0;
+		}
+		
+		/* 필수 표시 및 글자 수 숨김 */
+		#processReasonRequired[hidden],
+		#processReasonCount[hidden] {
+		    display: none;
+		}
+		
+		/* 신고 관리 검색 영역 배치 */
+		.admin-search-area {
+		    display: flex;
+		    align-items: center;
+		    justify-content: space-between;
+		    flex-wrap: wrap;
+		    gap: 12px;
+		}
+		
+		/* 왼쪽 검색 영역 */
+		.admin-search-area .search-left {
+		    display: flex;
+		    align-items: center;
+		    flex-wrap: wrap;
+		    gap: 8px;
+		}
+		
+		/* 오른쪽 상태 필터 영역 */
+		.admin-search-area .search-right {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    margin-left: auto;
+		}
+		
 	</style>
 	
 	</head>
@@ -445,81 +590,92 @@
             </div>
 
             <!-- 검색 영역 -->
-            <form class="admin-search-area"
-                  method="get"
-                  th:action="@{/admin/report-management}">
-
-                <!-- 신고 유형 -->
-                <select name="reportType" aria-label="신고 유형">
-
-                    <option value="all"
-                            th:selected="${reportType == 'all'}">
-                        전체 유형
-                    </option>
-
-                    <option value="BOARD"
-                            th:selected="${reportType == 'BOARD'}">
-                        게시글 신고
-                    </option>
-
-                    <option value="REPLY"
-                            th:selected="${reportType == 'REPLY'}">
-                        댓글 신고
-                    </option>
-
-                </select>
-
-                <!-- 신고 상태 -->
-                <select name="reportStatus" aria-label="신고 상태">
-
-                    <option value="all"
-                            th:selected="${reportStatus == 'all'}">
-                        전체 상태
-                    </option>
-
-                    <option value="PENDING"
-                            th:selected="${reportStatus == 'PENDING'}">
-                        미처리
-                    </option>
-
-                    <option value="RESOLVED"
-                            th:selected="${reportStatus == 'RESOLVED'}">
-                        처리 완료
-                    </option>
-
-                    <option value="REJECTED"
-                            th:selected="${reportStatus == 'REJECTED'}">
-                        반려
-                    </option>
-
-                </select>
-
-                <!-- 검색어 -->
-                <input type="text"
-                       name="keyword"
-                       class="admin-search-input"
-                       th:value="${keyword}"
-                       placeholder="신고 제목, 내용, 상세 사유 검색"
-                       aria-label="검색어">
-
-                <!-- 검색 시 첫 페이지로 이동 -->
-                <input type="hidden" name="page" value="1">
-
-                <!-- 검색 버튼 -->
-                <button type="submit" class="admin-search-btn">
-                    <i data-lucide="search"></i>
-                    검색
-                </button>
-
-                <!-- 초기화 버튼 -->
-                <button type="button"
-                        class="admin-reset-btn"
-                        onclick="resetSearch()">
-                    <i data-lucide="rotate-ccw"></i>
-                    초기화
-                </button>
-
-            </form>
+			<form class="admin-search-area"
+			      method="get"
+			      th:action="@{/admin/report-management}">
+			
+			    <!-- 왼쪽 검색 영역 -->
+			    <div class="search-left">
+			
+			        <!-- 신고 유형 -->
+			        <select name="reportType" aria-label="신고 유형">
+			
+			            <option value="all"
+			                    th:selected="${reportType == 'all'}">
+			                전체 유형
+			            </option>
+			
+			            <option value="BOARD"
+			                    th:selected="${reportType == 'BOARD'}">
+			                게시글 신고
+			            </option>
+			
+			            <option value="REPLY"
+			                    th:selected="${reportType == 'REPLY'}">
+			                댓글 신고
+			            </option>
+			
+			        </select>
+			
+			        <!-- 검색어 -->
+			        <input type="text"
+			               name="keyword"
+			               class="admin-search-input"
+			               th:value="${keyword}"
+			               placeholder="신고 제목, 내용, 상세 사유 검색"
+			               aria-label="검색어">
+			
+			        <!-- 검색 버튼 -->
+			        <button type="submit" class="admin-search-btn">
+			            <i data-lucide="search"></i>
+			            검색
+			        </button>
+			
+			        <!-- 초기화 버튼 -->
+			        <button type="button"
+			                class="admin-reset-btn"
+			                onclick="resetSearch()">
+			            <i data-lucide="rotate-ccw"></i>
+			            초기화
+			        </button>
+			
+			    </div>
+			
+			    <!-- 오른쪽 상태 필터 영역 -->
+			    <div class="search-right">
+			
+			        <select name="reportStatus"
+			                aria-label="신고 상태"
+			                onchange="this.form.requestSubmit()">
+			
+			            <option value="all"
+			                    th:selected="${reportStatus == 'all'}">
+			                전체 상태
+			            </option>
+			
+			            <option value="PENDING"
+			                    th:selected="${reportStatus == 'PENDING'}">
+			                미처리
+			            </option>
+			
+			            <option value="RESOLVED"
+			                    th:selected="${reportStatus == 'RESOLVED'}">
+			                처리 완료
+			            </option>
+			
+			            <option value="REJECTED"
+			                    th:selected="${reportStatus == 'REJECTED'}">
+			                반려
+			            </option>
+			
+			        </select>
+			
+			    </div>
+			
+			    <!-- 검색 시 첫 페이지로 이동 -->
+			    <input type="hidden" name="page" value="1">
+			
+			</form>
 
             <!-- 신고 테이블 -->
             <div class="admin-table-wrap">
@@ -545,7 +701,7 @@
                         <tr>
                             <th>순번</th>
                             <th>유형</th>
-                            <th>신고 내용</th>
+                            <th>신고 대상</th>
                             <th>신고 사유</th>
                             <th>신고자</th>
                             <th>대상 회원</th>
@@ -596,6 +752,7 @@
 							                     data-processed-by=${r.processedBy},
 												 data-processed-name=${r.processedBy != null ? (reportMemberMap[r.processedBy] ?: '확인 불가') : '-'},
 												 data-processed-date=${r.processedDate},
+												 data-process-reason=${r.processReason},
 							                     data-report-status=${r.reportStatus}"
 							            onclick="openReportDetail(this)">
 							    </button>
@@ -900,7 +1057,39 @@
 					    </button>
 					
 					</div>
-      			
+      				
+      				<!-- 신고 대상 회원 현재 상태 -->
+					<div class="report-target-status-area">
+					
+					    <div class="report-info-item">
+					
+					        <span>대상 회원 현재 상태</span>
+					
+					        <div>
+					            <span class="admin-status inactive"
+					                  id="detailMemberStatus"
+					                  aria-live="polite">
+					                확인 중
+					            </span>
+					        </div>
+					
+					    </div>
+					
+					    <!-- 회원 관리 이동 버튼 -->
+					    <button type="button"
+					            class="report-member-btn"
+					            id="openMemberBtn"
+					            onclick="openReportMember()"
+					            disabled>
+					
+					        <i data-lucide="users"></i>
+					        <span>회원 관리</span>
+					        <i data-lucide="chevron-right"></i>
+					
+					    </button>
+					
+					</div>
+					
         			<!-- 신고 처리 정보 -->
         			<div class="report-process-info" id="reportProcessInfo" hidden>
         			
@@ -949,6 +1138,36 @@
         			
         		</div>
         		
+        		<!-- 관리자 처리 사유 -->
+				<div class="report-detail-content" id="processReasonArea">
+				
+				    <h3>
+				        <label for="processReason">관리자 처리 사유</label>
+				        <span class="report-required" id="processReasonRequired">
+				            * 필수
+				        </span>
+				    </h3>
+				
+				    <textarea id="processReason"
+				              class="report-process-textarea"
+				              placeholder="신고 처리 또는 반려 사유를 입력해 주세요."
+				              maxlength="500"
+				              rows="4"
+				              aria-describedby="processReasonHelp"
+				              readonly></textarea>
+				
+				    <div class="report-process-bottom">
+				
+				        <span id="processReasonHelp">
+				            관리자 내부 처리 기록으로 저장됩니다.
+				        </span>
+				
+				        <span id="processReasonCount">0 / 500자</span>
+				
+				    </div>
+				
+				</div>
+				
    			</div>
         		
         		<!-- 모달 하단 버튼 -->
@@ -1005,6 +1224,12 @@
         
         // 관리자 댓글 상태 변경 주소
         const replyStatusUrl = /*[[@{/admin/reply}]]*/ "/admin/reply";
+        
+        // 대상 회원 상태 조회 주소
+        const memberStatusUrl = /*[[@{/admin/member-status}]]*/ "/admin/member-status";
+        
+        // 회원 관리 페이지 주소
+        const memberManagementUrl = /*[[@{/admin/member-management}]]*/ "/admin/member-management";
         
         // Lucide 아이콘 생성
         if(typeof lucide !== 'undefined') {
@@ -1083,15 +1308,18 @@
             	
             	// 현재 선택한 신고 정보 저장
             	selectedReport = {
-            	    reportType: data.reportType,
-            	    boardNo: Number(data.boardNo),
-            	    targetNo: data.reportType === 'BOARD'
-            	        ? Number(data.boardNo)
-            	        : Number(data.replyNo),
-            	    reporterNo: Number(data.reporterNo),
-            	    reportStatus: data.reportStatus,
-            	    targetStatus: null
-            	};
+				    reportType: data.reportType,
+				    boardNo: Number(data.boardNo),
+				    targetNo: data.reportType === 'BOARD'
+				        ? Number(data.boardNo)
+				        : Number(data.replyNo),
+				    reporterNo: Number(data.reporterNo),
+				    targetMemberNo: Number(data.targetMemberNo),
+				    reportStatus: data.reportStatus,
+				    targetStatus: null,
+				    memberStatus: null,
+				    separateMem: null
+				};
             	
             	// 신고 유형
             	document.getElementById('detailReportType').textContent = 
@@ -1140,6 +1368,36 @@
             	// 신고 접수일
             	document.getElementById('detailReportDate').textContent = data.reportDate
             															  ? data.reportDate.substring(0, 10) : '-';
+				// 관리자 처리 사유 입력창
+			  	const processReasonInput = document.getElementById('processReason');
+
+			  	// 저장된 관리자 처리 사유 가져오기
+			  	const savedProcessReason = data.processReason?.trim() || '';
+
+			  	// 신고 상태에 따른 처리 사유 표시
+			  	processReasonInput.value = isPending
+			      	? ''
+			      	: savedProcessReason || '처리 사유 미기록';
+
+			  	// 미처리 신고만 수정 가능
+			  	processReasonInput.readOnly = !isPending;
+
+			  	// 필수 입력 표시
+			  	document.getElementById('processReasonRequired').hidden = !isPending;
+
+			  	// 글자 수 표시
+			  	const processReasonCount = document.getElementById('processReasonCount');
+
+			  	processReasonCount.textContent =
+			      	processReasonInput.value.length + ' / 500자';
+
+			  	processReasonCount.hidden = !isPending;
+
+			  	// 신고 상태에 따른 안내 문구
+			  	document.getElementById('processReasonHelp').textContent = isPending
+			      	? '관리자 내부 처리 기록으로 저장됩니다.'
+			      	: '저장된 관리자 처리 기록입니다.';
+           															  
         		
             	// 신고 처리 여부 확인
             	const isProcessed = data.reportStatus === 'RESOLVED'
@@ -1180,8 +1438,126 @@
             	
             	// 신고 대상 현재 상태 조회
             	loadReportTargetStatus();
-            
+            	
+            	// 대상 회원 현재 상태 조회
+            	loadReportMemberStatus();
+            	
         	}
+            
+         	// 관리자 처리 사유 실시간 글자 수 표시
+        	document.getElementById('processReason').addEventListener('input', function() {
+        		
+        		document.getElementById('processReasonCount').textContent = this.value.length + ' / 500자'
+        	});
+            
+        // 신고 대상 회원 현재 상태 조회
+        async function loadReportMemberStatus() {
+        	
+        	if(!selectedReport) {
+        		return;
+        	}
+        	
+        	const report = selectedReport;
+        	
+        	const status = document.getElementById('detailMemberStatus');
+        	const memberBtn = document.getElementById('openMemberBtn');
+        	
+        	// 초기 상태 설정
+        	report.memberStatus = null;
+        	report.separateMem = null;
+        	
+        	status.textContent = '확인 중';
+        	status.className = 'admin-status inactive';
+        	
+        	memberBtn.disabled = true;
+        	
+        	// 대상 회원번호 검사
+        	if(!Number.isInteger(report.targetMemberNo) || report.targetMemberNo <= 0) {
+        		
+        		status.textContent = '확인 불가';
+        		return;
+        	}
+        	
+        	try {
+        		
+        		// 회원 상태 조회 요청
+        		const response = await fetch(memberStatusUrl + '/' + report.targetMemberNo, {
+        			method: 'GET',
+        			cache: 'no-store'
+        		});
+        		
+        		// 다른 신고를 선택했거나 모달을 닫은 경우
+        		if(selectedReport !== report) {
+        			return;
+        		}
+        		
+        		// 회원이 존재하지 않는 경우
+        		if(response.status === 404) {
+        			status.textContent = '회원 없음';
+        			return;
+        		}
+        		
+        		// 조회 실패
+        		if(!response.ok) {
+        			throw new Error('회원 상태 조회 실패');
+        		}
+        		
+        		const result = await response.json();
+        		
+        		// 이전 조회 결과 적용 방지
+        		if(selectedReport !== report) {
+        			return;
+        		}
+        		
+        		report.memberStatus = result.memberStatus;
+        		report.separateMem = result.separateMem;
+        		
+        		// 정상 회원
+        		if(report.memberStatus === 'ACTIVE') {
+        			
+        			status.textContent = '정상 회원';
+        			status.className = 'admin-status normal';
+        		
+        		// 정지 회원	
+        		} else if(report.memberStatus === 'SUSPENDED') {
+        			
+        			status.textContent = '정지 회원';
+        			status.className = 'admin-status suspended';
+        			
+        		// 탈퇴 회원	
+        		} else if(report.memberStatus === 'INACTIVE') {
+        			
+        			status.textContent = '탈퇴 회원';
+        			status.className = 'admin-status inactive';
+        			
+        		} else {
+        			
+        			status.textContent = '확인 불가';
+        			
+        		}
+        		
+        		// 정상 또는 정지 상태인 일반회원만 회원 관리 가능
+        		memberBtn.disabled = !(
+        			    (report.memberStatus === 'ACTIVE'
+        			    || report.memberStatus === 'SUSPENDED')
+        			    && report.separateMem != null
+        			    && report.separateMem !== 'Y'
+        			);
+        		
+        	} catch(error) {
+        		
+        		if(selectedReport !== report) {
+        			return;
+        		}
+        		
+        		console.error(error);
+        		
+        		status.textContent = '확인 불가';
+        		status.className = 'admin-status inactive';
+        		
+        		memberBtn.disabled = true;
+        	}
+        }
         
         // 신고 대상 현재 상태 조회
         async function loadReportTargetStatus() {
@@ -1442,6 +1818,40 @@
         	);
         }
         
+        // 신고 대상 회원 관리 페이지 이동
+        function openReportMember() {
+        	
+        	// 선택한 신고 정보 확인
+        	if(!selectedReport || isProcessing) {
+        		return;
+        	}
+        	
+        	const report = selectedReport;
+        	
+        	// 대상 회원번호 확인
+        	if(!Number.isInteger(report.targetMemberNo) || report.targetMemberNo <= 0) {
+        		
+        		alert('대상 회원 정보를 찾을 수 없습니다.');
+        		return;
+        	}
+        	
+        	// 관리 가능한 회원인지 확인
+        	if(report.separateMem == null
+			    || report.separateMem === 'Y'
+			    || (report.memberStatus !== 'ACTIVE'
+			    && report.memberStatus !== 'SUSPENDED')) {
+        		
+        		alert('관리할 수 없는 회원입니다.');
+        		return;
+        	}
+        	
+        	// 회원 관리 페이지로 이동
+        	location.href = memberManagementUrl + '?memberNo=' + report.targetMemberNo;
+        	
+        	
+        	
+        }
+        
         // 신고 상세보기 모달 닫기
         function closeReportDetail() {
         	
@@ -1464,6 +1874,20 @@
         	document.getElementById('rejectReportBtn').disabled = true;
         }
         
+     	// ESC 키로 신고 상세보기 모달 닫기
+        document.addEventListener('keydown', function(event) {
+
+            const modal = document.getElementById('reportDetailModal');
+
+            // ESC 키를 눌렀고 모달이 열려 있는 경우
+            if(event.key === 'Escape' && !modal.hidden) {
+
+                event.preventDefault();
+
+                closeReportDetail();
+            }
+        });
+        
         // 신고 상태 변경
         async function updateReportStatus(reportStatus) {
         	
@@ -1483,6 +1907,26 @@
         		return;
         	}
         	
+        	// 관리자 처리 사유 가져오기
+        	const processReasonInput = document.getElementById('processReason');
+        	const processReason = processReasonInput.value.trim();
+        	
+        	// 처리 사유 필수 입력 검사
+        	if(processReason.length === 0) {
+        		
+        		alert('관리자 처리 사유를 입력해 주세요.');
+        		processReasonInput.focus();
+        		return;
+        	}
+        	
+        	// 최대 입력 글자 수 검사
+        	if(processReason.length > 500) {
+        		
+        		alert('관리자 처리 사유는 최대 500자까지 입력할 수 있습니다.');
+        		processReasonInput.focus();
+        		return;
+        		
+        	}
         	// 처리 확인 메세지
         	const message = reportStatus === 'RESOLVED'
         		? '해당 신고를 처리 완료하시겠습니까?'
@@ -1499,23 +1943,29 @@
         	document.getElementById('resolveReportBtn').disabled = true;
         	document.getElementById('rejectReportBtn').disabled = true;
         	document.getElementById('deleteTargetBtn').disabled = true;
+
+        	// 처리 사유 입력창 잠금
+        	processReasonInput.readOnly = true;
         	
         	// Controller에 전달할 데이터
         	const params = new URLSearchParams({
-        		reportType: selectedReport.reportType,
-        		targetNo: selectedReport.targetNo,
-        		reporterNo: selectedReport.reporterNo,
-        		reportStatus: reportStatus
+        	    reportType: selectedReport.reportType,
+        	    targetNo: selectedReport.targetNo,
+        	    reporterNo: selectedReport.reporterNo,
+        	    reportStatus: reportStatus,
+        	    processReason: processReason
         	});
-        	
+
         	try {
-        		
-        		// 신고 상태 변경 요청
-        		const response = await fetch(
-        				reportStatusUrl + '?' + params.toString(), {
-        					method: 'PATCH'
-        				}
-        		);
+
+        	    // 신고 상태 변경 요청
+        	    const response = await fetch(reportStatusUrl, {
+        	        method: 'PATCH',
+        	        headers: {
+        	            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+        	        },
+        	        body: params.toString()
+        	    });
         		
         		// 이미 처리된 신고
         		if(response.status === 409) {
@@ -1564,16 +2014,21 @@
        			alert('신고 처리 중 오류가 발생했습니다.');
        			
        		} finally {
-       			
-       			// 처리 진행 상태 초기화
-       			isProcessing = false;
-       			
-       			// 미처리 신고인 경우에만 버튼 활성화
-       			const isPending = selectedReport?.reportStatus === 'PENDING';
-       			
-       			document.getElementById('resolveReportBtn').disabled = !isPending;
-       			document.getElementById('rejectReportBtn').disabled = !isPending;
-       			document.getElementById('deleteTargetBtn').disabled = selectedReport?.targetStatus !== 'Y';
+
+       		    // 처리 진행 상태 초기화
+       		    isProcessing = false;
+
+       		    // 미처리 신고인 경우에만 버튼 활성화
+       		    const isPending = selectedReport?.reportStatus === 'PENDING';
+
+       		    document.getElementById('resolveReportBtn').disabled = !isPending;
+       		    document.getElementById('rejectReportBtn').disabled = !isPending;
+       		    document.getElementById('deleteTargetBtn').disabled =
+       		        selectedReport?.targetStatus !== 'Y';
+
+       		    // 처리 사유 입력창 상태 복구
+       		    processReasonInput.readOnly = !isPending;
+
        		}
         }
 		

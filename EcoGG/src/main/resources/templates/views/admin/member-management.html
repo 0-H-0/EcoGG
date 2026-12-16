@@ -43,19 +43,19 @@
 		    white-space: nowrap;
 		}
 		
-		/* 체크박스 */
-		input[type="checkbox"] {
-		    width: 16px;
-		    height: 16px;
-		    accent-color: var(--primary);
-		    cursor: pointer;
+      	/* 회원번호 */
+		.member-no {
+		    color: var(--primary);
+		    font-weight: 600;
+		    text-align: center;
 		}
-
-      .member-name {
-    color: var(--primary);
-    font-weight: 600;
-    text-align: center;
-	}	
+		
+		/* 회원 이름 */
+		.member-name {
+		    color: var(--text-main);
+		    font-weight: 400;
+		    text-align: center;
+		}
 	
      /* =========================
 		   6. 회원 등급 및 상태
@@ -596,6 +596,7 @@
 
                     <select id="searchType">
                         <option value="all">전체 검색</option>
+                        <option value="no">회원번호</option>
                         <option value="name">이름</option>
                         <option value="id">아이디</option>
                         <option value="email">이메일</option>
@@ -648,14 +649,10 @@
 
                     <thead>
                         <tr>
-                            <th>
-                                <input type="checkbox"
-                                       id="checkAll"
-                                       onchange="selectAll(this)">
-                            </th>
+                            <th>회원번호</th>
                             
                             <th class="sortable sort-name-header" onclick="sortMembers('name')">
-                            		회원 이름
+                            		회원이름
                             	<i data-lucide="chevrons-up-down" id="sort-name"></i>
                             </th>
                             
@@ -889,6 +886,9 @@
 		// DB에서 조회한 회원 목록
 		const dbMembers = /*[[${memberList}]]*/ [];
         
+		// 신고 관리에서 전달받은 회원번호
+		const searchMemberNo = /*[[${searchMemberNo}]]*/ null;
+		
 		// 실제 DB 회원 데이터 변환
 		const members = dbMembers.map(member => ({
 			no: member.memberNo,
@@ -999,8 +999,6 @@
 
             table.innerHTML = '';
 
-            document.getElementById('checkAll').checked = false;
-
             document.getElementById('listCount')
                 .textContent = '(TOTAL ' + filteredMembers.length + ')';
 
@@ -1027,8 +1025,9 @@
                     <tr>
 
                         <td>
-                            <input type="checkbox"
-                                   class="member-check">
+                            <span class="member-no">
+                            	${escapeHtml(member.no)}
+                            </span>
                         </td>
 
                         <td>
@@ -1102,7 +1101,11 @@
                         member.id.toLowerCase().includes(keyword) ||
                         member.email.toLowerCase().includes(keyword);
 
-                } else {
+                } else if(type === 'no') {
+                	
+                	keywordMatch = keyword === '' || String(member.no) === keyword;
+                	
+            	} else {
 
                     keywordMatch = member[type]
                         .toLowerCase().includes(keyword);
@@ -1473,20 +1476,6 @@
             });
         }
 
-        // 7. 전체 체크박스 선택
-        function selectAll(checkbox) {
-
-            const checkboxes =
-                document.querySelectorAll('.member-check');
-
-            checkboxes.forEach(item => {
-
-                item.checked = checkbox.checked;
-
-            });
-        }
-
-
         // 8. 페이지네이션
         function renderPagination() {
 
@@ -1556,29 +1545,24 @@
 
             });
 
-
-        // 11. 개별 체크박스 변경
-        document.getElementById('memberTable')
-            .addEventListener('change', function(event) {
-
-                if (event.target.matches('.member-check')) {
-
-                    const all =
-                        document.querySelectorAll('.member-check');
-
-                    const checked =
-                        document.querySelectorAll('.member-check:checked');
-
-                    document.getElementById('checkAll').checked =
-                        all.length > 0 && all.length === checked.length;
-                }
-
-            });
-
-
         // 12. 페이지 최초 실행
+        if(searchMemberNo !== null && Number(searchMemberNo) > 0) {
+        	
+        	// 검색 유형을 회원번호로 설정
+        	document.getElementById('searchType').value = 'no';
+        	
+        	// 전달받은 회원번호 입력
+        	document.getElementById('keyword').value = searchMemberNo;
+        	
+        	// 회원 자동 검색
+        	searchMembers();
+        	
+        } else {
+        	
+        	// 일반적인 회원 관리 페이지 접근
+        	renderMembers();
+        }
         
-        renderMembers();
         
         // 13. 날짜
         const today = new Date();

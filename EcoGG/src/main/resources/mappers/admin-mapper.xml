@@ -65,6 +65,15 @@
 	    ORDER BY ENROLL_DATE DESC, MEMBER_NO DESC
 	</select>
 	
+	<!-- 신고 대상 회원 현재 상태 조회 -->
+	<select id="getReportMemberStatus" resultType="Member">
+		SELECT MEMBER_NO,
+           MEMBER_STATUS,
+           SEPARATE_MEM
+	    FROM MEMBER
+	    WHERE MEMBER_NO = #{memberNo}
+	</select>
+	
 	<!-- 신고 관련 회원 닉네임 조회 -->
 	<select id="getReportMemberList" resultType="Member">
 		SELECT MEMBER_NO,

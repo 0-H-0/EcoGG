@@ -31,4 +31,5 @@ public class CommunityReport {
     private String reportStatus;
     private String processedDate;
     private Integer processedBy;
+    private String processReason;
 }

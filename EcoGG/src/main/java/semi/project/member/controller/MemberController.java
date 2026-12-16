@@ -2,6 +2,7 @@ package semi.project.member.controller;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -19,8 +20,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.S3Service;
 import semi.project.common.util.TokenUtil;
 import semi.project.member.exception.MemberException;
+import semi.project.member.model.vo.Badge;
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.SanctionInfo;
 import semi.project.member.service.MemberService;
@@ -32,6 +35,7 @@ public class MemberController {
 	
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
+	private final S3Service sService;
 
 	/** 로그인 페이지 이동 및 저장된 아이디 조회
 	 * @param savedId Cookie에 저장된 회원 아이디
@@ -567,8 +571,15 @@ public class MemberController {
 	
 	// 프로필 꾸미기 화면 이동
 	@GetMapping("/profileCustomize")
-	public String profileCustomizeView(HttpSession session) {
-		if((Member)session.getAttribute("loginUser") == null) return "redirect:/common/loginRequired";
+	public String profileCustomizeView(HttpSession session, Model model) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) return "redirect:/common/loginRequired";
+		if("PHOTO".equals(loginUser.getProfileType())) {
+			String profilePhotoUrl = sService.getImageUrl(loginUser.getProfileImage());
+			model.addAttribute("profilePhotoUrl", profilePhotoUrl);
+		}
+		List<Badge> badges = mService.selectBadges(loginUser.getMemberNo());
+		model.addAttribute("badges", badges);
 		return "views/member/profileCustomize";
 	}
 }

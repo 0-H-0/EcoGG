@@ -38,8 +38,12 @@ public interface AdminMapper {
 	// 전체 회원 목록 조회
 	List<Member> getMemberList();
 	
+	// 신고 대상 회원 현재 상태 조회
+	Member getReportMemberStatus(@Param("memberNo") int memberNo);
+	
 	// 신고 관련 회원 닉네임 조회
 	List<Member> getReportMemberList(@Param("memberNos") List<Integer> memberNos);
+	
 	// 회원 정지
 	int suspendMember(int memberNo);
 	
@@ -165,7 +169,5 @@ public interface AdminMapper {
 	// 관리자 댓글 일괄 삭제 및 복구
 	int updateAdminReplyStatusList(@Param("replyNos") ArrayList<Integer> replyNos,
 								   @Param("replyStatus") String replyStatus);
-	
-	
 
 }

@@ -31,9 +31,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import semi.project.admin.model.service.AdminService;
@@ -77,9 +80,20 @@ public class AdminController {
 		int replyCount = aService.getReplyCount();
 		model.addAttribute("replyCount", replyCount);
 		
-		// 전체 신고 접수 수 조회
-		int reportCount = aService.getReportCount();
+		// 전체 신고 목록 조회
+		List<CommunityReport> reportList = aService.getAdminReportList();
+
+		// 전체 신고 접수 수 계산
+		int reportCount = reportList.size();
+
+		// 미처리 신고 건수 계산
+		int pendingReportCount = (int) reportList.stream()
+		        .filter(report -> "PENDING".equals(report.getReportStatus()))
+		        .count();
+
+		// 신고 통계 데이터 전달
 		model.addAttribute("reportCount", reportCount);
+		model.addAttribute("pendingReportCount", pendingReportCount);
 		
 		// 오늘 방문자 수 조회
 		int todayCount = getTodayVisitorCount();
@@ -252,7 +266,8 @@ public class AdminController {
 	}
 	
 	@GetMapping("/member-management")
-	public String memberManagement(Model model) {
+	public String memberManagement(@RequestParam(value = "memberNo", required = false) Integer memberNo,
+								   Model model) {
 		
 		// 전체 회원 수 조회
 		int memberCount = aService.getMemberCount();
@@ -290,7 +305,37 @@ public class AdminController {
 		// 정지 사유 전체 조회 화면에 전달
 		model.addAttribute("reasonList", reasonList);
 		
+		// 신고 관리에서 전달받은 대상 회원 번호
+		model.addAttribute("searchMemberNo", memberNo);
+		
 		return "views/admin/member-management";
+	}
+	
+	// 신고 대상 회원 현재 상태 조회
+	@GetMapping("/member-status/{memberNo}")
+	@ResponseBody
+	public ResponseEntity<Map<String, String>> getReportMemberStatus(@PathVariable("memberNo") int memberNo) {
+		
+		// 회원번호 검증
+		if(memberNo <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+		
+		// 대상 회원 정보 조회
+		Member member = aService.getReportMemberStatus(memberNo);
+		
+		// 회원 정보가 없는 경우
+		if(member == null) {
+			return ResponseEntity.notFound().build();
+		}
+		
+		// 필요한 정보만 반환
+		Map<String, String> result = new HashMap<>();
+		
+		result.put("memberStatus", member.getMemberStatus());
+		result.put("separateMem", member.getSeparateMem());
+		
+		return ResponseEntity.ok(result);
 	}
 	
 	// 회원 정지
@@ -694,6 +739,7 @@ public class AdminController {
 														   @RequestParam("targetNo") int targetNo,
 														   @RequestParam("reporterNo") int reporterNo,
 														   @RequestParam("reportStatus") String reportStatus,
+														   @RequestParam("processReason") String processReason,
 														   HttpSession session) {
 		// 로그인 회원 확인
 		Member loginUser = (Member)session.getAttribute("loginUser");
@@ -722,12 +768,25 @@ public class AdminController {
 			return ResponseEntity.badRequest().body(0);
 		}
 		
+		// 관리자 처리 사유 검증
+		if(processReason == null || processReason.isBlank()) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 처리 사유 앞뒤 공백 제거
+		processReason = processReason.strip();
+		
+		// 처리 사유 최대 글자 수 검증
+		if(processReason.length() > 500) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
 		// 처리 관리자 번호
 		int processedBy = loginUser.getMemberNo();
 		
 		// 신고 상태 변경
 		int result = aService.updateAdminReportStatus(reportType, targetNo, reporterNo,
-													  reportStatus, processedBy);
+													  reportStatus, processedBy, processReason);
 		
 		// 처리 결과 반환
 		if(result == 1) {
@@ -744,12 +803,6 @@ public class AdminController {
 		return ResponseEntity.internalServerError().body(0);
 		
 	}
-	
-	
-	
-	
-	
-	
 	
 	@GetMapping("/product")
 	public String productManagement(Model model) {
@@ -846,13 +899,38 @@ public class AdminController {
 	
 	// 관리자 사이드바 공통 알림
 	@ModelAttribute
-	public void adminNotifications(Model model) {
-		// 영구 탈퇴 가능 회원 관리 사이드 바 알람
-		model.addAttribute("deletableMemberCount", aService.getDeletableMemberCount());
-		
-		// 미처리 신고 관리 사이드바 알림
-		model.addAttribute("pendingReportCount", aService.getPendingReportCount());
+	public void adminNotifications(Model model,
+	                               HttpServletRequest request) {
+
+	    // 현재 요청을 처리하는 컨트롤러 메서드 확인
+	    Object handler = request.getAttribute(
+	            HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE);
+
+	    // API 요청인 경우 사이드바 알림 조회 생략
+	    if(handler instanceof HandlerMethod handlerMethod
+	            && handlerMethod.hasMethodAnnotation(ResponseBody.class)) {
+	        return;
+	    }
+
+	    // POST, PATCH 등 화면 조회가 아닌 요청 생략
+	    if(!"GET".equals(request.getMethod())) {
+	        return;
+	    }
+
+	    // 영구 탈퇴 가능 회원 관리 사이드바 알림
+	    model.addAttribute("deletableMemberCount",
+	                       aService.getDeletableMemberCount());
+
+	    // 현재 요청 경로 확인
+	    String requestURI = request.getRequestURI();
+
+	    // 대시보드 및 신고 관리 페이지 중복 조회 방지
+	    if(!requestURI.equals(request.getContextPath() + "/admin/home")
+	            && !requestURI.equals(request.getContextPath()
+	                                  + "/admin/report-management")) {
+
+	        model.addAttribute("pendingReportCount",
+	                           aService.getPendingReportCount());
+	    }
 	}
-	
-	
 }

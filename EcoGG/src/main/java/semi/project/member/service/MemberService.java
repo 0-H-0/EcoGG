@@ -3,14 +3,22 @@ package semi.project.member.service;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
 import lombok.RequiredArgsConstructor;
+import semi.project.common.service.S3Service;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.mapper.MemberMapper;
+import semi.project.member.model.vo.Badge;
 import semi.project.member.model.vo.Member;
 import semi.project.member.model.vo.PasswordResetToken;
 import semi.project.member.model.vo.SanctionInfo;
@@ -21,6 +29,7 @@ public class MemberService {
 
 	private final BCryptPasswordEncoder bcrypt;	
 	private final MemberMapper mapper;
+	private final S3Service sService;
 	
 	// 로그인 회원 정보 조회
 	public Member login(Member member) {
@@ -275,9 +284,14 @@ public class MemberService {
 	 * @param member 변경할 프로필 정보
 	 * @return 프로필 설정 변경 결과
 	 */
-	public int updateProfile(Member member) {
+	@Transactional
+	public int updateProfile(Member member, MultipartFile photo) {
+		mapper.lockMember(member.getMemberNo());
+		Member oldMember = mapper.findMemberByNo(member.getMemberNo());
+		if(oldMember == null) return 0;
+		String newPhotoKey = null;
 		// 현재 회원 등급 조회
-		String memberGrade = mapper.selectMemberGrade(member.getMemberNo());
+		String memberGrade = oldMember.getSeparateMem();
 		
 		// 회원 등급 조회 실패
 		if(memberGrade == null) return 0;
@@ -292,6 +306,73 @@ public class MemberService {
 			int badgeCount = mapper.checkMemberBadge(member.getMemberNo(), member.getRepresentativeBadgeNo());
 			if(badgeCount == 0) return -2;
 		}
-		return mapper.updateProfile(member);
+		if("PHOTO".equals(member.getProfileType()) && photo == null) {
+			if(!"PHOTO".equals(oldMember.getProfileType())) return -2;
+			member.setProfileImage(oldMember.getProfileImage());
+		}
+		if("PHOTO".equals(member.getProfileType()) && photo != null && !photo.isEmpty()) {
+			String extension; 
+			if(photo.getContentType() == null) return -4;
+			switch(photo.getContentType()) {
+			case "image/jpeg" : extension = "jpg"; break;
+			case "image/png" : extension = "png"; break;
+			case "image/gif" : extension = "gif"; break;
+			default : return -4;
+			}
+			String fileName = (UUID.randomUUID() + "." + extension);
+			String key = "profile/" + member.getMemberNo() + "/" + fileName;
+			try {
+				sService.uploadImage(key, photo);
+				member.setProfileImage(key);
+				newPhotoKey = key;
+			} catch(RuntimeException e) {
+				e.printStackTrace();
+				deleteProfileImageSafely(key);
+				throw e;
+			}
+		}
+		boolean shouldDeleteOldPhoto = "PHOTO".equals(oldMember.getProfileType()) && !Objects.equals(oldMember.getProfileImage(), member.getProfileImage());
+		final String uploadedPhotoKey = newPhotoKey;
+		boolean synchronizationRegistered = false;
+		try {
+			int result = mapper.updateProfile(member); 
+			TransactionSynchronizationManager.registerSynchronization(
+					new TransactionSynchronization() {
+						@Override
+						public void afterCommit() {
+							if(shouldDeleteOldPhoto && result > 0) {
+								deleteProfileImageSafely(oldMember.getProfileImage());
+							}
+						}
+						@Override
+						public void afterCompletion(int status) {
+							if(status == STATUS_ROLLED_BACK && uploadedPhotoKey != null) {
+								deleteProfileImageSafely(uploadedPhotoKey);
+							}
+						}
+					}
+					);
+			synchronizationRegistered = true;
+			if(result <= 0 && newPhotoKey != null) deleteProfileImageSafely(newPhotoKey);
+			return result;
+		} catch(RuntimeException e) {
+			e.printStackTrace();
+			if(!synchronizationRegistered) deleteProfileImageSafely(newPhotoKey);
+			throw e;
+		}
+	}
+	
+	private void deleteProfileImageSafely(String key) {
+		if(key == null || key.isBlank()) return;
+		try {
+			sService.deleteImage(key);
+		} catch(RuntimeException e) {
+			e.printStackTrace();
+		}
+	}
+
+	// 전체 뱃지 목록 및 회원의 획득 여부 조회
+	public List<Badge> selectBadges(int memberNo) {
+		return mapper.selectBadges(memberNo);
 	}
 }

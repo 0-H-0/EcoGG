@@ -215,4 +215,12 @@
 		set profile_type = #{profileType}, profile_image = #{profileImage}, profile_border = #{profileBorder, jdbcType=NUMERIC}, representative_badge_no = #{representativeBadgeNo, jdbcType=NUMERIC}
 		where member_no = #{memberNo}
 	</update>
+	
+	<select id="selectBadges" resultType="Badge">
+		select b.*, case when mb.member_no is null then 0
+					   else 1
+				  end owned
+		from badge b left join member_badge mb on b.badge_no = mb.badge_no and mb.member_no = #{memberNo}
+		order by b.badge_no
+	</select>
 </mapper>

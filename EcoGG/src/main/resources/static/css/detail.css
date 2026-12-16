@@ -1,5 +1,4 @@
 :root {
-            --eco-text: #354052;
             --eco-gray: #8491a3;
         }
 
@@ -119,45 +118,24 @@
 		    word-break: break-word;
 		}
 
-        /* 하단 안내 */
-        .detail-footer {
-            margin-top: 30px;
-            padding: 25px;
-            background-color: var(--eco-orange);
-            border-radius: 15px;
-            text-align: center;
-        }
-
-        .detail-footer p {
-            color: #9b7950;
-            font-size: 14px;
-            margin: 0;
-            font-weight: 600;
-        }
-
-        /* 하단 장식 */
-        .bottom-decoration {
-            text-align: center;
-            margin-top: 35px;
-            color: #a7b8ca;
-            font-size: 13px;
-            letter-spacing: 1px;
-        }
-
         /* 좋아요 영역 */
 		.like-area {
 		    display: flex;
 		    align-items: center;
 		    justify-content: center;
-		    gap: 8px;
+		    gap: 4px;
 		    margin-top: 24px;
 		}
 		
 		/* 하트 버튼 */
 		.like-button {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
 		    background: transparent;
 		    border: none;
-		    padding: 8px;
+		    padding: 4px;
+		    line-height: 1;
 		    cursor: pointer;
 		    transition: transform 0.2s ease;
 		}
@@ -176,11 +154,12 @@
 		.like-count-button {
 		    background: transparent;
 		    border: none;
-		    color: #0f172a;
-		    font-size: 16px;
+		    color: var(--eco-navy);
+		    font-size: 15px;
 		    font-weight: 700;
+		    line-height: 1.4;
 		    cursor: pointer;
-		    padding: 4px;
+		    padding: 2px 3px;
 		}
 		
 		.like-count-button:hover {
@@ -213,34 +192,6 @@
 		    resize: none;
 		}
 		
-		/* 댓글 글자 수 표시 */
-		.char-count {
-		    display: flex;
-		    justify-content: flex-end;
-		    gap: 4px;
-		    margin-top: 6px;
-		    font-size: 13px;
-		    font-weight: 500;
-		    color: #858585;
-		}
-		
-		/* 최대 글자 수 초과 시 글자 색상 변경 */
-		.char-count.is-over {
-		    color: #dc3545;
-		    font-weight: 600;
-		}
-		
-		/* 최대 글자 수 초과 시 입력창 테두리 변경 */
-		.form-control.is-over {
-		    border-color: #dc3545;
-		}
-		
-		/* 글자 수 초과 상태에서 입력창 선택 시 */
-		.form-control.is-over:focus {
-		    border-color: #dc3545;
-		    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
-		}
-		
 		/* ==============================
 		   나눔 상태 표시
 		============================== */
@@ -265,21 +216,6 @@
 		    font-size: 13px;
 		    font-weight: 700;
 		    white-space: nowrap;
-		}
-		
-		.share-available {
-		    background-color: var(--eco-blue);
-		    color: #ffffff;
-		}
-		
-		.share-reserved {
-		    background-color: #fff3dc;
-		    color: #a87320;
-		}
-		
-		.share-completed {
-		    background-color: #edf0f4;
-		    color: #78869a;
 		}
 		
 		/* 나눔 상태 변경 영역 */
@@ -634,8 +570,9 @@
 			    display: inline-flex;
 			    align-items: center;
 			    justify-content: center;
-			    min-width: 20px;
-			    padding: 1px 6px;
+			    min-width: 0;
+			    padding: 1px 3px;
+			    margin: 0 3px;
 			    border-radius: 20px;
 			    background-color: #e1eaf5;
 			    color: #3478bd;
@@ -653,13 +590,6 @@
 			.child-reply-toggle {
 			    gap: 0;
 			    letter-spacing: -0.2px;
-			}
-			
-			/* 숫자 배지 여백 축소 */
-			.child-reply-count {
-			    min-width: 0;
-			    padding: 1px 3px;
-			    margin: 0 3px;
 			}
 			
 			/* 글자 수와 비밀댓글 설정 한 줄 배치 */
@@ -688,17 +618,16 @@
 			    margin: 0;
 			}
 			
-			/* 비밀댓글 안내 문구 */
-			.reply-secret-info {
-			    display: block;
-			    margin-top: 4px;
-			}
-			
 			/* 댓글 작성일 */
 			.reply-date {
 			    font-size: 12px;
 			    color: #8491a3;
 			    white-space: nowrap;
+			}
+			
+			/* 댓글 내용 줄바꿈 유지 (HTML의 인라인 style 대체) */
+			.reply-content {
+			    white-space: pre-wrap;
 			}
 			
 			/* 답글 및 댓글 작업 버튼 한 줄 배치 */
@@ -735,32 +664,10 @@
 			    }
 			}
 			
-			/* 좋아요 및 댓글 제목 디자인 통일 */
-			.like-area {
-			    gap: 4px;
-			}
-			
-			/* 하트 버튼 */
-			.like-button {
-			    display: inline-flex;
-			    align-items: center;
-			    justify-content: center;
-			    padding: 4px;
-			    line-height: 1;
-			}
-			
 			/* 하트 크기 */
 			.like-button svg {
 			    width: 26px;
 			    height: 26px;
-			}
-			
-			/* 좋아요 개수 */
-			.like-count-button {
-			    padding: 2px 3px;
-			    font-size: 15px;
-			    font-weight: 700;
-			    line-height: 1.4;
 			}
 			
 			/* 댓글 개수 제목 */
@@ -785,22 +692,6 @@
 			    flex-shrink: 0;
 			}
 			
-			/* 좋아요 개수와 댓글 개수 숫자 통일 */
-			.like-count-button,
-			.comment-count {
-			    font-size: 15px;
-			    font-weight: 700;
-			    line-height: 1.4;
-			}
-			
-			.like-count-button {
-		    color: var(--eco-navy);
-			}
-			
-			
-			/* ==============================
-			   고정댓글 영역
-			============================== */
 			
 			/* 고정댓글 영역 */
 			.pinned-reply-area {

@@ -197,4 +197,22 @@
 	        profile_border = 1, representative_badge_no = null
 	    where member_no = #{memberNo} and member_pwd = #{memberPwd} and member_status = 'ACTIVE'
 	</update>
+	
+	<select id="selectMemberGrade" resultType="string">
+		select separate_mem
+		from member
+		where member_no = #{memberNo}
+	</select>
+	
+	<select id="checkMemberBadge" resultType="_int">
+		select count(*)
+		from member_badge
+		where member_no = #{memberNo} and badge_no = #{badgeNo}
+	</select>
+	
+	<update id="updateProfile">
+		update member
+		set profile_type = #{profileType}, profile_image = #{profileImage}, profile_border = #{profileBorder, jdbcType=NUMERIC}, representative_badge_no = #{representativeBadgeNo, jdbcType=NUMERIC}
+		where member_no = #{memberNo}
+	</update>
 </mapper>

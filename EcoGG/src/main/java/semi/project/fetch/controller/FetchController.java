@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -589,5 +590,37 @@ public class FetchController {
 		session.removeAttribute("suspendedMemberNo");
 		session.removeAttribute("suspendedVerifiedAt");
 		return 1;
+	}
+	
+	@PostMapping("/updateProfile")
+	public int updateProfile(@RequestBody Member member, HttpSession session) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(loginUser == null) return -1;
+		member.setMemberNo(loginUser.getMemberNo());
+		// 프로필 이미지 유형 검증 (개인 사진 업로드 구현 전까지 SVG만 허용)
+		if(!"SVG".equals(member.getProfileType())) return -2;
+		
+		//기본 프로필 이미지 코드 검증
+		List<String> allowedImages = List.of("DEFAULT", "PROFILE", "CALF", "EARTH", "SUN", "WATER", "SMILE", "HEART", "STAR", "FLOWER", "CAT", "DOG");
+		if(member.getProfileImage() == null || !allowedImages.contains(member.getProfileImage())) return -2;
+		
+		// 프로필 테두리 번호 범위 검증 (미적용 시 null 허용)
+		if(member.getProfileBorder() != null || member.getProfileBorder() < 1 || member.getProfileBorder() > 5) return -2;
+		
+		// 대표 뱃지 번호 검증 (미설정 시 null 허용)
+		if(member.getRepresentativeBadgeNo() != null && member.getRepresentativeBadgeNo() < 1) return -2;
+		
+		int result = mService.updateProfile(member);
+		
+		if(result > 0) {
+			loginUser.setProfileType(member.getProfileType());
+			loginUser.setProfileImage(member.getProfileImage());
+			loginUser.setProfileBorder(member.getProfileBorder());
+			loginUser.setRepresentativeBadgeNo(member.getRepresentativeBadgeNo());
+			
+			session.setAttribute("loginUser", loginUser);
+		}
+		
+		return result; 
 	}
 }

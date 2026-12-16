@@ -23,6 +23,7 @@
         #eaf5ff 0%,
         #fff7eb 100%
     );
+    animation: fadeUp 0.7s ease both;
 }
 
 .insert-eyebrow {
@@ -64,6 +65,7 @@
     border-radius: 22px;
     background-color: #ffffff;
     box-shadow: 0 8px 30px rgba(23, 35, 61, 0.05);
+    animation: fadeUp 0.7s ease 0.15s both;
 }
 
 .insert-card-header {
@@ -165,15 +167,10 @@ select.form-control {
 }
 
 .content-input {
-    min-height: 260px;
-    resize: vertical;
-    line-height: 1.8;
-}
-
-.content-input {
     height: 260px;
     min-height: 260px;
     resize: none;
+    line-height: 1.8;
 }
 
 /* ==============================
@@ -345,37 +342,8 @@ select.form-control {
 }
 
 /* ==============================
-   푸터
-============================== */
-
-.insert-footer {
-    padding: 25px 15px;
-    border-top: 1px solid #edf0f4;
-    background-color: #ffffff;
-    text-align: center;
-}
-
-.insert-footer p {
-    margin: 0;
-    color: #98a2b1;
-    font-size: 12px;
-}
-
-/* ==============================
    애니메이션
 ============================== */
-
-@keyframes fadeUp {
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 @keyframes leafFloat {
     0%, 100% {
@@ -385,14 +353,6 @@ select.form-control {
     50% {
         transform: translateY(-6px) rotate(5deg);
     }
-}
-
-.insert-heading {
-    animation: fadeUp 0.7s ease both;
-}
-
-.insert-card {
-    animation: fadeUp 0.7s ease 0.15s both;
 }
 
 /* ==============================
@@ -486,34 +446,6 @@ select.form-control {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
-}
-
-/* 입력창 글자 수 표시 */
-.char-count {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-    margin-top: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #858585;
-}
-
-/* 최대 글자 수 초과 시 */
-.char-count.is-over {
-    color: #dc3545;
-    font-weight: 600;
-}
-
-/* 최대 글자 수 초과 입력창 */
-.form-control.is-over {
-    border-color: #dc3545;
-}
-
-/* 최대 글자 수 초과 입력창 포커스 */
-.form-control.is-over:focus {
-    border-color: #dc3545;
-    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
 }
 
 /* 이미지 첨부 현황 */

@@ -18,7 +18,9 @@
 
 		<!-- 브레드크럼 -->
 		<div class="breadcrumb">
-			<a th:href="@{/home}">🏠 Home</a> &gt; <span>마이페이지</span>
+	    	<a th:href="@{/home}">🏠 Home</a>
+	    	<span class="breadcrumb-separator">&gt;</span>  
+	    	<a th:href="@{/member/mypage}">마이페이지</a> 
 		</div>
 
 		<!-- 프로필 배너 -->
@@ -184,7 +186,7 @@
 			
 			        <!-- 실천 활동 등록 버튼 -->
 			        <a th:unless="${isAdmin}"
-			           th:href="@{/practice}"
+			           th:href="@{/data/register}"
 			           class="growth-start-btn">
 			            첫 실천 등록하기
 			        </a>
@@ -283,7 +285,7 @@
 		</div>
 
 		<!-- 활동 통계 제목 -->
-		<div class="between">
+		<div class="between stats-title">
 			<h2>나의 활동 통계</h2>
 			<small>전체 활동 기준</small>
 		</div>
@@ -294,7 +296,7 @@
 			<!-- 누적 포인트 -->
 			<article class="card">
 				<h3>누적 포인트</h3>
-				<div class="big" th:text="${#numbers.formatInteger(totalPoint, 1, 'COMMA') + ' P'}" style="margin-bottom: 10px;">12,500 P</div>
+				<div class="big" th:text="${#numbers.formatInteger(totalPoint, 1, 'COMMA') + ' P'}" style="margin-bottom: 20px;">12,500 P</div>
 				
 				<div class="mp-chart">
 					<canvas id="pointChart"></canvas>
@@ -305,12 +307,12 @@
 			<!-- 누적 탄소 감축량 -->
 			<article class="card">
 				<h3>누적 탄소 감축량</h3>
-				<div class="big green">82.4 kg</div>
-				<small>월별 누적 감축량 (CO₂e)</small>
+				<div class="big green" style="margin-bottom: 20px;">82.4 kg</div>
 
 				<div class="mp-chart">
 					<canvas id="carbonChart"></canvas>
 				</div>
+				<small style="text-align: center; margin-top: 10px;">〈 월별 누적 감축량 (CO₂e) 〉</small>
 			</article>
 
 			<!-- 분야별 실천 활동 -->
@@ -349,42 +351,151 @@
 
 		<!-- 최근 실천 기록 -->
 		<section class="card records">
+		
+		    <div class="between">
+		        <h2>최근 실천 기록</h2>
+		        <button type="button" class="link" id="recordsBtn">더보기 ›</button>
+		    </div>
+		
+		    <div class="practice-history-list">
+		
+		        <div class="practice-history-item"
+		             th:each="practice : ${recentPractices}">
+		
+		            <!-- 실천 활동 아이콘 -->
+					<div class="practice-history-icon" th:attr="data-activity=${practice.activityNo}">
+					    <svg viewBox="0 0 24 24" aria-hidden="true">
+					        <g th:switch="${practice.activityNo}">
 
-			<div class="between">
-				<h2>최근 실천 기록</h2>
-				<button type="button" class="link" id="recordsBtn">더보기 ›</button>
-			</div>
-
-			<table>
-				<thead>
-					<tr>
-						<th>등록일</th>
-						<th>실천 활동</th>
-						<th>실천량</th>
-						<th style="text-align: right;">포인트</th>
-					</tr>
-				</thead>
-				<tbody id="recent">
-				    <tr th:each="practice : ${recentPractices}">
-				        <td th:text="${#dates.format(practice.practiceDate, 'yyyy-MM-dd')}"></td>
-				        <td th:text="${practice.activityCategory}"></td>
-				        <td th:text="${practice.practiceCount % 1 == 0
-						    ? #numbers.formatInteger(practice.practiceCount, 1) + ' ' + practice.activityUnit
-						    : practice.practiceCount + ' ' + practice.activityUnit}"></td>
-				        <td style="text-align: right;" th:text="${#numbers.formatInteger(practice.practicePoint, 1, 'COMMA') + ' P'}"></td>
-				    </tr>
-				    <tr th:if="${#lists.isEmpty(recentPractices)}">
-				        <td colspan="4" style="text-align: center; padding: 30px;">
-				            아직 등록된 실천 기록이 없어요.
-				        </td>
-				    </tr>
-				</tbody>
-			</table>
-
+							    <!-- 1. 생활에너지 -->
+							    <path th:case="1" d="M13 2L4 14h7l-1 8 10-12h-7l1-8z"/>
+							
+							    <!-- 2. 전자영수증 발급 -->
+							    <g th:case="2">
+							        <path d="M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2zM9 9h6M9 13h6M9 17h3"/>
+							    </g>
+							
+							    <!-- 3. 텀블러, 다회용컵 이용 -->
+							    <g th:case="3">
+							        <path d="M6 7h12l-2 14H8L6 7zM5 4h14v3H5zM9 4l1-2h4l1 2M7 12h10"/>
+							    </g>
+							
+							    <!-- 4. 일회용컵 반환 -->
+							    <g th:case="4">
+							        <path d="M4 8h10l-2 13H6L4 8zM3 5h12v3H3zM17 4a5 5 0 0 1 0 10M17 4v4h4"/>
+							    </g>
+							
+							    <!-- 5. 리필스테이션 이용 -->
+							    <g th:case="5">
+							        <rect x="7" y="9" width="10" height="13" rx="3"/>
+							        <path d="M10 9V5h4v4M12 5V2h6M7 15h10"/>
+							    </g>
+							
+							    <!-- 6. 다회용기 이용 -->
+							    <g th:case="6">
+							        <rect x="4" y="9" width="16" height="12" rx="3"/>
+							        <rect x="3" y="5" width="18" height="4" rx="1"/>
+							        <path d="M9 14h6"/>
+							    </g>
+							
+							    <!-- 7. 무공해차 대여 -->
+							    <g th:case="7">
+							        <path d="M5 11l2-6h10l2 6M5 11h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2zM5 18v2M19 18v2M6 14h2M16 14h2M13 6l-3 4h4l-2 4"/>
+							    </g>
+							
+							    <!-- 8. 친환경제품 구매 -->
+							    <g th:case="8">
+							        <path d="M5 7h14l2 14H3L5 7zM8 7V5a4 4 0 0 1 8 0v2M9 17c0-5 3-6 7-6 0 4-2 7-7 6zM8 19l5-5"/>
+							    </g>
+							
+							    <!-- 9. 고품질 재활용품 배출 -->
+							    <g th:case="9">
+							        <path d="M9 7l3-5 4 7M12 9h4V5M18 12l4 6h-8M17 15l-3 3 3 3M10 18H2l4-7M2 12l4-1 2 4"/>
+							    </g>
+							
+							    <!-- 10. 폐휴대폰 반납 -->
+							    <g th:case="10">
+							        <rect x="6" y="2" width="12" height="20" rx="3"/>
+							        <path d="M10 5h4M11 19h2M6 16h12"/>
+							    </g>
+							
+							    <!-- 11. 공유자전거 이용 -->
+							    <g th:case="11">
+							        <circle cx="5" cy="17" r="4"/>
+							        <circle cx="19" cy="17" r="4"/>
+							        <path d="M5 17l5-9 5 9H5M15 17l2-12h3M8 8h4"/>
+							    </g>
+							
+							    <!-- 12. 나무심기 -->
+							    <g th:case="12">
+							        <path d="M12 2l-6 7h3l-5 7h16l-5-7h3L12 2zM12 16v6M8 22h8"/>
+							    </g>
+							
+							    <!-- 13. 재생원료 사용제품 구매 -->
+							    <g th:case="13">
+							        <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5M15 16l2 1 2-3"/>
+							    </g>
+							
+							    <!-- 14. 장바구니 이용 -->
+							    <g th:case="14">
+							        <path d="M3 10h18l-3 11H6L3 10zM8 10l4-8 4 8M9 14v4M15 14v4"/>
+							    </g>
+							
+							    <!-- 15. 개인용기 식품 포장 -->
+							    <g th:case="15">
+							        <rect x="3" y="8" width="18" height="13" rx="3"/>
+							        <path d="M3 12h18M8 8V5h8v3M12 12v9M6 16h3M15 16h3"/>
+							    </g>
+							
+							    <!-- 16. 자동차 주행거리 감축 -->
+							    <g th:case="16">
+							        <path d="M5 11l2-6h10l2 6M5 11h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2zM5 18v2M19 18v2"/>
+							        <path d="M6 14h2M16 14h2"/>
+							    </g>
+							
+							    <!-- 기본 아이콘 -->
+							    <g th:case="*">
+							        <path d="M12 21v-9M12 15C5 15 3 11 3 5c6 0 9 3 9 10zM12 12c0-6 4-9 9-9 0 6-3 9-9 9z"/>
+							    </g>
+							
+							</g>
+					    </svg>
+					</div>
+							
+		            <!-- 실천 활동 정보 -->
+		            <div class="practice-history-info">
+		
+		                <strong th:text="${practice.activityCategory}"></strong>
+		
+		                <div class="practice-history-meta">
+		                    <span th:text="${#dates.format(practice.practiceDate, 'yyyy.MM.dd')}"></span>
+		                    <span>·</span>
+		                    <span th:text="${practice.practiceCount % 1 == 0
+		                        ? #numbers.formatInteger(practice.practiceCount, 1) + ' ' + practice.activityUnit
+		                        : practice.practiceCount + ' ' + practice.activityUnit}">
+		                    </span>
+		                </div>
+		
+		            </div>
+		
+		            <!-- 획득 포인트 -->
+		            <div class="practice-history-point"
+		                 th:text="${'+' + #numbers.formatInteger(practice.practicePoint, 1, 'COMMA') + ' P'}">
+		            </div>
+		
+		        </div>
+		
+		        <!-- 실천 기록이 없는 경우 -->
+		        <div class="practice-history-empty"
+		             th:if="${#lists.isEmpty(recentPractices)}">
+		            <span>🌱</span>
+		            <p>아직 등록된 실천 기록이 없어요.</p>
+		            <small>오늘의 작은 실천부터 시작해 보세요!</small>
+		        </div>
+		
+		    </div>
+		
 		</section>
-
-		<!-- 가데이터 안내 : 실제 데이터 연동 후 제거 -->
-		<p class="demo">화면 구현용 예시 데이터 · 실제 활동 데이터 연동 예정</p>
 
 	</main>
 
@@ -414,7 +525,9 @@
 		byId('customizeBtn').addEventListener('click',()=>{
 			location.href = '/member/profileCustomize';
 		});
-		byId('recordsBtn').addEventListener('click',pending);
+		byId('recordsBtn').addEventListener('click', () => {
+		    location.href = '/data/list';
+		});
 		byId('gradeGuideBtn').addEventListener('click',()=>alert('등급은 개인별 3개월 평가 기간을 기준으로 승급·유지·강등됩니다. 승급 시 새로운 평가 기간이 시작됩니다.'));
 
 	</script>

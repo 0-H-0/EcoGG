@@ -2,7 +2,7 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .mypage-container {box-sizing:border-box; width:100%; max-width:1180px; margin:0 auto; padding:15px 24px 50px; flex:1; color:#111c34; font:15px/1.55 'Noto Sans KR',sans-serif;}
 .mypage-container * {box-sizing:border-box;}
 .mypage-container small {color:#64748b;}
-.mypage-container .breadcrumb {font-size:13px; color:#64748b; margin-bottom:18px;}
+.mypage-container .breadcrumb {display: flex; align-items: center; gap: 6px; font-size: 13px; color: #64748b; margin-bottom: 18px;}
 .mypage-container .breadcrumb a {color:inherit; text-decoration:none;}
 .mypage-container button {font:inherit;cursor:pointer;border:1px solid #dce5ed;border-radius:8px;background:white;color:#1261bd;padding:9px 16px}
 .mypage-container button:hover {background:#eaf5ff}
@@ -24,9 +24,10 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .mypage-container .banner button {position:absolute;right:25px;bottom:22px}
 .mypage-container .between {display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mypage-container h2 {font-size:21px;margin:0}
-.mypage-container .heading h2 {border-left:4px solid #1261bd; padding-left:10px;}
+.mypage-container .stats .card h3 {font-weight: 600;}
 .mypage-container h3 {font-size:16px;margin:0}
 .mypage-container .heading {margin:22px 0 15px}
+.mypage-container .heading h2, .mypage-container .stats-title h2 {border-left: 4px solid #1261bd; padding-left: 10px; font-weight: 700;}
 .mypage-container .card {background:white;border:1px solid #dee5eb;border-radius:16px;padding:24px}
 .mypage-container .growth {margin-bottom:25px}
 .mypage-container .big {font-size:30px;font-weight:800;color:#1261bd}
@@ -42,12 +43,7 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .mypage-container .green {color:#459b77}
 .mypage-container .legend {display:flex;justify-content:space-around;font-size:12px;color:#64748b}
 .mypage-container .records {margin-top:20px}
-.mypage-container .records table {width:100%;border-collapse:collapse;margin-top:15px;text-align:left}
-.mypage-container .records th {background:#f1f6fa;color:#64748b;font-size:13px}
-.mypage-container .records td, .mypage-container .records th {padding:13px 12px}
-.mypage-container .records td {border-bottom:1px solid #edf1f5}
-.mypage-container .records tbody tr {cursor:pointer}
-.mypage-container .records tbody tr:hover {background:#eaf5ff}
+.mypage-container .records h2 {border-left: 4px solid #1261bd; padding-left: 10px; font-weight: 700;}
 .mypage-container .points {text-align:right;color:#1261bd;font-weight:bold}
 .mypage-container .link {border:0;padding:4px;background:transparent}
 .mypage-container .demo {font-size:12px;color:#64748b;text-align:center;margin-top:20px}
@@ -60,7 +56,6 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .mypage-container .banner button {bottom:15px;right:15px}
 .mypage-container .stats {grid-template-columns:1fr}
 .mypage-container .card {padding:17px}
-.mypage-container .records td, .mypage-container .records th {padding:10px 5px;font-size:12px}
 .mypage-container .big {font-size:25px}
 }
 .mypage-container .banner .admin-link {position:absolute;right:25px;top:22px;bottom:auto;background:#152039;color:white;border:1px solid #152039;z-index:2;font-weight:600}
@@ -140,6 +135,9 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .mypage-container .banner .avatar-wrap .customize-btn {width:30px;height:30px;right:-2px;bottom:-2px}
 }
 .mypage-container .mp-button, .mypage-container .admin-link {display:inline-flex; align-items:center; text-decoration:none; border:1px solid #dce5ed; border-radius:8px; background:white; color:#1261bd; padding:9px 16px;}
+/* 내 정보 수정 버튼 */
+.mypage-container .heading .mp-button {background: #1261bd; color: #fff; border-color: #1261bd; font-weight: 600; transition: background-color .2s;}
+.mypage-container .heading .mp-button:hover {background: #0e509e; border-color: #0e509e;}
 .mypage-container .mp-chart {height:155px; position:relative; min-width:0;}
 .mypage-container .stats article:last-child .mp-chart {height:195px;}
 .mypage-container .banner .admin-link {position:absolute; top:22px; right:25px; bottom:auto; color:white; background:#152039; z-index:2;}
@@ -177,3 +175,33 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .activity-dot.energy {background: #e99b32;}
 .activity-dot.car {background: #1261bd;}
 .activity-dot.green {background: #459b77;}
+
+/* 최근 실천 기록 */
+.practice-history-list {margin-top: 16px;}
+.practice-history-item {display: flex; align-items: center; gap: 16px; padding: 16px 12px; border-bottom: 1px solid #edf1f5; transition: background-color .2s;}
+.practice-history-item:last-child {border-bottom: none;}
+.practice-history-item:hover {background-color: #f5f9fd; border-radius: 12px;}
+
+/* 실천 활동 정보 */
+.practice-history-info {flex: 1; min-width: 0;}
+.practice-history-info strong {font-size: 15px; font-weight: 600; color: #111c34;}
+.practice-history-meta {display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 13px; color: #64748b;}
+
+/* 획득 포인트 */
+.practice-history-point {flex-shrink: 0; min-width: 100px; padding: 9px 14px; border-radius: 10px; background-color: #edf5ff; color: #1261bd; font-size: 15px; font-weight: 700; white-space: nowrap; text-align: center;}
+
+/* 실천 기록이 없는 경우 */
+.practice-history-empty {padding: 36px 10px; text-align: center; color: #64748b;}
+.practice-history-empty span {font-size: 36px;}
+.practice-history-empty p {margin: 12px 0 5px; font-weight: 600;}
+.practice-history-empty small {color: #94a3b8;}
+
+/* 실천 활동 아이콘 */
+.practice-history-icon {display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background-color: #eaf5ee; color: #459b77;}
+.practice-history-icon svg {width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+
+/* 에너지 */
+.practice-history-icon[data-activity="1"] {background-color: #fff4df; color: #d99528;}
+
+/* 자동차 */
+.practice-history-icon[data-activity="16"] {background-color: #e8f1ff; color: #1261bd;}

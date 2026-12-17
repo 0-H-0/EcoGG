@@ -517,8 +517,16 @@ public class AdminController {
 
 		// 신고된 게시글 수 및 개별 신고 횟수 조회
 		try {
+		    // S3 전체 신고 목록 1회 조회
+		    List<CommunityReport> reportList =
+		            aService.getAdminReportList();
+
+		    // 사이드바 미처리 신고 수 집계
+		    addPendingReportCount(model, reportList);
+
+		    // 게시글별 신고 횟수 집계
 		    reportCountMap = aService.getReportCountMap(
-		            aService.getAdminReportList(), "BOARD");
+		            reportList, "BOARD");
 
 		    // 중복 제외 신고된 게시글 수
 		    model.addAttribute("reportedBoardCount",
@@ -526,7 +534,9 @@ public class AdminController {
 
 		} catch(SdkException e) {
 		    log.error("신고된 게시글 수 조회 실패", e);
+
 		    model.addAttribute("reportedBoardCount", null);
+		    model.addAttribute("reportLoadFailed", true);
 		}
 
 		// 신고 데이터 조회 실패 시 최신순으로 변경
@@ -761,8 +771,16 @@ public class AdminController {
 
 		// 신고된 댓글 수 및 개별 신고 횟수 조회
 		try {
+		    // S3 전체 신고 목록 1회 조회
+		    List<CommunityReport> reportList =
+		            aService.getAdminReportList();
+
+		    // 사이드바 미처리 신고 수 집계
+		    addPendingReportCount(model, reportList);
+
+		    // 댓글별 신고 횟수 집계
 		    reportCountMap = aService.getReportCountMap(
-		            aService.getAdminReportList(), "REPLY");
+		            reportList, "REPLY");
 
 		    // 중복 제외 신고된 댓글 수
 		    model.addAttribute("reportedReplyCount",
@@ -770,7 +788,9 @@ public class AdminController {
 
 		} catch(SdkException e) {
 		    log.error("신고된 댓글 수 조회 실패", e);
+
 		    model.addAttribute("reportedReplyCount", null);
+		    model.addAttribute("reportLoadFailed", true);
 		}
 
 		// 신고 데이터 조회 실패 시 최신순으로 변경
@@ -1225,10 +1245,11 @@ public class AdminController {
 	    // 현재 요청 경로 확인
 	    String requestURI = request.getRequestURI();
 
-	    // 대시보드 및 신고 관리 페이지 중복 조회 방지
+	 // 신고 데이터를 직접 조회하는 페이지의 중복 조회 방지
 	    if(!requestURI.equals(request.getContextPath() + "/admin/home")
-	            && !requestURI.equals(request.getContextPath()
-	                                  + "/admin/report-management")) {
+	            && !requestURI.equals(request.getContextPath() + "/admin/report-management")
+	            && !requestURI.equals(request.getContextPath() + "/admin/board-management")
+	            && !requestURI.equals(request.getContextPath() + "/admin/reply-management")) {
 	    	
 	    	try {
 	    		model.addAttribute("pendingReportCount",
@@ -1244,5 +1265,18 @@ public class AdminController {
 	    	}
 
 	    }
+	    
+	}
+	
+	// 기존 신고 목록을 활용한 사이드바 미처리 신고 집계
+	private void addPendingReportCount(
+	        Model model, List<CommunityReport> reportList) {
+
+	    int pendingReportCount = (int) reportList.stream()
+	            .filter(report -> "PENDING".equals(report.getReportStatus()))
+	            .count();
+
+	    model.addAttribute("pendingReportCount", pendingReportCount);
+	    model.addAttribute("reportLoadFailed", false);
 	}
 }

@@ -97,5 +97,36 @@
 </main>
 
 <footer class="info-footer">EcoGG · 작은 실천이 만드는 지속 가능한 내일</footer>
+<script>
+    (() => {
+        let pending;
+        async function refreshAuthor() {
+            pending?.abort();
+            pending = new AbortController();
+            try {
+                // 상세 GET은 조회수를 올리지 않는다. 작성자 영역만 교체해 스크롤 위치를 유지한다.
+                const response = await fetch(location.href, { cache: 'no-store', signal: pending.signal });
+                if (!response.ok || response.redirected) return;
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const author = page.querySelector('.detail-author');
+                if (author) document.querySelector('.detail-author').replaceWith(author);
+            } catch (error) {
+                if (error.name !== 'AbortError') console.warn('작성자 프로필 갱신 실패', error);
+            }
+        }
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) refreshAuthor();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refreshAuthor();
+        });
+        if ('BroadcastChannel' in window) {
+            const channel = new BroadcastChannel('ecogg-profile');
+            channel.onmessage = () => {
+                if (!document.hidden) refreshAuthor();
+            };
+        }
+    })();
+</script>
 </body>
 </html>

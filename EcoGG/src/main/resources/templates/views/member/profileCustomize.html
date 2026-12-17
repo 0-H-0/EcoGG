@@ -760,6 +760,11 @@
 			})
 			.then(data => {
 				if(data == 1){
+					if ('BroadcastChannel' in window) {
+						const channel = new BroadcastChannel('ecogg-profile');
+						channel.postMessage('saved');
+						channel.close();
+					}
 					alert('프로필 설정이 저장되었습니다.');
 					location.href = '/member/mypage';
 				} else if(data == -1) {

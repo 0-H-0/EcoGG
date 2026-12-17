@@ -24,7 +24,18 @@
         <h2 class="detail-title" th:text="${board.boardTitle}">게시글 제목</h2>
 
         <div class="detail-meta">
-            <span th:text="${board.memberNickname}">관리자</span>
+            <span class="detail-author">
+                <span class="author-avatar" aria-hidden="true"
+                      th:with="iconSelector=|button[data-image-code='${authorIcon}']/svg|">
+                    <span th:replace="~{views/member/profileCustomize::${iconSelector}}"></span>
+                    <img class="author-photo" th:if="${authorPhotoUrl != null}" th:src="${authorPhotoUrl}" alt=""
+                         onerror="this.remove()">
+                    <img class="author-frame" alt=""
+                         th:if="${board.authorProfileBorder != null and board.authorProfileBorder >= 1 and board.authorProfileBorder <= 5}"
+                         th:src="@{/images/profile/profile{level}.png(level=${board.authorProfileBorder})}">
+                </span>
+                <span th:text="${board.memberNickname}">관리자</span>
+            </span>
             <span th:text="${#dates.format(board.createDate, 'yyyy-MM-dd HH:mm')}">날짜</span>
             <span>조회 <b th:text="${board.boardCount}">0</b></span>
         </div>
@@ -86,5 +97,36 @@
 </main>
 
 <footer class="info-footer">EcoGG · 작은 실천이 만드는 지속 가능한 내일</footer>
+<script>
+    (() => {
+        let pending;
+        async function refreshAuthor() {
+            pending?.abort();
+            pending = new AbortController();
+            try {
+                // 상세 GET은 조회수를 올리지 않는다. 작성자 영역만 교체해 스크롤 위치를 유지한다.
+                const response = await fetch(location.href, { cache: 'no-store', signal: pending.signal });
+                if (!response.ok || response.redirected) return;
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const author = page.querySelector('.detail-author');
+                if (author) document.querySelector('.detail-author').replaceWith(author);
+            } catch (error) {
+                if (error.name !== 'AbortError') console.warn('작성자 프로필 갱신 실패', error);
+            }
+        }
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) refreshAuthor();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refreshAuthor();
+        });
+        if ('BroadcastChannel' in window) {
+            const channel = new BroadcastChannel('ecogg-profile');
+            channel.onmessage = () => {
+                if (!document.hidden) refreshAuthor();
+            };
+        }
+    })();
+</script>
 </body>
 </html>

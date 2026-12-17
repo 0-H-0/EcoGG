@@ -35,6 +35,7 @@ import semi.project.info.model.service.InfoBoardService;
 import semi.project.member.model.vo.Member;
 
 @Controller
+@lombok.extern.slf4j.Slf4j
 @RequiredArgsConstructor
 @RequestMapping("/info")
 public class InfoBoardController {
@@ -137,6 +138,20 @@ public class InfoBoardController {
                 && service.liked(boardNo, loginUser.getMemberNo());
 
         model.addAttribute("board", board);
+        String image = board.getAuthorProfileImage();
+        String icon = "PROFILE";
+        if ("SVG".equals(board.getAuthorProfileType()) && image != null
+                && image.matches("PROFILE|CALF|DEFAULT|EARTH|SUN|WATER|SMILE|HEART|STAR|FLOWER|CAT|DOG")) {
+            icon = image;
+        } else if ("PHOTO".equals(board.getAuthorProfileType()) && image != null
+                && image.startsWith("profile/" + board.getMemberNo() + "/")) {
+            try {
+                model.addAttribute("authorPhotoUrl", s3Service.getImageUrl(image));
+            } catch (software.amazon.awssdk.core.exception.SdkException ex) {
+                log.warn("작성자 프로필 URL 생성 실패 (게시글 번호 {})", boardNo);
+            }
+        }
+        model.addAttribute("authorIcon", icon);
         model.addAttribute("imageList", service.attachments(boardNo));
         model.addAttribute("liked", liked);
         model.addAttribute(

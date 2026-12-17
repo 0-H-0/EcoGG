@@ -629,4 +629,34 @@
 	    </choose>
 	</update>
 	
+	<!-- 환경 보호 활동 카테고리별 실천 건수 조회 -->
+	<select id="getActivityCounts" resultType="int">
+		SELECT ACTIVITY_COUNT
+	    FROM (
+	        SELECT 1 AS SORT_ORDER,
+	               COUNT(*) AS ACTIVITY_COUNT
+	        FROM PRACTICE
+	        WHERE PRACTICE_STATUS = 'Y'
+	        AND ACTIVITY_NO IN (1, 7, 11, 16)
+	
+	        UNION ALL
+	
+	        SELECT 2 AS SORT_ORDER,
+	               COUNT(*) AS ACTIVITY_COUNT
+	        FROM PRACTICE
+	        WHERE PRACTICE_STATUS = 'Y'
+	        AND ACTIVITY_NO IN (2, 3, 5, 6, 8, 13, 14, 15)
+	
+	        UNION ALL
+	
+	        SELECT 3 AS SORT_ORDER,
+	               COUNT(*) AS ACTIVITY_COUNT
+	        FROM PRACTICE
+	        WHERE PRACTICE_STATUS = 'Y'
+	        AND ACTIVITY_NO IN (4, 9, 10, 12)
+	    )
+	    ORDER BY SORT_ORDER
+	</select>
+	
+	
 </mapper>

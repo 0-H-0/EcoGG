@@ -769,10 +769,11 @@ a.stat-footer:hover {
 	
 	        </div>
 	
-	        <div class="stat-footer">
-	            <span>전체 신고 접수 현황</span>
-	            <i data-lucide="flag"></i>
-	        </div>
+	        <a th:href="@{/admin/report-management}"
+			   class="stat-footer">
+			    <span>자세히 보기</span>
+			    <i data-lucide="chevron-right"></i>
+			</a>
 	
 	    </div>
 	
@@ -839,7 +840,6 @@ a.stat-footer:hover {
         <h3 class="chart-title">
 		    <i data-lucide="leaf"></i>
 		    환경 보호 활동 현황
-		    <span class="chart-sample">예시 데이터</span>
 		</h3>
         <div class="chart-box">
 		    <canvas id="activityChart"></canvas>
@@ -847,7 +847,7 @@ a.stat-footer:hover {
 		    <!-- 환경 보호 활동 중앙 문구 -->
 		    <div class="doughnut-center">
 		        <span class="center-label">전체 실천 활동</span>
-		        <strong class="center-value">100</strong>
+		        <strong class="center-value">[[${totalActivityCount}]]</strong>
 		        <span class="center-desc">누적 실천 건수</span>
 		    </div>
 		</div>
@@ -1160,10 +1160,10 @@ a.stat-footer:hover {
 		    type: 'doughnut',
 	
 		    data: {
-		        labels: ['탄소포인트 참여', '분리수거 실천', '에너지 절약'],
+		        labels: /*[[${activityLabels}]]*/ [],
 	
 		        datasets: [{
-		            data: [45, 35, 20],
+		            data: /*[[${activityCounts}]]*/ [0, 0, 0],
 	
 		            // EcoGG Bloom 2.0 색상
 		            backgroundColor: [

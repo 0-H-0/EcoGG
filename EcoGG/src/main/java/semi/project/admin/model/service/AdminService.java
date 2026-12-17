@@ -596,4 +596,9 @@ public class AdminService {
 		
 	}
 	
+	// 환경 보호 활동 카테고리별 실천 건수 조회
+	public List<Integer> getActivityCounts() {
+		return mapper.getActivityCounts();
+	}
+	
 }

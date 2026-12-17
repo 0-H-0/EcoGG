@@ -169,5 +169,8 @@ public interface AdminMapper {
 	// 관리자 댓글 일괄 삭제 및 복구
 	int updateAdminReplyStatusList(@Param("replyNos") ArrayList<Integer> replyNos,
 								   @Param("replyStatus") String replyStatus);
+	
+	//환경 보호 활동 카테고리별 실천 건수 조회
+	List<Integer> getActivityCounts();
 
 }

@@ -160,6 +160,28 @@ public class AdminController {
 		// HTMl로 주평균 방문자 수 전달
 		model.addAttribute("weeklyAverageVisitors", weeklyAverageVisitors);
 		
+		// 환경 보호 활동 그래프 항목명
+		List<String> activityLabels = List.of(
+				"교통·에너지 절약",
+				"친환경 생활 실천",
+				"자원순환·환경보호"
+		);
+		
+		// 카테고리별 전체 실천 건수 조회
+		List<Integer> activityCounts = aService.getActivityCounts();
+		
+		// 전체 누적 실천 건수 계산
+		int totalActivityCount = 0;
+		
+		for(int count : activityCounts) {
+			totalActivityCount += count;
+		}
+		
+		// 환경 보호 활동 통계 HTML로 전달
+		model.addAttribute("activityLabels", activityLabels);
+		model.addAttribute("activityCounts", activityCounts);
+		model.addAttribute("totalActivityCount", totalActivityCount);
+		
 		// 최신 공지사항 5개 조회
 		List<Board> noticeList = aService.selectRecentNoticeList();
 		

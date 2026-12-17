@@ -556,19 +556,26 @@
 								</button>
 							</th>
 							
-							<!-- 신고 정렬 (추후 구현) -->
+							<!-- 신고 정렬 -->
 							<th>
-								<button type="button" class="sort-btn" disabled>
-								신고
-								<i data-lucide="chevrons-up-down"></i>
-								</button>
+							    <button type="button" class="sort-btn"
+							            th:disabled="${reportCountLoadFailed}"
+							            th:classappend="${sortBy == 'reports' ? 'active' : ''}"
+							            onclick="sortBoard('reports')">
+							        신고
+							        <i th:attr="data-lucide=${sortBy == 'reports'
+							                    ? (sortOrder == 'asc' ? 'arrow-up' : 'arrow-down')
+							                    : 'chevrons-up-down'}"></i>
+							    </button>
 							</th>
+							
                             <th>상태</th>
 
                         </tr>
                     </thead>
 
-                    <tbody id="boardTable">
+                    <tbody id="boardTable"
+       					   th:attr="data-sort-by=${sortBy}, data-sort-order=${sortOrder}">
 
                         <tr th:each="b : ${adminBoardList}">
                         	
@@ -604,7 +611,9 @@
                             <td th:classappend="${b.likeCount > 0 ? 'like-count' : ''}">
                             [[${b.likeCount}]]</td>
                             <!-- 신고 수 -->
-                            <td class="report-count">-</td>
+                            <td th:classappend="${b.reportCount != null and b.reportCount > 0 ? 'report-count' : ''}">
+							    [[${b.reportCount != null ? b.reportCount : '-'}]]
+							</td>
 							<!-- 게시글 상태 -->
                             <td>
                                 <span class="admin-status normal" th:if="${b.boardStatus == 'Y'}">
@@ -905,6 +914,8 @@
         	params.set('searchType', searchType);
         	params.set('keyword', keyword);
         	params.set('boardStatus', boardStatus);
+        	params.set('sortBy', document.getElementById('boardTable').dataset.sortBy);
+        	params.set('sortOrder', document.getElementById('boardTable').dataset.sortOrder);
         	params.set('page', 1);
         	
         	location.href = '/admin/board-management?' + params.toString();
@@ -913,6 +924,9 @@
         // 게시글 페이지 이동
         function movePage(page) {
         	const params = new URLSearchParams(window.location.search);
+        	
+        	params.set('sortBy', document.getElementById('boardTable').dataset.sortBy);
+        	params.set('sortOrder', document.getElementById('boardTable').dataset.sortOrder);
         	params.set('page', page);
         	location.href = '/admin/board-management?' + params.toString();
         }
@@ -953,6 +967,11 @@
         		const likeCount = document.getElementById('detailLikeCount');
         		likeCount.textContent = data.likeCount;
         		likeCount.classList.toggle('like-count', data.likeCount > 0);
+        		
+        		// 신고 횟수 출력 및 색상 적용
+        		const reportCount = document.getElementById('detailReportCount');
+        		reportCount.textContent = data.reportCount ?? '-';
+        		reportCount.classList.toggle('report-count', data.reportCount > 0);
         		
 				// 게시글 내용 유형에 따른 출력
 				const detailContent = document.getElementById('detailContent');
@@ -1320,8 +1339,8 @@
         // 게시글 정렬
         function sortBoard(sortBy) {
         	const params = new URLSearchParams(window.location.search);
-        	const currentSortBy = params.get('sortBy') || 'date';
-        	const currentSortOrder = params.get('sortOrder') || 'desc';
+        	const currentSortBy = document.getElementById('boardTable').dataset.sortBy;
+        	const currentSortOrder = document.getElementById('boardTable').dataset.sortOrder;
         	
         	let sortOrder = 'desc';
         	

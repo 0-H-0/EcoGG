@@ -386,9 +386,10 @@
 	    </choose>
 	
 	    , B.BOARD_NO DESC
-	
-	    OFFSET #{offset} ROWS
-	    FETCH NEXT #{limit} ROWS ONLY
+		<if test="limit > 0">
+		    OFFSET #{offset} ROWS
+		    FETCH NEXT #{limit} ROWS ONLY
+	    </if>
 	</select>
 	
 	<!-- 관리자 게시글 상세 조회 -->
@@ -549,8 +550,10 @@
 		        R.CREATE_DATE DESC, R.REPLY_NO DESC
 		    </otherwise>
 		</choose>
-		OFFSET #{offset} ROWS
-		FETCH NEXT #{limit} ROWS ONLY
+		<if test="limit > 0">
+			OFFSET #{offset} ROWS
+			FETCH NEXT #{limit} ROWS ONLY
+		</if>
 	</select>
 	
 	<!-- 검색 조건에 해당하는 전체 댓글 수 조회 -->

@@ -470,8 +470,8 @@ public class AdminController {
 								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
 								  Model model) {
 		// 정렬 기준 검사
-		if(!"date".equals(sortBy) && !"views".equals(sortBy) && !"likes".equals(sortBy)) {
-			sortBy = "date";
+		if(!List.of("date", "views", "likes", "reports").contains(sortBy)) {
+		    sortBy = "date";
 		}
 		
 		// 정렬 방향 검사
@@ -512,35 +512,44 @@ public class AdminController {
 		//페이징 정보 계산
 		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
 		
-		// 게시글 목록 조회
-		ArrayList<Board> adminBoardList = aService.getAdminBoardList(categoryNo, searchType, keyword, 
-																	 boardStatus, sortBy, sortOrder, pi);
-		
-		// HTML로 데이터 전달
-		// 전체 게시글 수 조회
-		model.addAttribute("totalBoardCount", totalBoardCount);
-		
-		// 오늘 작성된 게시글 수 조회
-		model.addAttribute("todayBoardCount", todayBoardCount);
-		
-		// 삭제 게시글 수 조회
-		model.addAttribute("deletedBoardCount", deletedBoardCount);
-		
-		// 신고된 게시글 수 조회
+		// 게시글별 신고 횟수 Map 초기화
+		Map<Integer, Integer> reportCountMap = null;
+
+		// 신고된 게시글 수 및 개별 신고 횟수 조회
 		try {
-			long reportedBoardCount = aService.getAdminReportList()
-											  .stream()
-											  .filter(report -> "BOARD".equals(report.getReportType()))
-											  .map(CommunityReport::getBoardNo)
-											  .distinct()
-											  .count();
-			
-			model.addAttribute("reportedBoardCount", reportedBoardCount);
-			
+		    reportCountMap = aService.getReportCountMap(
+		            aService.getAdminReportList(), "BOARD");
+
+		    // 중복 제외 신고된 게시글 수
+		    model.addAttribute("reportedBoardCount",
+		            reportCountMap.size());
+
 		} catch(SdkException e) {
-			log.error("신고된 게시글 수 조회 실패", e);
-			model.addAttribute("reportedBoardCount", null);
+		    log.error("신고된 게시글 수 조회 실패", e);
+		    model.addAttribute("reportedBoardCount", null);
 		}
+
+		// 신고 데이터 조회 실패 시 최신순으로 변경
+		if(reportCountMap == null && "reports".equals(sortBy)) {
+		    sortBy = "date";
+		    sortOrder = "desc";
+		}
+		
+		// 신고 데이터 조회 실패 여부 전달
+		model.addAttribute("reportCountLoadFailed",
+		        reportCountMap == null);
+
+		// 게시글 목록 조회
+		ArrayList<Board> adminBoardList =
+		        aService.getAdminBoardList(
+		                categoryNo, searchType, keyword,
+		                boardStatus, sortBy, sortOrder,
+		                pi, reportCountMap);
+
+		// HTML로 데이터 전달
+		model.addAttribute("totalBoardCount", totalBoardCount);
+		model.addAttribute("todayBoardCount", todayBoardCount);
+		model.addAttribute("deletedBoardCount", deletedBoardCount);
 		
 		// 게시글 목록 조회
 		model.addAttribute("adminBoardList", adminBoardList);
@@ -589,6 +598,20 @@ public class AdminController {
 			
 		}
 		
+		// 게시글 신고 횟수 조회
+		try {
+		    Map<Integer, Integer> reportCountMap =
+		            aService.getReportCountMap(
+		                    aService.getAdminReportList(), "BOARD");
+
+		    board.setReportCount(
+		            reportCountMap.getOrDefault(boardNo, 0));
+
+		} catch(SdkException e) {
+		    log.error("게시글 신고 횟수 조회 실패", e);
+		    board.setReportCount(null);
+		}
+
 		return ResponseEntity.ok(board);
 	}
 	
@@ -686,13 +709,19 @@ public class AdminController {
 								  @RequestParam(value = "searchType", defaultValue = "all") String searchType,
 								  @RequestParam(value = "keyword", defaultValue = "") String keyword,
 								  @RequestParam(value = "replyStatus", defaultValue = "all") String replyStatus,
+								  @RequestParam(value = "sortBy", defaultValue = "date") String sortBy,
 								  @RequestParam(value = "sortOrder", defaultValue = "desc") String sortOrder,
 								  @RequestParam(value = "page", defaultValue = "1") int currentPage,
 								  Model model) {
-		// 정렬 조건 검증
-		if(!"asc".equals(sortOrder) && !"desc".equals(sortOrder)) {
-			sortOrder = "desc"; 
-		}
+		// 정렬 기준 검증
+	    if(!List.of("date", "reports").contains(sortBy)) {
+	        sortBy = "date";
+	    }
+
+	    // 정렬 방향 검증
+	    if(!"asc".equals(sortOrder) && !"desc".equals(sortOrder)) {
+	        sortOrder = "desc";
+	    }
 		
 		// 카테고리 번호 검증
 		if(categoryNo != null && !List.of(1, 2, 3, 4, 6).contains(categoryNo)) {
@@ -727,29 +756,44 @@ public class AdminController {
 		// 페이지네이션 계산
 		PageInfo pi = Pagination.getPageInfo(currentPage, listCount, 10);
 		
+		// 댓글별 신고 횟수 Map 초기화
+		Map<Integer, Integer> reportCountMap = null;
+
+		// 신고된 댓글 수 및 개별 신고 횟수 조회
+		try {
+		    reportCountMap = aService.getReportCountMap(
+		            aService.getAdminReportList(), "REPLY");
+
+		    // 중복 제외 신고된 댓글 수
+		    model.addAttribute("reportedReplyCount",
+		            reportCountMap.size());
+
+		} catch(SdkException e) {
+		    log.error("신고된 댓글 수 조회 실패", e);
+		    model.addAttribute("reportedReplyCount", null);
+		}
+
+		// 신고 데이터 조회 실패 시 최신순으로 변경
+		if(reportCountMap == null && "reports".equals(sortBy)) {
+		    sortBy = "date";
+		    sortOrder = "desc";
+		}
+
+		// 신고 데이터 조회 실패 여부 전달
+		model.addAttribute("reportCountLoadFailed",
+		        reportCountMap == null);
+
 		// 전체 댓글 목록 조회
-		ArrayList<Reply> adminReplyList = aService.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, sortOrder, pi);
-		
+		ArrayList<Reply> adminReplyList =
+		        aService.getAdminReplyList(
+		                categoryNo, searchType, keyword,
+		                replyStatus, sortBy, sortOrder,
+		                pi, reportCountMap);
+
 		// 댓글 통계 데이터 전달
 		model.addAttribute("totalReplyCount", totalReplyCount);
 		model.addAttribute("todayReplyCount", todayReplyCount);
 		model.addAttribute("deletedReplyCount", deletedReplyCount);
-		
-		try {
-			long reportedReplyCount = aService.getAdminReportList()
-											  .stream()
-											  .filter(report -> "REPLY".equals(report.getReportType()))
-											  .map(CommunityReport::getReplyNo)
-											  .filter(replyNo -> replyNo != null && replyNo > 0)
-											  .distinct()
-											  .count();
-			
-			model.addAttribute("reportedReplyCount", reportedReplyCount);
-			
-		} catch(SdkException e) {
-			log.error("신고된 댓글 수 조회 실패", e);
-			model.addAttribute("reportedReplyCount", null);
-		}
 		
 		// 댓글 목록 데이터 전달
 		model.addAttribute("adminReplyList", adminReplyList);
@@ -761,6 +805,7 @@ public class AdminController {
 		model.addAttribute("keyword", keyword);
 		model.addAttribute("replyStatus", replyStatus);
 		model.addAttribute("sortOrder", sortOrder);
+		model.addAttribute("sortBy", sortBy);
 		
 		return "views/admin/reply-management";
 	}
@@ -779,6 +824,17 @@ public class AdminController {
 		
 		if(reply == null) {
 			return ResponseEntity.notFound().build();
+		}
+		
+		try {
+			Map<Integer, Integer> reportCountMap = aService.getReportCountMap(
+												   aService.getAdminReportList(), "REPLY");
+			
+			reply.setReportCount(reportCountMap.getOrDefault(replyNo, 0));
+			
+		} catch(SdkException e) {
+			log.error("댓글 신고 횟수 조회 실패", e);
+			reply.setReportCount(null);
 		}
 		
 		return ResponseEntity.ok(reply);

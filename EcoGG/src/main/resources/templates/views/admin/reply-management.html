@@ -242,7 +242,13 @@
 		    }
 		}
         
-
+		/* 신고 수 강조 (목록 및 모달창) */
+		.report-count,
+		.reply-info-item strong.report-count {
+		    color: #dc4444;
+		    font-weight: 600;
+		}
+		
     </style>
 </head>
 
@@ -466,28 +472,38 @@
                             <th>카테고리</th>
                             <th>작성자</th>
 
-                            <th>
-                                <button type="button" class="sort-btn active"
-                                		onclick="sortReply()">
-                                    작성일
-                                    <i th:attr="data-lucide=${sortOrder == 'asc' ? 'arrow-up' : 'arrow-down'}"></i>
-                                </button>
-                            </th>
-
-                            <th>
-                                <button type="button"
-                                        class="sort-btn" disabled>
-                                    신고
-                                    <i data-lucide="chevrons-up-down"></i>
-                                </button>
-                            </th>
+                            <!-- 작성일 정렬 -->
+							<th>
+							    <button type="button" class="sort-btn"
+							            th:classappend="${sortBy == 'date' ? 'active' : ''}"
+							            onclick="sortReply('date')">
+							        작성일
+							        <i th:attr="data-lucide=${sortBy == 'date'
+							                    ? (sortOrder == 'asc' ? 'arrow-up' : 'arrow-down')
+							                    : 'chevrons-up-down'}"></i>
+							    </button>
+							</th>
+							
+							<!-- 신고 정렬 -->
+							<th>
+							    <button type="button" class="sort-btn"
+							            th:disabled="${reportCountLoadFailed}"
+							            th:classappend="${sortBy == 'reports' ? 'active' : ''}"
+							            onclick="sortReply('reports')">
+							        신고
+							        <i th:attr="data-lucide=${sortBy == 'reports'
+							                    ? (sortOrder == 'asc' ? 'arrow-up' : 'arrow-down')
+							                    : 'chevrons-up-down'}"></i>
+							    </button>
+							</th>
 
                             <th>상태</th>
 
                         </tr>
                     </thead>
 
-                    <tbody id="replyTable">
+                    <tbody id="replyTable"
+       					   th:attr="data-sort-by=${sortBy}, data-sort-order=${sortOrder}">
                     	
                     	<tr th:each="r : ${adminReplyList}">
                     		<!-- 체크박스 -->
@@ -521,8 +537,10 @@
                     		<!-- 작성일 -->
                     		<td>[[${r.createDate}]]</td>
                     		
-                    		<!-- 신고 횟수 (추후 구현) -->
-                    		<td>-</td>
+                    		<!-- 신고 횟수 -->
+							<td th:classappend="${r.reportCount != null and r.reportCount > 0 ? 'report-count' : ''}">
+							    [[${r.reportCount != null ? r.reportCount : '-'}]]
+							</td>
                     		
                     		<!-- 댓글 상태 -->
                     		<td>
@@ -794,50 +812,56 @@
         	}
         });
         
-        // 댓글 검색
+     	// 댓글 검색
         function searchReply() {
-        	const categoryNo = document.getElementById('categoryFilter').value;
-        	const searchType = document.getElementById('searchType').value;
-        	const keyword = document.getElementById('keyword').value.trim();
-        	const replyStatus = document.getElementById('statusFilter').value;
-        	
-        	const params = new URLSearchParams(window.location.search);
-        	
-        	params.set('categoryNo', categoryNo);
-        	params.set('searchType', searchType);
-        	params.set('keyword', keyword);
-        	params.set('replyStatus', replyStatus);
-        	params.set('page', 1);
-        	
-        	location.href = '/admin/reply-management?' + params.toString();
+            const categoryNo = document.getElementById('categoryFilter').value;
+            const searchType = document.getElementById('searchType').value;
+            const keyword = document.getElementById('keyword').value.trim();
+            const replyStatus = document.getElementById('statusFilter').value;
+
+            const params = new URLSearchParams(window.location.search);
+
+            params.set('categoryNo', categoryNo);
+            params.set('searchType', searchType);
+            params.set('keyword', keyword);
+            params.set('replyStatus', replyStatus);
+            params.set('sortBy', document.getElementById('replyTable').dataset.sortBy);
+            params.set('sortOrder', document.getElementById('replyTable').dataset.sortOrder);
+            params.set('page', 1);
+
+            location.href = '/admin/reply-management?' + params.toString();
         }
         
-        // 댓글 페이지 이동
+    	// 댓글 페이지 이동
         function movePage(page) {
-        	const params = new URLSearchParams(window.location.search);
-        	params.set('page', page);
-        	location.href = '/admin/reply-management?' + params.toString();
+            const params = new URLSearchParams(window.location.search);
+
+            params.set('sortBy', document.getElementById('replyTable').dataset.sortBy);
+            params.set('sortOrder', document.getElementById('replyTable').dataset.sortOrder);
+            params.set('page', page);
+
+            location.href = '/admin/reply-management?' + params.toString();
         }
         
-        // 댓글 작성일 정렬
-        function sortReply() {
-        	// 현재 URL 파라미터 가져오기
-        	const params = new URLSearchParams(window.location.search);
-        	
-        	// 현재 정렬 방향 확인
-        	const currentSortOrder = params.get('sortOrder') ?? 'desc';
-        	
-        	// 정렬 방향 변경
-        	const sortOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
-        	
-        	// 정렬 조건 설정
-        	params.set('sortOrder', sortOrder);
-        	
-        	// 첫 번째 페이지로 이동
-        	params.set('page', 1);
-        	
-        	// 댓글 목록 재조회
-        	location.href = '/admin/reply-management?' + params.toString();
+     // 댓글 정렬
+        function sortReply(sortBy) {
+            const params = new URLSearchParams(window.location.search);
+
+            const currentSortBy = document.getElementById('replyTable').dataset.sortBy;
+            const currentSortOrder = document.getElementById('replyTable').dataset.sortOrder;
+
+            let sortOrder = 'desc';
+
+            // 같은 정렬 버튼을 클릭했을 경우
+            if(currentSortBy === sortBy) {
+                sortOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
+            }
+
+            params.set('sortBy', sortBy);
+            params.set('sortOrder', sortOrder);
+            params.set('page', 1);
+
+            location.href = '/admin/reply-management?' + params.toString();
         }
         
      	// 현재 조회 중인 댓글 정보
@@ -894,8 +918,10 @@
         		// 원본 게시글 번호
         		document.getElementById('detailBoardNo').textContent = data.boardNo;
         		
-        		// 신고 횟수 (추후 구현)
-        		document.getElementById('detailReportCount').textContent = '-';
+        		// 신고 횟수 출력 및 색상 적용
+        		const reportCount = document.getElementById('detailReportCount');
+        		reportCount.textContent = data.reportCount ?? '-';
+        		reportCount.classList.toggle('report-count', data.reportCount > 0);
         		
         		// 댓글 내용
         		document.getElementById('detailReplyContent').textContent = data.replyContent;

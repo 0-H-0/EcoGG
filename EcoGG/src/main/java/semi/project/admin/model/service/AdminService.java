@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -213,13 +214,56 @@ public class AdminService {
 		return mapper.getDeletedBoardCount();
 	}
 	
-	// 관리자 게시글 목록 조회 및 검색(페이징)
-	public ArrayList<Board> getAdminBoardList(Integer categoryNo, String searchType, String keyword, String boardStatus, String sortBy, String sortOrder, PageInfo pi) {
-		
-		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
-		int limit = pi.getBoardLimit();
-		
-		return mapper.getAdminBoardList(categoryNo, searchType, keyword, boardStatus, sortBy, sortOrder, offset, limit);
+	// 관리자 게시글 목록 조회 및 검색 (페이징)
+	public ArrayList<Board> getAdminBoardList(
+	        Integer categoryNo, String searchType,
+	        String keyword, String boardStatus,
+	        String sortBy, String sortOrder, PageInfo pi,
+	        Map<Integer, Integer> reportCountMap) {
+
+	    int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+	    int limit = pi.getBoardLimit();
+
+	    // 신고 횟수 정렬 여부 확인
+	    boolean reportSort = "reports".equals(sortBy)
+	                         && reportCountMap != null;
+
+	    // 신고 정렬 시 전체 목록 조회
+	    ArrayList<Board> boardList = mapper.getAdminBoardList(
+	            categoryNo, searchType, keyword, boardStatus,
+	            reportSort ? "date" : sortBy,
+	            reportSort ? "desc" : sortOrder,
+	            reportSort ? 0 : offset,
+	            reportSort ? 0 : limit);
+
+	    // 게시글별 신고 횟수 설정
+	    for(Board board : boardList) {
+	        board.setReportCount(reportCountMap == null
+	                ? null
+	                : reportCountMap.getOrDefault(board.getBoardNo(), 0));
+	    }
+
+	    // 신고 횟수 정렬
+	    if(reportSort) {
+
+	        Comparator<Board> comparator =
+	                Comparator.comparingInt(Board::getReportCount);
+
+	        if("desc".equals(sortOrder)) {
+	            comparator = comparator.reversed();
+	        }
+
+	        boardList.sort(comparator);
+
+	        // 정렬 후 페이징
+	        int fromIndex = Math.min(offset, boardList.size());
+	        int toIndex = Math.min(fromIndex + limit, boardList.size());
+
+	        return new ArrayList<>(
+	                boardList.subList(fromIndex, toIndex));
+	    }
+
+	    return boardList;
 	}
 	
 	// 검색 조건에 해당하는 전체 게시글 수 조회
@@ -263,23 +307,66 @@ public class AdminService {
 	}
 	
 	// 검색 조건에 따른 댓글 목록 조회 (페이징)
-	public ArrayList<Reply> getAdminReplyList(Integer categoryNo, String searchType, String keyword, String replyStatus, String sortOrder, PageInfo pi) {
-		int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
-		int limit = pi.getBoardLimit();
-		
-		return mapper.getAdminReplyList(categoryNo, searchType, keyword, replyStatus, sortOrder, offset, limit);
+	public ArrayList<Reply> getAdminReplyList(
+	        Integer categoryNo, String searchType,
+	        String keyword, String replyStatus,
+	        String sortBy, String sortOrder, PageInfo pi,
+	        Map<Integer, Integer> reportCountMap) {
+
+	    int offset = (pi.getCurrentPage() - 1) * pi.getBoardLimit();
+	    int limit = pi.getBoardLimit();
+
+	    // 신고 횟수 정렬 여부 확인
+	    boolean reportSort = "reports".equals(sortBy)
+	                         && reportCountMap != null;
+
+	    // 신고 정렬 시 전체 목록 조회
+	    ArrayList<Reply> replyList = mapper.getAdminReplyList(
+	            categoryNo, searchType, keyword, replyStatus,
+	            reportSort ? "desc" : sortOrder,
+	            reportSort ? 0 : offset,
+	            reportSort ? 0 : limit);
+
+	    // 댓글별 신고 횟수 설정
+	    for(Reply reply : replyList) {
+	        reply.setReportCount(reportCountMap == null
+	                ? null
+	                : reportCountMap.getOrDefault(reply.getReplyNo(), 0));
+	    }
+
+	    // 신고 횟수 정렬
+	    if(reportSort) {
+
+	        Comparator<Reply> comparator =
+	                Comparator.comparingInt(Reply::getReportCount);
+
+	        if("desc".equals(sortOrder)) {
+	            comparator = comparator.reversed();
+	        }
+
+	        replyList.sort(comparator);
+
+	        // 정렬 후 페이징
+	        int fromIndex = Math.min(offset, replyList.size());
+	        int toIndex = Math.min(fromIndex + limit, replyList.size());
+
+	        return new ArrayList<>(
+	                replyList.subList(fromIndex, toIndex));
+	    }
+
+	    return replyList;
 	}
 	
 	// 검색 조건에 해당하는 전체 댓글 수 조회
 	public int getAdminReplyListCount(Integer categoryNo, String searchType, String keyword, String replyStatus) {
-		return mapper.getAdminReplyListCount(categoryNo, searchType, keyword, replyStatus);
+	    return mapper.getAdminReplyListCount(categoryNo, searchType, keyword, replyStatus);
 	}
-	
+
 	// 관리자 댓글 상세보기
 	public Reply getAdminReplyDetail(int replyNo) {
-		return mapper.getAdminReplyDetail(replyNo);
+	    return mapper.getAdminReplyDetail(replyNo);
 	}
-	
+
 	// 관리자 댓글 개별 삭제 및 복구
 	public int updateAdminReplyStatus(int replyNo, String replyStatus) {
 		return mapper.updateAdminReplyStatus(replyNo, replyStatus);

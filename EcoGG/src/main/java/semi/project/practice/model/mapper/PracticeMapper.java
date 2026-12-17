@@ -39,6 +39,9 @@ public interface PracticeMapper {
 			@Param("endDate") String endDate,
 			@Param("activityNo") Integer activityNo);
 	
+	// 최근 6개월 월별 적립 포인트 조회
+	List<Practice> selectMonthlyPointList(int memberNo);
+	
 	// 개인별 실천활동 기록 조회
 	ArrayList<Practice> selectPracticeList(int memberNo, RowBounds rowBounds);
 	

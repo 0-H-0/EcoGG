@@ -73,6 +73,19 @@
     	AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) <!-- 지정한 날짜에 개월 수를 더해 현재 날짜와 비교 -->
     </select>
     
+    <!-- 최근 6개월 월별 적립 포인트 조회 -->
+	<select id="selectMonthlyPointList" resultType="Practice">
+	    SELECT TO_CHAR(PRACTICE_DATE, 'YYYY-MM') AS PRACTICE_DAY,
+	           SUM(PRACTICE_POINT) AS PRACTICE_POINT
+	    FROM PRACTICE
+	    WHERE MEMBER_NO = #{memberNo}
+	      AND PRACTICE_STATUS = 'Y'
+	      AND PRACTICE_DATE >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -5)
+	      AND PRACTICE_DATE <![CDATA[<]]> ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+	    GROUP BY TO_CHAR(PRACTICE_DATE, 'YYYY-MM')
+	    ORDER BY PRACTICE_DAY
+	</select>
+    
     <!-- 오늘 적립한 전체 포인트 조회 -->
 	<select id="selectTodayPoint" resultType="int">
     	SELECT NVL(SUM(PRACTICE_POINT), 0)

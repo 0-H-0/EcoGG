@@ -294,12 +294,12 @@
 			<!-- 누적 포인트 -->
 			<article class="card">
 				<h3>누적 포인트</h3>
-				<div class="big" th:text="${#numbers.formatInteger(totalPoint, 1, 'COMMA') + ' P'}">12,500 P</div>
-				<small>월별 획득 포인트</small>
-
+				<div class="big" th:text="${#numbers.formatInteger(totalPoint, 1, 'COMMA') + ' P'}" style="margin-bottom: 10px;">12,500 P</div>
+				
 				<div class="mp-chart">
 					<canvas id="pointChart"></canvas>
 				</div>
+				<small style="text-align: center; margin-top: 10px;">〈 월별 획득 포인트 〉</small>
 			</article>
 
 			<!-- 누적 탄소 감축량 -->
@@ -321,10 +321,27 @@
 					<canvas id="activityChart"></canvas>
 				</div>
 
-				<div class="legend">
-					<span>🟠 에너지 32회</span>
-					<span>🔵 자동차 20회</span>
-					<span>🟢 녹색실천 76회</span>
+				<div class="activity-legend">
+				    <div class="activity-legend-item">
+				        <span class="activity-label">
+				            <i class="activity-dot energy"></i>에너지
+				        </span>
+				        <strong th:text="${activityCounts[0] + '회'}"></strong>
+				    </div>
+				
+				    <div class="activity-legend-item">
+				        <span class="activity-label">
+				            <i class="activity-dot car"></i>자동차
+				        </span>
+				        <strong th:text="${activityCounts[1] + '회'}"></strong>
+				    </div>
+				
+				    <div class="activity-legend-item">
+				        <span class="activity-label">
+				            <i class="activity-dot green"></i>녹색실천
+				        </span>
+				        <strong th:text="${activityCounts[2] + '회'}"></strong>
+				    </div>
 				</div>
 			</article>
 
@@ -374,9 +391,13 @@
 	<!-- 하단 푸터 -->
 	<div th:replace="~{views/common/footer :: footer}"></div>
 	
-	<script th:inline="none">
-		// 화면 확인용 가데이터: 실제 API 연동 시 교체
-		const demo = { points: [600, 1100, 900, 2400, 3000, 4500], carbon: [8, 19, 30, 44, 61, 82.4], counts: [32, 20, 76], months: ['7월','8월','9월','10월','11월','12월'], records: [['2026-12-14','녹색실천','텀블러 사용',30],['2026-12-13','에너지','전기 사용량 절감',100],['2026-12-12','자동차','주행거리 감축',200],['2026-12-11','녹색실천','전자영수증 발급',1],['2026-12-10','녹색실천','다회용기 사용',50],['2026-12-08','녹색실천','텀블러 사용',30]] };
+	<script th:inline="javascript">
+		// 최근 6개월 월별 적립 포인트 데이터
+		const pointMonths = /*[[${pointMonths}]]*/ [];
+		const monthlyPoints = /*[[${monthlyPoints}]]*/ [];
+		// 분야별 누적 실천 기록 수 
+		const activityCounts = /*[[${activityCounts}]]*/ [];
+		const demo = { carbon: [8, 19, 30, 44, 61, 82.4] };
 		const byId = id => document.getElementById(id);
 		const colors = {'에너지':'#e99b32','자동차':'#1261bd','녹색실천':'#459b77'};
 		const pending = () => alert('실제 페이지 연결은 기능 구현 후 진행할 예정입니다.');
@@ -384,10 +405,10 @@
 		const renderCharts = () => {
 		    if(typeof Chart==='undefined') return;
 		    const options={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{maxTicksLimit:4}}}};
-		    new Chart(byId('pointChart'),{type:'bar',data:{labels:demo.months,datasets:[{data:demo.points,backgroundColor:demo.points.map((_,i)=>i===5?'#1261bd':'#b5d7f0'),borderRadius:5}]},options});
-		    new Chart(byId('carbonChart'),{type:'line',data:{labels:demo.months,datasets:[{data:demo.carbon,borderColor:'#459b77',backgroundColor:'#e4f3eb',fill:true,tension:.3,pointRadius:2}]},options});
-		    const center={id:'centerCount',afterDraw:chart=>{const {ctx,chartArea:{left,right,top,bottom}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111c34';ctx.font='bold 24px sans-serif';ctx.fillText(demo.counts.reduce((a,b)=>a+b,0)+'회',(left+right)/2,(top+bottom)/2-7);ctx.font='11px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('전체 실천 횟수',(left+right)/2,(top+bottom)/2+15);ctx.restore();}};
-		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:demo.counts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
+		    new Chart(byId('pointChart'),{type:'bar',data:{labels:pointMonths,datasets:[{data:monthlyPoints,backgroundColor:monthlyPoints.map((_,i)=>i===5?'#1261bd':'#b5d7f0'),borderRadius:5}]},options});
+		    new Chart(byId('carbonChart'),{type:'line',data:{labels:pointMonths,datasets:[{data:demo.carbon,borderColor:'#459b77',backgroundColor:'#e4f3eb',fill:true,tension:.3,pointRadius:2}]},options});
+		    const center={id:'centerCount',afterDraw:chart=>{const {ctx,chartArea:{left,right,top,bottom}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111c34';ctx.font='bold 24px sans-serif';ctx.fillText(activityCounts.reduce((a,b)=>a+b,0)+'회',(left+right)/2,(top+bottom)/2-7);ctx.font='11px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('전체 실천 횟수',(left+right)/2,(top+bottom)/2+15);ctx.restore();}};
+		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:activityCounts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
 		};
 		renderCharts();
 		byId('customizeBtn').addEventListener('click',()=>{

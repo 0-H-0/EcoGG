@@ -722,6 +722,11 @@ public class PracticeService {
     	return mapper.selectTotalPoint(memberNo);
     }
     
+    // 최근 6개월 월별 적립 포인트 조회
+    public List<Practice> selectMonthlyPointList(int memberNo){
+    	return mapper.selectMonthlyPointList(memberNo);
+    }
+    
     //회원의 전체 실천 날짜 조회
     public List<java.sql.Date> selectPracticeDates(int memberNo){
     	return mapper.selectPracticeDates(memberNo);
@@ -742,6 +747,11 @@ public class PracticeService {
 		cp = Math.max(1, Math.min(cp, maxPage));
 		
 		return Pagination.getPageInfo(cp, listCount, boardLimit);
+	}
+	
+	// 지정한 활동 번호에 해당하는 누적 실천 기록 수 조회
+	public int selectPracticeCountByActivityNos(int memberNo, List<Integer> activityNos) {
+		return mapper.selectPracticeCountByActivityNos(memberNo, activityNos);
 	}
 	
 	// 검색 조건에 따른 개인별 실천활동 기록 조회

@@ -1,6 +1,7 @@
 package semi.project.member.controller;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
@@ -316,8 +317,31 @@ public class MemberController {
 			recentDates.add(date);
 			recentDone.add(practiceDates.contains(java.sql.Date.valueOf(date)));
 		}
-		
 		model.addAttribute("recentDates", recentDates).addAttribute("recentDone", recentDone);
+
+		// 최근 6개월 월별 적립 포인트 조회
+		List<Practice> monthlyPointList = pService.selectMonthlyPointList(loginUser.getMemberNo());
+		List<String> pointMonths = new ArrayList<>();
+		List<Integer> monthlyPoints = new ArrayList<>();
+		for(int i = 5; i >= 0; i--) {
+			YearMonth month = YearMonth.now().minusMonths(i);
+			pointMonths.add(month.getMonthValue() + "월");
+			int point = 0;
+			for(Practice practice : monthlyPointList) {
+				if(month.toString().equals(practice.getPracticeDay())) {
+					point = practice.getPracticePoint();
+					break;
+				}
+			}
+			monthlyPoints.add(point);
+		}
+		model.addAttribute("pointMonths", pointMonths).addAttribute("monthlyPoints", monthlyPoints);
+		
+		// 분야별 누적 실천 기록 수 조회
+		int energyCount = pService.selectPracticeCountByActivityNos(loginUser.getMemberNo(), List.of(1));
+		int carCount = pService.selectPracticeCountByActivityNos(loginUser.getMemberNo(), List.of(16));
+		int greenCount = pService.selectPracticeCountByActivityNos(loginUser.getMemberNo(), List.of(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15));
+		model.addAttribute("activityCounts", List.of(energyCount, carCount, greenCount));
 		
 		return "views/member/mypage";
 	}

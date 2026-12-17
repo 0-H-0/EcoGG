@@ -37,7 +37,8 @@ public class CheckMemberStatusInterceptor  implements HandlerInterceptor{
 		}
 		
 		// 5. DB에서 현재 회원 상태 조회
-		String memberStatus = mService.getMemberStatus(loginUser.getMemberNo());
+		Member dbMember = mService.getMemberSessionInfo(loginUser.getMemberNo());
+		String memberStatus = dbMember == null ? null : dbMember.getMemberStatus();
 		
 		// 6. 정지 회원 처리
 		if("SUSPENDED".equals(memberStatus)) {
@@ -86,6 +87,12 @@ public class CheckMemberStatusInterceptor  implements HandlerInterceptor{
 			
 			return false;
 		}
+		
+		// 정상 회원의 최신 회원 정보를 로그인 세션에 반영
+		loginUser.setMemberStatus(dbMember.getMemberStatus());
+		loginUser.setSeparateMem(dbMember.getSeparateMem());
+		loginUser.setProfileBorder(dbMember.getProfileBorder());
+		session.setAttribute("loginUser", loginUser);
 		
 		// 8. 정상이면 통과
 		return true;

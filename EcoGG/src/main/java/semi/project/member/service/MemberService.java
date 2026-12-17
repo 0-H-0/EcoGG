@@ -98,7 +98,8 @@ public class MemberService {
 		if(lockedMemberNo == null) return false;
 		
 		// 행 잠금 이후 회원 상태를 재검증하여 탈퇴 회원의 비밀번호 재설정 차단
-		String memberStatus = mapper.getMemberStatus(memberNo);
+		Member dbMember = mapper.getMemberSessionInfo(memberNo);
+		String memberStatus = dbMember == null ? null : dbMember.getMemberStatus();
 		if(!("ACTIVE".equals(memberStatus) || "SUSPENDED".equals(memberStatus))) return false;
 			
 		// 1분 이내 발급 이력이 있는 경우 재발급 제한
@@ -148,7 +149,8 @@ public class MemberService {
 		if(lockedMemberNo == null) return 0;
 		
 		// 행 잠금 이후 회원 상태를 재검증하여 탈퇴 회원의 비밀번호 재설정 차단
-		String memberStatus = mapper.getMemberStatus(memberNo);
+		Member dbMember = mapper.getMemberSessionInfo(memberNo);
+		String memberStatus = dbMember == null ? null : dbMember.getMemberStatus();
 		if(!("ACTIVE".equals(memberStatus) || "SUSPENDED".equals(memberStatus))) return 0;
 		
 		// 토큰의 만료, 사용 및 폐기 여부를 재검증하면서 토큰 사용 처리
@@ -176,8 +178,9 @@ public class MemberService {
 	}
 	
 	// 회원의 현재 상태 조회
-	public String getMemberStatus(int memberNo) {
-		return mapper.getMemberStatus(memberNo);
+	// 로그인 세션 갱신을 위한 최신 회원 정보 조회
+	public Member getMemberSessionInfo(int memberNo) {
+		return mapper.getMemberSessionInfo(memberNo);
 	}
 	
 	// 회원의 현재 제재 정보 조회
@@ -222,7 +225,8 @@ public class MemberService {
 		if(lockedMemberNo == null) return -4;
 		
 		// 행 잠금 이후 정상 회원 여부를 재검증하여 이용정지 및 탈퇴 회원의 비밀번호 변경 차단
-		String memberStatus = mapper.getMemberStatus(memberNo);
+		Member dbMember = mapper.getMemberSessionInfo(memberNo);
+		String memberStatus = dbMember == null ? null : dbMember.getMemberStatus();
 		if(!"ACTIVE".equals(memberStatus)) return -4;
 		
 		// DB에 저장된 현재 비밀번호 해시값 조회

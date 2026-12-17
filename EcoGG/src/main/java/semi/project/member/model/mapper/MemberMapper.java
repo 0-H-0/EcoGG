@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 
 import semi.project.member.model.vo.Badge;
 import semi.project.member.model.vo.Member;
+import semi.project.member.model.vo.MemberGradeHistory;
 import semi.project.member.model.vo.PasswordResetToken;
 import semi.project.member.model.vo.SanctionInfo;
 
@@ -105,4 +106,20 @@ public interface MemberMapper {
 	
 	// 강등 이후 재승급한 평가 이력 수 조회
 	int countRepromotions(int memberNo);
+	
+	// 회원의 현재 등급 평가 이력 조회
+	MemberGradeHistory selectCurrentGradeHistory(int memberNo);
+	
+	// 현재 등급 평가 기간 내 획득 포인트 조회
+	int selectEvaluationPoint(MemberGradeHistory gradeHistory);
+	
+	// 기존 회원 등급 평가 이력 종료
+	int completeGradeHistory(MemberGradeHistory gradeHistory);
+	
+	// 회원 등급 변경
+	int updateMemberGrade(@Param("memberNo") int memberNo, @Param("nextGrade") int nextGrade);
+	
+	// 새로운 회원 등급 평가 이력 생성
+	int insertNextGradeHistory(@Param("memberNo") int memberNo, @Param("nextGrade") int nextGrade);
+	
 }

@@ -431,6 +431,36 @@
     	
     	// 누적 적립 포인트 그래프 출력
     	const drawCumulativeChart = (labels, values) => {
+    		
+    		// 마우스 위치에 따른 세로 기준선
+    		const cumulativeHoverLine = {
+    		    id: 'cumulativeHoverLine',
+
+    		    beforeDatasetsDraw(chart){
+
+    		        const active = chart.getActiveElements();
+
+    		        if(active.length == 0){
+    		            return;
+    		        }
+
+    		        const x = active[0].element.x;
+    		        const ctx = chart.ctx;
+
+    		        ctx.save();
+
+    		        ctx.beginPath();
+    		        ctx.moveTo(x, chart.chartArea.top);
+    		        ctx.lineTo(x, chart.chartArea.bottom);
+    		        ctx.lineWidth = 1;
+    		        ctx.strokeStyle = '#83b9ee';
+    		        ctx.setLineDash([4, 4]);
+    		        ctx.stroke();
+
+    		        ctx.restore();
+    		    }
+    		};
+    		
     		new Chart(document.getElementById('cumulativePointChart'), {
     			type: 'line',
     			data: {
@@ -446,7 +476,14 @@
     					pointHoverRadius: 5
     				}]
     			},
+    			
+    			plugins: [cumulativeHoverLine],
     			options: {
+    				interaction: {
+    	    			mode: 'index',
+    	    			axis: 'x',
+    	    			intersect: false
+    	    		},
     			    responsive: true,
     			    maintainAspectRatio: false,
     			    plugins: {

@@ -125,4 +125,6 @@ public interface MemberMapper {
 	// 새로운 회원 등급 평가 이력 생성
 	int insertNextGradeHistory(@Param("memberNo") int memberNo, @Param("nextGrade") int nextGrade);
 	
+	// 평가 기간이 만료되었지만 아직 평가가 완료되지 않은 회원의 번호 조회
+	List<Integer> selectExpiredGradeMembers();
 }

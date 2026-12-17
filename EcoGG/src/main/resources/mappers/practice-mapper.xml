@@ -73,6 +73,40 @@
     	AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) <!-- 지정한 날짜에 개월 수를 더해 현재 날짜와 비교 -->
     </select>
     
+    <!-- 오늘 적립한 전체 포인트 조회 -->
+	<select id="selectTodayPoint" resultType="int">
+    	SELECT NVL(SUM(PRACTICE_POINT), 0)
+    	FROM PRACTICE
+    	WHERE MEMBER_NO = #{memberNo}
+    	AND PRACTICE_STATUS = 'Y'
+    	AND PRACTICE_DATE >= TRUNC(SYSDATE)
+    	AND PRACTICE_DATE &lt; TRUNC(SYSDATE) + 1
+	</select>
+
+	<!-- 검색 조건에 따른 일별 적립 포인트 조회 -->
+	<select id="selectSearchDailyPointList" resultType="Practice">
+    	SELECT TO_CHAR(PRACTICE_DATE, 'YYYY-MM-DD') AS PRACTICE_DAY,
+           		SUM(PRACTICE_POINT) AS PRACTICE_POINT
+    	FROM PRACTICE
+    	WHERE MEMBER_NO = #{memberNo}
+    	AND PRACTICE_STATUS = 'Y'
+
+    	<if test="startDate != null and startDate != ''">
+        	AND PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
+    	</if>
+
+    	<if test="endDate != null and endDate != ''">
+        	AND PRACTICE_DATE &lt; TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1
+    	</if>
+
+    	<if test="activityNo != null">
+        	AND ACTIVITY_NO = #{activityNo}
+    	</if>
+
+    	GROUP BY TO_CHAR(PRACTICE_DATE, 'YYYY-MM-DD')
+    	ORDER BY PRACTICE_DAY ASC
+	</select>
+    
     <!-- 당일 활동별 누적 실천 수량 조회 -->
     <select id="selectDailyPracticeCount" resultType="double">
     	SELECT NVL(SUM(PRACTICE_COUNT), 0)
@@ -241,34 +275,17 @@
     	
     </select>
     
-    <!-- 월별 적립 포인트 조회 -->
-    <select id="selectMonthlyPointList" resultType="Practice">
-    	SELECT TO_CHAR(PRACTICE_DATE, 'YYYY-MM') AS PRACTICE_MONTH,
-    		   SUM(PRACTICE_POINT) AS PRACTICE_POINT
+    <!-- 이번 달 일별 적립 포인트 조회 -->
+    <select id="selectDailyPointList" resultType="Practice">
+    	SELECT TO_CHAR(PRACTICE_DATE, 'YYYY-MM-DD') AS PRACTICE_DAY,
+    			SUM(PRACTICE_POINT) AS PRACTICE_POINT
     	FROM PRACTICE
     	WHERE MEMBER_NO = #{memberNo}
     	AND PRACTICE_STATUS = 'Y'
-    	
-    	<choose>
-    		<when test="startDate != null and startDate != ''">
-    			AND PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
-    		</when>
-    		<when test="endDate == null or endDate == ''">
-    			AND PRACTICE_DATE >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -5)
-    			AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
-    		</when>
-    	</choose>
-    	
-    	<if test="endDate != null and endDate != ''">
-    		AND PRACTICE_DATE &lt; TO_DATE(#{endDate}, 'YYYY-MM-DD') + 1
-    	</if>
-    	
-    	<if test="activityNo != null">
-    		AND ACTIVITY_NO = #{activityNo}
-    	</if>
-    	
-    	GROUP BY TO_CHAR(PRACTICE_DATE, 'YYYY-MM')
-    	ORDER BY PRACTICE_MONTH ASC
+    	AND PRACTICE_DATE >= TRUNC(SYSDATE, 'MM')
+    	AND PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+    	GROUP BY TO_CHAR(PRACTICE_DATE, 'YYYY-MM-DD')
+    	ORDER BY PRACTICE_DAY ASC
     </select>
     
     <!-- 활동별 적립 포인트 조회 -->
@@ -285,7 +302,7 @@
     			AND P.PRACTICE_DATE >= TO_DATE(#{startDate}, 'YYYY-MM-DD')
     		</when>
     		<when test="endDate == null or endDate == ''">
-    			AND P.PRACTICE_DATE >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -5)
+    			AND P.PRACTICE_DATE >= TRUNC(SYSDATE, 'MM')
     			AND P.PRACTICE_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
     		</when>
     	</choose>

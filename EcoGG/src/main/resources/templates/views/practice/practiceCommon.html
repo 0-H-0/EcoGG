@@ -85,7 +85,7 @@
 			<!-- 그래프 선택 버튼 -->
 			<div class="practice-chart-tabs">
 				<button type="button" class="practice-chart-tab active"
-						data-index="0">월별 적립 포인트</button>
+						data-index="0">일별 적립 포인트</button>
 						
 				<button type="button" class="practice-chart-tab"
 						data-index="1">누적 적립 포인트</button>
@@ -99,15 +99,15 @@
 				<!-- 왼쪽 화살표 버튼 -->
 				<button type="button" id="prevChartBtn" class="practice-chart-btn">❮</button>
 	
-			<!-- 월별 적립 포인트 그래프 -->
+			<!-- 이번 달 일별 적립 포인트 그래프 -->
 				<div class="col-12 chart-wrapper">
 					<div class="practice-chart-card">
-						<h6 class="text-center">월별 적립 포인트</h6>
+						<h6 class="text-center">이번 달 일별 적립 포인트</h6>
 						<div class="chart-area">
-							<canvas class="my-4 w-100" id="monthlyPointChart" width="900" height="350"></canvas>
+							<canvas id="dailyPointChart"></canvas>
 							
 							<!-- 적립 포인트가 없는 경우 안내 -->
-							<div id="monthlyPointEmpty" class="d-none text-center py-2">
+							<div id="dailyPointEmpty" class="d-none text-center py-2">
 								
 								<img th:src="@{/images/cow/eco-no-point.png}"
 									 width="300"
@@ -128,9 +128,9 @@
 			<!-- 누적 적립 포인트 그래프 -->
 				<div class="col-12 chart-wrapper d-none">
 					<div class="practice-chart-card">
-						<h6 class="text-center">누적 적립 포인트</h6>
+						<h6 class="text-center">이번 달 누적 적립 포인트</h6>
 						<div class="chart-area">
-							<canvas class="my-4 w-100" id="cumulativePointChart" width="900" height="350"></canvas>
+							<canvas id="cumulativePointChart"></canvas>
 							
 							<!-- 적립 포인트가 없는 경우 안내 -->
 							<div id="cumulativePointEmpty" class="d-none text-center py-2">
@@ -154,9 +154,9 @@
 			<!-- 활동별 적립 포인트 비중 그래프 -->
 				<div class="col-12 chart-wrapper d-none">
 					<div class="practice-chart-card">
-						<h6 class="text-center">활동별 적립 포인트 비중</h6>
+						<h6 class="text-center">이번 달 활동별 적립 포인트 비중</h6>
 						<div class="chart-area">
-							<canvas class="my-4 w-100" id="activityPointChart" width="900" height="350"></canvas>
+							<canvas id="activityPointChart"></canvas>
 							
 							<!-- 적립 포인트가 없는 경우 안내 -->
 							<div id="activityPointEmpty" class="d-none text-center py-2">
@@ -187,51 +187,74 @@
 		<th:block th:if="${activeTab == 'home'}">
 			<h4 class="practice-section-title">나의 실천활동 성과</h4>
 
-			<div class="row mb-4">
+			<div class="row g-3 mb-4">
 
-    			<div class="col-md-3">
+    			<div class="col-6 col-lg-3">
         			<div class="practice-stat-card">
             			<h6>총 실천기록</h6>
             			<h3 th:text="${totalPracticeCount + '건'}"></h3>
         			</div>
     			</div>
 
-            	<div class="col-md-3">
+            	<div class="col-6 col-lg-3">
                 	<div class="practice-stat-card">
                     	<h6>총 적립 포인트</h6>
                     	<h3 th:text="${totalPoint + 'P'}"></h3>
                 	</div>
             	</div>
 
-            	<div class="col-md-3">
-                	<div class="practice-stat-card">
+            	<div class="col-6 col-lg-3">
+                	<div class="practice-stat-card practice-stat-monthly">
                     	<h6>이번 달 실천기록</h6>
                     	<h3 th:text="${monthlyPracticeCount + '건'}"></h3>
                 	</div>
             	</div>
 
-            	<div class="col-md-3">
-                	<div class="practice-stat-card">
+            	<div class="col-6 col-lg-3">
+                	<div class="practice-stat-card practice-stat-monthly">
                     	<h6>이번 달 적립 포인트</h6>
                     	<h3 th:text="${monthlyPoint + 'P'}"></h3>
                 	</div>
             	</div>
 
         	</div>
+        	
+        	</th:block>
 
+			<th:block th:if="${activeTab == 'home' or activeTab == 'register'}">
+        	
+        	<!-- 월간 및 일일 적립 한도 -->
+			<div class="row g-3 mb-4">
 
-        	<!-- 월간 적립 한도 -->
-			<div class="practice-limit-card">
+    			<!-- 월간 적립 한도 -->
+    			<div class="col-md-6">
+        			<div class="practice-limit-card practice-limit-monthly">
+            			<div class="practice-limit-header">
+                			<h6>월간 적립 한도</h6>
+                			<span th:text="${monthlyPoint + ' / 7,000P'}"></span>
+            			</div>
 
-    			<div class="practice-limit-header">
-        			<h6>월간 적립 한도</h6>
-
-        			<span th:text="${monthlyPoint + ' / 7,000P'}"></span>
+            			<div class="progress mt-2">
+                			<div class="progress-bar"
+                     			th:style="|width: ${monthlyPoint / 7000.0 * 100}%|">
+                			</div>
+            			</div>
+        			</div>
     			</div>
 
-    			<div class="progress mt-2">
-        			<div class="progress-bar"
-             		th:style="|width: ${monthlyPoint / 7000.0 * 100}%|">
+    			<!-- 일일 적립 한도 -->
+    			<div class="col-md-6">
+        			<div class="practice-limit-card practice-limit-daily">
+            			<div class="practice-limit-header">
+                			<h6>일일 적립 한도</h6>
+                			<span th:text="${todayPoint + ' / ' + totalDailyMaxPoint + 'P'}"></span>
+            			</div>
+
+            			<div class="progress mt-2">
+                			<div class="progress-bar"
+                     			th:style="|width: ${totalDailyMaxPoint > 0 ? todayPoint / (totalDailyMaxPoint * 1.0) * 100 : 0}%|">
+                			</div>
+            			</div>
         			</div>
     			</div>
 
@@ -247,15 +270,11 @@
     	
     	<script th:inline="javascript">
     	
-    	// 월별 적립 포인트 조회 결과
-    	const monthlyPointList = /*[[${monthlyPointList}]]*/ [];
+    	// 일별 적립 포인트 조회 결과
+    	const dailyPointList = /*[[${dailyPointList}]]*/ [];
     	
     	// 활동별 적립 포인트 조회 결과
     	const activityPointList = /*[[${activityPointList}]]*/ [];
-    	
-    	// 검색 날짜
-    	const startDate = /*[[${startDate}]]*/ null;
-    	const endDate = /*[[${endDate}]]*/ null;
     	
     	// 그래프 좌우 버튼
     	const chartWrappers = document.getElementsByClassName("chart-wrapper");
@@ -271,124 +290,106 @@
     	const chartSlider = document.getElementsByClassName("practice-chart-slider")[0];
     	let chartTimer = null;
     	
-    	// 월별 적립 포인트 저장
+    	// 일별 적립 포인트 저장
     	const data = {};
-    	
-    	for(const p of monthlyPointList){
-    		data[p.practiceMonth] = p.practicePoint;
+
+    	for(const p of dailyPointList){
+    	    data[p.practiceDay] = p.practicePoint;
+    	}
+
+    	// 날짜를 연도-월-일 형태로 변환
+    	const getDayFormat = (date) => {
+    	    const year = date.getFullYear();
+    	    const month = String(date.getMonth() + 1).padStart(2, '0');
+    	    const day = String(date.getDate()).padStart(2, '0');
+
+    	    return year + '-' + month + '-' + day;
+    	}
+
+    	// 이번 달 날짜 생성 및 포인트 조회
+    	const selectDays = () => {
+    	    const labels = [];
+    	    const values = [];
+
+    	 // 이번 달 실천기록이 있는 경우
+    	    if(dailyPointList.length > 0){
+
+    	        // 최초 실천기록 등록일
+    	        const firstDay = new Date(
+    	            dailyPointList[0].practiceDay + 'T00:00:00');
+
+    	        // 마지막 실천기록 등록일
+    	        const lastDay = new Date(
+    	            dailyPointList[dailyPointList.length - 1].practiceDay + 'T00:00:00');
+
+    	        // 최초 등록일부터 마지막 등록일까지 생성
+    	        while(firstDay <= lastDay){
+
+    	            const day = getDayFormat(firstDay);
+
+    	            labels.push(firstDay.getDate() + '일');
+    	            values.push(data[day] ?? 0);
+
+    	            firstDay.setDate(firstDay.getDate() + 1);
+    	        }
+    	    }
+
+    	    // 누적 적립 포인트 계산
+    	    const cumulativeValues = [];
+    	    let cumulativePoint = 0;
+
+    	    for(const point of values){
+    	        cumulativePoint += point;
+    	        cumulativeValues.push(cumulativePoint);
+    	    }
+
+    	    // 적립 포인트가 없는 경우
+    	    if(cumulativePoint == 0){
+    	        document.getElementById('dailyPointChart')
+    	                .classList.add('d-none');
+
+    	        document.getElementById('dailyPointEmpty')
+    	                .classList.remove('d-none');
+
+    	        document.getElementById('cumulativePointChart')
+    	                .classList.add('d-none');
+
+    	        document.getElementById('cumulativePointEmpty')
+    	                .classList.remove('d-none');
+
+    	        return;
+    	    }
+
+    	    drawDailyChart(labels, values);
+    	    drawCumulativeChart(labels, cumulativeValues);
     	}
     	
-    	// 날짜를 연도-월 형태로 변환
-    	const getMonthFormat = (date) => {
-    		const year =date.getFullYear();
-    		const month = String(date.getMonth() + 1).padStart(2, '0');
-    		
-    		return year + '-' + month;
-    	}
-    	
-    	// 검색 기간에 따른 월별 날짜 생성 및 포인트 조회
-    	const selectMonths = () => {
-    		const labels = [];
-    		const values = [];
-    		
-    		const firstMonth = new Date();
-    		const lastMonth = new Date();
-    		
-    		firstMonth.setDate(1);
-    		lastMonth.setDate(1);
-    		
-    		// 종료 날짜가 있는 경우
-    		if(endDate){
-    			lastMonth.setTime(new Date(endDate + 'T00:00:00').getTime());
-    			lastMonth.setDate(1);
-    		}
-    		
-    		// 시작 날짜가 있는 경우
-    		if(startDate){
-    			firstMonth.setTime(new Date(startDate + 'T00:00:00').getTime());
-    			firstMonth.setDate(1);
-    			
-    		}else if(endDate){
-    			// 가장 오래된 검색 결과의 월
-    			if(monthlyPointList.length > 0){
-    				firstMonth.setTime(
-    					new Date(monthlyPointList[0].practiceMonth + '-01T00:00:00').getTime()
-    				);
-    			}else{
-    				firstMonth.setTime(lastMonth.getTime());
-    				
-    			}
-    			
-    		}else{
-    			
-    			// 날짜 검색 조건이 없는 경우 최근 6개월
-    			firstMonth.setMonth(firstMonth.getMonth() -5);
-    		}
-    		
-    		// 검색 기간에 해당하는 월 생성
-    		while(firstMonth <= lastMonth){
-    			labels.push(getMonthFormat(firstMonth));
-    			
-    			firstMonth.setMonth(firstMonth.getMonth() + 1);
-    		}
-    		
-    		// 실천기록이 없는 달은 0P로 처리
-    		for(const month of labels){
-    			values.push(data[month] ?? 0);
-    		}
-    		
-    		// 누적 적립 포인트 계산
-    		const cumulativeValues =[];
-    		let cumulativePoint = 0;
-    		
-    		for(const point of values){
-    			cumulativePoint += point;
-    			cumulativeValues.push(cumulativePoint);
-    		}
-    		
-    		// 적립 포인트가 없는 경우
-    		if(cumulativePoint == 0){
-
-    		    // 월별 적립 포인트 그래프 숨김
-    		    document.getElementById('monthlyPointChart')
-    		            .classList.add('d-none');
-
-    		    // 월별 적립 포인트 안내 표시
-    		    document.getElementById('monthlyPointEmpty')
-    		            .classList.remove('d-none');
-
-    		    // 누적 적립 포인트 그래프 숨김
-    		    document.getElementById('cumulativePointChart')
-    		            .classList.add('d-none');
-
-    		    // 누적 적립 포인트 안내 표시
-    		    document.getElementById('cumulativePointEmpty')
-    		            .classList.remove('d-none');
-
-    		    return;
-    		}
-    		
-    		drawMonthlyChart(labels, values);
-    		drawCumulativeChart(labels, cumulativeValues);
-    	}
-    	
-    	// 월별 적립 포인트 그래프 출력
-    	const drawMonthlyChart = (labels, values) => {
-    		new Chart(document.getElementById('monthlyPointChart'), {
+    	// 이번 달 일별 적립 포인트 그래프 출력
+    	const drawDailyChart = (labels, values) => {
+    		new Chart(document.getElementById('dailyPointChart'), {
     			type: 'bar',
     			data: {
     				labels: labels,
     				datasets: [{
     					label: '적립 포인트',
     					data: values,
-    					backgroundColor: '#1469c3'
+    					backgroundColor: '#1469c3',
+    					borderRadius: 6,
+    					maxBarThickness: 44
     				}]
     			},
     			options: {
+    				responsive: true,
+    				maintainAspectRatio: false,
+    				plugins: {
+    				    legend: {
+    				        position: 'top',
+    				        align: 'center'
+    				    }
+    				},
     				scales: {
     					y: {
-    						beginAtZero: true,
-    						max: 7000
+    						beginAtZero: true
     					}
     				}
     			}
@@ -405,11 +406,23 @@
     					label: '누적 적립 포인트',
     					data: values,
     					borderColor: '#1469c3',
-    					backgroundColor: '#1469c3'
+    					backgroundColor: 'rgba(20, 105, 195, 0.12)',
+    					borderWidth: 3,
+    					fill: true,
+    					pointRadius: 3,
+    					pointHoverRadius: 5
     				}]
     			},
     			options: {
-    				scales: {
+    			    responsive: true,
+    			    maintainAspectRatio: false,
+    			    plugins: {
+    			        legend: {
+    			            position: 'top',
+    			            align: 'center'
+    			        }
+    			    },
+    			    scales: {
     					y: {
     						beginAtZero: true
     					}
@@ -472,12 +485,32 @@
     	            }]
     	        },
     	        options: {
-    	            aspectRatio: 2,
+    	        	responsive: true,
+    	            maintainAspectRatio: false,
     	            plugins: {
     	                legend: {
     	                    position: 'bottom'
     	                }
     	            }
+    	        }
+    	    });
+    	}
+    	
+    	// 현재 표시된 그래프 크기 재조정
+    	function resizeCurrentChart(){
+
+    	    requestAnimationFrame(() => {
+
+    	        const canvas = chartWrappers[currentChartIndex]
+    	                        .querySelector('canvas');
+
+    	        const chart = Chart.getChart(canvas);
+
+    	        if(chart){
+    	        	
+    	        	const chartArea = canvas.parentElement;
+    	        	
+    	        	chart.resize(chartArea.clientWidth, chartArea.clientHeight);
     	        }
     	    });
     	}
@@ -504,6 +537,7 @@
     		}
     		
     		currentChartIndex = index;
+    		resizeCurrentChart();
     	}
     	
     	// 그래프 자동 전환 시작
@@ -567,9 +601,13 @@
     	chartSlider.addEventListener("mouseleave", function() {
     		startChartTimer();
     	});
+    	
+    	// 브라우저 크기 변경 시 그래프 재조정
+    	window.addEventListener('resize', resizeCurrentChart);
 
-    	selectMonths();
+    	selectDays();
     	selectActivityPoints();
+    	resizeCurrentChart();
     	startChartTimer();
 
     	</script>

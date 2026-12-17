@@ -32,6 +32,6 @@ public class Practice {
 	private String activityCategory;
 	private String activityUnit;
 	
-	// 월별 적립 포인트 그래프용
-	private String practiceMonth;
+	// 일별 적립 포인트 그래프용
+	private String practiceDay;
 }

@@ -166,7 +166,25 @@
 					<div class="practice-chart-card">
 						<h6 class="text-center">이번 달 활동별 적립 포인트 비중</h6>
 						<div class="chart-area">
-							<canvas id="activityPointChart"></canvas>
+							<div id="activityPointLayout" class="activity-point-layout">
+
+    							<div class="activity-point-visual">
+
+        							<div class="activity-point-canvas">
+           								<canvas id="activityPointChart"></canvas>
+        							</div>
+
+        							<div class="activity-point-center">
+            							적립<br>포인트
+       							 	</div>
+
+    							</div>
+
+    							<div class="activity-point-legend">
+        							<div id="activityPointLegend"></div>
+    							</div>
+
+							</div>
 							
 							<!-- 적립 포인트가 없는 경우 안내 -->
 							<div id="activityPointEmpty" class="d-none text-center py-2">
@@ -413,6 +431,36 @@
     	
     	// 누적 적립 포인트 그래프 출력
     	const drawCumulativeChart = (labels, values) => {
+    		
+    		// 마우스 위치에 따른 세로 기준선
+    		const cumulativeHoverLine = {
+    		    id: 'cumulativeHoverLine',
+
+    		    beforeDatasetsDraw(chart){
+
+    		        const active = chart.getActiveElements();
+
+    		        if(active.length == 0){
+    		            return;
+    		        }
+
+    		        const x = active[0].element.x;
+    		        const ctx = chart.ctx;
+
+    		        ctx.save();
+
+    		        ctx.beginPath();
+    		        ctx.moveTo(x, chart.chartArea.top);
+    		        ctx.lineTo(x, chart.chartArea.bottom);
+    		        ctx.lineWidth = 1;
+    		        ctx.strokeStyle = '#83b9ee';
+    		        ctx.setLineDash([4, 4]);
+    		        ctx.stroke();
+
+    		        ctx.restore();
+    		    }
+    		};
+    		
     		new Chart(document.getElementById('cumulativePointChart'), {
     			type: 'line',
     			data: {
@@ -428,7 +476,14 @@
     					pointHoverRadius: 5
     				}]
     			},
+    			
+    			plugins: [cumulativeHoverLine],
     			options: {
+    				interaction: {
+    	    			mode: 'index',
+    	    			axis: 'x',
+    	    			intersect: false
+    	    		},
     			    responsive: true,
     			    maintainAspectRatio: false,
     			    plugins: {
@@ -466,7 +521,7 @@
     	    if(values.length == 0){
     	    	
     	    	// 그래프 숨김
-    	    	document.getElementById('activityPointChart')
+    	    	document.getElementById('activityPointLayot')
     	    			.classList.add('d-none');
     	    	
     	    	// 안내 영역 표시
@@ -478,37 +533,66 @@
     	    drawActivityChart(labels, values);
     	}
 
-    	// 활동별 적립 포인트 원그래프 출력
+    	// 활동별 적립 포인트 도넛형 그래프 출력
     	const drawActivityChart = (labels, values) => {
+
+    	    const colors = [
+    	    	'#2584D8', '#70B8F5', '#FFC477', '#65C9A5',
+    	        '#B1D96C', '#F5A5AB', '#A9A1ED', '#5EC9DD',
+    	        '#FFDA70', '#4CAF85', '#FFAB7C', '#8DA6F2',
+    	        '#E8A0D0', '#48A9C5', '#C7DF91', '#F5D3A0'
+    	    ];
+
     	    new Chart(document.getElementById('activityPointChart'), {
-    	        type: 'pie',
+    	        type: 'doughnut',
     	        data: {
     	            labels: labels,
     	            datasets: [{
-    	                label: '적립 포인트',
     	                data: values,
-    	                backgroundColor: [
-    	                    '#1469c3',
-    	                    '#83b9ee',
-    	                    '#f4bd79',
-    	                    '#17233d',
-    	                    '#b5d9f5',
-    	                    '#d99b56',
-    	                    '#6486a8',
-    	                    '#e8d4b8'
-    	                ]
+    	                backgroundColor: colors,
+    	                borderColor: '#ffffff',
+    	                borderWidth: 1
     	            }]
     	        },
     	        options: {
-    	        	responsive: true,
+    	            responsive: true,
     	            maintainAspectRatio: false,
+    	            cutout: '48%',
     	            plugins: {
     	                legend: {
-    	                    position: 'bottom'
+    	                    display: false
     	                }
     	            }
     	        }
     	    });
+
+    	    // 활동별 적립 포인트 비율 계산
+    	    const total = values.reduce((sum, value) => sum + value, 0);
+
+    	    const legend = document.getElementById('activityPointLegend');
+
+    	    legend.innerHTML = '';
+
+    	    for(let i = 0; i < labels.length; i++){
+
+    	        const item = document.createElement('div');
+    	        item.className = 'activity-point-item';
+
+    	        const color = document.createElement('span');
+    	        color.className = 'activity-point-color';
+    	        color.style.backgroundColor = colors[i % colors.length];
+
+    	        const name = document.createElement('span');
+    	        name.className = 'activity-point-name';
+    	        name.innerText = labels[i];
+
+    	        const percent = document.createElement('span');
+    	        percent.className = 'activity-point-percent';
+    	        percent.innerText = (values[i] / total * 100).toFixed(1) + '%';
+
+    	        item.append(color, name, percent);
+    	        legend.appendChild(item);
+    	    }
     	}
     	
     	// 현재 표시된 그래프 크기 재조정

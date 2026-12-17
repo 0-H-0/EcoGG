@@ -17,7 +17,7 @@ public class MemberGradeService {
 	private final MemberMapper mapper;
 	
 	// 현재 회원 등급의 유지에 필요한 포인트 반환
-	private int getMaintenancePoint(int memberGrade) {
+	public int getMaintenancePoint(int memberGrade) {
 		switch(memberGrade) {
 		case 1 : return 0;
 		case 2 : return 2000;
@@ -29,7 +29,7 @@ public class MemberGradeService {
 	}
 	
 	// 다음 회원 등급으로 승급하는 데 필요한 포인트 반환
-	private int getPromotionPoint(int memberGrade) {
+	public int getPromotionPoint(int memberGrade) {
 		switch(memberGrade) {
 		case 1 : return 1000;
 		case 2 : return 5000;
@@ -86,5 +86,14 @@ public class MemberGradeService {
 	// 평가 기간이 만료되었지만 아직 평가가 완료되지 않은 회원 조회
 	public List<Integer> selectExpiredGradeMembers(){
 		return mapper.selectExpiredGradeMembers();
+	}
+	
+	// 마이페이지에 표시할 현재 등급 평가 정보 및 평가 포인트 조회
+	public MemberGradeHistory selectGradeProgress(int memberNo) {
+		MemberGradeHistory currentGrade = mapper.selectCurrentGradeHistory(memberNo);
+		if(currentGrade == null) return null;
+		int evaluationPoint = mapper.selectEvaluationPoint(currentGrade);
+		currentGrade.setEvaluationPoint(evaluationPoint);
+		return currentGrade;
 	}
 }

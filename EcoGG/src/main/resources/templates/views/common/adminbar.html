@@ -51,15 +51,26 @@
             </li>
 
             <li th:classappend="${activeMenu == 'report' ? 'active' : ''}">
-                <a th:href="@{/admin/report-management}">
-                    <i data-lucide="flag"></i>
-                    <span class="menu-name">신고 관리</span>
-                    <span id="sidebarReportBadge" class="sidebar-report-badge"
-                    	  th:text="${pendingReportCount}"
-                    	  th:attr="hidden=${pendingReportCount == null or pendingReportCount == 0 ? 'hidden' : null}">
-                  	</span>
-                </a>
-            </li>
+			    <a th:href="@{/admin/report-management}">
+			        <i data-lucide="flag"></i>
+			        <span class="menu-name">신고 관리</span>
+			
+			        <!-- 정상 신고 알림 배지 -->
+			        <span id="sidebarReportBadge"
+			              class="sidebar-report-badge"
+			              th:text="${pendingReportCount}"
+			              th:attr="hidden=${reportLoadFailed == true or pendingReportCount == null or pendingReportCount == 0 ? 'hidden' : null}">
+			        </span>
+			
+			        <!-- 신고 데이터 조회 실패 -->
+			        <span class="sidebar-report-error"
+			              th:if="${reportLoadFailed == true}"
+			              title="신고 건수를 불러오지 못했습니다."
+			              aria-label="신고 건수 조회 실패">
+			            <i data-lucide="alert-triangle"></i>
+			        </span>
+			    </a>
+			</li>
             
             <li th:classappend="${activeMenu == 'product' ? 'active' : ''}">
                 <a th:href="@{/admin/product}">
@@ -68,13 +79,6 @@
                 </a>
             </li>
 				
-            <li th:classappend="${activeMenu == 'statistics' ? 'active' : ''}">
-                <a th:href="@{/admin/statistics}">
-                    <i data-lucide="chart-no-axes-combined"></i>
-                    <span class="menu-name">통계 분석</span>
-                </a>
-            </li>
-
         </ul>
 
         <div class="earth">

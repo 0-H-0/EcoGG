@@ -265,4 +265,41 @@
 						from member_grade_history d
 						where d.member_no = p.member_no and d.evaluation_result = 'DEMOTION' and d.completed_date is not null and p.completed_date > d.completed_date)
 	</select>
+	
+	<!-- 회원의 현재 등급 평가 이력 조회 -->
+	<select id="selectCurrentGradeHistory" resultType="MemberGradeHistory">
+		select mgh.*
+		from member_grade_history mgh join member m on mgh.member_no = m.member_no 
+		where mgh.completed_date is null and mgh.member_no = #{memberNo} and m.member_status in ('ACTIVE', 'SUSPENDED') and m.separate_mem in ('1', '2', '3', '4', '5')
+			  and not exists (select 1
+			  				  from sanction s
+			  				  where s.sanction_type = 'MEMBER' and s.sanction_status = 'Y' and s.end_date is null and s.member_no = mgh.member_no)
+	</select>
+	
+	<!-- 현재 등급 평가 기간 내 획득 포인트 조회 -->
+	<select id="selectEvaluationPoint" resultType="_int">
+		select nvl(sum(practice_point), 0)
+		from practice
+		where member_no = #{memberNo} and practice_status = 'Y' and practice_date > #{startDate} and practice_date <![CDATA[<]]> #{endDate}
+	</select>
+	
+	<!-- 기존 회원 등급 평가 이력 종료 -->
+	<update id="completeGradeHistory">
+		update member_grade_history
+		set completed_date = sysdate, evaluation_point = #{evaluationPoint}, evaluation_result = #{evaluationResult}
+		where history_no = #{historyNo} and completed_date is null
+	</update>
+	
+	<!-- 회원 등급 변경 -->
+	<update id="updateMemberGrade">
+		update member
+		set separate_mem = to_char(#{nextGrade}), profile_border = case when profile_border > #{nextGrade} then #{nextGrade} else profile_border end
+		where member_no = #{memberNo} and separate_mem in ('1', '2', '3', '4', '5')
+	</update>
+	
+	<!-- 새로운 회원 등급 평가 이력 생성 -->
+	<insert id="insertNextGradeHistory">
+		insert into member_grade_history
+		values (seq_history_no.nextval, #{memberNo}, #{nextGrade}, sysdate, add_months(sysdate, 3), null, null, null)
+	</insert>
 </mapper>

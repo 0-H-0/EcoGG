@@ -87,7 +87,8 @@ public class S3Service {
         return s3Presigner.presignGetObject(presignRequest)
                 .url().toString();
     }
- // 첨부파일 다운로드용 임시 주소 생성
+    
+    // 첨부파일 다운로드용 임시 주소 생성
     public String getDownloadUrl(String key, String originalFilename) {
         String encodedFilename = URLEncoder
                 .encode(originalFilename, StandardCharsets.UTF_8)
@@ -155,7 +156,7 @@ public class S3Service {
         return keys;
     }
     
- // 동일한 Key가 존재하지 않는 경우에만 파일 저장
+    // 동일한 Key가 존재하지 않는 경우에만 파일 저장
     public boolean uploadBytesIfAbsent(
             String key, byte[] data, String contentType) {
 
@@ -185,7 +186,7 @@ public class S3Service {
         }
     }
     
-    // S3 파일 데이터 및 ETage 조회
+    // S3 파일 데이터 및 ETag 조회
     public StoredObject downloadBytesWithETag(String key) {
     	
     	try {
@@ -208,7 +209,7 @@ public class S3Service {
     	}
     }
     
-    // 기존 ETage가 일치하는 경우에만 파일 갱신
+    // 기존 ETag가 일치하는 경우에만 파일 갱신
     public boolean uploadBytesIfMatch(
             String key,
             byte[] data,

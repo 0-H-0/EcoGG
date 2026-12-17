@@ -28,6 +28,7 @@ public class CommunityReportService {
 		report.setReportStatus("PENDING");
 		report.setProcessedDate(null);
 		report.setProcessedBy(null);
+		report.setProcessReason(null);
 		
 		// 신고 파일 저장 경로 생성
 		String key = buildReportKey(report);
@@ -40,7 +41,12 @@ public class CommunityReportService {
 	}
 		// 신고 유형별 S3 Key 생성
 	private String buildReportKey(CommunityReport report) {
-
+		
+		// 신고자 및 게시글 번호 검증
+		if(report.getReporterNo() <= 0 || report.getBoardNo() <= 0) {
+			throw new IllegalArgumentException("올바르지 않은 신고 번호입니다.");
+		}
+		
 		if ("BOARD".equals(report.getReportType())) {
 
 			return REPORT_PREFIX + "board/" + report.getBoardNo() + "/" + report.getReporterNo() + ".json";

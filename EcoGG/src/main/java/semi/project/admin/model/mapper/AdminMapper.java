@@ -62,7 +62,7 @@ public interface AdminMapper {
 					   @Param("sanctionDays")int sanctionDays);
 	
 	// 제재 이력 상태 변경
-	void releaseSanction(int memberNo);
+	int releaseSanction(int memberNo);
 	
 	// 자동 정지 해제 기준 시간 조회
 	Timestamp getSanctionCutoff();

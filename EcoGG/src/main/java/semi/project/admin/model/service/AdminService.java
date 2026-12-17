@@ -118,16 +118,20 @@ public class AdminService {
 	
 	// 회원 정지 해제
 	public int releaseMember(int memberNo) {
-		
-		// 1. 회원 상태 정상으로 변경
-		int result = mapper.releaseMember(memberNo);
-		
-		// 2 제제 이력 상태 변경
-		if(result == 1) {
-			mapper.releaseSanction(memberNo);
-		}
-		
-		return result;
+
+	    // 1. 회원 상태 정상으로 변경
+	    int result = mapper.releaseMember(memberNo);
+
+	    // 2. 제재 이력 상태 변경
+	    if(result == 1) {
+	        int sanctionResult = mapper.releaseSanction(memberNo);
+
+	        if(sanctionResult <= 0) {
+	            throw new IllegalStateException("제재 이력 종료 실패");
+	        }
+	    }
+
+	    return result;
 	}
 	
 	// 정지 사유 전체 조회
@@ -310,7 +314,7 @@ public class AdminService {
 			}
 			
 			// 신고 상태 검증
-			if(!"RESOLVED".equals(report.getReportStatus())
+			if(!"PENDING".equals(report.getReportStatus())
 					&& !"RESOLVED".equals(report.getReportStatus())
 					&& !"REJECTED".equals(report.getReportStatus())) {
 				log.warn("잘못된 신고 상태입니다. key={}", key);
@@ -342,6 +346,24 @@ public class AdminService {
 			} catch(DateTimeParseException e) {
 			    log.warn("잘못된 신고 날짜입니다. key={}", key);
 			    return null;
+			}
+			
+			// 신고 데이터 기준 정상 S3 저장 경로 생성
+			String expectedKey;
+			
+			if("BOARD".equals(report.getReportType())) {
+				
+				expectedKey = "reports/board/" + report.getBoardNo() + "/" + report.getReporterNo() + ".json";
+				
+			} else {
+				
+				expectedKey = "reports/reply/" + report.getReplyNo() + "/" + report.getReporterNo() + ".json";
+			}
+			
+			// 실제 S3 저장 경로와 신고 데이터 비교
+			if(!expectedKey.equals(key)) {
+				log.warn("신고 저장 경로 불일치. key={}, expectedKey={}", key, expectedKey);
+				return null;
 			}
 			
 			return report;
@@ -541,8 +563,13 @@ public class AdminService {
 			
 		}
 		
-		// JSON 데이터를 Community 객체로 변환
-		CommunityReport report = jsonMapper.readValue(storedReport.data(), CommunityReport.class);
+		// 신고 JSON 데이터 안전하게 변환
+		CommunityReport report = parseReport(storedReport.data(), key);
+		
+		// 비정상 신고 데이터 처리 방지
+		if(report == null) {
+			return -2;
+		}
 		
 		// 이미 처리된 신고인지 확인
 		if(!"PENDING".equals(report.getReportStatus())) {

@@ -58,15 +58,21 @@ public class PracticeController {
     	model.addAttribute("monthlyPoint",
     			pService.selectMonthlyPoint(memberNo));
     	
-    	// 월별 적립 포인트 그래프 데이터
-    	model.addAttribute("monthlyPointList",
-    			pService.selectMonthlyPointList(
-    					memberNo, null, null, null));
+    	// 오늘 적립 포인트
+    	model.addAttribute("todayPoint",
+    			pService.selectTodayPoint(memberNo));
+    	
+    	// 전체 일일 최대 적립 포인트
+    	model.addAttribute("totalDailyMaxPoint",
+    			pService.getTotalDailyMaxPoint());
+    	
+    	// 이번 달 일별 적립 포인트 그래프 데이터
+    	model.addAttribute("dailyPointList",
+    			pService.selectDailyPointList(memberNo));
     	
     	// 활동별 적립 포인트 그래프 데이터
     	model.addAttribute("activityPointList",
-    			pService.selectActivityPointList(
-    					memberNo, null, null, null));
+    			pService.selectActivityPointList(memberNo, null, null, null));
     	
     	//현재 선택된 화면
     	model.addAttribute("activeTab", "home");
@@ -111,6 +117,14 @@ public class PracticeController {
     	// 이번 달 적립 포인트
     	model.addAttribute("monthlyPoint",
     			pService.selectMonthlyPoint(memberNo));
+    	
+    	// 오늘 적립 포인트
+    	model.addAttribute("todayPoint",
+    			pService.selectTodayPoint(memberNo));
+    	
+    	// 전체 일일 최대 적립 포인트
+    	model.addAttribute("totalDailyMaxPoint",
+    			pService.getTotalDailyMaxPoint());
      
     	// 검색용 전체 실천활동 목록 조회
     	model.addAttribute("list",pService.selectActivity());
@@ -122,6 +136,24 @@ public class PracticeController {
      
     	// 검색 결과 건수
     	model.addAttribute("searchCount", pi.getListCount());
+    	
+    	// 검색 조건 존재 여부 확인
+    	boolean hasSearch =
+    	        (startDate != null && !startDate.isEmpty())
+    	        || (endDate != null && !endDate.isEmpty())
+    	        || activityNo != null;
+
+    	model.addAttribute("hasSearch", hasSearch);
+
+    	// 검색 조건에 따른 일별 적립 포인트 조회
+    	ArrayList<Practice> searchDailyPointList = new ArrayList<>();
+
+    	if(hasSearch){
+    	    searchDailyPointList = pService.selectSearchDailyPointList(
+    	            memberNo, startDate, endDate, activityNo);
+    	}
+
+    	model.addAttribute("searchDailyPointList", searchDailyPointList);
 
     	// 검색 조건에 따른 활동별 적립 포인트 그래프 데이터
     	model.addAttribute("activityPointList",
@@ -257,6 +289,14 @@ public class PracticeController {
  		// 이번 달 적립 포인트
  		model.addAttribute("monthlyPoint",
  				pService.selectMonthlyPoint(memberNo));
+ 		
+ 		// 오늘 적립 포인트
+ 		model.addAttribute("todayPoint",
+ 		        pService.selectTodayPoint(memberNo));
+
+ 		// 전체 일일 최대 적립 포인트
+ 		model.addAttribute("totalDailyMaxPoint",
+ 		        pService.getTotalDailyMaxPoint());
  		
  		// 현재 선택된 화면
  		model.addAttribute("activeTab", "register");

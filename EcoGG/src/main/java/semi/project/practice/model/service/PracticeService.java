@@ -552,10 +552,40 @@ public class PracticeService {
     public Activity selectActivityOne(int activityNo) {
         return mapper.selectActivityOne(activityNo);
     }
-
+    
     // 이번 달 적립 포인트 조회
     public int selectMonthlyPoint(int memberNo) {
-        return mapper.selectMonthlyPoint(memberNo);
+    	return mapper.selectMonthlyPoint(memberNo);
+    }
+
+    // 오늘 적립한 전체 포인트 조회
+    public int selectTodayPoint(int memberNo) {
+        return mapper.selectTodayPoint(memberNo);
+    }
+
+    // 전체 일일 최대 적립 포인트 계산
+    public int getTotalDailyMaxPoint() {
+
+        ArrayList<Activity> list = mapper.selectActivityList();
+
+        int totalDailyMaxPoint = 0;
+
+        for(Activity a : list){
+            double dailyLimit = getDailyLimit(a.getActivityNo());
+
+            totalDailyMaxPoint += (int)(dailyLimit * a.getActivityPoint());
+        }
+
+        return totalDailyMaxPoint;
+    }
+
+    // 검색 조건에 따른 일별 적립 포인트 조회
+    public ArrayList<Practice> selectSearchDailyPointList(
+            int memberNo, String startDate,
+            String endDate, Integer activityNo) {
+
+        return mapper.selectSearchDailyPointList(
+                memberNo, startDate, endDate, activityNo);
     }
 
     // 실천활동 기록 등록
@@ -908,10 +938,10 @@ public class PracticeService {
 	}
 
 	
-	// 월별 적립 포인트 조회
-	public ArrayList<Practice> selectMonthlyPointList(int memberNo, String startDate, String endDate, Integer activityNo) {
-		return mapper.selectMonthlyPointList(
-				memberNo, startDate, endDate, activityNo);
+	// 이번 달 일별 적립 포인트 조회
+	public ArrayList<Practice> selectDailyPointList(int memberNo) {
+		return mapper.selectDailyPointList(
+				memberNo);
 	}
 	
 	// 활동별 적립 포인트 조회

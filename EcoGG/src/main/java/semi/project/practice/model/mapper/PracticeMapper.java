@@ -29,6 +29,16 @@ public interface PracticeMapper {
 	// 이번 달 적립 포인트 조회
 	int selectMonthlyPoint(int memberNo);
 	
+	// 오늘 적립한 전체 포인트 조회
+	int selectTodayPoint(int memberNo);
+	
+	// 검색 조건에 따른 일별 적립 포인트 조회
+	ArrayList<Practice> selectSearchDailyPointList(
+			@Param("memberNo") int memberNo,
+			@Param("startDate") String startDate,
+			@Param("endDate") String endDate,
+			@Param("activityNo") Integer activityNo);
+	
 	// 개인별 실천활동 기록 조회
 	ArrayList<Practice> selectPracticeList(int memberNo, RowBounds rowBounds);
 	
@@ -70,8 +80,8 @@ public interface PracticeMapper {
 	// 달력 표시용 월별 실천기록 조회
 	ArrayList<Practice> selectCalendarPracticeList(@Param("memberNo") int memberNo, @Param("monthStartDate")String monthStartDate);
 	
-	// 월별 적립 포인트 조회
-	ArrayList<Practice> selectMonthlyPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);
+	// 이번 달 일별 적립 포인트 조회
+	ArrayList<Practice> selectDailyPointList(int memberNo);
 	
 	// 활동별 적립 포인트 조회
 	ArrayList<Practice> selectActivityPointList(@Param("memberNo") int memberNo, @Param("startDate") String startDate, @Param("endDate") String endDate, @Param("activityNo") Integer activityNo);

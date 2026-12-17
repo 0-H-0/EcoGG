@@ -12,6 +12,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.core.exception.SdkClientException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -460,34 +468,15 @@ public class AdminService {
 			return null;
 		}
 	}
+	
 	// 신고 상태별 건수 조회
 	private int getReportCountByStatus(String status) {
-		
-		int count = 0;
-		
-		for(String key : s3Service.listKeys("reports/")) {
-			if(!key.endsWith(".json")) {
-				continue;
-			}
-			
-			byte[] jsonData = s3Service.downloadBytes(key);
-			
-			// 신고 JSON 데이터 안전하게 변환
-			CommunityReport report = parseReport(jsonData, key);
-			
-			// 비정상 신고 데이터 건너뛰기
-			if(report == null) {
-				continue;
-			}
-			
-			// 신고 상태별 건수 계산
-			if(status.equals(report.getReportStatus())) {
-				count++;
-			}
-			
-		}
-		
-		return count;
+
+	    return (int) getAdminReportList()
+	            .stream()
+	            .filter(report ->
+	                    status.equals(report.getReportStatus()))
+	            .count();
 	}
 	
 	// 미처리 신고 건수 조회
@@ -505,35 +494,64 @@ public class AdminService {
 		return getReportCountByStatus("REJECTED");
 	}
 	
-	// 관리자 전체 신고 목록 조회
+	// 관리자 전체 신고 목록 병렬 조회
 	public List<CommunityReport> getAdminReportList() {
-		
-		List<CommunityReport> reportList = new ArrayList<>();
-		
-		for(String key : s3Service.listKeys("reports/")) {
-			
-			// JSON 파일만 조회
-			if(!key.endsWith(".json")) {
-				continue;
-			}
-			
-			// S3에 저장된 신고 JSON 데이터 읽기
-			byte[] jsonData = s3Service.downloadBytes(key);
-			
-			// 신고 JSON 데이터 안전하게 변환
-			CommunityReport report = parseReport(jsonData, key);
-			
-			// 비정상 신고 데이터 건너뛰기
-			if(report == null) {
-				continue;
-			}
-			
-			// 신고 목록에 추가
-			reportList.add(report);
-			
-		}
-		
-		return reportList;
+
+	    // JSON 파일 목록 조회
+	    List<String> keys = s3Service.listKeys("reports/")
+	            .stream()
+	            .filter(key -> key.endsWith(".json"))
+	            .toList();
+
+	    List<CommunityReport> reportList = new ArrayList<>();
+
+	    // 최대 5개 파일 동시 조회
+	    try (ExecutorService executor = Executors.newFixedThreadPool(5)) {
+
+	        List<Future<CommunityReport>> futures = new ArrayList<>();
+
+	        // 신고 파일 병렬 다운로드
+	        for(String key : keys) {
+	            futures.add(executor.submit(() -> {
+
+	                byte[] jsonData = s3Service.downloadBytes(key);
+
+	                return parseReport(jsonData, key);
+	            }));
+	        }
+
+	        // 조회 결과 수집
+	        for(Future<CommunityReport> future : futures) {
+
+	            CommunityReport report = future.get();
+
+	            if(report != null) {
+	                reportList.add(report);
+	            }
+	        }
+
+	    } catch(InterruptedException e) {
+
+	        Thread.currentThread().interrupt();
+
+	        throw SdkClientException.builder()
+	                .message("신고 목록 조회 중단")
+	                .cause(e)
+	                .build();
+
+	    } catch(ExecutionException e) {
+
+	        if(e.getCause() instanceof SdkException sdkException) {
+	            throw sdkException;
+	        }
+
+	        throw SdkClientException.builder()
+	                .message("신고 목록 병렬 조회 실패")
+	                .cause(e.getCause())
+	                .build();
+	    }
+
+	    return reportList;
 	}
 	
 	// 게시글 및 댓글별 신고 횟수 집계

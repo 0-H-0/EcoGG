@@ -42,4 +42,7 @@ public class Board {
     private int photoCount;
     private Integer firstPhotoNo;
     private String firstPhotoRename;
+    private String authorProfileType;
+    private String authorProfileImage;
+    private Integer authorProfileBorder;
 }

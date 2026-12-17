@@ -24,7 +24,18 @@
         <h2 class="detail-title" th:text="${board.boardTitle}">게시글 제목</h2>
 
         <div class="detail-meta">
-            <span th:text="${board.memberNickname}">관리자</span>
+            <span class="detail-author">
+                <span class="author-avatar" aria-hidden="true"
+                      th:with="iconSelector=|button[data-image-code='${authorIcon}']/svg|">
+                    <span th:replace="~{views/member/profileCustomize::${iconSelector}}"></span>
+                    <img class="author-photo" th:if="${authorPhotoUrl != null}" th:src="${authorPhotoUrl}" alt=""
+                         onerror="this.remove()">
+                    <img class="author-frame" alt=""
+                         th:if="${board.authorProfileBorder != null and board.authorProfileBorder >= 1 and board.authorProfileBorder <= 5}"
+                         th:src="@{/images/profile/profile{level}.png(level=${board.authorProfileBorder})}">
+                </span>
+                <span th:text="${board.memberNickname}">관리자</span>
+            </span>
             <span th:text="${#dates.format(board.createDate, 'yyyy-MM-dd HH:mm')}">날짜</span>
             <span>조회 <b th:text="${board.boardCount}">0</b></span>
         </div>

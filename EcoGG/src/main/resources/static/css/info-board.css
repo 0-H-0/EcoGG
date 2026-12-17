@@ -679,3 +679,18 @@
     .board-search {width:100%;}
     .board-search input {flex:1;}
 }
+.detail-panel .detail-meta { align-items: center; }
+.detail-author { display: inline-flex; align-items: center; gap: 12px; padding: 5px 0 5px 5px; }
+.author-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #edf6ff;
+    box-shadow: inset 0 0 0 1px #dae8f5;
+}
+.author-avatar svg { width: 21px; height: 21px; }
+.author-avatar .author-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #edf6ff; }
+.author-avatar .author-frame { position: absolute; inset: -5px; width: 42px; height: 42px; max-width: none; object-fit: contain; pointer-events: none; }

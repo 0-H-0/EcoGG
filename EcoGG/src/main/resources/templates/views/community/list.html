@@ -256,8 +256,14 @@
 								</div>
 							</td>
 
-							<td class="board-writer" th:text="${board.memberNickname}">
-								작성자</td>
+							<td class="board-writer">
+									<span class="member-name-with-badge">
+										<img th:if="${board.representativeBadgeImage != null}"
+											th:src="@{/images/badge/{badgeImage}(badgeImage=${board.representativeBadgeImage})}"
+											class="member-honor-badge" alt="명예 뱃지">
+										<span th:text="${board.memberNickname}">작성자</span>
+									</span>
+								</td>
 
 							<td class="board-date"
 								th:text="${#dates.format(board.createDate, 'yyyy-MM-dd')}">

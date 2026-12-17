@@ -49,7 +49,9 @@ import semi.project.community.model.vo.CommunityCategory;
 import semi.project.community.model.vo.CommunityReport;
 import semi.project.community.model.vo.Reply;
 import semi.project.community.util.CommunityHtmlSanitizer;
+import semi.project.member.model.vo.Badge;
 import semi.project.member.model.vo.Member;
+import semi.project.member.service.MemberService;
 
 @Controller
 @RequiredArgsConstructor
@@ -58,6 +60,7 @@ public class CommunityController {
 	private final CommunityService cService;
 	private final S3Service s3Service;
 	private final CommunityReportService reportService;
+	private final MemberService memberService;
 
 	// 이미지 첨부 제한
 	private static final int MAX_IMAGE_COUNT = 10;
@@ -268,6 +271,39 @@ public class CommunityController {
 			}
 		}
 		model.addAttribute("board", board);
+
+		// 작성자 프로필 이미지 및 테두리
+		String profileImage = board.getAuthorProfileImage();
+		String authorIcon = "PROFILE";
+
+		// SVG 기본 프로필
+		if ("SVG".equals(board.getAuthorProfileType()) && profileImage != null
+				&& profileImage.matches("PROFILE|CALF|DEFAULT|EARTH|SUN|WATER|SMILE|HEART|STAR|FLOWER|CAT|DOG")) {
+
+			authorIcon = profileImage;
+
+			// S3 업로드 프로필 사진
+		} else if ("PHOTO".equals(board.getAuthorProfileType()) && profileImage != null
+				&& profileImage.startsWith("profile/" + board.getMemberNo() + "/")) {
+
+			try {
+				model.addAttribute("authorPhotoUrl", s3Service.getImageUrl(profileImage));
+			} catch (software.amazon.awssdk.core.exception.SdkException e) {
+				// URL 생성 실패 시 기본 프로필 표시
+			}
+		}
+
+		model.addAttribute("authorIcon", authorIcon);
+
+		// 작성자 프로필 카드에 표시할 회원 등급 및 최근 획득 명예뱃지
+		if (board.getAuthorSeparateMem() != null) {
+			model.addAttribute("authorGradeLabel", getAuthorGradeLabel(board.getAuthorSeparateMem()));
+			List<Badge> authorBadges = memberService.selectRecentAcquiredBadges(board.getMemberNo());
+			model.addAttribute("authorBadges", authorBadges);
+		} else {
+			model.addAttribute("authorGradeLabel", "");
+			model.addAttribute("authorBadges", List.of());
+		}
 
 		// HTML 본문인 경우 출력 전 HTML 정제
 		if ("HTML".equals(board.getBoardContentType())) {
@@ -2030,6 +2066,17 @@ public class CommunityController {
 
 			throw new IllegalStateException("이미지 해시 생성 실패", e);
 		}
+	}
+
+	// 마이페이지와 동일한 회원 등급 명칭 반환
+	private String getAuthorGradeLabel(String separateMem) {
+		if ("Y".equals(separateMem)) return "관리자";
+		if ("1".equals(separateMem)) return "푸른 새싹";
+		if ("2".equals(separateMem)) return "작은 실천가";
+		if ("3".equals(separateMem)) return "푸른빛 생활가";
+		if ("4".equals(separateMem)) return "지구의 동반자";
+		if ("5".equals(separateMem)) return "지구의 수호자";
+		return "등급 정보 없음";
 	}
 
 	// 나눔 상태 변경

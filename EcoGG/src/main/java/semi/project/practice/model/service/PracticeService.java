@@ -10,6 +10,7 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import lombok.RequiredArgsConstructor;
 import semi.project.member.service.BadgeService;
+import semi.project.member.service.MemberGradeService;
 import semi.project.practice.common.Pagination;
 import semi.project.practice.model.mapper.PracticeMapper;
 import semi.project.practice.model.vo.Activity;
@@ -22,6 +23,7 @@ public class PracticeService {
 
     private final PracticeMapper mapper;
     private final BadgeService bService;
+    private final MemberGradeService gService;
     
     // 실천활동별 일일 포인트 적립 수량 한도
     public double getDailyLimit(int activityNo) {
@@ -671,6 +673,9 @@ public class PracticeService {
             return 0;
         }
         
+        // 실천활동 포인트 재계산 후 회원 등급 평가
+        gService.evaluateGrade(p.getMemberNo());
+        
         // 실천활동 포인트 재계산 후 획득 조건을 충족한 미보유 배지 자동 지급
         bService.checkAndGrantBadges(p.getMemberNo());
         
@@ -850,6 +855,9 @@ public class PracticeService {
 
 	        return 0;
 	    }
+	    
+	    // 실천활동 포인트 재계산 후 회원 등급 평가
+	    gService.evaluateGrade(p.getMemberNo());
 	    
 	    // 실천활동 수정 후 배지 획득 조건 검사 및 자동 지급
 	    bService.checkAndGrantBadges(p.getMemberNo());

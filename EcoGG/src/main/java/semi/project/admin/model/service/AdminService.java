@@ -449,6 +449,46 @@ public class AdminService {
 		return reportList;
 	}
 	
+	// 게시글 및 댓글별 신고 횟수 집계
+	public Map<Integer, Integer> getReportCountMap(
+			List<CommunityReport> reportList, String reportType) {
+		
+		Map<Integer, Integer> reportCountMap = new HashMap<>();
+		
+		for(CommunityReport report : reportList) {
+			
+			// 신고 유형 확인
+			if(!reportType.equals(report.getReportType())) {
+				continue;
+			}
+			
+			// 신고 대상 번호 가져오기
+			Integer targetNo;
+			
+			if("BOARD".equals(reportType)) {
+				targetNo = report.getBoardNo();
+				
+			} else if("REPLY".equals(reportType)) {
+				targetNo = report.getReplyNo();
+				
+			} else {
+				continue;
+				
+			}
+			
+			// 잘못된 신고 대상 번호 제외
+			if(targetNo == null || targetNo <= 0) {
+				continue;
+				
+			}
+			
+			// 신고 횟수 누적
+			reportCountMap.merge(targetNo, 1, Integer::sum);
+		}
+		
+		return reportCountMap;
+	}
+	
 	// 신고 관련 회원 닉네임 조회
 	public Map<Integer, String> getReportMemberMap(List<CommunityReport> reportList) {
 		

@@ -36,6 +36,7 @@ public class Reply {
 	// 관리자 댓글 관리 조회용
 	private String boardTitle;
 	private int categoryNo;
+	private Integer reportCount; // 신고 횟수
 	private String categoryName; 
 	
 

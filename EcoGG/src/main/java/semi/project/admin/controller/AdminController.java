@@ -46,6 +46,7 @@ import semi.project.admin.model.vo.WithdrawMember;
 import semi.project.community.model.vo.Board;
 import semi.project.community.model.vo.CommunityReport;
 import semi.project.community.model.vo.Reply;
+import semi.project.community.util.CommunityHtmlSanitizer;
 import semi.project.info.model.service.PrivateInquiryService;
 import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.member.model.vo.Member;
@@ -581,6 +582,13 @@ public class AdminController {
 			return ResponseEntity.notFound().build();
 		}
 		
+		// HTML 본문 보안 처리
+		if("HTML".equals(board.getBoardContentType())) {
+			board.setBoardContent(
+					CommunityHtmlSanitizer.sanitizeWithImages(board.getBoardContent()));
+			
+		}
+		
 		return ResponseEntity.ok(board);
 	}
 	
@@ -726,6 +734,22 @@ public class AdminController {
 		model.addAttribute("totalReplyCount", totalReplyCount);
 		model.addAttribute("todayReplyCount", todayReplyCount);
 		model.addAttribute("deletedReplyCount", deletedReplyCount);
+		
+		try {
+			long reportedReplyCount = aService.getAdminReportList()
+											  .stream()
+											  .filter(report -> "REPLY".equals(report.getReportType()))
+											  .map(CommunityReport::getReplyNo)
+											  .filter(replyNo -> replyNo != null && replyNo > 0)
+											  .distinct()
+											  .count();
+			
+			model.addAttribute("reportedReplyCount", reportedReplyCount);
+			
+		} catch(SdkException e) {
+			log.error("신고된 댓글 수 조회 실패", e);
+			model.addAttribute("reportedReplyCount", null);
+		}
 		
 		// 댓글 목록 데이터 전달
 		model.addAttribute("adminReplyList", adminReplyList);

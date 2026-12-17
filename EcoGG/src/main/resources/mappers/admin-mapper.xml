@@ -396,6 +396,7 @@
 		SELECT B.BOARD_NO AS boardNo,
            B.BOARD_TITLE AS boardTitle,
            B.BOARD_CONTENT AS boardContent,
+           B.BOARD_CONTENT_TYPE AS boardContentType,
            B.MEMBER_NO AS memberNo,
            B.CATEGORY_NO AS categoryNo,
            C.CATEGORY_NAME AS categoryName,

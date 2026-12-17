@@ -202,6 +202,22 @@
 		    overflow-wrap: anywhere;
 		}
 		
+		/* 게시글 본문 이미지 크기 제한 */
+		.detail-content img {
+		    max-width: 100%;
+		    height: auto;
+		    border-radius: 8px;
+		}
+		
+		/* 게시글 본문 문단 간격 */
+		.detail-content p {
+		    margin: 0 0 12px;
+		}
+		
+		.detail-content p:last-child {
+		    margin-bottom: 0;
+		}
+		
 		/* 게시글 제목 수정 영역 */
 		#editTitleArea {
 		    margin-bottom: 22px;
@@ -400,7 +416,7 @@
 
                 <div class="card-info">
                     <p>신고된 게시글</p>
-                    <h2>-</h2>
+                    <h2>[[${reportedBoardCount != null ? reportedBoardCount + '개' : '-'}]]</h2>
                 </div>
 
             </div>
@@ -938,8 +954,14 @@
         		likeCount.textContent = data.likeCount;
         		likeCount.classList.toggle('like-count', data.likeCount > 0);
         		
-        		document.getElementById('detailContent').textContent = data.boardContent;
-        		
+				// 게시글 내용 유형에 따른 출력
+				const detailContent = document.getElementById('detailContent');
+				
+				if(data.boardContentType === 'HTML') {
+					detailContent.innerHTML = data.boardContent ?? '';
+				} else {
+					detailContent.textContent = data.boardContent ?? '';
+				}
         		// 게시글 상태
         		const status = document.getElementById('detailStatus');
         		

@@ -39,6 +39,7 @@ public class Board {
 
     private int replyCount; // 댓글 및 좋아요 수
     private int likeCount;
+    private Integer reportCount; // 신고 횟수
     private int attachmentCount;
     private int photoCount;
     private Integer firstPhotoNo;

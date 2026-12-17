@@ -70,14 +70,14 @@
 		
 		.report-original-board p {
 		    font-size: 13px;
-		    color: #78857c;
+		    color : var(--text-muted);
 		    margin-bottom: 8px;
 		}
 		
 		.report-original-board h2 {
 		    font-size: 20px;
 		    font-weight: 700;
-		    color: #234632;
+		    color: var(--text-title);
 		    margin: 0;
 		    overflow-wrap: anywhere;
 		}
@@ -126,8 +126,8 @@
 		    grid-template-columns: repeat(2, minmax(0, 1fr));
 		    gap: 20px;
 		    padding: 20px;
-		    background: #f4f7f4;
-		    border: 1px solid #e3ebe3;
+		    background: var(--bg-main);
+		    border: 1px solid var(--border-color);
 		    border-radius: 12px;
 		    margin-bottom: 24px;
 		}
@@ -141,13 +141,13 @@
 		
 		.report-info-item span {
 		    font-size: 13px;
-		    color: #78857c;
+		    color: 	var(--text-muted);
 		}
 		
 		.report-info-item strong {
 		    font-size: 14px;
 		    font-weight: 600;
-		    color: #234632;
+		    color: var(--text-title);
 		    overflow-wrap: anywhere;
 		}
 		
@@ -159,7 +159,7 @@
 		.report-detail-content h3 {
 		    font-size: 15px;
 		    font-weight: 700;
-		    color: #234632;
+		    color: var(--text-title);
 		    margin: 0 0 10px;
 		}
 		
@@ -168,12 +168,12 @@
 		    min-height: 80px;
 		    max-height: 180px;
 		    padding: 16px;
-		    border: 1px solid #e3ebe3;
+		    border: 1px solid var(--border-color);
 		    border-radius: 10px;
-		    background: #ffffff;
+		    background: var(--bg-card);
 		    font-size: 14px;
 		    line-height: 1.7;
-		    color: #34483b;
+		    color: var(--text-main);
 		    white-space: pre-wrap;
 		    overflow-wrap: anywhere;
 		    overflow-y: auto;
@@ -370,7 +370,7 @@
 		    padding: 14px 16px;
 		    box-sizing: border-box;
 		
-		    background: #ffffff;
+		    background: var(--bg-card);
 		    border: 1px solid var(--border-color);
 		    border-radius: 10px;
 		
@@ -454,6 +454,97 @@
 		    margin-left: auto;
 		}
 		
+		/* 신고 통계 조회 실패 안내 */
+		.report-stat-error {
+		    display: block;
+		    margin-top: 4px;
+		    font-size: 12px;
+		    font-weight: 600;
+		    color: #b7791f;
+		}
+		
+		/* 신고 목록 조회 실패 영역 */
+		.report-load-error {
+		    display: flex;
+		    flex-direction: column;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 12px;
+		    padding: 45px 20px;
+		}
+		
+		/* 조회 실패 경고 아이콘 */
+		.report-error-icon {
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    width: 56px;
+		    height: 56px;
+		    border-radius: 50%;
+		    background: #fff3df;
+		    color: #b7791f;
+		}
+		
+		.report-error-icon svg {
+		    width: 28px;
+		    height: 28px;
+		}
+		
+		/* 조회 실패 제목 */
+		.report-load-error h3 {
+		    margin: 0;
+		    font-size: 16px;
+		    font-weight: 700;
+		    color: var(--text-title);
+		}
+		
+		/* 조회 실패 안내 문구 */
+		.report-load-error p {
+		    margin: 0;
+		    font-size: 13px;
+		    color: var(--text-muted);
+		}
+		
+		/* 다시 조회하기 버튼 */
+		.report-retry-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    gap: 8px;
+		    margin-top: 8px;
+		    padding: 10px 18px;
+		    border: none;
+		    border-radius: 8px;
+		    background: var(--primary);
+		    color: #ffffff;
+		    font-family: inherit;
+		    font-size: 13px;
+		    font-weight: 600;
+		    cursor: pointer;
+		}
+		
+		.report-retry-btn svg {
+		    width: 16px;
+		    height: 16px;
+		}
+		
+		.report-retry-btn:hover {
+		    background: var(--primary-hover);
+		}
+		
+		/* 검색 및 필터 비활성화 */
+		.admin-search-area select:disabled,
+		.admin-search-area input:disabled,
+		.admin-search-area button:disabled,
+		.admin-search-area button:disabled:hover {
+		    background: #eeeeee;
+		    color: #999999;
+		    border-color: #dddddd;
+		    cursor: not-allowed;
+		    box-shadow: none;
+		    opacity: 1;
+		}
+		
 	</style>
 	
 	</head>
@@ -525,7 +616,12 @@
 
                 <div class="card-info">
                     <p>전체 신고 접수</p>
-                    <h2>[[${reportCount}]]건</h2>
+                    <h2 th:text="${reportLoadFailed == true ? '—' : reportCount + '건'}"></h2>
+
+						<span class="report-stat-error"
+						      th:if="${reportLoadFailed == true}">
+						    조회 실패
+						</span>
                 </div>
 
             </div>
@@ -539,7 +635,12 @@
 
                 <div class="card-info">
                     <p>미처리 신고</p>
-                    <h2>[[${pendingReportCount}]]건</h2>
+                    <h2 th:text="${reportLoadFailed == true ? '—' : pendingReportCount + '건'}"></h2>
+
+					<span class="report-stat-error"
+					      th:if="${reportLoadFailed == true}">
+					    조회 실패
+					</span>
                 </div>
 
             </div>
@@ -553,7 +654,12 @@
 
                 <div class="card-info">
                     <p>처리 완료</p>
-                    <h2>[[${resolvedReportCount}]]건</h2>
+                    <h2 th:text="${reportLoadFailed == true ? '—' : resolvedReportCount + '건'}"></h2>
+
+					<span class="report-stat-error"
+					      th:if="${reportLoadFailed == true}">
+					    조회 실패
+					</span>
                 </div>
 
             </div>
@@ -567,7 +673,12 @@
 
                 <div class="card-info">
                     <p>반려 신고</p>
-                    <h2>[[${rejectedReportCount}]]건</h2>
+                    <h2 th:text="${reportLoadFailed == true ? '—' : rejectedReportCount + '건'}"></h2>
+
+					<span class="report-stat-error"
+					      th:if="${reportLoadFailed == true}">
+					    조회 실패
+					</span>
                 </div>
 
             </div>
@@ -583,9 +694,11 @@
                 <i data-lucide="list"></i>
                 <h2>신고 목록</h2>
 
-                <span class="total-count">
-                    (TOTAL [[${listCount}]])
-                </span>
+                <span class="total-count"
+				      th:text="${reportLoadFailed == true
+				                ? '(TOTAL —)'
+				                : '(TOTAL ' + listCount + ')'}">
+				</span>
 
             </div>
 
@@ -598,7 +711,9 @@
 			    <div class="search-left">
 			
 			        <!-- 신고 유형 -->
-			        <select name="reportType" aria-label="신고 유형">
+			        <select name="reportType"
+					        aria-label="신고 유형"
+					        th:disabled="${reportLoadFailed == true}">
 			
 			            <option value="all"
 			                    th:selected="${reportType == 'all'}">
@@ -618,23 +733,27 @@
 			        </select>
 			
 			        <!-- 검색어 -->
-			        <input type="text"
-			               name="keyword"
-			               class="admin-search-input"
-			               th:value="${keyword}"
-			               placeholder="신고 제목, 내용, 상세 사유 검색"
-			               aria-label="검색어">
+			       	<input type="text"
+					       name="keyword"
+					       class="admin-search-input"
+					       th:value="${keyword}"
+					       placeholder="신고 제목, 내용, 상세 사유 검색"
+					       aria-label="검색어"
+					       th:disabled="${reportLoadFailed == true}">
 			
 			        <!-- 검색 버튼 -->
-			        <button type="submit" class="admin-search-btn">
+			        <button type="submit"
+					        class="admin-search-btn"
+					        th:disabled="${reportLoadFailed == true}">
 			            <i data-lucide="search"></i>
 			            검색
 			        </button>
 			
 			        <!-- 초기화 버튼 -->
 			        <button type="button"
-			                class="admin-reset-btn"
-			                onclick="resetSearch()">
+					        class="admin-reset-btn"
+					        onclick="resetSearch()"
+					        th:disabled="${reportLoadFailed == true}">
 			            <i data-lucide="rotate-ccw"></i>
 			            초기화
 			        </button>
@@ -645,8 +764,9 @@
 			    <div class="search-right">
 			
 			        <select name="reportStatus"
-			                aria-label="신고 상태"
-			                onchange="this.form.requestSubmit()">
+					        aria-label="신고 상태"
+					        onchange="this.form.requestSubmit()"
+					        th:disabled="${reportLoadFailed == true}">
 			
 			            <option value="all"
 			                    th:selected="${reportStatus == 'all'}">
@@ -714,7 +834,8 @@
                     <!-- 테이블 내용 -->
                     <tbody id="reportTable">
 
-                        <tr th:each="r, stat : ${reportList}">
+                        <tr th:each="r, stat : ${reportList}"
+                        	th:unless="${reportLoadFailed == true}">
 
                             <!-- 순번 -->
                             <td class="table-number"
@@ -869,14 +990,45 @@
 
                         </tr>
 
-                        <!-- 조회된 신고가 없는 경우 -->
-                        <tr th:if="${#lists.isEmpty(reportList)}">
-
-                            <td colspan="8" class="empty">
-                                조회된 신고가 없습니다.
-                            </td>
-
-                        </tr>
+                        <!-- 신고 목록 조회 실패 -->
+						<tr th:if="${reportLoadFailed == true}">
+						
+						    <td colspan="8" class="empty">
+						
+						        <div class="report-load-error">
+						
+						            <div class="report-error-icon">
+						                <i data-lucide="alert-triangle"></i>
+						            </div>
+						
+						            <h3>신고 목록을 불러오지 못했습니다.</h3>
+						
+						            <p>일시적인 서버 연결 오류가 발생했습니다.</p>
+						
+						            <button type="button"
+						                    class="report-retry-btn"
+						                    onclick="location.reload()">
+						
+						                <i data-lucide="refresh-cw"></i>
+						                다시 조회하기
+						
+						            </button>
+						
+						        </div>
+						
+						    </td>
+						
+						</tr>
+						
+						<!-- 정상 조회되었지만 신고가 없는 경우 -->
+						<tr th:if="${reportLoadFailed != true
+						             and #lists.isEmpty(reportList)}">
+						
+						    <td colspan="8" class="empty">
+						        조회된 신고가 없습니다.
+						    </td>
+						
+						</tr>
 
                     </tbody>
 
@@ -885,7 +1037,9 @@
             </div>
 
             <!-- 페이지네이션 -->
-            <div class="admin-pagination" id="pagination">
+            <div class="admin-pagination"
+			     id="pagination"
+			     th:if="${reportLoadFailed != true}">
 
                 <!-- 처음 페이지 -->
                 <button type="button"
@@ -1303,6 +1457,11 @@
             // 신고 상세보기 모달 열기
             function openReportDetail(button) {
             	
+            	// 신고 처리 중에는 다른 신고 선택 방지
+            	if(isProcessing) {
+            		return;
+            	}
+            	
             	//클릭한 버튼의 신고 데이터 가져오기
             	const data = button.dataset;
             	
@@ -1447,7 +1606,7 @@
          	// 관리자 처리 사유 실시간 글자 수 표시
         	document.getElementById('processReason').addEventListener('input', function() {
         		
-        		document.getElementById('processReasonCount').textContent = this.value.length + ' / 500자'
+        		document.getElementById('processReasonCount').textContent = this.value.length + ' / 500자';
         	});
             
         // 신고 대상 회원 현재 상태 조회
@@ -1955,6 +2114,9 @@
         	    reportStatus: reportStatus,
         	    processReason: processReason
         	});
+        	
+        	// 신고 목록 재조회 필요 여부
+        	let requiresReload = false;
 
         	try {
 
@@ -1967,8 +2129,26 @@
         	        body: params.toString()
         	    });
         		
+        		// S3 서비스 연결 오류
+        	    if(response.status === 503) {
+
+        	        // 최신 신고 상태 재조회 필요
+        	        requiresReload = true;
+
+        	        alert(
+        	            '일시적인 서버 연결 오류가 발생했습니다.\n' +
+        	            '신고 처리 결과를 확인할 수 없습니다.\n' +
+        	            '최신 신고 상태를 다시 조회합니다.'
+        	        );
+
+        	        location.reload();
+        	        return;
+        	    }
+        	 
         		// 이미 처리된 신고
         		if(response.status === 409) {
+        			requiresReload = true;
+        			
         			alert('이미 처리되었거나 변경된 신고입니다.');
         			location.reload();
         			return;
@@ -1976,6 +2156,8 @@
         		
         		// 신고 데이터가 없는 경우
         		if(response.status === 404) {
+        			requiresReload = true;
+        			
         			alert('신고 정보를 찾을 수 없습니다.');
         			location.reload();
         			return;
@@ -2003,6 +2185,9 @@
         				? '신고 처리가 완료되었습니다.'
        					: '신고가 반려되었습니다.');
         			
+        			// 페이지 재조회 전까지 처리 상태 유지
+        			requiresReload = true;
+        			
         			location.reload();
         			
         		} else {
@@ -2011,23 +2196,38 @@
        		} catch(error) {
        			
        			console.error(error);
-       			alert('신고 처리 중 오류가 발생했습니다.');
+
+	       		// 최신 신고 상태 재조회 필요
+	       		requiresReload = true;
+	
+	       		alert(
+	       		    '신고 처리 결과를 확인할 수 없습니다.\n' +
+	       		    '중복 처리를 방지하기 위해 최신 신고 상태를 다시 조회합니다.'
+	       		);
+	
+	       		// 신고 목록 재조회
+	       		location.reload();
        			
        		} finally {
 
-       		    // 처리 진행 상태 초기화
-       		    isProcessing = false;
+       			// 페이지 재조회 중이 아닌 경우에만 상태 복구
+       			if(!requiresReload) {
 
-       		    // 미처리 신고인 경우에만 버튼 활성화
-       		    const isPending = selectedReport?.reportStatus === 'PENDING';
+       			    // 처리 진행 상태 초기화
+       			    isProcessing = false;
 
-       		    document.getElementById('resolveReportBtn').disabled = !isPending;
-       		    document.getElementById('rejectReportBtn').disabled = !isPending;
-       		    document.getElementById('deleteTargetBtn').disabled =
-       		        selectedReport?.targetStatus !== 'Y';
+       			    // 미처리 신고 여부 확인
+       			    const isPending = selectedReport?.reportStatus === 'PENDING';
 
-       		    // 처리 사유 입력창 상태 복구
-       		    processReasonInput.readOnly = !isPending;
+       			    // 버튼 상태 복구
+       			    document.getElementById('resolveReportBtn').disabled = !isPending;
+       			    document.getElementById('rejectReportBtn').disabled = !isPending;
+       			    document.getElementById('deleteTargetBtn').disabled =
+       			        selectedReport?.targetStatus !== 'Y';
+
+       			    // 처리 사유 입력창 상태 복구
+       			    processReasonInput.readOnly = !isPending;
+       			}
 
        		}
         }

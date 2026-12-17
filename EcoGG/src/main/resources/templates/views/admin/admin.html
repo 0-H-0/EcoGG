@@ -552,6 +552,50 @@ a.stat-footer:hover {
     font-size: 12px;
     color: #8b968e;
 }
+
+/* 신고 통계 조회 실패 */
+.stat-load-error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #b7791f;
+}
+
+.stat-load-error svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* 문의내역 조회 실패 */
+.inquiry-load-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 10px;
+    white-space: normal;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.inquiry-load-error svg {
+    width: 26px;
+    height: 26px;
+    color: #b7791f;
+    stroke-width: 1.8;
+}
+
+.inquiry-load-error small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
 </style>
 </head>
 
@@ -703,7 +747,24 @@ a.stat-footer:hover {
 	
 	            <div>
 	                <div class="stat-title">신고 접수 수</div>
-	                <div class="stat-number">[[${reportCount}]]건</div>
+	                
+	                <!-- 정상 조회 -->
+					<div class="stat-number"
+					     th:unless="${reportLoadFailed == true}">
+					    [[${reportCount}]]건
+					</div>
+					
+					<!-- 신고 데이터 조회 실패 -->
+					<div th:if="${reportLoadFailed == true}">
+					    <div class="stat-number">—</div>
+					
+					    <div class="stat-load-error">
+					        <i data-lucide="alert-triangle"></i>
+					        <span>조회 실패</span>
+					    </div>
+					    
+					</div>
+					
 	            </div>
 	
 	        </div>
@@ -839,7 +900,8 @@ a.stat-footer:hover {
 		
 		            <tbody>
 		
-		                <tr th:each="inquiry, stat : ${inquiryList}">
+		                <tr th:each="inquiry, stat : ${inquiryList}"
+		                	th:unless="${inquiryLoadFailed == true}">
 		
 		                    <td class="table-number">
 		                        [[${stat.count}]]
@@ -873,11 +935,24 @@ a.stat-footer:hover {
 		
 		                </tr>
 		
-		                <tr th:if="${#lists.isEmpty(inquiryList)}">
-		                    <td colspan="5" class="empty">
-		                        등록된 문의내역이 없습니다.
-		                    </td>
-		                </tr>
+		                <!-- 정상 조회 및 문의내역 없음 -->
+						<tr th:if="${inquiryLoadFailed != true
+						            and #lists.isEmpty(inquiryList)}">
+						    <td colspan="5" class="empty">
+						        등록된 문의내역이 없습니다.
+						    </td>
+						</tr>
+						
+						<!-- 문의내역 조회 실패 -->
+						<tr th:if="${inquiryLoadFailed == true}">
+						    <td colspan="5" class="empty">
+						        <div class="inquiry-load-error">
+						            <i data-lucide="alert-triangle"></i>
+						            <span>문의내역을 불러오지 못했습니다.</span>
+						            <small>잠시 후 다시 시도해 주세요.</small>
+						        </div>
+						    </td>
+						</tr>
 		
 		            </tbody>
 		

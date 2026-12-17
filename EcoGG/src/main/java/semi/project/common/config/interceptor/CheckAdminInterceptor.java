@@ -14,12 +14,14 @@ public class CheckAdminInterceptor implements HandlerInterceptor{
 		
 		HttpSession session = request.getSession(false);
 		
-		if(session == null || session.getAttribute("loginUser") == null) {
+		// 로그인 여부 및 회원 객체 확인
+		if(session == null || !(session.getAttribute("loginUser") instanceof Member loginUser)) {
+			
 			response.sendError(401, "로그인이 필요합니다.");
-		return false;
+			
+			return false;
+		
 		}
-	
-	Member loginUser = (Member)session.getAttribute("loginUser");
 	
 	if(!"Y".equals(loginUser.getSeparateMem())) {
 		response.sendError(403, "관리자만 접근 가능합니다.");

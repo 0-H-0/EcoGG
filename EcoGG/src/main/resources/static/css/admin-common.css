@@ -107,6 +107,33 @@ body {
     display: none;
 }
 
+/* 신고 데이터 조회 실패 아이콘 */
+.sidebar-report-error {
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #b7791f;
+    flex-shrink: 0;
+}
+
+/* 신고 조회 실패 아이콘 크기 */
+.sidebar .menu li .sidebar-report-error svg {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    stroke-width: 2;
+}
+
+/* 선택된 메뉴의 경고 아이콘 */
+.sidebar .menu li.active .sidebar-report-error {
+    color: #fff0b3;
+}
+
 /* =========================
    3. 로고
 ========================= */

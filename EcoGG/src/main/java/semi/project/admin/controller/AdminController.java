@@ -39,6 +39,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import semi.project.admin.model.service.AdminService;
 import semi.project.admin.model.vo.SanctionReason;
 import semi.project.admin.model.vo.WithdrawMember;
@@ -52,8 +53,9 @@ import semi.project.practice.common.Pagination;
 import semi.project.practice.model.vo.PageInfo;
 import semi.project.product.model.vo.Product;
 import semi.project.product.service.ProductService;
+import software.amazon.awssdk.core.exception.SdkException;
 
-
+@Slf4j
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
@@ -80,20 +82,35 @@ public class AdminController {
 		int replyCount = aService.getReplyCount();
 		model.addAttribute("replyCount", replyCount);
 		
-		// 전체 신고 목록 조회
-		List<CommunityReport> reportList = aService.getAdminReportList();
-
-		// 전체 신고 접수 수 계산
-		int reportCount = reportList.size();
-
-		// 미처리 신고 건수 계산
-		int pendingReportCount = (int) reportList.stream()
-		        .filter(report -> "PENDING".equals(report.getReportStatus()))
-		        .count();
-
-		// 신고 통계 데이터 전달
-		model.addAttribute("reportCount", reportCount);
-		model.addAttribute("pendingReportCount", pendingReportCount);
+		// 신고 통계 조회 및 예외 처리
+		try {
+			
+			// 전체 신고 목록 조회
+			List<CommunityReport> reportList = aService.getAdminReportList();
+	
+			// 전체 신고 접수 수 계산
+			int reportCount = reportList.size();
+	
+			// 미처리 신고 건수 계산
+			int pendingReportCount = (int) reportList.stream()
+			        .filter(report -> "PENDING".equals(report.getReportStatus()))
+			        .count();
+	
+			// 신고 통계 데이터 전달
+			model.addAttribute("reportCount", reportCount);
+			model.addAttribute("pendingReportCount", pendingReportCount);
+			
+			// 정상 조회 상태 전달
+			model.addAttribute("reportLoadFailed", false);
+		
+		} catch(SdkException e) {
+			
+			// S3 조회 실패 로그 기록
+			log.error("대시보드 신고 통계 조회 실패", e);
+			
+			// 신고 조회 실패 상태 전달
+			model.addAttribute("reportLoadFailed", true);
+		}
 		
 		// 오늘 방문자 수 조회
 		int todayCount = getTodayVisitorCount();
@@ -149,15 +166,33 @@ public class AdminController {
 		// 공지사항 목록 화면에 전달
 		model.addAttribute("noticeList", noticeList);
 		
-		// 최신 문의내역 5개 조회
-		List<PrivateInquiry> inquiryList = piService.findAll()
-				.stream()
-				.sorted(Comparator.comparing(PrivateInquiry::getCreatedAt).reversed())
-				.limit(5)
-				.toList();
+		// 최신 문의내역 조회 및 예외 처리
+		try {
+			
+			// 최신 문의내역 5개 조회
+			List<PrivateInquiry> inquiryList = piService.findAll()
+					.stream()
+					.sorted(Comparator.comparing(PrivateInquiry::getCreatedAt).reversed())
+					.limit(5)
+					.toList();
+			
+			// 문의내역 목록 화면에 전달
+			model.addAttribute("inquiryList", inquiryList);
+			
+			// 정상 조회 상태 전달
+			model.addAttribute("inquiryLoadFailed", false);
 		
-		// 문의내역 목록 화면에 전달
-		model.addAttribute("inquiryList", inquiryList);
+		} catch(SdkException | IOException | tools.jackson.core.JacksonException e) {
+			
+			// 문의내역 조회 실패 로그 기록
+			log.error("대시보드 문의내역 조회 실패", e);
+			
+			// 빈 문의 목록 전달
+			model.addAttribute("inquiryList", List.of());
+			
+			//문의내역 조회 실패 상태 전달
+			model.addAttribute("inquiryLoadFailed", true);
+		}
 		
 		return "views/admin/admin";
 	}
@@ -345,15 +380,34 @@ public class AdminController {
 							 @RequestParam("reasonNo") int reasonNo,
 							 @RequestParam("sanctionDays") int sanctionDays) {
 		
-		int result = aService.suspendMember(memberNo, reasonNo, sanctionDays);
+		// 회원 번호 및 정지 사유 번호 검증
+		if(memberNo <= 0 || reasonNo <= 0) {
+			return 0;
+		}
 		
-		return result;
+		try {
+			
+			return aService.suspendMember(memberNo, reasonNo, sanctionDays);
+			
+		} catch(IllegalArgumentException e) {
+			
+			log.warn("잘못된 회원 정지 요청: memberNo={}, reasonNo={}, sanctionDays={}",
+					memberNo, reasonNo, sanctionDays);
+			
+			return 0;
+		}
+		
 	}
 	
 	// 회원 정지 해제
 	@PostMapping("/release-member")
 	@ResponseBody
 	public int releaseMember(@RequestParam("memberNo") int memberNo) {
+		
+		// 회원 번호 검증
+		if(memberNo <= 0) {
+			return 0;
+		}
 		
 		int result = aService.releaseMember(memberNo);
 		
@@ -372,6 +426,12 @@ public class AdminController {
 	@ResponseBody
 	@PostMapping("/delete-withdraw-member")
 	public int deleteWithdrawMember(@RequestParam("memberNo") int memberNo) {
+		
+		// 회원 번호 검증
+		if(memberNo <= 0) {
+			return 0;
+		}
+		
 		int result = aService.deleteWithdrawMember(memberNo);
 		return result;
 	}
@@ -395,6 +455,24 @@ public class AdminController {
 		if(!"asc".equals(sortOrder) && !"desc".equals(sortOrder)) {
 			sortOrder = "desc";
 		}
+		
+		// 카테고리 번호 검증
+		if(categoryNo != null && !List.of(1, 2, 3, 4, 6).contains(categoryNo)) {
+		    categoryNo = null;
+		}
+
+		// 검색 유형 검증
+		if(!List.of("all", "title", "writer").contains(searchType)) {
+		    searchType = "all";
+		}
+
+		// 게시글 상태값 검증
+		if(!List.of("all", "Y", "N").contains(boardStatus)) {
+		    boardStatus = "all";
+		}
+
+		// 검색어 앞뒤 공백 제거
+		keyword = keyword.trim();
 			
 		// 전체 게시글 수 조회
 		int totalBoardCount =aService.getTotalBoardCount();
@@ -447,6 +525,11 @@ public class AdminController {
 	@ResponseBody
 	public ResponseEntity<Board> getAdminBoardDetail(@PathVariable("boardNo") int boardNo) {
 		
+		// 게시글 번호 검증
+		if(boardNo <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+		
 		Board board = aService.getAdminBoardDetail(boardNo);
 		
 		if(board == null) {
@@ -461,6 +544,12 @@ public class AdminController {
 	@ResponseBody
 	public ResponseEntity<Integer> updateAdminBoard(@PathVariable("boardNo") int boardNo,
 													@RequestBody Board board) {
+		
+		// 게시글 번호 및 객체 검증
+		if(boardNo <= 0 || board == null) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
 		// 게시글 제목 및 내용 검사
 		if(board.getBoardTitle() == null
 				|| board.getBoardTitle().isBlank()
@@ -490,6 +579,11 @@ public class AdminController {
 	public ResponseEntity<Integer> updateAdminBoardStatus(@PathVariable("boardNo") int boardNo,
 														  @RequestParam("boardStatus") String boardStatus) {
 		
+		// 게시글 번호 검증
+		if(boardNo <= 0) {
+			return ResponseEntity.badRequest().body(0);
+		}
+		
 		// 게시글 상태값 검사
 		if(!"Y".equals(boardStatus) && !"N".equals(boardStatus)) {
 			return ResponseEntity.badRequest().body(0);
@@ -516,6 +610,13 @@ public class AdminController {
 			return ResponseEntity.badRequest().body(0);
 		}
 		
+		// 선택한 게시글 번호 검증
+		for(Integer boardNo : boardNos) {
+			if(boardNo == null || boardNo <= 0) {
+				return ResponseEntity.badRequest().body(0);
+			}
+		}
+		
 		// 게시글 상태값 검사
 		if(!"Y".equals(boardStatus) && !"N".equals(boardStatus)) {
 			return ResponseEntity.badRequest().body(0);
@@ -539,6 +640,24 @@ public class AdminController {
 		if(!"asc".equals(sortOrder) && !"desc".equals(sortOrder)) {
 			sortOrder = "desc"; 
 		}
+		
+		// 카테고리 번호 검증
+		if(categoryNo != null && !List.of(1, 2, 3, 4, 6).contains(categoryNo)) {
+			categoryNo = null;
+		}
+		
+		// 검색 유형 검증
+		if(!List.of("all", "content", "writer", "title").contains(searchType)) {
+			searchType = "all";
+		}
+		
+		// 댓글 상태값 검증
+		if(!List.of("all", "Y", "N").contains(replyStatus)) {
+			replyStatus = "all";
+		}
+		
+		// 검색어 앞뒤 공백 제거
+		keyword = keyword.trim();
 		
 		// 전체 댓글 수 조회
 		int totalReplyCount = aService.getTotalReplyCount();
@@ -582,6 +701,11 @@ public class AdminController {
 	@ResponseBody
 	public ResponseEntity<Reply> getAdminReplyDetail(@PathVariable("replyNo") int replyNo) {
 		
+		// 댓글 번호 검증
+		if(replyNo <= 0) {
+			return ResponseEntity.badRequest().build();
+		}
+		
 		Reply reply = aService.getAdminReplyDetail(replyNo);
 		
 		if(reply == null) {
@@ -596,6 +720,11 @@ public class AdminController {
 	@ResponseBody
 	public ResponseEntity<Integer> updateAdminReplyStatus(@PathVariable("replyNo") int replyNo,
 														  @RequestParam("replyStatus") String replyStatus) {
+		
+		// 댓글 번호 검증
+		if(replyNo <= 0) {
+			return ResponseEntity.badRequest().body(0);
+		}
 		// 댓글 상태값 검증
 		if(!"Y".equals(replyStatus) && !"N".equals(replyStatus)) {
 			return ResponseEntity.badRequest().body(0);
@@ -620,6 +749,13 @@ public class AdminController {
 		// 선택한 댓글 확인
 		if(replyNos == null || replyNos.isEmpty()) {
 			return ResponseEntity.badRequest().body(0);
+		}
+		
+		// 선택한 댓글 번호 검증
+		for(Integer replyNo : replyNos) {
+			if(replyNo == null || replyNo <= 0) {
+				return ResponseEntity.badRequest().body(0);
+			}
 		}
 		
 		// 상태값 검증
@@ -657,8 +793,29 @@ public class AdminController {
 		// 검색어 앞뒤 공백 제거
 		keyword = keyword.trim();
 		
-		// 전체 신고 목록 조회
-		List<CommunityReport> reportList = aService.getAdminReportList();
+		// 전체 신고 목록 초기화
+		List<CommunityReport> reportList;
+		
+		// 신고 목록 조회 및 예외 처리
+		try {
+			
+			// 전체 신고 목록 조회
+			reportList = aService.getAdminReportList();
+			
+			// 정상 조회 상태 전달
+			model.addAttribute("reportLoadFailed", false);
+			
+		} catch(SdkException e) {
+			
+			// 신고 목록 조회 실패 로그 기록
+			log.error("신고 관리 목록 조회 실패", e);
+			
+			// 빈 신고 목록 전달
+			reportList = new ArrayList<>();
+			
+			// 신고 조회 실패 상태 전달
+			model.addAttribute("reportLoadFailed", true);
+		}
 		
 		// 전체 신고 접수 수 조회
 		int reportCount = reportList.size();
@@ -742,14 +899,13 @@ public class AdminController {
 														   @RequestParam("processReason") String processReason,
 														   HttpSession session) {
 		// 로그인 회원 확인
-		Member loginUser = (Member)session.getAttribute("loginUser");
-		
-		if(loginUser == null) {
+		if(!(session.getAttribute("loginUser") instanceof Member loginUser)) {
 			return ResponseEntity.status(401).body(0);
 		}
 		
-		// 관리자 권한 확인
-		if(!"Y".equals(loginUser.getSeparateMem())) {
+		// 관리자 권한 및 계정 상태 확인
+		if(!"Y".equals(loginUser.getSeparateMem())
+				|| !"ACTIVE".equals(loginUser.getMemberStatus())) {
 			return ResponseEntity.status(403).body(0);
 		}
 		
@@ -784,10 +940,23 @@ public class AdminController {
 		// 처리 관리자 번호
 		int processedBy = loginUser.getMemberNo();
 		
-		// 신고 상태 변경
-		int result = aService.updateAdminReportStatus(reportType, targetNo, reporterNo,
-													  reportStatus, processedBy, processReason);
+		// 신고 상태 변경 결과 변수 선언
+		int result;
 		
+		// 신고 상태 변경 및 예외 처리
+		try {
+			
+			result = aService.updateAdminReportStatus(reportType, targetNo, reporterNo, reportStatus, processedBy, processReason);
+			
+		} catch(SdkException e) {
+			
+			// 신고 상태 변경 오류 로그 기록
+			log.error("신고 상태 변경 중 s3 오류 발생", e);
+			
+			// S3 서비스 이용 불가 응답 반환
+			return ResponseEntity.status(503).body(0);
+		}
+		 
 		// 처리 결과 반환
 		if(result == 1) {
 			return ResponseEntity.ok(1);
@@ -819,6 +988,13 @@ public class AdminController {
 	@PostMapping("/product/delete")
 	public String deleteProduct(@RequestParam("productNo") Long productNo,
 			RedirectAttributes redirectAttributes) {
+		
+		// 상품 번호 검증
+		if(productNo == null || productNo <= 0) {
+			redirectAttributes.addFlashAttribute("errorMessage", "잘못된 상품 번호입니다.");
+			return "redirect:/admin/product";
+		}
+		
 		if (productService.deleteProduct(productNo) > 0) {
 			redirectAttributes.addFlashAttribute("successMessage", "제품이 삭제되었습니다.");
 		} else {
@@ -857,7 +1033,7 @@ public class AdminController {
 			@RequestParam(value = "productImage", required = false) MultipartFile productImage,
 			RedirectAttributes redirectAttributes) {
 		try {
-			if (categoryNo < 1 || categoryNo > 4 || !StringUtils.hasText(productName)
+			if (categoryNo == null || categoryNo < 1 || categoryNo > 4 || !StringUtils.hasText(productName)
 					|| !StringUtils.hasText(productDetail)) {
 				redirectAttributes.addFlashAttribute("errorMessage", "카테고리, 상품명, 설명을 확인해 주세요.");
 				return "redirect:/admin/product";
@@ -928,9 +1104,20 @@ public class AdminController {
 	    if(!requestURI.equals(request.getContextPath() + "/admin/home")
 	            && !requestURI.equals(request.getContextPath()
 	                                  + "/admin/report-management")) {
+	    	
+	    	try {
+	    		model.addAttribute("pendingReportCount",
+	    				aService.getPendingReportCount());
+	    		
+	    		model.addAttribute("reportLoadFailed", false);
+	    		
+	    	} catch(SdkException e) {
+	    		
+	    		log.error("사이드바 신고 건수 조회 실패", e);
+	    		
+	    		model.addAttribute("reportLoadFailed", true);
+	    	}
 
-	        model.addAttribute("pendingReportCount",
-	                           aService.getPendingReportCount());
 	    }
 	}
 }

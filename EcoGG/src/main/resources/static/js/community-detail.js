@@ -447,6 +447,11 @@ function renderPinnedReply(pinnedReply) {
 
     const clone = pinnedReplyTemplate.content.cloneNode(true);
 
+    // 비밀댓글 여부에 따라 카드 스타일과 잠금 표시 적용
+    const pinnedCard = clone.querySelector('.pinned-reply-card');
+    const isSecretPinnedReply = pinnedReply.secretStatus === 'Y';
+    pinnedCard?.classList.toggle('secret-reply', isSecretPinnedReply);
+
     // 작성자 및 날짜 표시
 
     renderMemberNickname(
@@ -478,12 +483,6 @@ function renderPinnedReply(pinnedReply) {
         );
 
     }
-
-    // 댓글 내용 표시
-
-    clone.querySelector('.pinned-reply-content').textContent =
-
-        pinnedReply.replyContent || '';
 
     // 로그인 회원 번호
 
@@ -524,6 +523,17 @@ function renderPinnedReply(pinnedReply) {
     const isAdmin =
 
         replyList.dataset.adminDelete === 'true';
+
+    // 비밀댓글은 작성자·게시글 작성자·관리자에게만 본문 표시
+    const canViewPinnedSecret =
+        !isSecretPinnedReply || isReplyOwner || isBoardOwner || isAdmin;
+    const pinnedContent = clone.querySelector('.pinned-reply-content');
+    const pinnedBodyBadge = clone.querySelector('.pinned-secret-body-badge');
+    if (pinnedContent != null) {
+        pinnedContent.textContent = pinnedReply.replyContent || '';
+        pinnedContent.classList.toggle('d-none', !canViewPinnedSecret);
+    }
+    pinnedBodyBadge?.classList.toggle('d-none', canViewPinnedSecret);
 
     // 댓글 수정 폼 설정
 
@@ -803,6 +813,11 @@ function renderReplyList(replies, loginMemberNo, pinnedReplyNo = null) {
 
         const clone = replyTemplate.content.cloneNode(true);
 
+        // 비밀댓글 여부에 따라 잠금 표시 및 카드 스타일 적용
+        const replyItem = clone.querySelector('.reply-item');
+        const isSecretReply = reply.secretStatus === 'Y';
+        replyItem?.classList.toggle('secret-reply', isSecretReply);
+
         // 답글 영역 가져오기
 
         const replyThread = clone.querySelector('.reply-thread');
@@ -879,9 +894,17 @@ function renderReplyList(replies, loginMemberNo, pinnedReplyNo = null) {
 
             + (reply.editedStatus === 'Y' ? ' (수정됨) ' : '');
 
-        clone.querySelector('.reply-content').textContent =
-
-            reply.replyContent;
+        const viewerNo = Number(loginMemberNo || 0);
+        const replyAuthorNo = Number(reply.memberNo || 0);
+        const boardAuthorNo = Number(pinnedReplyArea?.dataset.boardMemberNo || 0);
+        const canViewSecret = !isSecretReply || (viewerNo > 0 &&
+            (viewerNo === replyAuthorNo || viewerNo === boardAuthorNo ||
+             replyList.dataset.adminDelete === 'true'));
+        const replyContent = clone.querySelector('.reply-content');
+        const secretBodyBadge = clone.querySelector('.secret-reply-body-badge');
+        replyContent.textContent = reply.replyContent || '';
+        replyContent.classList.toggle('d-none', !canViewSecret);
+        secretBodyBadge?.classList.toggle('d-none', canViewSecret);
 
         // 댓글 신고 버튼 설정
 
@@ -1351,6 +1374,9 @@ async function loadChildReplies(thread, page) {
 
             item.className = 'border-start ps-3 py-2 child-reply-item';
 
+            const isSecretChildReply = reply.secretStatus === 'Y';
+            item.classList.toggle('secret-reply', isSecretChildReply);
+
             // 답글 작성자 및 작성일
 
             const header = document.createElement('div');
@@ -1385,11 +1411,34 @@ async function loadChildReplies(thread, page) {
 
             const content = document.createElement('div');
 
-            content.className = 'mt-2';
+            content.className = 'mt-2 secret-reply-content';
 
             content.style.whiteSpace = 'pre-wrap';
 
-            content.textContent = reply.replyContent || '';
+            // 로그인 회원 번호는 페이지의 세션 데이터 속성을 우선 사용한다.
+            // API 응답의 loginMemberNo가 누락되더라도 작성자 권한 판정이 가능하다.
+            const loginMemberNo = Number(
+                pinnedReplyArea?.dataset.loginMemberNo || data.loginMemberNo || 0
+            );
+            const replyMemberNo = Number(reply.memberNo || 0);
+            const boardMemberNo = Number(pinnedReplyArea?.dataset.boardMemberNo || 0);
+            const canViewChildSecret = !isSecretChildReply || (loginMemberNo > 0 &&
+                (loginMemberNo === replyMemberNo || loginMemberNo === boardMemberNo || context.isAdmin));
+
+            // 실제 본문 또는 비밀댓글 안내 중 하나만 본문 위치에 넣는다.
+            let bodyElement = content;
+
+            if (isSecretChildReply && !canViewChildSecret) {
+                const secretBodyBadge = document.createElement('span');
+                secretBodyBadge.className = 'secret-reply-badge secret-reply-body-badge mt-2';
+                secretBodyBadge.innerHTML = `
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                    비밀댓글
+                `;
+                bodyElement = secretBodyBadge;
+            } else {
+                content.textContent = reply.replyContent || '';
+            }
 
             // 답글 수정·삭제 버튼 영역
 
@@ -1397,13 +1446,38 @@ async function loadChildReplies(thread, page) {
 
             actionArea.className = 'd-flex justify-content-end gap-2 mt-2';
 
-            // 현재 로그인 회원 번호
+            // 신고 가능한 게시판의 다른 회원 답글에만 신고 버튼 표시
+            const reportEnabled =
+                pinnedReplyArea?.dataset.reportEnabled === 'true'
+                || replyList?.dataset.reportEnabled === 'true';
 
-            const loginMemberNo = Number(data.loginMemberNo || 0);
+            if (reportEnabled && loginMemberNo > 0 && replyMemberNo !== loginMemberNo) {
+                const reportButton = document.createElement('button');
 
-            // 답글 작성자 번호
+                reportButton.type = 'button';
+                reportButton.className = 'detail-action-btn report-action reply-report-button';
+                reportButton.title = '답글 신고';
+                reportButton.setAttribute('aria-label', '답글 신고');
+                reportButton.dataset.bsToggle = 'modal';
+                reportButton.dataset.bsTarget = '#reportModal';
+                reportButton.dataset.reportType = 'REPLY';
+                reportButton.dataset.replyNo = reply.replyNo;
 
-            const replyMemberNo = Number(reply.memberNo || 0);
+                reportButton.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="18" height="18" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M4 22V4" />
+                        <path d="M4 4c5-4 11 4 16 0v12c-5 4-11-4-16 0" />
+                    </svg>
+                `;
+
+                actionArea.appendChild(reportButton);
+            }
+
+            // 현재 로그인 회원 번호와 답글 작성자 번호는 위에서 확인함
 
             // 답글 작성자 여부
 
@@ -1488,9 +1562,9 @@ async function loadChildReplies(thread, page) {
 
             }
 			
-            // 답글 화면에 추가
+            // 답글 화면에 추가: 헤더 다음에 권한에 맞는 본문 요소를 한 번만 추가
 
-            item.append(header, content);
+            item.append(header, bodyElement);
 
             if (actionArea.children.length > 0) {
 

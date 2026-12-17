@@ -939,6 +939,119 @@
 			    pointer-events: none;
 			}
 
+/* 게시글 정보 행 오른쪽의 수정·삭제 버튼 */
+.board-info-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+
+.board-info-actions form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* 비밀댓글: 잠금 캡슐과 은은한 배경으로 일반 댓글과 구분 */
+.secret-reply-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border: 1px solid #f0dfb7;
+    border-radius: 999px;
+    background: #fff7e5;
+    color: #926b20;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.secret-reply-badge svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.reply-header-row,
+.reply-header-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.reply-header-meta {
+    justify-content: flex-end;
+}
+
+.reply-item.secret-reply {
+    margin: 4px 0;
+    padding: 12px 12px 14px;
+    border-left: 3px solid #e2c174;
+    border-radius: 8px;
+    background: #fffdf8;
+}
+
+.secret-reply-content {
+    overflow-wrap: anywhere;
+}
+
+.secret-reply .secret-reply-content {
+    padding: 9px 12px;
+    border: 1px solid #f2e8d1;
+    border-left: 3px solid #e2c174;
+    border-radius: 8px;
+    background: #fffaf0;
+}
+
+.pinned-reply-card.secret-reply {
+    border-color: #ead8ad;
+    border-left-color: #d5a63b;
+    background: linear-gradient(135deg, #fffaf0 0%, #ffffff 100%);
+}
+
+.child-reply-item.secret-reply {
+    margin: 4px 0;
+    padding: 9px 10px;
+    border-left-color: #d5a63b !important;
+    border-radius: 7px;
+    background: #fffdf8;
+}
+
+/* 핀 버튼은 수정 버튼(파랑)과 구분되는 보라색 */
+.reply-pin-button {
+    color: #7652b5;
+    background-color: #f3edff;
+    border-color: #dfd2f5;
+}
+
+.reply-pin-button:hover {
+    color: #ffffff;
+    background-color: #7652b5;
+    border-color: #7652b5;
+}
+
+.reply-pin-button.is-pinned {
+    color: #ffffff;
+    background-color: #68439f;
+    border-color: #68439f;
+}
+
+.reply-pin-button.is-pinned:hover {
+    background-color: #563584;
+    border-color: #563584;
+}
+
 /* =====================================
    게시글 작성자 프로필 카드
 ===================================== */
@@ -1086,3 +1199,72 @@
     }
 }
 
+/* =========================================================
+   답글 스레드 연결선 개선
+   답글 목록 전체를 하나의 그룹으로 연결
+========================================================= */
+.child-reply-list {
+    position: relative;
+    margin-top: 10px !important;
+    margin-left: 14px;
+    padding-left: 24px;
+}
+
+.child-reply-list::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 22px;
+    left: 7px;
+    width: 1px;
+    background: #dce3eb;
+    border-radius: 1px;
+}
+
+.child-reply-list > .child-reply-item {
+    position: relative;
+    margin: 0;
+    padding: 10px 0 !important;
+    border: 0 !important;
+    background: transparent;
+}
+
+.child-reply-list > .child-reply-item::before {
+    content: "";
+    position: absolute;
+    top: 25px;
+    left: -17px;
+    width: 17px;
+    height: 1px;
+    background: #dce3eb;
+}
+
+.child-reply-list > .child-reply-item + .child-reply-item {
+    border-top: 1px solid #edf0f4 !important;
+}
+
+.child-reply-list > .child-reply-item.secret-reply {
+    margin: 4px 0;
+    padding: 9px 10px !important;
+    border: 1px solid #f2e8d1 !important;
+    border-left: 3px solid #d5a63b !important;
+    border-radius: 7px;
+    background: #fffdf8;
+}
+
+.child-reply-list > .child-reply-item.secret-reply::before {
+    left: -20px;
+}
+
+@media (max-width: 576px) {
+    .child-reply-list {
+        margin-left: 8px;
+        padding-left: 20px;
+    }
+    .child-reply-list::before { left: 5px; }
+    .child-reply-list > .child-reply-item::before {
+        left: -15px;
+        width: 15px;
+    }
+    .child-reply-list > .child-reply-item.secret-reply::before { left: -18px; }
+}

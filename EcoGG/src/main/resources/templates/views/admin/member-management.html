@@ -22,13 +22,13 @@
          4. 검색 영역
       ========================= */
       
-/* 왼쪽 검색 영역 */
-.search-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
+		/* 왼쪽 검색 영역 */
+		.search-left {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		    flex-wrap: wrap;
+		}
 
       /* =========================
          5. 회원 테이블
@@ -36,11 +36,17 @@
       
 		/* 회원 목록 테이블 전용 설정 */
 		.admin-list-card .admin-table {
-		    min-width: 850px;
+		    width: 100%;
+		    min-width: 1200px;
+		    table-layout: fixed;
 		}
 		
+		/* 회원 목록 컬럼 너비 유지 */
+		.admin-list-card .admin-table th,
 		.admin-list-card .admin-table td {
 		    white-space: nowrap;
+		    overflow: hidden;
+		    text-overflow: ellipsis;
 		}
 		
       	/* 회원번호 */
@@ -599,6 +605,7 @@
                         <option value="no">회원번호</option>
                         <option value="name">이름</option>
                         <option value="id">아이디</option>
+                        <option value="nickname">닉네임</option>
                         <option value="email">이메일</option>
                     </select>
 
@@ -646,6 +653,19 @@
             <div class="admin-table-wrap">
 
                 <table class="admin-table">
+                
+                <!-- 테이블 컬럼 너비 고정 -->
+                <colgroup>
+				    <col style="width: 8%;">
+				    <col style="width: 11%;">
+				    <col style="width: 12%;">
+				    <col style="width: 12%;">
+				    <col style="width: 21%;">
+				    <col style="width: 7%;">
+				    <col style="width: 12%;">
+				    <col style="width: 9%;">
+				    <col style="width: 8%;">
+				</colgroup>
 
                     <thead>
                         <tr>
@@ -657,6 +677,7 @@
                             </th>
                             
                             <th>아이디</th>
+                            <th>닉네임</th>
                             <th>이메일</th>
                             
                             <th class="sortable sort-grade-header" onclick="sortMembers('grade')">
@@ -894,6 +915,7 @@
 			no: member.memberNo,
 			name: member.memberName ?? '',
 			id: member.memberId ?? '',
+			nickname: member.memberNickName ?? '',
 			email: member.memberEmail ?? '',
 			grade: String(member.separateMem ?? ''),
 			date: String(member.enrollDate ?? '').substring(0, 10),
@@ -1006,7 +1028,7 @@
 
                 table.innerHTML = `
                     <tr>
-                        <td colspan="8" class="empty">
+                        <td colspan="9" class="empty">
                             조회된 회원이 없습니다.
                         </td>
                     </tr>
@@ -1037,6 +1059,8 @@
                         </td>
 
                         <td>${escapeHtml(member.id)}</td>
+                        
+                        <td>${escapeHtml(member.nickname || '-')}</td>
 
                         <td>${escapeHtml(member.email)}</td>
 
@@ -1099,6 +1123,7 @@
                     keywordMatch =
                         member.name.toLowerCase().includes(keyword) ||
                         member.id.toLowerCase().includes(keyword) ||
+                        member.nickname.toLowerCase().includes(keyword) ||
                         member.email.toLowerCase().includes(keyword);
 
                 } else if(type === 'no') {

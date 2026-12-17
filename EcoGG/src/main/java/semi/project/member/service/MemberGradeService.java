@@ -1,6 +1,7 @@
 package semi.project.member.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,5 +81,10 @@ public class MemberGradeService {
 		// 새로운 등급 평가 기간 시작
 		int insertResult = mapper.insertNextGradeHistory(memberNo, nextGrade);
 		if(insertResult != 1) throw new IllegalStateException("새로운 등급 평가 이력 생성에 실패했습니다.");
+	}
+	
+	// 평가 기간이 만료되었지만 아직 평가가 완료되지 않은 회원 조회
+	public List<Integer> selectExpiredGradeMembers(){
+		return mapper.selectExpiredGradeMembers();
 	}
 }

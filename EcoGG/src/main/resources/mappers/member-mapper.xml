@@ -302,4 +302,15 @@
 		insert into member_grade_history
 		values (seq_history_no.nextval, #{memberNo}, #{nextGrade}, sysdate, add_months(sysdate, 3), null, null, null)
 	</insert>
+	
+	<!-- 평가 기간이 만료되었지만 아직 평가가 완료되지 않은 회원의 번호 조회 -->
+	<select id="selectExpiredGradeMembers" resultType="int">
+		select mgh.member_no
+		from member_grade_history mgh join member m on mgh.member_no = m.member_no
+		where mgh.completed_date is null and mgh.end_date <![CDATA[<=]]> sysdate and m.member_status in ('ACTIVE', 'SUSPENDED') and m.separate_mem in ('1', '2', '3', '4', '5')
+			  and not exists (select 1
+			  				  from sanction s
+			  				  where s.sanction_type = 'MEMBER' and s.sanction_status = 'Y' and s.end_date is null and s.member_no = mgh.member_no)
+	</select>
+	
 </mapper>

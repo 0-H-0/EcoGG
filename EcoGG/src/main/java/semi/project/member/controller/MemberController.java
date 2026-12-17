@@ -276,8 +276,14 @@ public class MemberController {
 				model.addAttribute("remainingDays", remainingDays);
 			}
 		}
-		
 		model.addAttribute("totalPracticeCount", pService.selectTotalPracticeCount(loginUser.getMemberNo()));
+
+		int monthlyGoal = 20;
+		int monthlyPracticeCount = pService.selectMonthlyPracticeCount(loginUser.getMemberNo());
+		double monthlyGoalPercent = Math.min(100.0, monthlyPracticeCount * 100.0 / monthlyGoal);
+		int remainingGoalCount = (int)Math.max(0, monthlyGoal - monthlyGoalPercent); 
+		model.addAttribute("monthlyGoal", monthlyGoal).addAttribute("monthlyPracticeCount", monthlyPracticeCount).addAttribute("monthlyGoalPercent", monthlyGoalPercent).addAttribute("remainingGoalCount", remainingGoalCount);
+		model.addAttribute("currentDate", LocalDate.now()).addAttribute("goalProgressCount", Math.min(monthlyPracticeCount, monthlyGoal));
 		
 		return "views/member/mypage";
 	}

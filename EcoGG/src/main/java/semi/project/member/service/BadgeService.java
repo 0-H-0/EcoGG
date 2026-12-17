@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import semi.project.member.model.mapper.MemberMapper;
 import semi.project.member.model.vo.Badge;
+import semi.project.practice.common.PracticeStreakUtil;
 import semi.project.practice.model.mapper.PracticeMapper;
 import semi.project.practice.model.vo.Practice;
 
@@ -28,7 +29,7 @@ public class BadgeService {
 		// 회원의 실천 날짜 조회
 		List<java.sql.Date> dates = prac.selectPracticeDates(memberNo);
 		// 최장 연속 실천 일수 계산
-		int longestStreak = getLongestStreak(dates);
+		int longestStreak = PracticeStreakUtil.getLongestStreak(dates);
 		// 분야별 누적 실천기록 수 조회
 		int energyCount = prac.selectPracticeCountByActivityNos(memberNo, List.of(1));
 		int carCount = prac.selectPracticeCountByActivityNos(memberNo, List.of(16));
@@ -86,27 +87,7 @@ public class BadgeService {
 		}
 	}
 	
-	private int getLongestStreak(List<java.sql.Date> dates) {
-		int streak = 0;
-		int maxStreak = 0;
-		LocalDate previousDate = null;
-		
-		for(java.sql.Date date : dates) {
-			LocalDate currentDate = date.toLocalDate();
-			// 연속된 날짜인지 확인
-			if(previousDate != null && currentDate.equals(previousDate.plusDays(1))) {
-				streak++;
-			} else {
-				streak = 1;
-			}
-			// 최장 연속 일수 갱신
-			maxStreak = Math.max(streak, maxStreak);
-			// 이전 날짜 저장
-			previousDate = currentDate;
-		}
-		
-		return maxStreak;
-	}
+	
 	
 	private boolean hasPerfectWeek(List<Practice> records, int requiredDays) {
 

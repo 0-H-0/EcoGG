@@ -32,6 +32,7 @@ import semi.project.member.model.vo.MemberGradeHistory;
 import semi.project.member.model.vo.SanctionInfo;
 import semi.project.member.service.MemberGradeService;
 import semi.project.member.service.MemberService;
+import semi.project.practice.common.PracticeStreakUtil;
 import semi.project.practice.model.service.PracticeService;
 import semi.project.practice.model.vo.PageInfo;
 import semi.project.practice.model.vo.Practice;
@@ -284,7 +285,7 @@ public class MemberController {
 		int monthlyGoal = 20;
 		int monthlyPracticeCount = pService.selectMonthlyPracticeCount(loginUser.getMemberNo());
 		double monthlyGoalPercent = Math.min(100.0, monthlyPracticeCount * 100.0 / monthlyGoal);
-		int remainingGoalCount = (int)Math.max(0, monthlyGoal - monthlyGoalPercent); 
+		int remainingGoalCount = Math.max(0, monthlyGoal - monthlyPracticeCount); 
 		model.addAttribute("monthlyGoal", monthlyGoal).addAttribute("monthlyPracticeCount", monthlyPracticeCount).addAttribute("monthlyGoalPercent", monthlyGoalPercent).addAttribute("remainingGoalCount", remainingGoalCount);
 		model.addAttribute("currentDate", LocalDate.now()).addAttribute("goalProgressCount", Math.min(monthlyPracticeCount, monthlyGoal));
 		
@@ -296,6 +297,27 @@ public class MemberController {
 		recentPi.setBoardLimit(5);
 		ArrayList<Practice> recnetPracticse = pService.selectPracticeList(loginUser.getMemberNo(), recentPi);
 		model.addAttribute("recentPractices", recnetPracticse);
+		
+		// 회원의 전체 실천 날짜 조회
+		List<java.sql.Date> practiceDates = pService.selectPracticeDates(loginUser.getMemberNo());
+		
+		// 현재 및 최장 연속 실천 일수 계산
+		int currentStreak = PracticeStreakUtil.getCurrentStreak(practiceDates);
+		int longestStreak = PracticeStreakUtil.getLongestStreak(practiceDates);
+		model.addAttribute("currentStreak", currentStreak).addAttribute("longestStreak", longestStreak);
+		
+		//최근 7일 날짜별 실천 여부 확인
+		List<LocalDate> recentDates = new ArrayList<>();
+		List<Boolean> recentDone = new ArrayList<>();
+		
+		for(int i = 6; i >= 0; i--) {
+			LocalDate date = LocalDate.now().minusDays(i);
+			
+			recentDates.add(date);
+			recentDone.add(practiceDates.contains(java.sql.Date.valueOf(date)));
+		}
+		
+		model.addAttribute("recentDates", recentDates).addAttribute("recentDone", recentDone);
 		
 		return "views/member/mypage";
 	}

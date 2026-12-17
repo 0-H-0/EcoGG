@@ -240,27 +240,43 @@
 
 				<!-- 월간 목표 상태 -->
 				<div class="between goal-status">
-					<b class="green" th:text="${monthlyPracticeCount == 0 ? '🌱 이번 달 실천을 시작해 보세요!' : (remainingGoalCount > 0 ? '🌱 이번 달 실천 중' : '🎉 이번 달 목표 달성!')}">🌱 이번 달 실천 중</b>
-					<b id="goalRemaining" th:text="${remainingGoalCount == 0 ? '목표 달성!' : '목표까지 ' + remainingGoalCount + '회'}">목표까지 14회</b>
+				    <b class="green" th:text="${monthlyPracticeCount == 0 ? '🌱 작은 실천부터 시작해 보세요!' :
+				        (remainingGoalCount > 0 ? '🌱 목표를 향해 한 걸음씩!' : '🎉 이번 달 실천 목표 달성!')}"></b>
+				
+				    <b id="goalRemaining" th:text="${monthlyPracticeCount > monthlyGoal ?
+				        '목표보다 ' + (monthlyPracticeCount - monthlyGoal) + '회 더 실천' :
+				        (remainingGoalCount == 0 ?
+				        '100% 달성' :
+				        '목표까지 ' + remainingGoalCount + '회')}"></b>
 				</div>
 
 				<!-- 연속 실천 현황 -->
 				<div class="goal-streak">
 
 					<div class="between">
-						<h3>연속 실천일 <strong class="green"><span id="streakCount">5</span>일</strong></h3>
-						<small>최장 <b id="streakBest">5일</b></small>
+						<h3>연속 실천일 <strong class="green"><span id="streakCount" th:text="${currentStreak + '일'}">5</span></strong></h3>
+						<small>최장 기록 <b id="streakBest" th:text="${longestStreak + '일'}">5일</b></small>
 					</div>
 
 					<small>최근 7일 실천 현황</small>
 
 					<!-- 최근 7일 실천 기록 -->
-					<div class="streak-week" id="streakWeek"></div>
+					<div class="streak-week" id="streakWeek">
+						<div class="streak-day" th:each="date, stat : ${recentDates}" th:classappend="${recentDone[stat.index] ? 'done' : ''}">
+							[[${date.dayOfMonth}]]일
+							<b th:text="${recentDone[stat.index] ? '✓' : '-'}"></b>
+						</div>
+					</div>
 
 				</div>
 
 				<!-- 월간 목표 안내 메시지 -->
-				<div class="hint" id="goalHint">🐮 소소한 실천을 이어가 보소!</div>
+				<div class="hint" id="goalHint" th:text="${currentStreak == 0 ? '🌱 오늘, 함께 첫걸음을 내디뎌 볼까요?' :
+														    currentStreak < 7 ? '🍀 작은 실천이 모여 큰 변화를 만들어요!' :
+														    currentStreak < 14 ? '🌿 어느새 실천이 일상의 습관이 되고 있어요!' :
+														    currentStreak < 30 ? '🌳 꾸준한 실천으로 지구의 내일을 바꾸고 있어요!' :
+														    currentStreak < 100 ? '🌍 당신이 만들어 온 푸른 변화, 정말 멋져요!' :
+														    '✨ 당신의 꾸준함이 지구에 특별한 선물이 되었어요!'}"></div>
 
 			</section>
 
@@ -365,10 +381,6 @@
 		const colors = {'에너지':'#e99b32','자동차':'#1261bd','녹색실천':'#459b77'};
 		const pending = () => alert('실제 페이지 연결은 기능 구현 후 진행할 예정입니다.');
 		
-		const renderGoal = () => {
-		    const dates=new Set(demo.records.map(r=>r[0]));
-		    for(let i=8;i<=14;i++){const day=document.createElement('div');const done=dates.has(`2026-12-${String(i).padStart(2,'0')}`);day.className='streak-day'+(done?' done':'');day.textContent=i+'일';const mark=document.createElement('b');mark.textContent=done?'✓':'–';day.append(mark);byId('streakWeek').append(day);}
-		};
 		const renderCharts = () => {
 		    if(typeof Chart==='undefined') return;
 		    const options={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{maxTicksLimit:4}}}};
@@ -377,7 +389,7 @@
 		    const center={id:'centerCount',afterDraw:chart=>{const {ctx,chartArea:{left,right,top,bottom}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111c34';ctx.font='bold 24px sans-serif';ctx.fillText(demo.counts.reduce((a,b)=>a+b,0)+'회',(left+right)/2,(top+bottom)/2-7);ctx.font='11px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('전체 실천 횟수',(left+right)/2,(top+bottom)/2+15);ctx.restore();}};
 		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:demo.counts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
 		};
-		renderGoal(); renderCharts();
+		renderCharts();
 		byId('customizeBtn').addEventListener('click',()=>{
 			location.href = '/member/profileCustomize';
 		});

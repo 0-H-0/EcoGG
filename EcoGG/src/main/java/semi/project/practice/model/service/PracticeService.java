@@ -2,6 +2,7 @@ package semi.project.practice.model.service;
 
 import java.sql.Date;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.stereotype.Service;
@@ -719,6 +720,11 @@ public class PracticeService {
     //총 적립 포인트 조회
     public int selectTotalPoint(int memberNo) {
     	return mapper.selectTotalPoint(memberNo);
+    }
+    
+    //회원의 전체 실천 날짜 조회
+    public List<java.sql.Date> selectPracticeDates(int memberNo){
+    	return mapper.selectPracticeDates(memberNo);
     }
     
     // 검색 조건에 다른 실천기록 페이징 정보 계산

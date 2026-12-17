@@ -2,6 +2,7 @@ package semi.project.member.controller;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,8 @@ import semi.project.member.model.vo.SanctionInfo;
 import semi.project.member.service.MemberGradeService;
 import semi.project.member.service.MemberService;
 import semi.project.practice.model.service.PracticeService;
+import semi.project.practice.model.vo.PageInfo;
+import semi.project.practice.model.vo.Practice;
 
 @Controller
 @RequestMapping("/member")
@@ -284,6 +287,15 @@ public class MemberController {
 		int remainingGoalCount = (int)Math.max(0, monthlyGoal - monthlyGoalPercent); 
 		model.addAttribute("monthlyGoal", monthlyGoal).addAttribute("monthlyPracticeCount", monthlyPracticeCount).addAttribute("monthlyGoalPercent", monthlyGoalPercent).addAttribute("remainingGoalCount", remainingGoalCount);
 		model.addAttribute("currentDate", LocalDate.now()).addAttribute("goalProgressCount", Math.min(monthlyPracticeCount, monthlyGoal));
+		
+		int totalPoint = pService.selectTotalPoint(loginUser.getMemberNo());
+		model.addAttribute("totalPoint", totalPoint);
+		
+		PageInfo recentPi = new PageInfo();
+		recentPi.setCurrentPage(1);
+		recentPi.setBoardLimit(5);
+		ArrayList<Practice> recnetPracticse = pService.selectPracticeList(loginUser.getMemberNo(), recentPi);
+		model.addAttribute("recentPractices", recnetPracticse);
 		
 		return "views/member/mypage";
 	}

@@ -278,7 +278,7 @@
 			<!-- 누적 포인트 -->
 			<article class="card">
 				<h3>누적 포인트</h3>
-				<div class="big">12,500 P</div>
+				<div class="big" th:text="${#numbers.formatInteger(totalPoint, 1, 'COMMA') + ' P'}">12,500 P</div>
 				<small>월별 획득 포인트</small>
 
 				<div class="mp-chart">
@@ -326,12 +326,26 @@
 				<thead>
 					<tr>
 						<th>등록일</th>
-						<th>분야</th>
 						<th>실천 활동</th>
+						<th>실천량</th>
 						<th style="text-align: right;">포인트</th>
 					</tr>
 				</thead>
-				<tbody id="recent"></tbody>
+				<tbody id="recent">
+				    <tr th:each="practice : ${recentPractices}">
+				        <td th:text="${#dates.format(practice.practiceDate, 'yyyy-MM-dd')}"></td>
+				        <td th:text="${practice.activityCategory}"></td>
+				        <td th:text="${practice.practiceCount % 1 == 0
+						    ? #numbers.formatInteger(practice.practiceCount, 1) + ' ' + practice.activityUnit
+						    : practice.practiceCount + ' ' + practice.activityUnit}"></td>
+				        <td style="text-align: right;" th:text="${#numbers.formatInteger(practice.practicePoint, 1, 'COMMA') + ' P'}"></td>
+				    </tr>
+				    <tr th:if="${#lists.isEmpty(recentPractices)}">
+				        <td colspan="4" style="text-align: center; padding: 30px;">
+				            아직 등록된 실천 기록이 없어요.
+				        </td>
+				    </tr>
+				</tbody>
 			</table>
 
 		</section>
@@ -350,14 +364,7 @@
 		const byId = id => document.getElementById(id);
 		const colors = {'에너지':'#e99b32','자동차':'#1261bd','녹색실천':'#459b77'};
 		const pending = () => alert('실제 페이지 연결은 기능 구현 후 진행할 예정입니다.');
-		const renderRecords = () => {
-		    const body = byId('recent');
-		    demo.records.slice(0,5).forEach(record => {
-		        const tr = document.createElement('tr');
-		        record.forEach((value,i) => { const td = document.createElement('td'); td.textContent = i===3 ? `+${value.toLocaleString()} P` : value; if(i===1) td.style.color=colors[value]; if(i===3) td.className='points'; tr.append(td); });
-		        tr.tabIndex=0; tr.addEventListener('click',pending); tr.addEventListener('keydown',e=>{if(e.key==='Enter') pending();}); body.append(tr);
-		    });
-		};
+		
 		const renderGoal = () => {
 		    const dates=new Set(demo.records.map(r=>r[0]));
 		    for(let i=8;i<=14;i++){const day=document.createElement('div');const done=dates.has(`2026-12-${String(i).padStart(2,'0')}`);day.className='streak-day'+(done?' done':'');day.textContent=i+'일';const mark=document.createElement('b');mark.textContent=done?'✓':'–';day.append(mark);byId('streakWeek').append(day);}
@@ -370,7 +377,7 @@
 		    const center={id:'centerCount',afterDraw:chart=>{const {ctx,chartArea:{left,right,top,bottom}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111c34';ctx.font='bold 24px sans-serif';ctx.fillText(demo.counts.reduce((a,b)=>a+b,0)+'회',(left+right)/2,(top+bottom)/2-7);ctx.font='11px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('전체 실천 횟수',(left+right)/2,(top+bottom)/2+15);ctx.restore();}};
 		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:demo.counts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
 		};
-		renderRecords(); renderGoal(); renderCharts();
+		renderGoal(); renderCharts();
 		byId('customizeBtn').addEventListener('click',()=>{
 			location.href = '/member/profileCustomize';
 		});

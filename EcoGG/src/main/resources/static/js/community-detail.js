@@ -1,3 +1,22 @@
+// 닉네임 앞에 장착한 명예 뱃지를 표시한다.
+function renderMemberNickname(element, nickname, badgeImage) {
+
+    if (element == null) return;
+
+    element.replaceChildren();
+    element.classList.add('member-name-with-badge');
+
+    if (badgeImage) {
+        const badge = document.createElement('img');
+        badge.className = 'member-honor-badge';
+        badge.src = `/images/badge/${badgeImage}`;
+        badge.alt = '명예 뱃지';
+        element.appendChild(badge);
+    }
+
+    element.appendChild(document.createTextNode(nickname || ''));
+}
+
 // 댓글 수정창 열기 및 닫기
 
 function toggleReplyEdit(button) {
@@ -430,9 +449,15 @@ function renderPinnedReply(pinnedReply) {
 
     // 작성자 및 날짜 표시
 
-    clone.querySelector('.pinned-reply-nickname').textContent =
+    renderMemberNickname(
 
-        pinnedReply.memberNickname || '';
+        clone.querySelector('.pinned-reply-nickname'),
+
+        pinnedReply.memberNickname,
+
+        pinnedReply.representativeBadgeImage
+
+    );
 
     clone.querySelector('.pinned-reply-date').textContent =
 
@@ -838,9 +863,15 @@ function renderReplyList(replies, loginMemberNo, pinnedReplyNo = null) {
 
         }
 
-        clone.querySelector('.reply-nickname').textContent =
+        renderMemberNickname(
 
-            reply.memberNickname;
+            clone.querySelector('.reply-nickname'),
+
+            reply.memberNickname,
+
+            reply.representativeBadgeImage
+
+        );
 
         clone.querySelector('.reply-date').textContent =
 
@@ -1328,7 +1359,15 @@ async function loadChildReplies(thread, page) {
 
             const nickname = document.createElement('strong');
 
-            nickname.textContent = reply.memberNickname || '';
+            renderMemberNickname(
+
+                nickname,
+
+                reply.memberNickname,
+
+                reply.representativeBadgeImage
+
+            );
 
             const date = document.createElement('span');
 

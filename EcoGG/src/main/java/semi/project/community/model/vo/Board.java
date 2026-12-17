@@ -34,6 +34,7 @@ public class Board {
 
     
     private String memberNickname; // JOIN으로 가져오는 추가 정보
+    private String representativeBadgeImage; // 작성자가 장착한 명예 뱃지 이미지
     private String categoryName;
 
     private int replyCount; // 댓글 및 좋아요 수
@@ -45,4 +46,5 @@ public class Board {
     private String authorProfileType;
     private String authorProfileImage;
     private Integer authorProfileBorder;
+    private String authorSeparateMem; // 작성자 회원 등급 (관리자 Y / 일반 회원 1~5)
 }

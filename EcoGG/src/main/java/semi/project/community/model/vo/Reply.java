@@ -31,6 +31,7 @@ public class Reply {
 	private String editedStatus; // 댓글 수정 여부
 	
 	private String memberNickname;
+	private String representativeBadgeImage; // 댓글 작성자가 장착한 명예 뱃지 이미지
 	
 	// 관리자 댓글 관리 조회용
 	private String boardTitle;

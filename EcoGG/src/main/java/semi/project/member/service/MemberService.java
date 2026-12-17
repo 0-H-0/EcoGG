@@ -379,4 +379,9 @@ public class MemberService {
 	public Badge selectRepresentativeBadge(int memberNo) {
 		return mapper.selectRepresentativeBadge(memberNo);
 	}
+
+	// 회원이 획득한 최근 명예뱃지 최대 5개 조회
+	public List<Badge> selectRecentAcquiredBadges(int memberNo) {
+		return mapper.selectRecentAcquiredBadges(memberNo);
+	}
 }

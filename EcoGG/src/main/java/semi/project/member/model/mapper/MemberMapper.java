@@ -96,6 +96,9 @@ public interface MemberMapper {
 
 	// 전체 뱃지 목록 및 회원의 획득 여부 조회
 	List<Badge> selectBadges(int memberNo);
+
+	// 회원이 획득한 최근 명예뱃지 최대 5개 조회
+	List<Badge> selectRecentAcquiredBadges(@Param("memberNo") int memberNo);
 	
 	Badge selectRepresentativeBadge(int memberNo);
 	

@@ -229,6 +229,22 @@
 		from badge join member on badge.badge_no = member.representative_badge_no
 		where member.member_no = #{memberNo}
 	</select>
+
+	<!-- 회원이 획득한 최근 명예뱃지 최대 5개 조회 -->
+	<select id="selectRecentAcquiredBadges" resultType="Badge">
+		SELECT BADGE_NO, BADGE_NAME, BADGE_IMAGE
+		FROM (
+			SELECT B.BADGE_NO, B.BADGE_NAME, B.BADGE_IMAGE,
+			       ROW_NUMBER() OVER (
+				       ORDER BY MB.ACQUIRED_DATE DESC, MB.BADGE_NO DESC
+			       ) AS RN
+			FROM MEMBER_BADGE MB
+			JOIN BADGE B ON B.BADGE_NO = MB.BADGE_NO
+			WHERE MB.MEMBER_NO = #{memberNo}
+		)
+		WHERE RN &lt;= 5
+		ORDER BY RN
+	</select>
 	
 	<insert id="insertMemberBadge">
 		insert into member_badge

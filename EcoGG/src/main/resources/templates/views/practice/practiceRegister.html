@@ -274,7 +274,8 @@
         						<strong th:text="${a.dailyPoint + 'P'}"></strong>
     						</div>
 
-    						<div class="practice-daily-remaining">
+    						<div class="practice-daily-remaining"
+     							 th:classappend="${a.dailyRemainingPoint <= 0} ? 'practice-point-exhausted' : ''">
         						<span>남은 일일 적립 포인트</span>
         						<strong th:text="${a.dailyRemainingPoint + 'P'}"></strong>
     						</div>
@@ -321,9 +322,10 @@
             		<div>
             			<label class="form-label">예상 적립 포인트(월간 한도 적용 전)</label>
             			
-            			<div class="itemExpectedPoint">
-            				0P
-            			</div>
+            			<div class="itemExpectedPoint"
+     						 th:classappend="${a.dailyRemainingPoint <= 0} ? 'practice-point-exhausted' : ''">
+    						0P
+						</div>
             			
             		</div>
             		
@@ -602,7 +604,11 @@
 				}
 				
 				// 활동별 예상 적립 포인트 출력
-				itemExpectedPoints[i].innerText = point + "P";
+				if(dailyRemainingPoint <= 0){
+					itemExpectedPoints[i].innerText = "0P . 일일 적립 한도 소진";
+				} else {
+					itemExpectedPoints[i].innerText = point + "P";
+				}
 				
 			}
 			
@@ -685,6 +691,9 @@
 					if (selected) {
 						
 						wrapper.classList.remove("d-none");
+						
+						const count = wrapper.getElementsByClassName("practice-count")[0];
+						count.value = 1;
 						
 					} else {
 						

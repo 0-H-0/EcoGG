@@ -513,6 +513,19 @@
     font-weight: 700;
 }
 
+/* 일일 적립 한도 소진 상태 */
+.itemExpectedPoint.practice-point-exhausted{
+	background-color: #edf0f2;
+	color: #68737e;
+	box-shadow: inset 0 0 0 1 px #c8cfd6;
+}
+
+/* 남은 일일 적립 포인트 소진 상태 */
+.practice-daily-limit .practice-daily-remaining.practice-point-exhausted,
+.practice-daily-remaining.practice-point-exhausted strong {
+    color: #68737e;
+}
+
 .practice-input-card.active {
     background-color: #f5faff;
     border-color: var(--eco-blue);
@@ -1350,7 +1363,9 @@
 /* 그래프 크기 설정 */
 .practice-record-chart-body canvas {
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     max-width: 100%;
     max-height: 100%;
 }

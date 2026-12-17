@@ -27,8 +27,11 @@ import semi.project.common.util.TokenUtil;
 import semi.project.member.exception.MemberException;
 import semi.project.member.model.vo.Badge;
 import semi.project.member.model.vo.Member;
+import semi.project.member.model.vo.MemberGradeHistory;
 import semi.project.member.model.vo.SanctionInfo;
+import semi.project.member.service.MemberGradeService;
 import semi.project.member.service.MemberService;
+import semi.project.practice.model.service.PracticeService;
 
 @Controller
 @RequestMapping("/member")
@@ -38,6 +41,8 @@ public class MemberController {
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final S3Service sService;
+	private final MemberGradeService gService;
+	private final PracticeService pService;
 
 	/** 로그인 페이지 이동 및 저장된 아이디 조회
 	 * @param savedId Cookie에 저장된 회원 아이디
@@ -239,7 +244,7 @@ public class MemberController {
 			return "views/common/loginRequired";
 		}
 		
-		model.addAttribute("gradeLabel", getGradeLabel(loginUser));
+		model.addAttribute("gradeLabel", getGradeLabel(loginUser.getSeparateMem()));
 		
 		if("PHOTO".equals(loginUser.getProfileType())) {
 			String profilePhotoUrl = sService.getImageUrl(loginUser.getProfileImage());
@@ -249,16 +254,41 @@ public class MemberController {
 		Badge representativeBadge = mService.selectRepresentativeBadge(loginUser.getMemberNo());
 		model.addAttribute("representativeBadge", representativeBadge);
 		
+		if(!"Y".equals(loginUser.getSeparateMem())) {
+			MemberGradeHistory gradeProgress = gService.selectGradeProgress(loginUser.getMemberNo());
+			model.addAttribute("gradeProgress", gradeProgress);
+			if(gradeProgress != null) {
+				int grade = gradeProgress.getMemberGrade();
+				String nextGradeLabel = grade == 5 ? "다음 행성은 어디?" : getGradeLabel(String.valueOf(grade + 1));
+				model.addAttribute("nextGradeLabel", nextGradeLabel);
+				int maintenancePoint = gService.getMaintenancePoint(grade);
+				int promotionPoint = gService.getPromotionPoint(grade);
+				model.addAttribute("maintenancePoint", maintenancePoint).addAttribute("promotionPoint", promotionPoint);
+				int evaluationPoint = gradeProgress.getEvaluationPoint();
+				int remainingMaintenancePoint = Math.max(0, maintenancePoint - evaluationPoint);
+				int remainingPromotionPoint = promotionPoint == -1 ? -1 : Math.max(0, promotionPoint - evaluationPoint);
+				model.addAttribute("remainingMaintenancePoint", remainingMaintenancePoint).addAttribute("remainingPromotionPoint", remainingPromotionPoint);
+				int targetPoint = promotionPoint == -1 ? maintenancePoint : promotionPoint;
+				double progressPercent =Math.min(100.0, evaluationPoint * 100.0 / targetPoint);
+				double maintenancePercent = Math.min(100.0, maintenancePoint * 100.0 / targetPoint);
+				model.addAttribute("progressPercent", progressPercent).addAttribute("maintenancePercent", maintenancePercent).addAttribute("targetPoint", targetPoint);
+				long remainingDays = Math.max(0, ChronoUnit.DAYS.between(LocalDate.now(), gradeProgress.getEndDate().toLocalDate()));
+				model.addAttribute("remainingDays", remainingDays);
+			}
+		}
+		
+		model.addAttribute("totalPracticeCount", pService.selectTotalPracticeCount(loginUser.getMemberNo()));
+		
 		return "views/member/mypage";
 	}
 	
-	private String getGradeLabel(Member loginUser) {
-		if("Y".equals(loginUser.getSeparateMem())) return "관리자";
-		if("1".equals(loginUser.getSeparateMem())) return "푸른 새싹";
-		if("2".equals(loginUser.getSeparateMem())) return "작은 실천가";
-		if("3".equals(loginUser.getSeparateMem())) return "푸른빛 생활가";
-		if("4".equals(loginUser.getSeparateMem())) return "지구의 동반자";
-		if("5".equals(loginUser.getSeparateMem())) return "지구의 수호자";
+	private String getGradeLabel(String separateMem) {
+		if("Y".equals(separateMem)) return "에코 워리어";
+		if("1".equals(separateMem)) return "푸른 새싹";
+		if("2".equals(separateMem)) return "작은 실천가";
+		if("3".equals(separateMem)) return "푸른빛 생활가";
+		if("4".equals(separateMem)) return "지구의 동반자";
+		if("5".equals(separateMem)) return "지구의 수호자";
 		return "등급 정보 없음";
 	}
 	
@@ -598,7 +628,7 @@ public class MemberController {
 	public String profileCustomizeView(HttpSession session, Model model) {
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(loginUser == null) return "redirect:/common/loginRequired";
-		model.addAttribute("gradeLabel", getGradeLabel(loginUser));
+		model.addAttribute("gradeLabel", getGradeLabel(loginUser.getSeparateMem()));
 		if("PHOTO".equals(loginUser.getProfileType())) {
 			String profilePhotoUrl = sService.getImageUrl(loginUser.getProfileImage());
 			model.addAttribute("profilePhotoUrl", profilePhotoUrl);

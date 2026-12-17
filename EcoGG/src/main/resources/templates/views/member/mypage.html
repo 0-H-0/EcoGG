@@ -79,7 +79,7 @@
 		<div class="growth-grid">
 
 			<!-- 나의 성장 현황 -->
-			<section class="card growth">
+			<section class="card growth" th:if="${gradeProgress != null and totalPracticeCount > 0}">
 
 				<div class="between">
 					<h2>나의 성장 현황</h2>
@@ -90,36 +90,36 @@
 				<div class="between growth-details">
 					<div>
 						<small>현재 평가 포인트</small>
-						<div class="big">3,200 P</div>
+						<div class="big" th:text="${#numbers.formatInteger(gradeProgress.evaluationPoint, 1, 'COMMA') + 'P'}">3,200 P</div>
 					</div>
 					<div style="text-align: right;">
 						<small>다음 평가까지</small>
-						<div class="big" style="color: #111c34;">D-42</div>
+						<div class="big" style="color: #111c34;" th:text="${remainingDays == 0 ? 'D-DAY' : 'D-'+remainingDays}">D-42</div>
 					</div>
 				</div>
 
 				<!-- 현재 등급 및 다음 등급 -->
 				<div class="between progress-heading">
-					<b>Lv.3</b>
-					<b>Lv.4</b>
+					<b th:text="${gradeLabel}">Lv.3</b>
+					<b th:text="${nextGradeLabel}">Lv.4</b>
 				</div>
 
 				<!-- 등급 진행 바 -->
 				<div class="track">
-					<div class="fill" style="width: 32%;"></div>
-					<div class="mark"></div>
+					<div class="fill" th:style="|width: ${progressPercent}%;|"></div>
+					<div class="mark" th:if="${gradeProgress.memberGrade > 1 and gradeProgress.memberGrade < 5}" th:style="|left: ${maintenancePercent}%;|"></div>
 				</div>
 
 				<!-- 유지 및 승급 기준 -->
 				<div class="labels">
-					<span>유지 기준<br>4,000 P</span>
-					<span>승급 기준<br>10,000 P</span>
+					<span class="maintenance-label" th:if="${gradeProgress.memberGrade > 1 and gradeProgress.memberGrade < 5}" th:style="|left: ${maintenancePercent}%;|">유지 기준<br>[[${#numbers.formatInteger(maintenancePoint, 1, 'COMMA') + ' P'}]]</span>
+					<span class="target-label">[[${gradeProgress.memberGrade == 5 ? '유지 기준' : '승급 기준'}]]<br>[[${#numbers.formatInteger(targetPoint, 1, 'COMMA') + ' P'}]]</span>
 				</div>
 
 				<!-- 남은 포인트 -->
 				<div class="between growth-status">
-					<b class="muted">유지까지 800 P</b>
-					<b style="color: #1261bd;">승급까지 6,800 P</b>
+					<b class="muted" th:if="${gradeProgress.memberGrade > 1}">[[${remainingMaintenancePoint == 0 ? '유지 기준 달성!' : '유지까지 ' + #numbers.formatInteger(remainingMaintenancePoint, 1, 'COMMA'	) + ' P'}]]</b>
+					<b style="color: #1261bd;" th:if="${gradeProgress.memberGrade < 5}">[[${remainingPromotionPoint == 0 ? '승급 기준 달성!' : '승급까지 ' + #numbers.formatInteger(remainingPromotionPoint, 1, 'COMMA'	) + ' P'}]]</b>
 				</div>
 
 				<!-- 등급 평가 기간 -->
@@ -129,7 +129,7 @@
 					<div class="evaluation-dates">
 						<div>
 							<small>평가 시작일</small>
-							<b>2026.10.25</b>
+							<b th:text="${#temporals.format(gradeProgress.startDate, 'yyyy.MM.dd')}">2026.10.25</b>
 						</div>
 
 						<span class="evaluation-arrow" aria-hidden="true">
@@ -141,14 +141,63 @@
 
 						<div>
 							<small>다음 평가일</small>
-							<b>2027.01.25</b>
+							<b th:text="${#temporals.format(gradeProgress.endDate, 'yyyy.MM.dd')}">2027.01.25</b>
 						</div>
 					</div>
 				</div>
 
 				<!-- 등급 안내 메시지 -->
-				<div class="hint">🌱 꾸준한 실천으로 다음 등급에 도전해 보세요!</div>
+				<div class="hint" th:text="${gradeProgress.memberGrade == 5 ? '🪐 지구 수호자님! 또 다른 행성에서 당신을 부르고 있어요!' : 
+											(gradeProgress.memberGrade == 1 ? '🌱 작은 실천으로 새로운 성장을 시작해 보세요!' : 
+											(remainingMaintenancePoint == 0 ? '✨ 유지 기준 달성! 다음 등급에 도전해 보세요!' : '🌱 꾸준한 실천으로 현재 등급을 지켜 보세요!'))}"></div>
 
+			</section>
+			
+			<!-- 관리자 및 실천 이력이 없는 회원 안내 -->
+			<section class="card growth growth-empty"
+			         th:if="${session.loginUser.separateMem == 'Y' or totalPracticeCount == 0}"
+			         th:with="isAdmin=${session.loginUser.separateMem == 'Y'}">
+			
+			    <!-- 카드 제목 -->
+			    <h3 th:text="${isAdmin ? '함께 만드는 푸른 지구' : '나의 첫 번째 성장 이야기'}"></h3>
+			
+			    <div class="growth-empty-content">
+			
+			        <!-- 캐릭터 이미지 영역 -->
+			        <div class="growth-empty-image">
+			            <img th:if="${isAdmin}" th:src="@{/images/earth-character.png}" alt="관리자">
+			            <img th:unless="${isAdmin}" th:src="@{/images/cow/eco-earth.png}" alt="지구를 안은 송아지">
+			        </div>
+			
+			        <!-- 안내 제목 -->
+			        <h4 th:text="${isAdmin ? '오늘도 지구를 위한 한 걸음!' : '작은 실천, 새로운 시작!'}"></h4>
+			
+			        <!-- 안내 문구 -->
+			        <p th:if="${isAdmin}">
+					    관리자는 등급 평가 대상에서 제외되지만,<br>
+					    탄소중립 실천 활동에는 함께 참여할 수 있어요.
+					</p>
+					<p th:unless="${isAdmin}">
+					    아직 등록된 실천 활동이 없어요.<br>
+					    첫 번째 실천으로 나만의 성장 이야기를 시작해 보세요.
+					</p>
+			
+			        <!-- 실천 활동 등록 버튼 -->
+			        <a th:unless="${isAdmin}"
+			           th:href="@{/practice}"
+			           class="growth-start-btn">
+			            첫 실천 등록하기
+			        </a>
+			
+			    </div>
+			
+			    <!-- 하단 안내 메시지 -->
+			    <div class="hint"
+			         th:text="${isAdmin
+			             ? '🌍 작은 실천이 모여 더 푸른 내일을 만듭니다.'
+			             : '🌱 당신의 첫 번째 실천을 응원해요!'}">
+			    </div>
+			
 			</section>
 
 			<!-- 이번 달 실천 목표 -->

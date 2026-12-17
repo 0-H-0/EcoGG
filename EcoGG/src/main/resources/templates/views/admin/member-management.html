@@ -1196,6 +1196,18 @@
         	document.getElementById('suspendModal').hidden = true;
         }
         
+        // ESC 키로 회원 정지 모달 닫기
+        document.addEventListener('keydown', function(e) {
+        	if(e.key === 'Escape') {
+        		const modal = document.getElementById('suspendModal');
+        		
+        		if(!modal.hidden) {
+        			closeSuspendModal();
+        		}
+        	}
+        });
+        
+        
         // 탈퇴 회원 관리 모달 열기
         function openWithdrawModal() {
         	document.getElementById('withdrawModal').hidden = false;

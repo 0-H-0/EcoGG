@@ -518,19 +518,42 @@ public class AdminController {
 		// HTML로 데이터 전달
 		// 전체 게시글 수 조회
 		model.addAttribute("totalBoardCount", totalBoardCount);
+		
 		// 오늘 작성된 게시글 수 조회
 		model.addAttribute("todayBoardCount", todayBoardCount);
+		
 		// 삭제 게시글 수 조회
 		model.addAttribute("deletedBoardCount", deletedBoardCount);
+		
+		// 신고된 게시글 수 조회
+		try {
+			long reportedBoardCount = aService.getAdminReportList()
+											  .stream()
+											  .filter(report -> "BOARD".equals(report.getReportType()))
+											  .map(CommunityReport::getBoardNo)
+											  .distinct()
+											  .count();
+			
+			model.addAttribute("reportedBoardCount", reportedBoardCount);
+			
+		} catch(SdkException e) {
+			log.error("신고된 게시글 수 조회 실패", e);
+			model.addAttribute("reportedBoardCount", null);
+		}
+		
 		// 게시글 목록 조회
 		model.addAttribute("adminBoardList", adminBoardList);
+		
 		// 선택한 카테고리 전달
 		model.addAttribute("categoryNo", categoryNo);
+		
 		// 제목 및 작성자 검색
 		model.addAttribute("searchType", searchType);
 		model.addAttribute("keyword", keyword);
-		// 보드 상태에 검색
+		
+		// 보드 상태에서 검색
 		model.addAttribute("boardStatus", boardStatus);
+		
 		// 페이징 정보 추가
 		model.addAttribute("pi", pi);
 		

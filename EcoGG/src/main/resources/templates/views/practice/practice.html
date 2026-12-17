@@ -745,9 +745,6 @@
 				// 달력 상단 연도 및 월 표시
 				calendarTitle.innerText = year + '년 ' + (month + 1) + '월';
 				
-				// 상세 기록 영역 초기화
-				closeCalendarDetail();
-				
 				// 기존에 생성된 날짜 제거
 				calendarDays.innerHTML = '';
 				
@@ -780,6 +777,11 @@
 						const practiceDate = calendarMonth + '-' + String(day).padStart(2, '0');
 						
 						calendarDay.setAttribute('data-calendar-date', practiceDate);
+						
+						// 기존에 선택한 날짜 강조 유지
+						if(practiceDate == selectedCalendarDate){
+							calendarDay.classList.add('selected');
+						}
 						
 						// 실천활동 대분류 아이콘 영역 생성
 						const calendarIcons = document.createElement('div');
@@ -900,9 +902,14 @@
 			// 선택한 날짜의 상세 실천기록 출력
 			function drawCalendarDetail(){
 
-			    // 선택한 날짜가 없는 경우
-			    if(selectedCalendarDate == null){
-			        return;
+			    // 현재 달력에 표시 중인 연도 및 월
+			    const currentMonth = calendarDate.getFullYear() + '-'
+			    	+ String(calendarDate.getMonth() + 1).padStart(2, '0');
+			    
+			    // 선택한 날짜가 없거나 현재 표시 중인 월과 다른 경우
+			    if(selectedCalendarDate == null
+			    		|| selectedCalendarDate.substring(0, 7) != currentMonth){
+			    	return;
 			    }
 
 			    // 기존 상세 실천기록 초기화

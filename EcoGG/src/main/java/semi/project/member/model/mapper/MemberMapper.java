@@ -63,7 +63,8 @@ public interface MemberMapper {
 	int updatePassword(Member member);
 	
 	// 회원 현재 상태 조회
-	String getMemberStatus(@Param("memberNo") int memberNo);
+	// 로그인 세션 갱신을 위한 회원 상태, 등급 및 프로필 테두리 조회
+	Member getMemberSessionInfo(@Param("memberNo") int memberNo);
 	
 	// 회원의 현재 제재 정보 조회
 	SanctionInfo getSanctionInfo(int memberNo);

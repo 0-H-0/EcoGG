@@ -1372,7 +1372,7 @@ async function loadChildReplies(thread, page) {
 
             const item = document.createElement('div');
 
-            item.className = 'child-reply-item';
+            item.className = 'border-start ps-3 py-2 child-reply-item';
 
             const isSecretChildReply = reply.secretStatus === 'Y';
             item.classList.toggle('secret-reply', isSecretChildReply);
@@ -1445,6 +1445,37 @@ async function loadChildReplies(thread, page) {
             const actionArea = document.createElement('div');
 
             actionArea.className = 'd-flex justify-content-end gap-2 mt-2';
+
+            // 신고 가능한 게시판의 다른 회원 답글에만 신고 버튼 표시
+            const reportEnabled =
+                pinnedReplyArea?.dataset.reportEnabled === 'true'
+                || replyList?.dataset.reportEnabled === 'true';
+
+            if (reportEnabled && loginMemberNo > 0 && replyMemberNo !== loginMemberNo) {
+                const reportButton = document.createElement('button');
+
+                reportButton.type = 'button';
+                reportButton.className = 'detail-action-btn report-action reply-report-button';
+                reportButton.title = '답글 신고';
+                reportButton.setAttribute('aria-label', '답글 신고');
+                reportButton.dataset.bsToggle = 'modal';
+                reportButton.dataset.bsTarget = '#reportModal';
+                reportButton.dataset.reportType = 'REPLY';
+                reportButton.dataset.replyNo = reply.replyNo;
+
+                reportButton.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="18" height="18" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M4 22V4" />
+                        <path d="M4 4c5-4 11 4 16 0v12c-5 4-11-4-16 0" />
+                    </svg>
+                `;
+
+                actionArea.appendChild(reportButton);
+            }
 
             // 현재 로그인 회원 번호와 답글 작성자 번호는 위에서 확인함
 

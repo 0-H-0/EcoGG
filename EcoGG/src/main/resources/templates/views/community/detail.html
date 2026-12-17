@@ -336,6 +336,7 @@
 								         data-board-no=${board.boardNo},
 								         data-login-member-no=${session.loginUser != null ? session.loginUser.memberNo : 0},
 								         data-board-member-no=${board.memberNo},
+						         data-report-enabled=${session.loginUser != null and board.categoryNo >= 1 and board.categoryNo <= 4},
 								         data-child-reply-url=@{/community/reply/children},
 								         data-child-reply-update-url=@{/community/reply/update},
 								         data-child-reply-delete-url=@{/community/reply/delete},
@@ -577,6 +578,7 @@
 							<div id="replyList" class="mt-4"
 								th:attr="data-admin-delete=${session.loginUser != null and session.loginUser.separateMem == 'Y' and board.categoryNo >= 1 and board.categoryNo <= 4},
                                           data-board-no=${board.boardNo},
+                                          data-report-enabled=${session.loginUser != null and board.categoryNo >= 1 and board.categoryNo <= 4},
                                           data-child-reply-url=@{/community/reply/children},
                                           data-child-reply-update-url=@{/community/reply/update},
                                           data-child-reply-delete-url=@{/community/reply/delete}">

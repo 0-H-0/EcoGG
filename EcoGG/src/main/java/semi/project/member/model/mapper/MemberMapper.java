@@ -128,4 +128,7 @@ public interface MemberMapper {
 	
 	// 평가 기간이 만료되었지만 아직 평가가 완료되지 않은 회원의 번호 조회
 	List<Integer> selectExpiredGradeMembers();
+	
+	// 최근 6개월 월별 누적 탄소 감축량 조회
+	List<Double> selectMonthlyCarbonList(int memberNo);
 }

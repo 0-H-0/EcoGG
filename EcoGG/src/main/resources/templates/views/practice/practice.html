@@ -56,7 +56,7 @@
 					<div class="practice-limit-header">
 						<h6>월간 적립 한도</h6>
 						<span id="recordMonthlyPoint"
-								th:text="${(hasSearch ? 0 : monthlyPoint) + ' / 7,000P'}">
+								th:text="${(hasSearch ? 0 : monthlyPoint) + ' / 120,000P'}">
 						</span>
 					</div>
 					
@@ -69,7 +69,7 @@
 					<div class="progress mt-2">
 						<div id="recordMonthlyBar"
 							 class="progress-bar"
-							 th:style="|width: ${hasSearch ? 0 : monthlyPoint / 7000.0 * 100}%|">
+							 th:style="|width: ${hasSearch ? 0 : monthlyPoint / 120000.0 * 100}%|">
 						</div>
 					</div>
 				</div>
@@ -789,8 +789,18 @@
 						calendarDay.classList.add('empty');
 					} else {
 						
+						// 날짜 및 포인트 배치 영역 생성
+						const calendarDayHeader = document.createElement('div');
+						
+						calendarDayHeader.classList.add('practice-calendar-day-header');
+						
 						// 날짜 표시
-						calendarDay.innerText = day;
+						const calendarDayNumber = document.createElement('span');
+						
+						calendarDayNumber.innerText = day;
+						
+						calendarDayHeader.appendChild(calendarDayNumber);
+						calendarDay.appendChild(calendarDayHeader);
 						
 						// 해당 날짜의 연도, 월, 일 정보 저장
 						const practiceDate = calendarMonth + '-' + String(day).padStart(2, '0');
@@ -801,6 +811,12 @@
 						if(practiceDate == selectedCalendarDate){
 							calendarDay.classList.add('selected');
 						}
+						
+						// 일간 총 적립 포인트 표시 영역 생성
+						const calendarPoint = document.createElement('div');
+						
+						calendarPoint.classList.add('practice-calendar-point');
+						calendarDayHeader.appendChild(calendarPoint);
 						
 						// 실천활동 대분류 아이콘 영역 생성
 						const calendarIcons = document.createElement('div');
@@ -1185,6 +1201,43 @@
 				}
 			}
 			
+			// 달력 날짜별 일간 총 적립 포인트 표시
+			function drawCalendarDailyPoints(){
+				
+				const dailyPoints = {};
+				
+				// 날자별 적립 포인트 합산
+				for(const p of calendarPracticeList){
+					
+					const practiceDate = getCalendarPracticeDate(p.practiceDate);
+					
+					if(practiceDate == null){
+						continue;
+					}
+					
+					dailyPoints[practiceDate] =
+						(dailyPoints[practiceDate] ?? 0) + Number(p.practicePoint);
+				}
+				
+				// 날자별 적립 포인트 출력
+				for(const [date, point] of Object.entries(dailyPoints)){
+					
+					const calendarDay = calendarDays.querySelector(
+							'[data-calendar-date="' + date + '"]'
+					);
+					
+					if(calendarDay == null){
+						continue;
+					}
+					
+					const calendarPoint = calendarDay.querySelector(
+							'.practice-calendar-point'
+					);
+					
+					calendarPoint.innerText = point.toLocaleString('ko-KR') + 'P';
+				}
+			}
+			
 			// 달력 표시용 월별 실천기록 조회
 			function selectCalendarPracticeList(monthStartDate){
 
@@ -1238,6 +1291,9 @@
 
 			            // 실천기록 조회 완료
 			            calendarLoadStatus = 'success';
+			            
+			            // 날짜별 일간 총 적립 포인트 표시
+			            drawCalendarDailyPoints();
 
 			            // 날짜별 실천활동 아이콘 표시
 			            drawCalendarIcons();
@@ -1371,7 +1427,7 @@
 
 			    // 월간 적립 한도 출력
 			    setRecordLimit(monthSelect, monthlyPointMap,
-			        7000, 'recordMonthlyPoint', 'recordMonthlyBar');
+			        120000, 'recordMonthlyPoint', 'recordMonthlyBar');
 			}
 			
 			// 실천기록 조회 화면 전환 관련 요소
@@ -1458,6 +1514,7 @@
 					options: {
 						responsive: true,
 						maintainAspectRation: false,
+						animation: false,
 						cutout: '48%',
 						plugins: {
 							legend: {

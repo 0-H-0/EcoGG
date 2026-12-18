@@ -1,182 +1,288 @@
-body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
-.mypage-container {box-sizing:border-box; width:100%; max-width:1180px; margin:0 auto; padding:15px 24px 50px; flex:1; color:#111c34; font:15px/1.55 'Noto Sans KR',sans-serif;}
-.mypage-container * {box-sizing:border-box;}
-.mypage-container small {color:#64748b;}
+
+/* ==================================================
+   1. 마이페이지 기본 레이아웃
+   ================================================== */
+
+body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
+
+.mypage-container {box-sizing: border-box; width: 100%; max-width: 1180px; margin: 0 auto; padding: 15px 24px 50px; flex: 1; color: #111c34; font: 15px/1.55 'Noto Sans KR', sans-serif;}
+.mypage-container * {box-sizing: border-box;}
+
+/* 공통 제목 및 보조 텍스트 */
+.mypage-container h2 {font-size: 21px; margin: 0;}
+.mypage-container h3 {font-size: 16px; margin: 0;}
+.mypage-container small, .mypage-container .muted {color: #64748b;}
+.mypage-container .big {font-size: 30px; font-weight: 800; color: #1261bd;}
+.mypage-container .green {color: #459b77;}
+
+/* 공통 가로 정렬 */
+.mypage-container .between {display: flex; justify-content: space-between; align-items: center; gap: 12px;}
+
+/* 공통 카드 */
+.mypage-container .card {background: white; border: 1px solid #dee5eb; border-radius: 16px; padding: 24px;}
+
+
+/* ==================================================
+   2. 브레드크럼
+   ================================================== */
+
 .mypage-container .breadcrumb {display: flex; align-items: center; gap: 6px; font-size: 13px; color: #64748b; margin-bottom: 18px;}
-.mypage-container .breadcrumb a {color:inherit; text-decoration:none;}
-.mypage-container button {font:inherit;cursor:pointer;border:1px solid #dce5ed;border-radius:8px;background:white;color:#1261bd;padding:9px 16px}
-.mypage-container button:hover {background:#eaf5ff}
-.mypage-container .banner {position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(115deg,#cde5f7,#e4f1fb 55%,#f8fcff);min-height:220px;display:flex;align-items:center;gap:26px;padding:36px}
-.mypage-container .waves {position:absolute;right:0;top:0;height:100%;width:55%;pointer-events:none}
-.mypage-container .avatar {width:116px;height:116px;border-radius:50%;background:white;display:grid;place-items:center;font-size:64px;z-index:1;overflow:hidden}
-.mypage-container .avatar img {width:100%;height:100%;object-fit:cover}
+.mypage-container .breadcrumb a {color: inherit; text-decoration: none;}
+
+
+/* ==================================================
+   3. 공통 버튼
+   ================================================== */
+
+.mypage-container button {font: inherit; cursor: pointer; border: 1px solid #dce5ed; border-radius: 8px; background: white; color: #1261bd; padding: 9px 16px;}
+.mypage-container button:hover {background: #eaf5ff;}
+
+/* 링크 형태의 버튼 */
+.mypage-container .mp-button,
+.mypage-container .admin-link {display: inline-flex; align-items: center; text-decoration: none; border: 1px solid #dce5ed; border-radius: 8px; background: white; color: #1261bd; padding: 9px 16px;}
+
+/* 텍스트 형태의 버튼 */
+.mypage-container .link {border: 0; padding: 4px; background: transparent;}
+
+
+/* ==================================================
+   4. 프로필 배너
+   ================================================== */
+
+/* 배너 영역 및 배경 장식 */
+.mypage-container .banner {position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(115deg, #cde5f7, #e4f1fb 55%, #f8fcff); min-height: 220px; display: flex; align-items: center; gap: 26px; padding: 36px;}
+.mypage-container .waves {position: absolute; right: 0; top: 0; height: 100%; width: 55%; pointer-events: none;}
+
+/* 프로필 이미지 영역 */
+.mypage-container .avatar-wrap {position: relative; flex-shrink: 0; z-index: 2;}
+.mypage-container .avatar {width: 116px; height: 116px; border-radius: 50%; background: white; display: grid; place-items: center; font-size: 64px; z-index: 1; overflow: hidden;}
+.mypage-container .avatar img {width: 100%; height: 100%; object-fit: cover;}
 .mypage-container .avatar > svg {width: 60px; height: 60px;}
+
+/* 프로필 테두리 공통 설정 */
 .mypage-container .avatar-border {position: absolute; inset: -18px; z-index: 1; pointer-events: none;}
-.mypage-container .avatar-border[data-level="1"] {border: none; background: url("/images/profile/profile1.png") center/ contain no-repeat;}
-.mypage-container .avatar-border[data-level="2"] {border: none; background: url("/images/profile/profile2.png") center/ contain no-repeat;}
-.mypage-container .avatar-border[data-level="3"] {border: none; background: url("/images/profile/profile3.png") center/ contain no-repeat;}
-.mypage-container .avatar-border[data-level="4"] {border: none; background: url("/images/profile/profile4.png") center/ contain no-repeat;}
-.mypage-container .avatar-border[data-level="5"] {border: none; background: url("/images/profile/profile5.png") center/ contain no-repeat;}
-.mypage-container .profile {z-index:1}
-.mypage-container .profile h1 {margin:4px 0;font-size:32px}
-.mypage-container .level {background: #eaf3ff; color:#1261bd; border: 1px solid #b7d2ee; border-radius: 999px; padding: 3px 10px; white-space: nowrap; letter-spacing:0px; display: inline-block; font-weight: 800; font-size: 12px;}
-.mypage-container .muted {color:#64748b}
-.mypage-container .banner button {position:absolute;right:25px;bottom:22px}
-.mypage-container .between {display:flex;justify-content:space-between;align-items:center;gap:12px}
-.mypage-container h2 {font-size:21px;margin:0}
-.mypage-container .stats .card h3 {font-weight: 600;}
-.mypage-container h3 {font-size:16px;margin:0}
-.mypage-container .heading {margin:22px 0 15px}
-.mypage-container .heading h2, .mypage-container .stats-title h2 {border-left: 4px solid #1261bd; padding-left: 10px; font-weight: 700;}
-.mypage-container .card {background:white;border:1px solid #dee5eb;border-radius:16px;padding:24px}
-.mypage-container .growth {margin-bottom:25px}
-.mypage-container .big {font-size:30px;font-weight:800;color:#1261bd}
-.mypage-container .track {height:20px;border-radius:20px;background:#e4edf5;position:relative;margin:8px 0 0}
-.mypage-container .fill {width:64%;height:100%;border-radius:20px;background:linear-gradient(90deg,#92c5ec,#1261bd)}
-.mypage-container .mark {position:absolute; left:40%; top:-7px; height:34px; border-left:2px dashed #64748b; background:transparent; padding:0;}
-.mypage-container .labels {position:relative;height:45px;font-size:12px;color:#64748b}
-.mypage-container .labels .maintenance-label {position:absolute;left:40%;transform:translateX(-50%);text-align:center}
-.mypage-container .labels .target-label {position:absolute;right:0;text-align:right}
-.mypage-container .hint {background:#eaf5ff;border-radius:10px;padding:12px 16px;color:#234e7a;margin-top:15px}
-.mypage-container .stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:14px 0 24px}
-.mypage-container .stats svg {width:100%;height:155px;display:block}
-.mypage-container .green {color:#459b77}
-.mypage-container .legend {display:flex;justify-content:space-around;font-size:12px;color:#64748b}
-.mypage-container .records {margin-top:20px}
-.mypage-container .records h2 {border-left: 4px solid #1261bd; padding-left: 10px; font-weight: 700;}
-.mypage-container .points {text-align:right;color:#1261bd;font-weight:bold}
-.mypage-container .link {border:0;padding:4px;background:transparent}
-.mypage-container .demo {font-size:12px;color:#64748b;text-align:center;margin-top:20px}
+
+/* 등급별 프로필 테두리 */
+.mypage-container .avatar-border[data-level="1"] {border: none; background: url("/images/profile/profile1.png") center/contain no-repeat;}
+.mypage-container .avatar-border[data-level="2"] {border: none; background: url("/images/profile/profile2.png") center/contain no-repeat;}
+.mypage-container .avatar-border[data-level="3"] {border: none; background: url("/images/profile/profile3.png") center/contain no-repeat;}
+.mypage-container .avatar-border[data-level="4"] {border: none; background: url("/images/profile/profile4.png") center/contain no-repeat;}
+.mypage-container .avatar-border[data-level="5"] {border: none; background: url("/images/profile/profile5.png") center/contain no-repeat;}
+
+/* 회원 프로필 정보 및 닉네임 */
+.mypage-container .profile {z-index: 1;}
+.mypage-container .profile h1 {margin: 4px 0; font-size: 32px;}
+
+/* 회원 등급 표시 */
+.mypage-container .level {background: #eaf3ff; color: #1261bd; border: 1px solid #b7d2ee; border-radius: 999px; padding: 3px 10px; white-space: nowrap; letter-spacing: 0; display: inline-block; font-weight: 800; font-size: 12px;}
+
+/* 대표 배지 */
 #badge {width: 28px; height: 28px; object-fit: contain; vertical-align: middle; transform: translateY(-4px);}
 
-@media (max-width:720px) {
-.mypage-container .banner {padding:22px 18px 65px;min-height:190px;gap:15px}
-.mypage-container .avatar {width:78px;height:78px;font-size:42px;flex-shrink:0}
-.mypage-container .profile h1 {font-size:23px}
-.mypage-container .banner button {bottom:15px;right:15px}
-.mypage-container .stats {grid-template-columns:1fr}
-.mypage-container .card {padding:17px}
-.mypage-container .big {font-size:25px}
-}
-.mypage-container .banner .admin-link {position:absolute;right:25px;top:22px;bottom:auto;background:#152039;color:white;border:1px solid #152039;z-index:2;font-weight:600}
-.mypage-container .banner .admin-link:hover {background:#1261bd;border-color:#1261bd}
-.mypage-container .banner .customize-btn {z-index:2;font-weight:600}
+/* 배너 내부 버튼 */
+.mypage-container .banner button {position: absolute; right: 25px; bottom: 22px;}
 
-@media (max-width:720px) {
-.mypage-container .banner .admin-link {top:12px;right:15px;font-size:11px;padding:5px 9px}
-.mypage-container .banner {padding-top:48px}
-}
-.mypage-container .stats {grid-template-columns:repeat(4,minmax(0,1fr))}
-.mypage-container .stats .card {min-width:0;padding:18px}
-.mypage-container .stats .big {font-size:27px}
-.mypage-container .streak-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:16px 0}
-.mypage-container .streak-day {text-align:center;font-size:10px;color:#64748b}
-.mypage-container .streak-day b {display:grid;place-items:center;height:25px;border-radius:7px;background:#edf1f5;color:#64748b;margin-top:5px}
-.mypage-container .streak-day.done b {background:#e4f3eb;color:#23866b}
-.mypage-container .streak-note {font-size:12px;color:#23866b;background:#eaf5ee;border-radius:8px;padding:9px;margin-top:12px}
-.mypage-container .stats .legend {flex-wrap:wrap;gap:4px}
+/* 관리자 페이지 이동 버튼 */
+.mypage-container .banner .admin-link {position: absolute; top: 22px; right: 25px; bottom: auto; background: #152039; color: white; border: 1px solid #152039; z-index: 2; font-weight: 600;}
+.mypage-container .banner .admin-link:hover {background: #1261bd; border-color: #1261bd;}
 
-@media (max-width:1000px) {
-.mypage-container .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+/* 프로필 꾸미기 버튼 */
+.mypage-container .banner .customize-btn {z-index: 2; font-weight: 600;}
+.mypage-container .banner .avatar-wrap .customize-btn {position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: white; color: #1261bd; border: 1px solid #cbd9e6; box-shadow: 0 2px 6px #111c3420;}
+.mypage-container .banner .avatar-wrap .customize-btn:hover {background: #eaf5ff;}
+.mypage-container .banner .avatar-wrap .customize-btn:focus-visible {outline: 2px solid #1261bd; outline-offset: 3px;}
 
-@media (max-width:720px) {
-.mypage-container .stats {grid-template-columns:1fr}
-}
-.mypage-container .growth-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:25px}
-.mypage-container .growth-grid .growth {margin:0;min-width:0}
-.mypage-container .monthly-goal {display:flex;flex-direction:column;min-width:0}
-.mypage-container .monthly-goal > .between:first-child small {font-size:16px; font-weight:600;}
-.mypage-container .goal-track {height:20px;background:#e4f3eb;border-radius:20px;overflow:hidden;margin:8px 0}
-.mypage-container .goal-fill {height:100%;background:linear-gradient(90deg,#a5d8b9,#459b77);border-radius:20px}
-.mypage-container .monthly-goal .hint {background:#eaf5ee;color:#24674d;margin-top:auto}
-.mypage-container .goal-details {margin:18px 0 15px}
-.mypage-container .goal-scale {font-size:12px;color:#64748b}
-.mypage-container .goal-status {margin:12px 0 16px}
 
-@media (max-width:850px) {
-.mypage-container .growth-grid {grid-template-columns:1fr}
-}
-.mypage-container .stats {grid-template-columns:repeat(3,minmax(0,1fr))}
-.mypage-container .goal-streak {border-top:1px solid #edf1f5;padding-top:12px;margin-bottom:12px}
-.mypage-container .goal-streak .streak-week {margin:6px 0 0}
-.mypage-container .goal-streak h3 strong {margin-left:6px;font-size:20px}
-.mypage-container .monthly-goal .goal-details {margin:10px 0 6px}
-.mypage-container .monthly-goal .goal-status {margin:6px 0 10px}
-.mypage-container .monthly-goal .goal-track {height:12px}
-.mypage-container .growth {display:flex;flex-direction:column}
-.mypage-container .growth .hint {margin-top:auto}
-.mypage-container .growth .labels {height:45px}
-.mypage-container .growth .between:last-of-type {margin-bottom:12px}
+/* ==================================================
+   5. 마이페이지 제목 및 내 정보 수정
+   ================================================== */
 
-@media (max-width:720px) {
-.mypage-container .stats {grid-template-columns:1fr}
-}
-.mypage-container .growth-grid .card> .between:first-child {min-height:33px}
-.mypage-container .growth-grid .growth-details, .mypage-container .growth-grid .monthly-goal .goal-details {margin:12px 0 14px;min-height:66px}
-.mypage-container .growth-grid .progress-heading {min-height:24px;font-size:14px}
-.mypage-container .growth-grid .growth .track, .mypage-container .growth-grid .monthly-goal .goal-track {height:12px;flex-shrink:0;margin:8px 0 0}
-.mypage-container .growth-grid .growth .mark {top:-5px;height:22px}
-.mypage-container .growth-grid .growth .labels, .mypage-container .growth-grid .goal-scale {height:42px;min-height:42px;align-items:flex-start;padding-top:3px}
-.mypage-container .growth-grid .growth-status, .mypage-container .growth-grid .monthly-goal .goal-status {margin:6px 0 12px;min-height:24px}
-.mypage-container .growth-grid .hint {margin-top:auto}
-.mypage-container .evaluation-period {border-top:1px solid #edf1f5;padding-top:12px;margin-bottom:12px}
-.mypage-container .evaluation-dates {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.mypage-container .evaluation-dates b {display:block;font-size:20px;margin-top:4px;font-variant-numeric:tabular-nums}
-.mypage-container .evaluation-dates>div:last-child {text-align:right}
-.mypage-container .evaluation-arrow {color:#94a3b8; font-size:28px;}
-.mypage-container .avatar-wrap {position:relative;flex-shrink:0;z-index:2}
-.mypage-container .banner .avatar-wrap .customize-btn {position:absolute;right:0;bottom:0;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:white;color:#1261bd;border:1px solid #cbd9e6;box-shadow:0 2px 6px #111c3420}
-.mypage-container .banner .avatar-wrap .customize-btn:hover {background:#eaf5ff}
-.mypage-container .banner .avatar-wrap .customize-btn:focus-visible {outline:2px solid #1261bd;outline-offset:3px}
+.mypage-container .heading {margin: 22px 0 15px;}
 
-@media (max-width:720px) {
-.mypage-container .banner {padding-bottom:22px}
-.mypage-container .banner .avatar-wrap .customize-btn {width:30px;height:30px;right:-2px;bottom:-2px}
-}
-.mypage-container .mp-button, .mypage-container .admin-link {display:inline-flex; align-items:center; text-decoration:none; border:1px solid #dce5ed; border-radius:8px; background:white; color:#1261bd; padding:9px 16px;}
+/* 주요 영역 제목 강조 */
+.mypage-container .heading h2,
+.mypage-container .stats-title h2,
+.mypage-container .records h2 {border-left: 4px solid #1261bd; padding-left: 10px; font-weight: 700;}
+
 /* 내 정보 수정 버튼 */
 .mypage-container .heading .mp-button {background: #1261bd; color: #fff; border-color: #1261bd; font-weight: 600; transition: background-color .2s;}
 .mypage-container .heading .mp-button:hover {background: #0e509e; border-color: #0e509e;}
-.mypage-container .mp-chart {height:155px; position:relative; min-width:0;}
-.mypage-container .stats article:last-child .mp-chart {height:195px;}
-.mypage-container .banner .admin-link {position:absolute; top:22px; right:25px; bottom:auto; color:white; background:#152039; z-index:2;}
-
-@media(max-width:720px) {
-.mypage-container {padding:15px 14px 30px;}
-.mypage-container .banner .admin-link {top:12px; right:15px; font-size:11px; padding:5px 9px;}
-.mypage-container .growth-status {flex-wrap:wrap;}
-}
 
 
-/* 관리자 및 실천 이력이 없는 회원 안내 */
+/* ==================================================
+   6. 나의 성장 현황 및 월간 목표 공통 영역
+   ================================================== */
+
+/* 성장 현황과 월간 목표 카드 배치 */
+.mypage-container .growth-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 25px;}
+.mypage-container .growth-grid .growth {margin: 0; min-width: 0;}
+
+/* 카드별 제목 및 내용 높이 통일 */
+.mypage-container .growth-grid .card > .between:first-child {min-height: 33px;}
+.mypage-container .growth-grid .growth-details,
+.mypage-container .growth-grid .monthly-goal .goal-details {margin: 12px 0 14px; min-height: 66px;}
+
+/* 진행률 제목 */
+.mypage-container .growth-grid .progress-heading {min-height: 24px; font-size: 14px;}
+
+/* 진행률 막대 높이 통일 */
+.mypage-container .growth-grid .growth .track,
+.mypage-container .growth-grid .monthly-goal .goal-track {height: 12px; flex-shrink: 0; margin: 8px 0 0;}
+
+/* 진행률 하단 기준 포인트 및 목표 수치 */
+.mypage-container .growth-grid .growth .labels,
+.mypage-container .growth-grid .goal-scale {height: 42px; min-height: 42px; align-items: flex-start; padding-top: 3px;}
+
+/* 성장 현황 및 월간 목표 상태 */
+.mypage-container .growth-grid .growth-status,
+.mypage-container .growth-grid .monthly-goal .goal-status {margin: 6px 0 12px; min-height: 24px;}
+
+/* 공통 안내 문구 */
+.mypage-container .hint {background: #eaf5ff; border-radius: 10px; padding: 12px 16px; color: #234e7a; margin-top: 15px;}
+.mypage-container .growth-grid .hint {margin-top: auto;}
+
+
+/* ==================================================
+   7. 나의 성장 현황
+   ================================================== */
+
+.mypage-container .growth {display: flex; flex-direction: column; margin-bottom: 25px;}
+
+/* 등급 성장 진행률 막대 */
+.mypage-container .track {height: 20px; border-radius: 20px; background: #e4edf5; position: relative; margin: 8px 0 0;}
+.mypage-container .fill {width: 64%; height: 100%; border-radius: 20px; background: linear-gradient(90deg, #92c5ec, #1261bd);}
+
+/* 등급 유지 기준선 */
+.mypage-container .mark {position: absolute; left: 40%; top: -7px; height: 34px; border-left: 2px dashed #64748b; background: transparent; padding: 0;}
+.mypage-container .growth-grid .growth .mark {top: -5px; height: 22px;}
+
+/* 등급 유지 및 승급 기준 포인트 */
+.mypage-container .labels {position: relative; height: 45px; font-size: 12px; color: #64748b;}
+.mypage-container .labels .maintenance-label {position: absolute; left: 40%; transform: translateX(-50%); text-align: center;}
+.mypage-container .labels .target-label {position: absolute; right: 0; text-align: right;}
+
+/* 성장 현황 내부 정렬 */
+.mypage-container .growth .hint {margin-top: auto;}
+.mypage-container .growth .labels {height: 45px;}
+.mypage-container .growth .between:last-of-type {margin-bottom: 12px;}
+
+/* 등급 평가 기간 */
+.mypage-container .evaluation-period {border-top: 1px solid #edf1f5; padding-top: 12px; margin-bottom: 12px;}
+.mypage-container .evaluation-dates {display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;}
+.mypage-container .evaluation-dates b {display: block; font-size: 20px; margin-top: 4px; font-variant-numeric: tabular-nums;}
+.mypage-container .evaluation-dates > div:last-child {text-align: right;}
+.mypage-container .evaluation-arrow {color: #94a3b8; font-size: 28px;}
+
+
+/* ==================================================
+   8. 관리자 및 실천 이력이 없는 회원 안내
+   ================================================== */
+
+/* 안내 콘텐츠 배치 */
+.mypage-container .growth-empty > .between:first-child {min-height: 0; margin-bottom: 0;}
 .mypage-container .growth-empty-content {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 20px;}
 
 /* 캐릭터 이미지 */
 .mypage-container .growth-empty-image {width: 130px; height: 130px;}
 .mypage-container .growth-empty-image img {width: 100%; height: 100%; object-fit: contain;}
 
-/* 안내 제목 */
+/* 안내 제목 및 문구 */
 .mypage-container .growth-empty-content h4 {font-size: 18px; font-weight: 700; color: #1261bd; margin: 0;}
-
-/* 안내 문구 */
 .mypage-container .growth-empty-content p {font-size: 14px; color: #64748b; line-height: 1.6; word-break: keep-all; margin: 0;}
 
 /* 첫 실천 등록 버튼 */
-.mypage-container .growth-start-btn {padding: 10px 24px; background: #1261bd; color: #fff; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.2s;}
+.mypage-container .growth-start-btn {padding: 10px 24px; background: #1261bd; color: #fff; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s;}
 .mypage-container .growth-start-btn:hover {background: #0d4d99; color: #fff;}
 
-/* 도넛 차트 범례 */
+
+/* ==================================================
+   9. 월간 목표
+   ================================================== */
+
+.mypage-container .monthly-goal {display: flex; flex-direction: column; min-width: 0;}
+
+/* 월간 목표 제목 및 기준 월 */
+.mypage-container .monthly-goal > .between:first-child small {font-size: 16px; font-weight: 600;}
+
+/* 월간 목표 상세 정보 */
+.mypage-container .goal-details {margin: 18px 0 15px;}
+.mypage-container .monthly-goal .goal-details {margin: 10px 0 6px;}
+
+/* 월간 목표 진행률 */
+.mypage-container .goal-track {height: 20px; background: #e4f3eb; border-radius: 20px; overflow: hidden; margin: 8px 0;}
+.mypage-container .goal-fill {height: 100%; background: linear-gradient(90deg, #a5d8b9, #459b77); border-radius: 20px;}
+.mypage-container .monthly-goal .goal-track {height: 12px;}
+
+/* 목표 기준 수치 및 달성 상태 */
+.mypage-container .goal-scale {font-size: 12px; color: #64748b;}
+.mypage-container .goal-status {margin: 12px 0 16px;}
+.mypage-container .monthly-goal .goal-status {margin: 6px 0 10px;}
+
+/* 월간 목표 안내 문구 */
+.mypage-container .monthly-goal .hint {background: #eaf5ee; color: #24674d; margin-top: auto;}
+
+
+/* ==================================================
+   10. 연속 실천 현황
+   ================================================== */
+
+/* 연속 실천 영역 */
+.mypage-container .goal-streak {border-top: 1px solid #edf1f5; padding-top: 12px; margin-bottom: 12px;}
+.mypage-container .goal-streak h3 strong {margin-left: 6px; font-size: 20px;}
+
+/* 주간 실천 현황 */
+.mypage-container .streak-week {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 16px 0;}
+.mypage-container .goal-streak .streak-week {margin: 6px 0 0;}
+
+/* 요일 및 실천 여부 표시 */
+.mypage-container .streak-day {text-align: center; font-size: 10px; color: #64748b;}
+.mypage-container .streak-day b {display: grid; place-items: center; height: 25px; border-radius: 7px; background: #edf1f5; color: #64748b; margin-top: 5px;}
+.mypage-container .streak-day.done b {background: #e4f3eb; color: #23866b;}
+
+/* 연속 실천 안내 문구 */
+.mypage-container .streak-note {font-size: 12px; color: #23866b; background: #eaf5ee; border-radius: 8px; padding: 9px; margin-top: 12px;}
+
+
+/* ==================================================
+   11. 나의 실천 통계
+   ================================================== */
+
+/* 통계 카드 배치 */
+.mypage-container .stats {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin: 14px 0 24px;}
+.mypage-container .stats .card {min-width: 0; padding: 18px;}
+.mypage-container .stats .card h3 {font-weight: 600;}
+.mypage-container .stats .big {font-size: 27px;}
+
+/* 통계 그래프 */
+.mypage-container .stats svg {width: 100%; height: 155px; display: block;}
+.mypage-container .mp-chart {height: 155px; position: relative; min-width: 0;}
+.mypage-container .stats article:last-child .mp-chart {height: 195px;}
+
+/* 통계 그래프 공통 범례 */
+.mypage-container .legend {display: flex; justify-content: space-around; font-size: 12px; color: #64748b;}
+.mypage-container .stats .legend {flex-wrap: wrap; gap: 4px;}
+
+/* 분야별 실천 활동 도넛 차트 범례 */
 .activity-legend {display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px;}
 .activity-legend-item {display: flex; flex-direction: column; align-items: center; gap: 5px;}
 .activity-label {display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; white-space: nowrap;}
 .activity-legend-item strong {font-size: 16px; color: #111c34; font-weight: 700;}
+
+/* 분야별 범례 색상 */
 .activity-dot {width: 8px; height: 8px; border-radius: 50%;}
 .activity-dot.energy {background: #e99b32;}
 .activity-dot.car {background: #1261bd;}
 .activity-dot.green {background: #459b77;}
 
-/* 최근 실천 기록 */
+
+/* ==================================================
+   12. 최근 실천 기록
+   ================================================== */
+
+.mypage-container .records {margin-top: 20px;}
+.mypage-container .points {text-align: right; color: #1261bd; font-weight: bold;}
+
+/* 실천 기록 목록 */
 .practice-history-list {margin-top: 16px;}
 .practice-history-item {display: flex; align-items: center; gap: 16px; padding: 16px 12px; border-bottom: 1px solid #edf1f5; transition: background-color .2s;}
 .practice-history-item:last-child {border-bottom: none;}
@@ -196,12 +302,52 @@ body {margin:0; min-height:100vh; display:flex; flex-direction:column;}
 .practice-history-empty p {margin: 12px 0 5px; font-weight: 600;}
 .practice-history-empty small {color: #94a3b8;}
 
-/* 실천 활동 아이콘 */
+/* 실천 활동 아이콘 공통 설정 */
 .practice-history-icon {display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background-color: #eaf5ee; color: #459b77;}
 .practice-history-icon svg {width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
 
-/* 에너지 */
+/* 에너지 분야 아이콘 */
 .practice-history-icon[data-activity="1"] {background-color: #fff4df; color: #d99528;}
 
-/* 자동차 */
+/* 자동차 분야 아이콘 */
 .practice-history-icon[data-activity="16"] {background-color: #e8f1ff; color: #1261bd;}
+
+
+/* ==================================================
+   13. 반응형 레이아웃
+   ================================================== */
+
+/* 태블릿 화면 */
+@media (max-width: 1000px) {
+    .mypage-container .stats {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+
+/* 성장 현황 및 월간 목표 세로 배치 */
+@media (max-width: 850px) {
+    .mypage-container .growth-grid {grid-template-columns: 1fr;}
+}
+
+/* 모바일 화면 */
+@media (max-width: 720px) {
+
+    /* 전체 레이아웃 */
+    .mypage-container {padding: 15px 14px 30px;}
+    .mypage-container .card {padding: 17px;}
+    .mypage-container .big {font-size: 25px;}
+
+    /* 프로필 배너 */
+    .mypage-container .banner {padding: 48px 18px 22px; min-height: 190px; gap: 15px;}
+    .mypage-container .avatar {width: 78px; height: 78px; font-size: 42px; flex-shrink: 0;}
+    .mypage-container .profile h1 {font-size: 23px;}
+
+    /* 배너 내부 버튼 */
+    .mypage-container .banner button {bottom: 15px; right: 15px;}
+    .mypage-container .banner .admin-link {top: 12px; right: 15px; font-size: 11px; padding: 5px 9px;}
+    .mypage-container .banner .avatar-wrap .customize-btn {width: 30px; height: 30px; right: -2px; bottom: -2px;}
+
+    /* 성장 현황 */
+    .mypage-container .growth-status {flex-wrap: wrap;}
+
+    /* 통계 카드 세로 배치 */
+    .mypage-container .stats {grid-template-columns: 1fr;}
+}

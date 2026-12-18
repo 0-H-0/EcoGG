@@ -20,7 +20,7 @@
 
 	<main class="community-wrap container">
 
-<!-- 페이지 소개: 목록/수정 화면 공통 배너 -->
+		<!-- 페이지 소개: 목록/수정 화면 공통 배너 -->
 		<section class="community-heading">
 			<div class="hero-content">
 				<p class="community-eyebrow">
@@ -36,27 +36,25 @@
 
 			<!-- CSS로 움직이는 지구와 잎사귀 장식 -->
 			<div class="hero-visual" aria-hidden="true">
-				<span class="hero-orbit"></span>
-				<span class="hero-globe">
-					<span class="hero-continent hero-continent-one"></span>
-					<span class="hero-continent hero-continent-two"></span>
-				</span>
-				<span class="hero-leaf hero-leaf-one"></span>
-				<span class="hero-leaf hero-leaf-two"></span>
-				<span class="hero-leaf hero-leaf-three"></span>
-				<span class="hero-spark hero-spark-one"></span>
-				<span class="hero-spark hero-spark-two"></span>
+				<span class="hero-orbit"></span> <span class="hero-globe"> <span
+					class="hero-continent hero-continent-one"></span> <span
+					class="hero-continent hero-continent-two"></span>
+				</span> <span class="hero-leaf hero-leaf-one"></span> <span
+					class="hero-leaf hero-leaf-two"></span> <span
+					class="hero-leaf hero-leaf-three"></span> <span
+					class="hero-spark hero-spark-one"></span> <span
+					class="hero-spark hero-spark-two"></span>
 			</div>
 
 			<!-- 서로 다른 속도로 움직이는 커뮤니티 카드 -->
 			<div class="hero-cards" aria-hidden="true">
 				<div class="hero-card hero-card-first">
-					<span class="hero-symbol">↗</span> 오늘의 실천 공유
-					<small>텀블러 사용하기</small>
+					<span class="hero-symbol">↗</span> 오늘의 실천 공유 <small>텀블러
+						사용하기</small>
 				</div>
 				<div class="hero-card hero-card-second">
-					<span class="hero-symbol">♡</span> 서로 나누는 마음
-					<small>우리 동네 무료 나눔</small>
+					<span class="hero-symbol">♡</span> 서로 나누는 마음 <small>우리 동네
+						무료 나눔</small>
 				</div>
 				<div class="hero-card hero-card-third">
 					<span class="hero-symbol">✓</span> 함께 만드는 내일
@@ -190,21 +188,10 @@
 										th:src="@{/community/image/{imageRename}(imageRename=${board.firstPhotoRename})}"
 										class="board-thumbnail" alt="게시글 대표 이미지">
 
-									<!-- 대표 이미지가 없는 게시글 -->
-									<div th:unless="${board.firstPhotoRename != null}"
-										class="board-thumbnail-placeholder" aria-label="기본 썸네일">
-
-										<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"
-											viewBox="0 0 24 24" fill="none" stroke="currentColor"
-											stroke-width="1.7" stroke-linecap="round"
-											stroke-linejoin="round" aria-hidden="true">
-									
-									        <path d="M12 22v-8" />
-									        <path d="M12 14C12 7 7 5 3 5c0 5 2 9 9 9Z" />
-									        <path d="M12 17c0-5 4-8 9-8 0 5-2 8-9 8Z" />
-									
-									    </svg>
-									</div>
+									<!-- 대표 이미지가 없는 게시글: 게시글 번호에 따라 고정된 기본 캐릭터 표시 -->
+									<img th:unless="${board.firstPhotoRename != null}"
+										th:src="@{/images/community/community-default-thumbnail-{index}.jpg(index=${board.boardNo % 6})}"
+										class="board-thumbnail" alt="EcoGG 기본 캐릭터 썸네일">
 
 									<div class="title-content">
 										<span class="board-category" th:if="${categoryNo == null}"
@@ -256,14 +243,13 @@
 								</div>
 							</td>
 
-							<td class="board-writer">
-									<span class="member-name-with-badge">
-										<img th:if="${board.representativeBadgeImage != null}"
-											th:src="@{/images/badge/{badgeImage}(badgeImage=${board.representativeBadgeImage})}"
-											class="member-honor-badge" alt="명예 뱃지">
-										<span th:text="${board.memberNickname}">작성자</span>
-									</span>
-								</td>
+							<td class="board-writer"><span
+								class="member-name-with-badge"> <img
+									th:if="${board.representativeBadgeImage != null}"
+									th:src="@{/images/badge/{badgeImage}(badgeImage=${board.representativeBadgeImage})}"
+									class="member-honor-badge" alt="명예 뱃지"> <span
+									th:text="${board.memberNickname}">작성자</span>
+							</span></td>
 
 							<td class="board-date"
 								th:text="${#dates.format(board.createDate, 'yyyy-MM-dd')}">

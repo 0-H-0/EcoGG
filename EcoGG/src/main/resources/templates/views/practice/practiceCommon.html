@@ -264,12 +264,12 @@
         			<div class="practice-limit-card practice-limit-monthly">
             			<div class="practice-limit-header">
                 			<h6>월간 적립 한도</h6>
-                			<span th:text="${monthlyPoint + ' / 7,000P'}"></span>
+                			<span th:text="${monthlyPoint + ' / 120,000P'}"></span>
             			</div>
 
             			<div class="progress mt-2">
                 			<div class="progress-bar"
-                     			th:style="|width: ${monthlyPoint / 7000.0 * 100}%|">
+                     			th:style="|width: ${monthlyPoint / 120000.0 * 100}%|">
                 			</div>
             			</div>
         			</div>
@@ -414,6 +414,7 @@
     			options: {
     				responsive: true,
     				maintainAspectRatio: false,
+    				animation: false,
     				plugins: {
     				    legend: {
     				        position: 'top',
@@ -486,6 +487,7 @@
     	    		},
     			    responsive: true,
     			    maintainAspectRatio: false,
+    			    animation: false,
     			    plugins: {
     			        legend: {
     			            position: 'top',
@@ -557,6 +559,7 @@
     	        options: {
     	            responsive: true,
     	            maintainAspectRatio: false,
+    	            animation: false,
     	            cutout: '48%',
     	            plugins: {
     	                legend: {

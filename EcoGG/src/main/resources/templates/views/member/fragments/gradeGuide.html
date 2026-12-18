@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="gradeGuide" class="grade-guide">
+
+        <!-- 성장 이야기 제목 -->
+        <div class="grade-guide-header">
+            <h2>무무의 성장 이야기</h2>
+            <p>작은 실천으로 시작하는 우리의 성장 이야기</p>
+        </div>
+		
+		<!-- 애니메이션 제어 버튼 -->
+		<div class="grade-guide-controls">
+		    <button type="button" id="showAllComicBtn">애니메이션 건너뛰기 »</button>
+		    <button type="button" id="replayComicBtn" hidden>다시 보기 ↻</button>
+		</div>
+		
+        <!-- 만화 재생 화면 -->
+		<div class="comic-viewport">
+		    <div class="comic-container">
+		        <div class="comic-row">
+		            <div class="comic-cut">1컷</div>
+		            <div class="comic-cut">2컷</div>
+		        </div>
+		        <div class="comic-row">
+		            <div class="comic-cut">3컷</div>
+		            <div class="comic-cut">4컷</div>
+		        </div>
+		        <div class="comic-row">
+		            <div class="comic-cut">5컷</div>
+		            <div class="comic-cut">6컷</div>
+		        </div>
+		    </div>
+		</div>
+
+        <!-- 성장 기준표 -->
+        <div class="grade-guide-table">
+
+        </div>
+
+    </div>
+</body>
+</html>

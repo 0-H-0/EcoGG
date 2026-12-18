@@ -14,7 +14,7 @@ body.signup-page {min-height: 100vh; background-color: #fff; background-image: l
 .signup-card .col-form-label {font-size: 15px; font-weight: 600;}
 
 /* 입력창 */
-.signup-card .form-control, .signup-card .form-select {min-height: 44px; background-color: #f5f5f5; border: none; border-radius: 8px; font-size: 14px;}
+.signup-card .form-control, .signup-card .form-select {min-height: 44px; background-color: #f5f5f5; border: none; border-radius: 8px; font-size: 14px; transition: none;}
 
 /* 이메일 @ */
 .signup-card .input-group-text {background-color: transparent; border: none;}

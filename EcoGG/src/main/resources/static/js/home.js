@@ -11,7 +11,9 @@ const homeData = {
     totalPoints: 285600,
 
     // 분야별 누적 예상 탄소 감축량
-    carbon: [1480, 1120, 680],
+    carbon: [62.40, 69.30, 28.80],
+    iotEvents: 0,
+    latestCarbon: 0,
     // 분야별 누적 실천 건수
     practices: [3789, 1684, 2947],
     // 지난달 분야별 실천 건수
@@ -40,6 +42,13 @@ const postInterval = 5000;
 
 // 숫자에 천 단위 구분 기호 적용
 const formatNumber = (number) => number.toLocaleString('ko-KR');
+const formatCarbon = value => value.toLocaleString('ko-KR', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+});
+const demoBase = [...homeData.carbon];
+const demoCounts = [130, 110, 120];
+const iotCategories = ['ENERGY', 'CAR', 'ACTION'];
+let iotStatus = '연결 중';
 
 // 배열의 전체 합계
 const getTotal = (values) => values.reduce((total, value) => total + value, 0);
@@ -118,6 +127,10 @@ const getChartOptions = (unit) => {
 // 분야별 예상 탄소 감축량 Line 차트
 const createCarbonChart = () => {
 	const options = getChartOptions('kg CO₂e');
+    options.plugins.tooltip.callbacks.label = ({ dataIndex, parsed }) => {
+        const share = parsed.y / getTotal(homeData.carbon) * 100;
+        return formatCarbon(parsed.y) + ' kg CO₂e · 기여도 ' + share.toFixed(1) + '%';
+    };
 	options.scales.x.offset = true;
 
     const canvas = document.getElementById('impactChart');
@@ -208,6 +221,7 @@ const createPracticeChart = () => {
 
 // 차트 제목, 설명 및 범례 변경
 const updateChartInfo = () => {
+    document.getElementById('iotStatus').textContent = currentChart === 0 ? iotStatus : '월별 비교';
     const title = document.getElementById('chartTitle');
     const sub = document.getElementById('chartSub');
     const legend = document.getElementById('chartLegend');
@@ -218,7 +232,8 @@ const updateChartInfo = () => {
 
     if (currentChart === 0) {
         title.textContent = '분야별 예상 탄소 감축량';
-        sub.textContent = '분야별 누적 예상 감축량 (kg CO₂e)';
+        sub.textContent = 'IoT 시연 · ' + formatNumber(getTotal(demoCounts) + homeData.iotEvents)
+            + '건 · 최근 감축량 ' + formatCarbon(homeData.latestCarbon) + ' kg CO₂e';
         messageLabel.textContent = 'OUR LITTLE ACTIONS';
         messageText.innerHTML = '작은 실천이 모여<br>더 큰 변화를 만들어요.';
         canvas.setAttribute('aria-label', '분야별 예상 탄소 감축량 그래프');
@@ -368,7 +383,7 @@ document.getElementById('pauseChart').addEventListener('click', () => {
 // ==============================
 
 const updateMetrics = () => {
-    const totalPractices = getTotal(homeData.practices);
+    const totalPractices = getTotal(homeData.practices) + homeData.iotEvents;
     const totalCarbon = getTotal(homeData.carbon);
 
     document.getElementById('totalMembers').textContent =
@@ -378,7 +393,7 @@ const updateMetrics = () => {
         formatNumber(totalPractices);
 
     document.getElementById('totalCarbon').textContent =
-        formatNumber(totalCarbon);
+        formatCarbon(totalCarbon);
 
     document.getElementById('totalPoints').textContent =
         formatNumber(homeData.totalPoints);
@@ -816,21 +831,39 @@ document.getElementById('postPause').addEventListener('click', () => {
 // 실천 데이터 화면 갱신
 // ==============================
 
-const refreshHomeData = () => {
-
-    updateMetrics();
-    updateParticipation();
-
-    if (impactChart === null) return;
-    if (currentChart === 0) {
-        impactChart.data.datasets[0].data =
-            [...homeData.carbon];
-	} else {
-	    impactChart.data.datasets[0].data = [homeData.lastMonth[0], homeData.thisMonth[0]];
-	    impactChart.data.datasets[1].data = [homeData.lastMonth[1], homeData.thisMonth[1]];
-	    impactChart.data.datasets[2].data = [homeData.lastMonth[2], homeData.thisMonth[2]];
-	}
-    impactChart.update();
+// 매번 기준값과 DB 집계를 다시 합산한다. 회원 포인트와 참여 비율은 그대로 둔다.
+const refreshHomeData = async () => {
+    try {
+        const response = await fetch('/api/iot/summary', {
+            cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(4500)
+        });
+        if (!response.ok) throw new Error('IoT summary unavailable');
+        const rows = await response.json();
+        const carbon = [...demoBase];
+        let events = 0;
+        let latest = 0;
+        for (const row of rows) {
+            const index = iotCategories.indexOf(row.category);
+            if (index < 0) continue;
+            carbon[index] += row.amount;
+            events += row.events;
+            latest += row.latest;
+        }
+        homeData.carbon = carbon;
+        homeData.iotEvents = events;
+        homeData.latestCarbon = latest;
+        iotStatus = 'LIVE';
+        updateMetrics();
+        if (currentChart === 0 && impactChart) {
+            impactChart.data.datasets[0].data = [...carbon];
+            impactChart.update('none');
+        }
+    } catch {
+        iotStatus = '연결 대기';
+    } finally {
+        if (currentChart === 0) updateChartInfo();
+        setTimeout(refreshHomeData, 5000);
+    }
 };
 
 
@@ -875,3 +908,4 @@ const initCommunity = async () => {
 };
 
 initCommunity();
+refreshHomeData();

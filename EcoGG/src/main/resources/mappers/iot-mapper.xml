@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="semi.project.iot.mapper.IotMapper">
+    <!-- 장치와 이벤트 조합만 중복을 무시한다. 동시 요청도 Oracle 고유 인덱스로 처리한다. -->
+    <insert id="insert">
+        INSERT /*+ IGNORE_ROW_ON_DUPKEY_INDEX(IOT_DATA (DEVICE_ID, EVENT_ID)) */
+        INTO IOT_DATA (DATA_NO, DEVICE_ID, EVENT_ID, CATEGORY, CARBON_AMOUNT)
+        VALUES (SEQ_IOT_DATA.NEXTVAL, #{deviceId}, #{eventId}, #{category}, #{carbonAmount})
+    </insert>
+    <select id="findCategory" resultType="string">
+        SELECT CATEGORY FROM IOT_DATA
+        WHERE DEVICE_ID = #{deviceId} AND EVENT_ID = #{eventId}
+    </select>
+    <select id="totals" resultType="semi.project.iot.mapper.IotMapper$CategoryTotal">
+        SELECT CATEGORY, COUNT(*) AS EVENTS, SUM(CARBON_AMOUNT) AS AMOUNT,
+               MAX(CASE WHEN RN = 1 THEN CARBON_AMOUNT ELSE 0 END) AS LATEST
+        FROM (
+            SELECT CATEGORY, CARBON_AMOUNT,
+                   ROW_NUMBER() OVER (ORDER BY CREATE_DATE DESC, DATA_NO DESC) AS RN
+            FROM IOT_DATA
+        )
+        GROUP BY CATEGORY
+    </select>
+</mapper>

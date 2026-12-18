@@ -254,10 +254,7 @@ const createCarbonChart = () => {
 				cubicInterpolationMode: 'monotone',
 				borderWidth: 2.5,
 				
-				pointRadius: (context) => {
-					return context.dataIndex === context.dataset.data.length -1 ? 5 : 0;
-				},
-				
+				pointRadius: 4,
 				pointHoverRadius: 6,
 				pointBackgroundColor: '#ffffff',
 				pointBorderColor: category.color,

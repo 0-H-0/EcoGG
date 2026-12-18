@@ -86,6 +86,143 @@ const getTotal = (values) => values.reduce((total, value) => total + value, 0);
 // 메인 차트
 // ==============================
 
+// 그래프 끝점과 수치 연결선 생성
+const drawChartConnectors = (chart) => {
+
+    const area = document.querySelector('.premium-chart-area');
+    const ns = 'http://www.w3.org/2000/svg';
+
+    let svg = area.querySelector('.premium-chart-connectors');
+
+    // SVG 최초 생성
+    if (!svg) {
+        svg = document.createElementNS(ns, 'svg');
+        svg.classList.add('premium-chart-connectors');
+        svg.setAttribute('aria-hidden', 'true');
+        area.appendChild(svg);
+    }
+
+    const areaRect = area.getBoundingClientRect();
+    const canvasRect = chart.canvas.getBoundingClientRect();
+
+    svg.setAttribute(
+        'viewBox',
+        `0 0 ${areaRect.width} ${areaRect.height}`
+    );
+
+    svg.replaceChildren();
+
+    const ids = [
+        'liveEnergy',
+        'liveCar',
+        'livePractice'
+    ];
+
+    ids.forEach((id, index) => {
+
+        const meta = chart.getDatasetMeta(index);
+        const point = meta.data[meta.data.length - 1];
+
+        if (!point) return;
+
+        const label = document.getElementById(id)
+            .closest('.premium-chart-value');
+
+        const labelRect = label.getBoundingClientRect();
+
+        // 연결선 시작 좌표
+        const x1 = canvasRect.left - areaRect.left + point.x + 5;
+        const y1 = canvasRect.top - areaRect.top + point.y;
+
+        // 연결선 종료 좌표
+        const x2 = labelRect.left - areaRect.left;
+        const y2 = labelRect.top - areaRect.top
+            + labelRect.height / 2;
+
+        const middleX = (x1 + x2) / 2;
+
+        const path = document.createElementNS(ns, 'path');
+
+        path.setAttribute(
+            'd',
+            `M ${x1} ${y1} L ${middleX} ${y1} L ${x2} ${y2}`
+        );
+
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', liveCategories[index].color);
+        path.setAttribute('stroke-width', '1.2');
+        path.setAttribute('opacity', '0.8');
+
+        svg.appendChild(path);
+    });
+};
+
+// 그래프 끝점에 따른 수치 위치 갱신
+const updateChartValuePositions = (chart) => {
+
+    const container = document.querySelector(
+        '.premium-chart-values'
+    );
+
+    const ids = [
+        'liveEnergy',
+        'liveCar',
+        'livePractice'
+    ];
+
+    const height = container.clientHeight;
+
+    // 수치 사이 최소 간격
+    const minGap = 48;
+
+    const positions = ids.map((id, index) => {
+
+        const meta = chart.getDatasetMeta(index);
+        const point = meta.data[meta.data.length - 1];
+
+        return {
+            element: document.getElementById(id)
+                .closest('.premium-chart-value'),
+
+            y: point ? point.y : height / 2
+        };
+    });
+
+    // 위에서 아래 순서로 정렬
+    positions.sort((a, b) => a.y - b.y);
+
+    // 수치가 겹치지 않도록 간격 확보
+    positions.forEach((item, index) => {
+
+        item.y = Math.max(24, item.y);
+
+        if (index > 0) {
+            item.y = Math.max(
+                item.y,
+                positions[index - 1].y + minGap
+            );
+        }
+    });
+
+    // 그래프 하단 영역을 벗어나지 않도록 조정
+    for (let i = positions.length - 1; i >= 0; i--) {
+
+        const maxY = i === positions.length - 1
+            ? height - 24
+            : positions[i + 1].y - minGap;
+
+        positions[i].y = Math.min(positions[i].y, maxY);
+    }
+
+    // 실제 화면 위치 변경
+    positions.forEach(item => {
+        item.element.style.top = item.y + 'px';
+    });
+	
+	// 그래프 끝점 연결선 갱신
+	drawChartConnectors(chart);
+};
+
 // 실시간 탄소 감축량 차트 생성
 const createCarbonChart = () => {
 	
@@ -129,7 +266,15 @@ const createCarbonChart = () => {
 			maintainAspectRatio: false,
 			
 			animation: {
-				duration: reduceMotion ? 0 : 700
+			    duration: reduceMotion ? 0 : 700,
+
+			    onProgress: (context) => {
+			        updateChartValuePositions(context.chart);
+			    },
+
+			    onComplete: (context) => {
+			        updateChartValuePositions(context.chart);
+			    }
 			},
 			
 			interaction: {
@@ -212,6 +357,13 @@ const generateLiveData = () => {
 	
 	// 그래프 갱신
 	updateLiveChart();
+	
+	// 실시간 감축량 및 기여도 갱신
+	updateLiveMetrics();
+	
+	// 전체 실천 현황 갱신
+	updateMetrics();
+	
 };
 
 // 실시간 그래프 갱신
@@ -256,21 +408,85 @@ const startLiveTimer = () => {
 };
 
 // ==============================
+// 실시간 감축량 및 기여도 갱신
+// ==============================
+const updateLiveMetrics = () => {
+
+    // 전체 탄소 감축량 계산
+    const totalCarbon = getTotal(liveData.carbon);
+
+    // 누적 예상 탄소 감축량
+    document.getElementById('liveTotalCarbon').textContent =
+        totalCarbon.toFixed(2);
+
+    // 최근 감축량
+    document.getElementById('recentCarbon').textContent =
+        '+' + liveData.recentCarbon.toFixed(2) + ' kg';
+
+    // 분야별 감축량 ID
+    const carbonIds = [
+        'liveEnergy',
+        'liveCar',
+        'livePractice'
+    ];
+
+    // 분야별 기여도 ID
+    const contributionIds = [
+        'energyContribution',
+        'carContribution',
+        'practiceContribution'
+    ];
+
+    // 분야별 기여도 막대 ID
+    const barIds = [
+        'energyBar',
+        'carBar',
+        'practiceBar'
+    ];
+
+    liveData.carbon.forEach((value, index) => {
+
+        // 분야별 감축량 표시
+        document.getElementById(carbonIds[index]).textContent =
+            value.toFixed(2);
+
+        // 기여도 계산
+        const ratio = totalCarbon === 0
+            ? 0
+            : (value / totalCarbon) * 100;
+
+        // 기여도 수치 표시
+        document.getElementById(contributionIds[index]).textContent =
+            ratio.toFixed(1) + '%';
+
+        // 기여도 막대 너비 변경
+        document.getElementById(barIds[index]).style.width =
+            ratio + '%';
+    });
+};
+
+// ==============================
 // 전체 실천 현황
 // ==============================
-
 const updateMetrics = () => {
-    const totalPractices = getTotal(homeData.practices);
-    const totalCarbon = getTotal(homeData.carbon);
-
+	
+	// 기존 실천 건수 + 실시간 수신 건수
+    const totalPractices = getTotal(homeData.practices) + liveData.receivedCount;
+	
+	// 실시간 누적 탄소 감축량
+    const totalCarbon = getTotal(liveData.carbon);
+	
+	// 참여 회원 수
     document.getElementById('totalMembers').textContent =
         formatNumber(homeData.totalMembers);
-
+		
+	// 누적 실천 건수
     document.getElementById('totalPractices').textContent =
         formatNumber(totalPractices);
-
+		
+	// 누적 탄소 감축량
     document.getElementById('totalCarbon').textContent =
-        formatNumber(totalCarbon);
+        totalCarbon.toFixed(2);
 };
 
 
@@ -726,6 +942,9 @@ if (reduceMotion) {
 
 // 메인 차트 초기 생성
 impactChart = createCarbonChart();
+
+// 실시간 수치 초기 표시
+updateLiveMetrics();
 
 // 실시간 시연 데이터 자동 갱신
 startLiveTimer();

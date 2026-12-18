@@ -573,15 +573,15 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 
 .premium-chart-values {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 20px;
     width: 76px;
     flex-shrink: 0;
 }
 
 .premium-chart-value {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
     color: var(--category-color);
     padding-left: 10px;
     border-left: 2px solid var(--category-color);
@@ -851,13 +851,58 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     }
 }
 
-/* 실시간 탄소 감축 현황 왼쪽 문구 중앙 정렬 */
-.premium-label,
-.premium-title,
-.premium-desc {
-    text-align: center;
+/* 캐릭터 및 소개 문구 배치 */
+.premium-intro {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
 }
 
-.premium-label {
-    justify-content: center;
+/* 캐릭터 이미지 */
+.premium-character {
+    width: 40%;
+    flex-shrink: 0;
+    object-fit: contain;
+    display: block;
+    transform: scale(1,1);
+}
+
+/* 소개 문구 */
+.premium-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.premium-text .premium-label {
+    justify-content: flex-start;
+}
+
+.premium-text .premium-title {
+    font-size: clamp(20px, 2vw, 30px);
+}
+
+.premium-text .premium-desc {
+    font-size: 13px;
+}
+
+@media (max-width: 575px) {
+    .premium-character {
+        width: 25%;
+    }
+}
+
+/* 그래프 끝점 연결선 */
+.premium-chart-area {
+    position: relative;
+}
+
+.premium-chart-connectors {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
 }

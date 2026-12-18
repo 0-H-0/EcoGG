@@ -22,13 +22,51 @@ const homeData = {
     thisMonth: [780, 350, 610]
 };
 
+// ==============================
+// 라즈베리파이 시연 데이터
+// ==============================
+
+const liveCategories = [
+	{
+		name: '에너지',
+		code: 'ENERGY',
+		color: '#1768c2',
+		amount: 0.48
+	},
+	{
+		name: '자동차',
+		code: 'CAR',
+		color: '#e5a044',
+		amount: 0.63
+	},
+	{
+		name: '실천활동',
+		code: 'ACTION',
+		color: '#319b7b',
+		amount: 0.24
+	}	
+];
+
+// 초기 시연 데이터
+const liveData = {
+	carbon: [62.40, 69.30, 28.80],
+	practices: [130, 110, 120],
+	recentCarbon: 0,
+	receivedCount: 0
+};
+
+// 실시간 그래프 관리 변수
+const liveInterval = 5000;
+const liveMaxPoints = 20;
+
+let liveTimer = null;
+	
+
+
+
 // 차트 관리 변수
 let impactChart = null;
 let participationChart = null;
-
-let currentChart = 0;
-let chartTimer = null;
-let isChartPaused = false;
 
 // 커뮤니티 관리 변수
 let currentPost = 0;
@@ -37,7 +75,6 @@ let isPostPaused = false;
 let isPostChanging = false;
 
 // 자동 전환 시간
-const chartInterval = 10000;
 const postInterval = 5000;
 
 // 숫자에 천 단위 구분 기호 적용
@@ -58,167 +95,264 @@ const getTotal = (values) => values.reduce((total, value) => total + value, 0);
 // 메인 차트
 // ==============================
 
-// 메인 차트 공통 옵션
-const getChartOptions = (unit) => {
-    return {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: {
-            duration: 700
-        },
-        interaction: {
-            mode: 'index',
-            intersect: false
-        },
-        plugins: {
-            legend: {
-                display: false
-            },
-            tooltip: {
-                callbacks: {
-                    label: (context) => {
-                        return context.dataset.label + ': '
-                            + formatNumber(context.parsed.y) + ' ' + unit;
-                    }
-                }
-            }
-        },
-        scales: {
-            x: {
-                grid: {
-                    display: false
-                },
+// 그래프 끝점과 수치 연결선 생성
+const drawChartConnectors = (chart) => {
 
-                ticks: {
-                    color: '#64748b',
-                    font: {
-                        size: 13,
-                        weight: '600'
-                    }
-                }
-            },
-            y: {
-                beginAtZero: true,
-				grace: '15%',
-                border: {
-                    display: false
-                },
+    const area = document.querySelector('.premium-chart-area');
+    const ns = 'http://www.w3.org/2000/svg';
 
-                grid: {
-                    color: '#e8edf3'
-                },
+    let svg = area.querySelector('.premium-chart-connectors');
 
-                ticks: {
-                    color: '#64748b',
-                    callback: (value) => formatNumber(value)
-                },
+    // SVG 최초 생성
+    if (!svg) {
+        svg = document.createElementNS(ns, 'svg');
+        svg.classList.add('premium-chart-connectors');
+        svg.setAttribute('aria-hidden', 'true');
+        area.appendChild(svg);
+    }
 
-                title: {
-                    display: true,
-                    text: unit,
-                    color: '#64748b'
-                }
-            }
-        }
-    };
+    const areaRect = area.getBoundingClientRect();
+    const canvasRect = chart.canvas.getBoundingClientRect();
+
+    svg.setAttribute(
+        'viewBox',
+        `0 0 ${areaRect.width} ${areaRect.height}`
+    );
+
+    svg.replaceChildren();
+
+    const ids = [
+        'liveEnergy',
+        'liveCar',
+        'livePractice'
+    ];
+
+    ids.forEach((id, index) => {
+
+        const meta = chart.getDatasetMeta(index);
+        const point = meta.data[meta.data.length - 1];
+
+        if (!point) return;
+
+        const label = document.getElementById(id)
+            .closest('.premium-chart-value');
+
+        const labelRect = label.getBoundingClientRect();
+
+        // 연결선 시작 좌표
+        const x1 = canvasRect.left - areaRect.left + point.x + 5;
+        const y1 = canvasRect.top - areaRect.top + point.y;
+
+        // 연결선 종료 좌표
+        const x2 = labelRect.left - areaRect.left;
+        const y2 = labelRect.top - areaRect.top
+            + labelRect.height / 2;
+
+        const middleX = (x1 + x2) / 2;
+
+        const path = document.createElementNS(ns, 'path');
+
+        path.setAttribute(
+            'd',
+            `M ${x1} ${y1} L ${middleX} ${y1} L ${x2} ${y2}`
+        );
+
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', liveCategories[index].color);
+        path.setAttribute('stroke-width', '1.2');
+        path.setAttribute('opacity', '0.8');
+
+        svg.appendChild(path);
+    });
 };
 
+// 그래프 끝점에 따른 수치 위치 갱신
+const updateChartValuePositions = (chart) => {
 
-// 분야별 예상 탄소 감축량 Line 차트
+    const container = document.querySelector(
+        '.premium-chart-values'
+    );
+
+    const ids = [
+        'liveEnergy',
+        'liveCar',
+        'livePractice'
+    ];
+
+    const height = container.clientHeight;
+
+    // 수치 사이 최소 간격
+    const minGap = 48;
+
+    const positions = ids.map((id, index) => {
+
+        const meta = chart.getDatasetMeta(index);
+        const point = meta.data[meta.data.length - 1];
+
+        return {
+            element: document.getElementById(id)
+                .closest('.premium-chart-value'),
+
+            y: point ? point.y : height / 2
+        };
+    });
+
+    // 위에서 아래 순서로 정렬
+    positions.sort((a, b) => a.y - b.y);
+
+    // 수치가 겹치지 않도록 간격 확보
+    positions.forEach((item, index) => {
+
+        item.y = Math.max(24, item.y);
+
+        if (index > 0) {
+            item.y = Math.max(
+                item.y,
+                positions[index - 1].y + minGap
+            );
+        }
+    });
+
+    // 그래프 하단 영역을 벗어나지 않도록 조정
+    for (let i = positions.length - 1; i >= 0; i--) {
+
+        const maxY = i === positions.length - 1
+            ? height - 24
+            : positions[i + 1].y - minGap;
+
+        positions[i].y = Math.min(positions[i].y, maxY);
+    }
+
+    // 실제 화면 위치 변경
+    positions.forEach(item => {
+        item.element.style.top = item.y + 'px';
+    });
+	
+	// 그래프 끝점 연결선 갱신
+	drawChartConnectors(chart);
+};
+
+// 실시간 탄소 감축량 차트 생성
 const createCarbonChart = () => {
+<<<<<<< HEAD
 	const options = getChartOptions('kg CO₂e');
     options.plugins.tooltip.callbacks.label = ({ dataIndex, parsed }) => {
         const share = parsed.y / getTotal(homeData.carbon) * 100;
         return formatCarbon(parsed.y) + ' kg CO₂e · 기여도 ' + share.toFixed(1) + '%';
     };
 	options.scales.x.offset = true;
+=======
+	
+	const canvas = document.getElementById('impactChart');
+	
+	return new Chart(canvas, {
+		
+		type: 'line',
+		
+		data: {
+			labels: [
+				new Date().toLocaleTimeString('ko-KR')
+			],
+			
+			datasets: liveCategories.map((category, index) => ({
+				
+				label: category.name,
+				data: [liveData.carbon[index]],
+				
+				borderColor: category.color,
+				backgroundColor: category.color,
+				
+				fill:false,
+				tension: 0.35,
+				borderWidth: 2.5,
+				
+				pointRadius: (context) => {
+					return context.dataIndex === context.dataset.data.length -1 ? 5 : 0;
+				},
+				
+				pointHoverRadius: 6,
+				pointBackgroundColor: '#ffffff',
+				pointBorderColor: category.color,
+				pointBorderWidth: 2
+			}))
+		},
+		
+		options: {
+			
+			responsive: true,
+			maintainAspectRatio: false,
+			
+			animation: {
+			    duration: reduceMotion ? 0 : 700,
+>>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 
-    const canvas = document.getElementById('impactChart');
-    const ctx = canvas.getContext('2d');
+			    onProgress: (context) => {
+			        updateChartValuePositions(context.chart);
+			    },
 
-    return new Chart(ctx, {
-
-        type: 'line',
-
-        data: {
-            labels: categories,
-
-            datasets: [{
-                label: '예상 탄소 감축량',
-                data: [...homeData.carbon],
-                borderColor: '#1261bd',
-                backgroundColor: '#1261bd',
-                fill: false,
-                tension: 0,
-                borderWidth: 3,
-                pointRadius: 6,
-                pointHoverRadius: 8,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#1261bd',
-                pointBorderWidth: 3
-            }]
-        },
-
-        options: options
-    });
+			    onComplete: (context) => {
+			        updateChartValuePositions(context.chart);
+			    }
+			},
+			
+			interaction: {
+				mode: 'index',
+				intersect: false
+			},
+			
+			plugins: {
+				
+				legend: {
+					display: false
+				},
+				
+				tooltip: {
+					callbacks: {
+						label: (context) => {
+							return context.dataset.label + ': '
+							+ context.parsed.y.toFixed(2) + ' kg CO₂e';
+							
+						}
+					}
+				}
+			},
+			
+			scales: {
+				
+				x: {
+					display: false
+				},
+				
+				y: {
+					beginAtZero: true,
+					grace: '15%',
+					
+					border: {
+						display: false,
+						dash: [4, 4]
+					},
+					
+					grid: {
+						color: '#e2e8f0',
+						drawTicks: false
+					},
+					
+					ticks: {
+						color: '#8293a8',
+						padding: 10,
+						maxTicksLimit: 6
+					}
+				}
+			}
+		}
+	});
 };
 
-
-// 월별 실천 건수 비교 Bar 차트
-const createPracticeChart = () => {
-    const canvas = document.getElementById('impactChart');
-    const options = getChartOptions('건');
-
-    options.scales.y.ticks.precision = 0;
-    options.scales.x.offset = true;
-
-    return new Chart(canvas, {
-
-        type: 'bar',
-
-        data: {
-            labels: ['지난달', '이번 달'],
-
-            datasets: [
-                {
-                    label: '에너지',
-                    data: [homeData.lastMonth[0], homeData.thisMonth[0]],
-                    backgroundColor: ['#b9d9f7', '#1261bd'],
-                    borderRadius: 7,
-                    maxBarThickness: 85,
-                    categoryPercentage: 0.75,
-                    barPercentage: 0.9
-                },
-                {
-                    label: '자동차',
-                    data: [homeData.lastMonth[1], homeData.thisMonth[1]],
-                    backgroundColor: ['#f9dcb2', '#e99b32'],
-                    borderRadius: 7,
-                    maxBarThickness: 85,
-                    categoryPercentage: 0.75,
-                    barPercentage: 0.9
-                },
-                {
-                    label: '실천활동',
-                    data: [homeData.lastMonth[2], homeData.thisMonth[2]],
-                    backgroundColor: ['#bce1d1', '#459b77'],
-                    borderRadius: 7,
-                    maxBarThickness: 85,
-                    categoryPercentage: 0.75,
-                    barPercentage: 0.9
-                }
-            ]
-        },
-
-        options: options
-    });
-};
-
-
 // ==============================
-// 차트별 화면 정보 변경
+// 실시간 시연 데이터 생성 및 갱신
 // ==============================
 
+<<<<<<< HEAD
 // 차트 제목, 설명 및 범례 변경
 const updateChartInfo = () => {
     document.getElementById('iotStatus').textContent = currentChart === 0 ? iotStatus : '월별 비교';
@@ -264,139 +398,174 @@ const updateChartInfo = () => {
             </span>
         `;
     }
+=======
+// 랜덤 실천활동 데이터 생성
+const generateLiveData = () => {
+	
+	const index = Math.floor(
+		Math.random() * liveCategories.length
+	);
+	
+	const amount = liveCategories[index].amount;
+	
+	// 분야별 탄소 감축량 증가
+	liveData.carbon[index] = Number(
+		(liveData.carbon[index] + amount).toFixed(2)
+	);
+	
+	// 실천 건수 증가
+	liveData.practices[index]++;
+	liveData.receivedCount++;
+	
+	// 최근 감축량 저장
+	liveData.recentCarbon = amount;
+	
+	// 그래프 갱신
+	updateLiveChart();
+	
+	// 실시간 감축량 및 기여도 갱신
+	updateLiveMetrics();
+	
+	// 전체 실천 현황 갱신
+	updateMetrics();
+	
+>>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 };
 
-
-// 현재 차트에 맞는 인디케이터 표시
-const updateChartDots = () => {
-    const dots = document.querySelectorAll('.chart-dots button');
-    dots.forEach((dot, index) => {
-        dot.classList.toggle('active', index === currentChart);
-        dot.setAttribute('aria-pressed', index === currentChart);
-    });
+// 실시간 그래프 갱신
+const updateLiveChart = () => {
+	
+	if(impactChart === null) return;
+	
+	const chartData = impactChart.data;
+	
+	// 현재 시간 추가
+	chartData.labels.push(
+		new Date().toLocaleTimeString('ko-KR')
+	);
+	
+	// 분야별 누적 감축량 추가
+	chartData.datasets.forEach((dataset, index) => {
+		dataset.data.push(liveData.carbon[index]);
+	});
+	
+	// 최대 20개 데이터 유지
+	if(chartData.labels.length > liveMaxPoints) {
+		
+		chartData.labels.shift();
+		
+		chartData.datasets.forEach(dataset => {
+			dataset.data.shift();
+		});
+	}
+	
+	impactChart.update();
+	
 };
 
-
-// 차트 전환
-const showChart = (index) => {
-    currentChart = (index + 2) % 2;
-
-    // 기존 차트 제거
-    if (impactChart !== null) {
-        impactChart.destroy();
-    }
-
-    // 새로운 차트 생성
-    if (currentChart === 0) {
-        impactChart = createCarbonChart();
-    } else {
-        impactChart = createPracticeChart();
-    }
-    updateChartInfo();
-    updateChartDots();
+// 5초 간격 자동 갱신
+const startLiveTimer = () => {
+	
+	clearInterval(liveTimer);
+	
+	liveTimer = setInterval(() => {
+		generateLiveData();
+	}, liveInterval);
 };
-
 
 // ==============================
-// 차트 자동 전환
+// 실시간 감축량 및 기여도 갱신
 // ==============================
+const updateLiveMetrics = () => {
 
-// 자동 전환 시작
-const startChartTimer = () => {
-    clearInterval(chartTimer);
-    if (isChartPaused) return;
-    chartTimer = setInterval(() => {
-        showChart(currentChart + 1);
-    }, chartInterval);
-};
+    // 전체 탄소 감축량 계산
+    const totalCarbon = getTotal(liveData.carbon);
 
+    // 누적 예상 탄소 감축량
+    document.getElementById('liveTotalCarbon').textContent =
+        totalCarbon.toFixed(2);
 
-// 자동 전환 중지
-const stopChartTimer = () => {
-    clearInterval(chartTimer);
-    chartTimer = null;
-};
+    // 최근 감축량
+    document.getElementById('recentCarbon').textContent =
+        '+' + liveData.recentCarbon.toFixed(2) + ' kg';
 
+    // 분야별 감축량 ID
+    const carbonIds = [
+        'liveEnergy',
+        'liveCar',
+        'livePractice'
+    ];
 
-// 차트 재생 및 일시정지 버튼 변경
-const updateChartPauseButton = () => {
-    const button = document.getElementById('pauseChart');
-    button.classList.toggle('is-paused', isChartPaused);
-    if (isChartPaused) {
-        button.title = '재생';
-        button.setAttribute('aria-label', '자동 전환 재생');
-        button.innerHTML = `
-            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5 L19 12 L8 19 Z"/>
-            </svg>
-        `;
-    } else {
-        button.title = '일시정지';
-        button.setAttribute('aria-label', '자동 전환 일시정지');
-        button.innerHTML = `
-            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="5" width="4" height="14" rx="1"/>
-                <rect x="14" y="5" width="4" height="14" rx="1"/>
-            </svg>
-        `;
-    }
-};
+    // 분야별 기여도 ID
+    const contributionIds = [
+        'energyContribution',
+        'carContribution',
+        'practiceContribution'
+    ];
 
+    // 분야별 기여도 막대 ID
+    const barIds = [
+        'energyBar',
+        'carBar',
+        'practiceBar'
+    ];
 
-// 이전 차트
-document.getElementById('prevChart').addEventListener('click', () => {
-    showChart(currentChart - 1);
-    startChartTimer();
-});
+    liveData.carbon.forEach((value, index) => {
 
+        // 분야별 감축량 표시
+        document.getElementById(carbonIds[index]).textContent =
+            value.toFixed(2);
 
-// 다음 차트
-document.getElementById('nextChart').addEventListener('click', () => {
-    showChart(currentChart + 1);
-    startChartTimer();
-});
+        // 기여도 계산
+        const ratio = totalCarbon === 0
+            ? 0
+            : (value / totalCarbon) * 100;
 
+        // 기여도 수치 표시
+        document.getElementById(contributionIds[index]).textContent =
+            ratio.toFixed(1) + '%';
 
-// 인디케이터 직접 선택
-document.querySelectorAll('.chart-dots button').forEach((dot) => {
-    dot.addEventListener('click', () => {
-        showChart(Number(dot.dataset.slide));
-        startChartTimer();
+        // 기여도 막대 너비 변경
+        document.getElementById(barIds[index]).style.width =
+            ratio + '%';
     });
-});
-
-
-// 차트 자동 전환 재생 및 일시정지
-document.getElementById('pauseChart').addEventListener('click', () => {
-    isChartPaused = !isChartPaused;
-    if (isChartPaused) {
-        stopChartTimer();
-    } else {
-        startChartTimer();
-    }
-    updateChartPauseButton();
-});
-
+};
 
 // ==============================
 // 전체 실천 현황
 // ==============================
-
 const updateMetrics = () => {
+<<<<<<< HEAD
     const totalPractices = getTotal(homeData.practices) + homeData.iotEvents;
     const totalCarbon = getTotal(homeData.carbon);
 
+=======
+	
+	// 기존 실천 건수 + 실시간 수신 건수
+    const totalPractices = getTotal(homeData.practices) + liveData.receivedCount;
+	
+	// 실시간 누적 탄소 감축량
+    const totalCarbon = getTotal(liveData.carbon);
+	
+	// 참여 회원 수
+>>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
     document.getElementById('totalMembers').textContent =
         formatNumber(homeData.totalMembers);
-
+		
+	// 누적 실천 건수
     document.getElementById('totalPractices').textContent =
         formatNumber(totalPractices);
-
+		
+	// 누적 탄소 감축량
     document.getElementById('totalCarbon').textContent =
+<<<<<<< HEAD
         formatCarbon(totalCarbon);
 
     document.getElementById('totalPoints').textContent =
         formatNumber(homeData.totalPoints);
+=======
+        totalCarbon.toFixed(2);
+>>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 };
 
 
@@ -485,7 +654,6 @@ const updateParticipation = () => {
         participationChart.update();
     }
 };
-
 
 // ==============================
 // 커뮤니티 게시글 데이터
@@ -831,6 +999,7 @@ document.getElementById('postPause').addEventListener('click', () => {
 // 실천 데이터 화면 갱신
 // ==============================
 
+<<<<<<< HEAD
 // 매번 기준값과 DB 집계를 다시 합산한다. 회원 포인트와 참여 비율은 그대로 둔다.
 const refreshHomeData = async () => {
     try {
@@ -864,8 +1033,14 @@ const refreshHomeData = async () => {
         if (currentChart === 0) updateChartInfo();
         setTimeout(refreshHomeData, 5000);
     }
-};
+=======
+const refreshHomeData = () => {
 
+    updateMetrics();
+    updateParticipation();
+
+>>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
+};
 
 // ==============================
 // 홈페이지 초기 실행
@@ -877,12 +1052,17 @@ const reduceMotion = window.matchMedia(
 ).matches;
 
 if (reduceMotion) {
-    isChartPaused = true;
     isPostPaused = true;
 }
 
 // 메인 차트 초기 생성
-showChart(0);
+impactChart = createCarbonChart();
+
+// 실시간 수치 초기 표시
+updateLiveMetrics();
+
+// 실시간 시연 데이터 자동 갱신
+startLiveTimer();
 
 // 전체 실천 현황 표시
 updateMetrics();
@@ -892,11 +1072,7 @@ createParticipationChart();
 updateParticipation();
 
 // 자동 전환 버튼 초기 상태
-updateChartPauseButton();
 updatePostPauseButton();
-
-// 자동 전환 시작
-startChartTimer();
 
 // 커뮤니티 초기 실행
 const initCommunity = async () => {

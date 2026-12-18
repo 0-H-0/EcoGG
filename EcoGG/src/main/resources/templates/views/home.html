@@ -40,10 +40,24 @@
                     </div>
 
                 </div>
+                
             </div>
+            
         </section>
+		
+		<!-- 실천 데이터 시각화 영역 -->
+		<section class="impact" id="impact">
+		    <div class="container">
 
+	        <!-- 라즈베리파이 차트 -->
+	        <div class="row align-items-center g-5 premium-layout">
+		
+		    <!-- 왼쪽 설명 영역 -->
+		    <div class="col-lg-5 premium-aside">
+		
+		        <div class="premium-intro">
 
+<<<<<<< HEAD
         <!-- 실천 데이터 시각화 영역 -->
         <section class="impact" id="impact">
             <div class="container">
@@ -155,6 +169,226 @@
                         </strong>
                     </div>
                 </div>
+=======
+	    <!-- 스카우터 송아지 -->
+	    <img class="premium-character"
+	         th:src="@{/images/cow/eco-graph-cow.png}"
+	         alt="탄소 감축량을 분석하는 EcoGG 송아지">
+	
+	    <!-- 오른쪽 소개 문구 -->
+	    <div class="premium-text">
+	
+	        <div class="premium-label">
+	            <span></span>
+	            함께 만드는 탄소중립
+	        </div>
+	
+	        <h2 class="premium-title">
+	            작은 실천이 모여<br>
+	            <span>만드는 큰 변화.</span>
+	        </h2>
+	
+	        <p class="premium-desc">
+	            당신의 일상이 지구의 내일을 바꿉니다.<br>
+	            우리가 함께 만들어 가는 변화를 확인하세요.
+	        </p>
+	
+	    </div>
+	
+	</div>
+		
+		        <div class="premium-divider"></div>
+		
+		        <div class="premium-caption">
+		            OUR GREEN IMPACT
+		        </div>
+		
+		        <h3 class="premium-subtitle">
+		            세 가지 실천, 하나의 지구.
+		        </h3>
+		
+		        <!-- 분야별 아이콘 카드 -->
+		        <div class="premium-actions">
+		
+		            <div class="premium-action energy">
+		                <span class="premium-action-icon">⚡</span>
+		                <strong>에너지 절약</strong>
+		            </div>
+		
+		            <div class="premium-action car">
+		                <span class="premium-action-icon">🚗</span>
+		                <strong>친환경 이동</strong>
+		            </div>
+		
+		            <div class="premium-action practice">
+		                <span class="premium-action-icon">🌱</span>
+		                <strong>생활 속 실천</strong>
+		            </div>
+		
+		        </div>
+		    </div>
+		
+		    <!-- 오른쪽 실시간 그래프 -->
+		    <div class="col-lg-7">
+		
+		        <div class="premium-panel">
+		
+		            <!-- 그래프 상단 -->
+		            <div class="premium-header">
+		
+		                <div class="premium-heading">
+		
+		                    <div class="premium-pulse">
+		                        <svg viewBox="0 0 24 24"
+		                             fill="none"
+		                             stroke="currentColor"
+		                             stroke-width="1.8">
+		                            <path d="M2 12h5l3-8 4 16 3-8h5"/>
+		                        </svg>
+		                    </div>
+		
+		                    <div>
+		                        <h3>실시간 탄소 감축 현황</h3>
+		                        <small>ECOGG LIVE IMPACT</small>
+		                    </div>
+		
+		                </div>
+		
+		                <div class="premium-live">
+		                    <span></span>
+		                    LIVE DEMO
+		                </div>
+		
+		            </div>
+		
+		            <!-- 누적 감축량 및 최근 감축량 -->
+		            <div class="premium-summary">
+		
+		                <div class="premium-total">
+		                    <small>누적 예상 탄소 감축량</small>
+		                    <strong>
+		                        <span id="liveTotalCarbon">160.50</span>
+		                        <span class="premium-unit">kg CO₂e</span>
+		                    </strong>
+		                </div>
+		
+		                <div class="premium-recent">
+		                    <small>최근 감축량</small>
+		                    <strong id="recentCarbon">+0.00 kg</strong>
+		                </div>
+		
+		            </div>
+		
+		            <!-- 실시간 라인 그래프 -->
+		            <div class="premium-chart-area">
+		
+		                <div class="premium-chart-wrap">
+		                    <canvas id="impactChart"
+		                            role="img"
+		                            aria-label="실시간 분야별 탄소 감축량">
+		                    </canvas>
+		                </div>
+		
+		                <!-- 그래프 오른쪽 수치 -->
+		                <div class="premium-chart-values">
+		
+		                    <div class="premium-chart-value car">
+		                        <small>자동차</small>
+		                        <strong id="liveCar">69.30</strong>
+		                    </div>
+		
+		                    <div class="premium-chart-value energy">
+		                        <small>에너지</small>
+		                        <strong id="liveEnergy">62.40</strong>
+		                    </div>
+		
+		                    <div class="premium-chart-value practice">
+		                        <small>실천활동</small>
+		                        <strong id="livePractice">28.80</strong>
+		                    </div>
+		
+		                </div>
+		
+		            </div>
+		
+		            <!-- 분야별 탄소 감축 기여도 -->
+		            <div class="premium-contribution">
+		
+		                <h4>분야별 탄소 감축 기여도</h4>
+		
+		                <div class="premium-progress">
+		                    <div id="energyBar" class="energy"
+		                         style="width:38.9%"></div>
+		                    <div id="carBar" class="car"
+		                         style="width:43.2%"></div>
+		                    <div id="practiceBar" class="practice"
+		                         style="width:17.9%"></div>
+		                </div>
+		
+		                <div class="premium-ratios">
+		
+		                    <div class="premium-ratio energy">
+		                        <small>에너지</small>
+		                        <strong id="energyContribution">38.9%</strong>
+		                    </div>
+		
+		                    <div class="premium-ratio car">
+		                        <small>자동차</small>
+		                        <strong id="carContribution">43.2%</strong>
+		                    </div>
+		
+		                    <div class="premium-ratio practice">
+		                        <small>실천활동</small>
+		                        <strong id="practiceContribution">17.9%</strong>
+		                    </div>
+		
+		                </div>
+		
+		            </div>
+		
+		            <!-- 데이터 수신 상태 -->
+		            <div class="premium-footer">
+		                <span class="premium-status">
+		                    <i></i>
+		                    Raspberry Pi · 데이터 수신 시연
+		                </span>
+		
+		                <span>5초 간격 갱신 예정</span>
+		            </div>
+		
+		        </div>
+		    </div>
+		</div>
+		
+		<!-- 전체 실천 현황 -->
+		<div class="premium-metrics">
+		
+		    <div class="premium-metric">
+		        <small>함께하는 참여자</small>
+		        <strong>
+		            <span id="totalMembers">1,250</span>
+		            <span class="metric-unit">명</span>
+		        </strong>
+		    </div>
+		
+		    <div class="premium-metric">
+		        <small>누적 실천 건수 (시연)</small>
+		        <strong>
+		            <span id="totalPractices">8,420</span>
+		            <span class="metric-unit">건</span>
+		        </strong>
+		    </div>
+		
+		    <div class="premium-metric">
+		        <small>예상 탄소 감축량</small>
+		        <strong>
+		            <span id="totalCarbon">160.50</span>
+		            <span class="metric-unit">kg CO₂e</span>
+		        </strong>
+		    </div>
+		
+		</div>
+>>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 
 
                 <!-- 분야별 참여 비율 및 포인트 계산기 -->

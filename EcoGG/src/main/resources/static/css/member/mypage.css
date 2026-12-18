@@ -312,9 +312,42 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 /* 자동차 분야 아이콘 */
 .practice-history-icon[data-activity="16"] {background-color: #e8f1ff; color: #1261bd;}
 
+/* ==================================================
+   13. 등급 안내 모달
+   ================================================== */
+#gradeGuideModal .modal-dialog {max-width: 680px;}
+#gradeGuideModal .modal-content {border: none; border-radius: 20px; background: #fff; box-shadow: 0 8px 35px rgba(17,28,52,.12);}
+#gradeGuideModal .modal-header {padding: 20px 24px; border-bottom: 1px solid #e2e8f0;}
+#gradeGuideModal .modal-title {font-size: 20px; font-weight: 800; color: #334155;}
+#gradeGuideModal .modal-body {padding: 24px;}
+
+/* 등급 안내 문구 */
+#gradeGuideModal .grade-guide-description {font-size: 14px; color: #64748b; margin: 0 0 20px;}
+
+/* 성장 기준표 */
+#gradeGuideModal .grade-guide-table {width: 100%; border-collapse: collapse; font-size: 14px;}
+#gradeGuideModal .grade-guide-table th {background: #eaf3ff; color: #1261bd; padding: 12px; text-align: center; font-weight: 700;}
+#gradeGuideModal .grade-guide-table td {padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: center; color: #334155;}
+#gradeGuideModal .grade-guide-table tbody tr:hover {background: #f5f9fd;}
+
+/* 성장 단계 이름 및 프로필 테두리 */
+#gradeGuideModal .grade-guide-level {display: inline-block; padding: 5px 12px; border-radius: 999px; background: #eaf3ff; color: #1261bd; border: 1px solid #b7d2ee; font-size: 13px; font-weight: 700; white-space: nowrap;}
+/* 성장 단계별 라벨 색상 */
+#gradeGuideModal tbody tr:nth-child(1) .grade-guide-level {background: #f0f7ff; color: #527da5; border-color: #d4e5f5;}
+#gradeGuideModal tbody tr:nth-child(2) .grade-guide-level {background: #e1effc; color: #326b9e; border-color: #b8d5ee;}
+#gradeGuideModal tbody tr:nth-child(3) .grade-guide-level {background: #cde4fa; color: #175c9f; border-color: #a0c5e8;}
+#gradeGuideModal tbody tr:nth-child(4) .grade-guide-level {background: #397cbd; color: #fff; border-color: #397cbd;}
+#gradeGuideModal tbody tr:nth-child(5) .grade-guide-level {background: #163f72; color: #fff; border-color: #163f72;}
+
+/* 성장 단계 평가 규칙 */
+#gradeGuideModal .grade-guide-rules {margin-top: 24px; padding: 18px 20px; background: #f5f8fc; border-radius: 12px; color: #475569; font-size: 13px; line-height: 1.8; word-break: keep-all;}
+#gradeGuideModal .grade-guide-rules h6 {font-size: 15px; font-weight: 700; color: #334155; margin: 0 0 10px;}
+#gradeGuideModal .grade-guide-rules ul {padding-left: 18px; margin: 0;}
+#gradeGuideModal .grade-guide-rules li {margin-bottom: 4px;}
+#gradeGuideModal .grade-guide-rules p {margin: 12px 0 0; font-size: 12px; color: #64748b;}
 
 /* ==================================================
-   13. 반응형 레이아웃
+   14. 반응형 레이아웃
    ================================================== */
 
 /* 태블릿 화면 */

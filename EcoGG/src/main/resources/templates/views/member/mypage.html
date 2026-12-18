@@ -7,6 +7,7 @@
 	<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
 <!-- 	<link rel="stylesheet" th:href="@{/css/home.css}"> -->
 	<link rel="stylesheet" th:href="@{/css/member/mypage.css}">
+	<link rel="stylesheet" th:href="@{/css/member/gradeGuide.css}">
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -85,7 +86,7 @@
 
 				<div class="between">
 					<h2>나의 성장 현황</h2>
-					<button type="button" class="link" id="gradeGuideBtn">등급 안내 ⓘ</button>
+					<button type="button" class="link" id="gradeGuideBtn">ⓘ 등급 안내</button>
 				</div>
 
 				<!-- 현재 평가 포인트 및 남은 기간 -->
@@ -161,7 +162,10 @@
 			         th:with="isAdmin=${session.loginUser.separateMem == 'Y'}">
 			
 			    <!-- 카드 제목 -->
-			    <h3 th:text="${isAdmin ? '함께 만드는 푸른 지구' : '나의 첫 번째 성장 이야기'}"></h3>
+			    <div class="between">
+				    <h3 th:text="${isAdmin ? '함께 만드는 푸른 지구' : '나의 첫 번째 성장 이야기'}"></h3>
+				    <button type="button" class="link" id="gradeGuideBtn" th:unless="${isAdmin}">등급 안내 ⓘ</button>
+				</div>
 			
 			    <div class="growth-empty-content">
 			
@@ -499,8 +503,23 @@
 
 	</main>
 
+	<!-- 성장 안내 모달 -->
+	<div class="modal fade" id="gradeGuideModal" tabindex="-1" th:if="${session.loginUser.separateMem != 'Y'}">
+	    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+	        <div class="modal-content">
+	            <div class="modal-body">
+	                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+	                <div th:replace="~{views/member/fragments/gradeGuide :: gradeGuide}"></div>
+	            </div>
+	        </div>
+	    </div>
+	</div>
+
 	<!-- 하단 푸터 -->
 	<div th:replace="~{views/common/footer :: footer}"></div>
+	
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script th:src="@{/js/member/gradeGuide.js}"></script>
 	
 	<script th:inline="javascript">
 		// 최근 6개월 월별 적립 포인트 데이터
@@ -528,7 +547,22 @@
 		byId('recordsBtn').addEventListener('click', () => {
 		    location.href = '/data/list';
 		});
-		byId('gradeGuideBtn').addEventListener('click',()=>alert('등급은 개인별 3개월 평가 기간을 기준으로 승급·유지·강등됩니다. 승급 시 새로운 평가 기간이 시작됩니다.'));
+		if(byId('gradeGuideBtn') !== null){
+		    const gradeGuideModal = byId('gradeGuideModal');
+
+		    byId('gradeGuideBtn').addEventListener('click', ()=>{
+		        const modal = bootstrap.Modal.getOrCreateInstance(gradeGuideModal);
+		        modal.show();
+		    });
+
+		    // 모달이 완전히 표시된 후 만화 재생
+		    gradeGuideModal.addEventListener('shown.bs.modal', playComic);
+
+		    // 모달을 닫으면 만화 재생 초기화
+		    gradeGuideModal.addEventListener('hidden.bs.modal', resetComic);
+		}
+		// 성장 안내 모달을 닫으면 만화 재생 초기화
+		byId('gradeGuideModal').addEventListener('hidden.bs.modal', resetComic);
 
 	</script>
 </body>

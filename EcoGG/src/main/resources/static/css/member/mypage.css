@@ -179,6 +179,7 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
    ================================================== */
 
 /* 안내 콘텐츠 배치 */
+.mypage-container .growth-empty > .between:first-child {min-height: 0; margin-bottom: 0;}
 .mypage-container .growth-empty-content {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 20px;}
 
 /* 캐릭터 이미지 */

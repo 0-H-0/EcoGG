@@ -381,6 +381,34 @@
     background-color: #f5faff;
 }
 
+/* 실천기록 수정 버튼 */
+.practice-table .updateBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #d8e8fa;
+    border-radius: 9px;
+    color: #3478bd;
+    background-color: #edf5ff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* 수정 버튼 마우스 반응 */
+.practice-table .updateBtn:hover {
+    color: #ffffff;
+    background-color: #3478bd;
+}
+
+/* 수정 버튼 키보드 선택 표시 */
+.practice-table .updateBtn:focus-visible {
+    outline: 3px solid #a8cfff;
+    outline-offset: 2px;
+}
+
 /* 9. 페이지네이션 */
 
 .practice-pagination {

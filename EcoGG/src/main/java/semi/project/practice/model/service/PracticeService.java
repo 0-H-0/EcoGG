@@ -627,7 +627,7 @@ public class PracticeService {
         		return 0;
         	}
         	
-        	// 소수점 둘째 자리까지 입력 가능
+        	// 소수점 첫째 자리까지 입력 가능
         	if (Math.abs(p.getPracticeCount() * 10
         			- Math.round(p.getPracticeCount() * 10)) > 0.000001) {
         		return 0;
@@ -792,7 +792,7 @@ public class PracticeService {
 	    } else {
 
 	        // 소수점 입력이 가능한 실천활동의 수량 검증
-	        if (p.getPracticeCount() < 0.01) {
+	    	if (p.getPracticeCount() < 0.1) {
 	            return 0;
 	        }
 

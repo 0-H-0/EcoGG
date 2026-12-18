@@ -343,6 +343,12 @@ public class MemberController {
 		int greenCount = pService.selectPracticeCountByActivityNos(loginUser.getMemberNo(), List.of(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15));
 		model.addAttribute("activityCounts", List.of(energyCount, carCount, greenCount));
 		
+		// 전체 누적 탄소 감축량 계산
+		double totalCarbon = energyCount * 0.48 + carCount * 0.63 + greenCount * 0.24;
+		model.addAttribute("totalCarbon", totalCarbon);
+		
+		model.addAttribute("monthlyCarbon", mService.selectMonthlyCarbonList(loginUser.getMemberNo()));
+		
 		return "views/member/mypage";
 	}
 	

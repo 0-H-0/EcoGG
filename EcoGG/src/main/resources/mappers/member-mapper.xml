@@ -314,4 +314,23 @@
 			  				  where s.sanction_type = 'MEMBER' and s.sanction_status = 'Y' and s.end_date is null and s.member_no = mgh.member_no)
 	</select>
 	
+	<!-- 최근 6개월 월별 누적 탄소 감축량 조회 -->
+	<select id="selectMonthlyCarbonList" resultType="double">
+			select nvl(sum(
+				case when p.activity_no = 1 then 0.48
+					 when p.activity_no = 16 then 0.63
+					 when p.activity_no between 2 and 15 then 0.24
+					 else 0
+				end
+			), 0)
+			from (
+				select add_months(trunc(sysdate, 'MM'), LEVEL - 6) as month_start
+				from dual
+				connect by level <![CDATA[<=]]> 6
+			) m
+			left join practice p on p.member_no = #{memberNo} and p.practice_status = 'Y' and p.practice_date <![CDATA[<]]> add_months(m.month_start, 1)
+			group by m.month_start
+			order by m.month_start
+	</select>
+	
 </mapper>

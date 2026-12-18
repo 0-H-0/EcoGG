@@ -302,31 +302,65 @@
 				<div class="big" th:text="${#numbers.formatInteger(totalPoint, 1, 'COMMA') + ' P'}" style="margin-bottom: 20px;">12,500 P</div>
 				
 				<div class="mp-chart">
-					<canvas id="pointChart"></canvas>
+					<canvas id="pointChart" th:if="${totalPracticeCount > 0}"></canvas>
+					<div class="chart-empty" th:if="${totalPracticeCount == 0}">
+					    <svg viewBox="0 0 80 80" fill="none" stroke="#91b5d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					        <rect x="5" y="5" width="70" height="70" rx="20" fill="#f1f7fd" stroke="none"/>
+					        <path d="M20 20V59H62"/>
+					        <rect x="27" y="43" width="8" height="10" rx="2"/>
+					        <rect x="40" y="34" width="8" height="19" rx="2"/>
+					        <rect x="53" y="23" width="8" height="30" rx="2"/>
+					    </svg>
+					    <strong>아직 적립된 포인트가 없어요.</strong>
+					    <p>작은 실천으로 포인트를 모아 보세요.</p>
+					</div>
 				</div>
-				<small style="text-align: center; margin-top: 10px;">〈 월별 획득 포인트 〉</small>
+				<small th:if="${totalPracticeCount > 0}" style="text-align: center; margin-top: 10px;">〈 월별 획득 포인트 〉</small>
 			</article>
 
 			<!-- 누적 탄소 감축량 -->
 			<article class="card">
 				<h3>누적 탄소 감축량</h3>
-				<div class="big green" style="margin-bottom: 20px;">82.4 kg</div>
+				<div class="big green" style="margin-bottom: 20px;" th:text="|${#numbers.formatDecimal(totalCarbon, 1, 2)} kg|">0.00 kg</div>
 
 				<div class="mp-chart">
-					<canvas id="carbonChart"></canvas>
-				</div>
-				<small style="text-align: center; margin-top: 10px;">〈 월별 누적 감축량 (CO₂e) 〉</small>
+					<canvas id="carbonChart" th:if="${totalPracticeCount > 0}"></canvas>
+					<div class="chart-empty" th:if="${totalPracticeCount == 0}">
+					        <svg viewBox="0 0 80 80" fill="none" stroke="#80b5a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					            <rect x="5" y="5" width="70" height="70" rx="20" fill="#eef7f2" stroke="none"/>
+					            <path d="M19 20V59H62"/>
+					            <path d="M25 49L35 40L44 44L59 25M49 25H59V35"/>
+					            <circle cx="25" cy="49" r="2.5" fill="#eef7f2"/>
+					            <circle cx="35" cy="40" r="2.5" fill="#eef7f2"/>
+					            <circle cx="44" cy="44" r="2.5" fill="#eef7f2"/>
+					        </svg>
+					        <strong>아직 탄소 감축 기록이 없어요.</strong>
+					        <p>지구를 위한 작은 변화를 시작해 보세요.</p>
+					    </div>
+					</div>
+				<small style="text-align: center; margin-top: 10px;" th:if="${totalPracticeCount > 0}">〈 월별 누적 감축량 (CO₂e) 〉</small>
 			</article>
 
 			<!-- 분야별 실천 활동 -->
 			<article class="card">
 				<h3>나의 실천 활동</h3>
+				<div class="big" th:if="${totalPracticeCount == 0}" style="margin-bottom: 20px;">0회</div>
 
 				<div class="mp-chart">
-					<canvas id="activityChart"></canvas>
+					<canvas id="activityChart" th:if="${totalPracticeCount > 0}"></canvas>
+					
+					<div class="chart-empty" th:if="${totalPracticeCount == 0}">
+				        <svg viewBox="0 0 80 80" fill="none" stroke="#91b5d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				            <rect x="5" y="5" width="70" height="70" rx="20" fill="#f1f7fd" stroke="none"/>
+				            <path d="M37 18A22 22 0 1 0 62 43H50A10 10 0 1 1 37 30Z"/>
+				            <path d="M43 18V30A10 10 0 0 1 50 37H62A22 22 0 0 0 43 18Z" stroke="#80b5a0"/>
+				        </svg>
+				        <strong>아직 실천 기록이 없어요.</strong>
+				        <p>다양한 친환경 활동에 도전해 보세요.</p>
+				    </div>
 				</div>
 
-				<div class="activity-legend">
+				<div class="activity-legend" th:if="${totalPracticeCount > 0}">
 				    <div class="activity-legend-item">
 				        <span class="activity-label">
 				            <i class="activity-dot energy"></i>에너지
@@ -357,7 +391,10 @@
 		
 		    <div class="between">
 		        <h2>최근 실천 기록</h2>
-		        <button type="button" class="link" id="recordsBtn">더보기 ›</button>
+		        <button type="button" class="link" id="recordsBtn"
+				    th:text="${totalPracticeCount > 0 ? '더보기 ›' : '실천 등록하기 ›'}"
+				    th:attr="data-url=${totalPracticeCount > 0 ? '/data/list' : '/data/register'}">
+				</button>
 		    </div>
 		
 		    <div class="practice-history-list">
@@ -491,7 +528,10 @@
 		        <!-- 실천 기록이 없는 경우 -->
 		        <div class="practice-history-empty"
 		             th:if="${#lists.isEmpty(recentPractices)}">
-		            <span>🌱</span>
+		            <svg viewBox="0 0 80 80" fill="none" stroke="#80b5a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					    <rect x="5" y="5" width="70" height="70" rx="20" fill="#eef7f2" stroke="none"/>
+					    <path d="M40 58V36M40 39C25 39 20 30 20 21C33 21 40 27 40 39ZM40 45C40 32 49 27 60 27C60 39 52 45 40 45ZM25 59H55"/>
+					</svg>
 		            <p>아직 등록된 실천 기록이 없어요.</p>
 		            <small>오늘의 작은 실천부터 시작해 보세요!</small>
 		        </div>
@@ -552,18 +592,18 @@
 		// 최근 6개월 월별 적립 포인트 데이터
 		const pointMonths = /*[[${pointMonths}]]*/ [];
 		const monthlyPoints = /*[[${monthlyPoints}]]*/ [];
+		const monthlyCarbon = /*[[${monthlyCarbon}]]*/ [];
 		// 분야별 누적 실천 기록 수 
 		const activityCounts = /*[[${activityCounts}]]*/ [];
-		const demo = { carbon: [8, 19, 30, 44, 61, 82.4] };
 		const byId = id => document.getElementById(id);
 		const colors = {'에너지':'#e99b32','자동차':'#1261bd','녹색실천':'#459b77'};
 		const pending = () => alert('실제 페이지 연결은 기능 구현 후 진행할 예정입니다.');
 		
 		const renderCharts = () => {
-		    if(typeof Chart==='undefined') return;
+			 if(typeof Chart === 'undefined' || !byId('pointChart')) return;
 		    const options={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{maxTicksLimit:4}}}};
 		    new Chart(byId('pointChart'),{type:'bar',data:{labels:pointMonths,datasets:[{data:monthlyPoints,backgroundColor:monthlyPoints.map((_,i)=>i===5?'#1261bd':'#b5d7f0'),borderRadius:5}]},options});
-		    new Chart(byId('carbonChart'),{type:'line',data:{labels:pointMonths,datasets:[{data:demo.carbon,borderColor:'#459b77',backgroundColor:'#e4f3eb',fill:true,tension:.3,pointRadius:2}]},options});
+		    new Chart(byId('carbonChart'),{type:'line',data:{labels:pointMonths,datasets:[{data:monthlyCarbon,borderColor:'#459b77',backgroundColor:'#e4f3eb',fill:true,tension:.3,pointRadius:2}]},options});
 		    const center={id:'centerCount',afterDraw:chart=>{const {ctx,chartArea:{left,right,top,bottom}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111c34';ctx.font='bold 24px sans-serif';ctx.fillText(activityCounts.reduce((a,b)=>a+b,0)+'회',(left+right)/2,(top+bottom)/2-7);ctx.font='11px sans-serif';ctx.fillStyle='#64748b';ctx.fillText('전체 실천 횟수',(left+right)/2,(top+bottom)/2+15);ctx.restore();}};
 		    new Chart(byId('activityChart'),{type:'doughnut',data:{labels:Object.keys(colors),datasets:[{data:activityCounts,backgroundColor:Object.values(colors),borderWidth:0,borderRadius:8,spacing:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'76%',plugins:{legend:{display:false}}},plugins:[center]});
 		};
@@ -572,7 +612,7 @@
 			location.href = '/member/profileCustomize';
 		});
 		byId('recordsBtn').addEventListener('click', () => {
-		    location.href = '/data/list';
+		    location.href = byId('recordsBtn').dataset.url;
 		});
 		// 등급 안내 모달 열기
 		if(byId('gradeGuideBtn') !== null){

@@ -388,4 +388,9 @@ public class MemberService {
 	public List<Badge> selectRecentAcquiredBadges(int memberNo) {
 		return mapper.selectRecentAcquiredBadges(memberNo);
 	}
+	
+	// 최근 6개월 월별 누적 탄소 감축량 조회
+	public List<Double> selectMonthlyCarbonList(int memberNo){
+		return mapper.selectMonthlyCarbonList(memberNo);
+	}
 }

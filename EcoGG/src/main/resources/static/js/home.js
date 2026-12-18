@@ -20,13 +20,51 @@ const homeData = {
     thisMonth: [780, 350, 610]
 };
 
+// ==============================
+// 라즈베리파이 시연 데이터
+// ==============================
+
+const liveCategories = [
+	{
+		name: '에너지',
+		code: 'ENERGY',
+		color: '#1768c2',
+		amount: 0.48
+	},
+	{
+		name: '자동차',
+		code: 'CAR',
+		color: '#e5a044',
+		amount: 0.63
+	},
+	{
+		name: '실천활동',
+		code: 'ACTION',
+		color: '#319b7b',
+		amount: 0.24
+	}	
+];
+
+// 초기 시연 데이터
+const liveData = {
+	carbon: [62.40, 69.30, 28.80],
+	practices: [130, 110, 120],
+	recentCarbon: 0,
+	receivedCount: 0
+};
+
+// 실시간 그래프 관리 변수
+const liveInterval = 5000;
+const liveMaxPoints = 20;
+
+let liveTimer = null;
+	
+
+
+
 // 차트 관리 변수
 let impactChart = null;
 let participationChart = null;
-
-let currentChart = 0;
-let chartTimer = null;
-let isChartPaused = false;
 
 // 커뮤니티 관리 변수
 let currentPost = 0;
@@ -35,7 +73,6 @@ let isPostPaused = false;
 let isPostChanging = false;
 
 // 자동 전환 시간
-const chartInterval = 10000;
 const postInterval = 5000;
 
 // 숫자에 천 단위 구분 기호 적용
@@ -49,319 +86,174 @@ const getTotal = (values) => values.reduce((total, value) => total + value, 0);
 // 메인 차트
 // ==============================
 
-// 메인 차트 공통 옵션
-const getChartOptions = (unit) => {
-    return {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: {
-            duration: 700
-        },
-        interaction: {
-            mode: 'index',
-            intersect: false
-        },
-        plugins: {
-            legend: {
-                display: false
-            },
-            tooltip: {
-                callbacks: {
-                    label: (context) => {
-                        return context.dataset.label + ': '
-                            + formatNumber(context.parsed.y) + ' ' + unit;
-                    }
-                }
-            }
-        },
-        scales: {
-            x: {
-                grid: {
-                    display: false
-                },
-
-                ticks: {
-                    color: '#64748b',
-                    font: {
-                        size: 13,
-                        weight: '600'
-                    }
-                }
-            },
-            y: {
-                beginAtZero: true,
-				grace: '15%',
-                border: {
-                    display: false
-                },
-
-                grid: {
-                    color: '#e8edf3'
-                },
-
-                ticks: {
-                    color: '#64748b',
-                    callback: (value) => formatNumber(value)
-                },
-
-                title: {
-                    display: true,
-                    text: unit,
-                    color: '#64748b'
-                }
-            }
-        }
-    };
-};
-
-
-// 분야별 예상 탄소 감축량 Line 차트
+// 실시간 탄소 감축량 차트 생성
 const createCarbonChart = () => {
-	const options = getChartOptions('kg CO₂e');
-	options.scales.x.offset = true;
-
-    const canvas = document.getElementById('impactChart');
-    const ctx = canvas.getContext('2d');
-
-    return new Chart(ctx, {
-
-        type: 'line',
-
-        data: {
-            labels: categories,
-
-            datasets: [{
-                label: '예상 탄소 감축량',
-                data: [...homeData.carbon],
-                borderColor: '#1261bd',
-                backgroundColor: '#1261bd',
-                fill: false,
-                tension: 0,
-                borderWidth: 3,
-                pointRadius: 6,
-                pointHoverRadius: 8,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#1261bd',
-                pointBorderWidth: 3
-            }]
-        },
-
-        options: options
-    });
+	
+	const canvas = document.getElementById('impactChart');
+	
+	return new Chart(canvas, {
+		
+		type: 'line',
+		
+		data: {
+			labels: [
+				new Date().toLocaleTimeString('ko-KR')
+			],
+			
+			datasets: liveCategories.map((category, index) => ({
+				
+				label: category.name,
+				data: [liveData.carbon[index]],
+				
+				borderColor: category.color,
+				backgroundColor: category.color,
+				
+				fill:false,
+				tension: 0.35,
+				borderWidth: 2.5,
+				
+				pointRadius: (context) => {
+					return context.dataIndex === context.dataset.data.length -1 ? 5 : 0;
+				},
+				
+				pointHoverRadius: 6,
+				pointBackgroundColor: '#ffffff',
+				pointBorderColor: category.color,
+				pointBorderWidth: 2
+			}))
+		},
+		
+		options: {
+			
+			responsive: true,
+			maintainAspectRatio: false,
+			
+			animation: {
+				duration: reduceMotion ? 0 : 700
+			},
+			
+			interaction: {
+				mode: 'index',
+				intersect: false
+			},
+			
+			plugins: {
+				
+				legend: {
+					display: false
+				},
+				
+				tooltip: {
+					callbacks: {
+						label: (context) => {
+							return context.dataset.label + ': '
+							+ context.parsed.y.toFixed(2) + ' kg CO₂e';
+							
+						}
+					}
+				}
+			},
+			
+			scales: {
+				
+				x: {
+					display: false
+				},
+				
+				y: {
+					beginAtZero: true,
+					grace: '15%',
+					
+					border: {
+						display: false,
+						dash: [4, 4]
+					},
+					
+					grid: {
+						color: '#e2e8f0',
+						drawTicks: false
+					},
+					
+					ticks: {
+						color: '#8293a8',
+						padding: 10,
+						maxTicksLimit: 6
+					}
+				}
+			}
+		}
+	});
 };
-
-
-// 월별 실천 건수 비교 Bar 차트
-const createPracticeChart = () => {
-    const canvas = document.getElementById('impactChart');
-    const options = getChartOptions('건');
-
-    options.scales.y.ticks.precision = 0;
-    options.scales.x.offset = true;
-
-    return new Chart(canvas, {
-
-        type: 'bar',
-
-        data: {
-            labels: ['지난달', '이번 달'],
-
-            datasets: [
-                {
-                    label: '에너지',
-                    data: [homeData.lastMonth[0], homeData.thisMonth[0]],
-                    backgroundColor: ['#b9d9f7', '#1261bd'],
-                    borderRadius: 7,
-                    maxBarThickness: 85,
-                    categoryPercentage: 0.75,
-                    barPercentage: 0.9
-                },
-                {
-                    label: '자동차',
-                    data: [homeData.lastMonth[1], homeData.thisMonth[1]],
-                    backgroundColor: ['#f9dcb2', '#e99b32'],
-                    borderRadius: 7,
-                    maxBarThickness: 85,
-                    categoryPercentage: 0.75,
-                    barPercentage: 0.9
-                },
-                {
-                    label: '실천활동',
-                    data: [homeData.lastMonth[2], homeData.thisMonth[2]],
-                    backgroundColor: ['#bce1d1', '#459b77'],
-                    borderRadius: 7,
-                    maxBarThickness: 85,
-                    categoryPercentage: 0.75,
-                    barPercentage: 0.9
-                }
-            ]
-        },
-
-        options: options
-    });
-};
-
 
 // ==============================
-// 차트별 화면 정보 변경
+// 실시간 시연 데이터 생성 및 갱신
 // ==============================
 
-// 차트 제목, 설명 및 범례 변경
-const updateChartInfo = () => {
-    const title = document.getElementById('chartTitle');
-    const sub = document.getElementById('chartSub');
-    const legend = document.getElementById('chartLegend');
-    const canvas = document.getElementById('impactChart');
-
-    const messageLabel = document.querySelector('.impact-message small');
-    const messageText = document.querySelector('.impact-message strong');
-
-    if (currentChart === 0) {
-        title.textContent = '분야별 예상 탄소 감축량';
-        sub.textContent = '분야별 누적 예상 감축량 (kg CO₂e)';
-        messageLabel.textContent = 'OUR LITTLE ACTIONS';
-        messageText.innerHTML = '작은 실천이 모여<br>더 큰 변화를 만들어요.';
-        canvas.setAttribute('aria-label', '분야별 예상 탄소 감축량 그래프');
-        legend.innerHTML = `
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #1261bd"></i>
-                예상 탄소 감축량
-            </span>
-        `;
-    } else {
-        title.textContent = '분야별 실천활동 추이';
-        sub.textContent = '지난달과 이번 달의 실천 건수 비교';
-        messageLabel.textContent = 'GROWING TOGETHER';
-        messageText.innerHTML = '함께하는 실천이<br>하루하루 늘어나고 있어요.';
-        canvas.setAttribute('aria-label', '월별 분야별 실천 건수 비교 그래프');
-        legend.innerHTML = `
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #1261bd"></i>
-                에너지
-            </span>
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #e99b32"></i>
-                자동차
-            </span>
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #459b77"></i>
-                실천활동
-            </span>
-        `;
-    }
+// 랜덤 실천활동 데이터 생성
+const generateLiveData = () => {
+	
+	const index = Math.floor(
+		Math.random() * liveCategories.length
+	);
+	
+	const amount = liveCategories[index].amount;
+	
+	// 분야별 탄소 감축량 증가
+	liveData.carbon[index] = Number(
+		(liveData.carbon[index] + amount).toFixed(2)
+	);
+	
+	// 실천 건수 증가
+	liveData.practices[index]++;
+	liveData.receivedCount++;
+	
+	// 최근 감축량 저장
+	liveData.recentCarbon = amount;
+	
+	// 그래프 갱신
+	updateLiveChart();
 };
 
-
-// 현재 차트에 맞는 인디케이터 표시
-const updateChartDots = () => {
-    const dots = document.querySelectorAll('.chart-dots button');
-    dots.forEach((dot, index) => {
-        dot.classList.toggle('active', index === currentChart);
-        dot.setAttribute('aria-pressed', index === currentChart);
-    });
+// 실시간 그래프 갱신
+const updateLiveChart = () => {
+	
+	if(impactChart === null) return;
+	
+	const chartData = impactChart.data;
+	
+	// 현재 시간 추가
+	chartData.labels.push(
+		new Date().toLocaleTimeString('ko-KR')
+	);
+	
+	// 분야별 누적 감축량 추가
+	chartData.datasets.forEach((dataset, index) => {
+		dataset.data.push(liveData.carbon[index]);
+	});
+	
+	// 최대 20개 데이터 유지
+	if(chartData.labels.length > liveMaxPoints) {
+		
+		chartData.labels.shift();
+		
+		chartData.datasets.forEach(dataset => {
+			dataset.data.shift();
+		});
+	}
+	
+	impactChart.update();
+	
 };
 
-
-// 차트 전환
-const showChart = (index) => {
-    currentChart = (index + 2) % 2;
-
-    // 기존 차트 제거
-    if (impactChart !== null) {
-        impactChart.destroy();
-    }
-
-    // 새로운 차트 생성
-    if (currentChart === 0) {
-        impactChart = createCarbonChart();
-    } else {
-        impactChart = createPracticeChart();
-    }
-    updateChartInfo();
-    updateChartDots();
+// 5초 간격 자동 갱신
+const startLiveTimer = () => {
+	
+	clearInterval(liveTimer);
+	
+	liveTimer = setInterval(() => {
+		generateLiveData();
+	}, liveInterval);
 };
-
-
-// ==============================
-// 차트 자동 전환
-// ==============================
-
-// 자동 전환 시작
-const startChartTimer = () => {
-    clearInterval(chartTimer);
-    if (isChartPaused) return;
-    chartTimer = setInterval(() => {
-        showChart(currentChart + 1);
-    }, chartInterval);
-};
-
-
-// 자동 전환 중지
-const stopChartTimer = () => {
-    clearInterval(chartTimer);
-    chartTimer = null;
-};
-
-
-// 차트 재생 및 일시정지 버튼 변경
-const updateChartPauseButton = () => {
-    const button = document.getElementById('pauseChart');
-    button.classList.toggle('is-paused', isChartPaused);
-    if (isChartPaused) {
-        button.title = '재생';
-        button.setAttribute('aria-label', '자동 전환 재생');
-        button.innerHTML = `
-            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5 L19 12 L8 19 Z"/>
-            </svg>
-        `;
-    } else {
-        button.title = '일시정지';
-        button.setAttribute('aria-label', '자동 전환 일시정지');
-        button.innerHTML = `
-            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="5" width="4" height="14" rx="1"/>
-                <rect x="14" y="5" width="4" height="14" rx="1"/>
-            </svg>
-        `;
-    }
-};
-
-
-// 이전 차트
-document.getElementById('prevChart').addEventListener('click', () => {
-    showChart(currentChart - 1);
-    startChartTimer();
-});
-
-
-// 다음 차트
-document.getElementById('nextChart').addEventListener('click', () => {
-    showChart(currentChart + 1);
-    startChartTimer();
-});
-
-
-// 인디케이터 직접 선택
-document.querySelectorAll('.chart-dots button').forEach((dot) => {
-    dot.addEventListener('click', () => {
-        showChart(Number(dot.dataset.slide));
-        startChartTimer();
-    });
-});
-
-
-// 차트 자동 전환 재생 및 일시정지
-document.getElementById('pauseChart').addEventListener('click', () => {
-    isChartPaused = !isChartPaused;
-    if (isChartPaused) {
-        stopChartTimer();
-    } else {
-        startChartTimer();
-    }
-    updateChartPauseButton();
-});
-
 
 // ==============================
 // 전체 실천 현황
@@ -379,9 +271,6 @@ const updateMetrics = () => {
 
     document.getElementById('totalCarbon').textContent =
         formatNumber(totalCarbon);
-
-    document.getElementById('totalPoints').textContent =
-        formatNumber(homeData.totalPoints);
 };
 
 
@@ -470,7 +359,6 @@ const updateParticipation = () => {
         participationChart.update();
     }
 };
-
 
 // ==============================
 // 커뮤니티 게시글 데이터
@@ -821,18 +709,7 @@ const refreshHomeData = () => {
     updateMetrics();
     updateParticipation();
 
-    if (impactChart === null) return;
-    if (currentChart === 0) {
-        impactChart.data.datasets[0].data =
-            [...homeData.carbon];
-	} else {
-	    impactChart.data.datasets[0].data = [homeData.lastMonth[0], homeData.thisMonth[0]];
-	    impactChart.data.datasets[1].data = [homeData.lastMonth[1], homeData.thisMonth[1]];
-	    impactChart.data.datasets[2].data = [homeData.lastMonth[2], homeData.thisMonth[2]];
-	}
-    impactChart.update();
 };
-
 
 // ==============================
 // 홈페이지 초기 실행
@@ -844,12 +721,14 @@ const reduceMotion = window.matchMedia(
 ).matches;
 
 if (reduceMotion) {
-    isChartPaused = true;
     isPostPaused = true;
 }
 
 // 메인 차트 초기 생성
-showChart(0);
+impactChart = createCarbonChart();
+
+// 실시간 시연 데이터 자동 갱신
+startLiveTimer();
 
 // 전체 실천 현황 표시
 updateMetrics();
@@ -859,11 +738,7 @@ createParticipationChart();
 updateParticipation();
 
 // 자동 전환 버튼 초기 상태
-updateChartPauseButton();
 updatePostPauseButton();
-
-// 자동 전환 시작
-startChartTimer();
 
 // 커뮤니티 초기 실행
 const initCommunity = async () => {

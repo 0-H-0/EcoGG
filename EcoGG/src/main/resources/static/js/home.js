@@ -906,7 +906,7 @@ const refreshHomeData = async () => {
         updateMetrics();
         updateParticipation();
         updateLiveChart();
-        status.textContent = 'LIVE DEMO';
+        status.textContent = 'LIVE';
     } catch (error) {
         status.textContent = 'OFFLINE';
         console.warn('IoT summary', error);

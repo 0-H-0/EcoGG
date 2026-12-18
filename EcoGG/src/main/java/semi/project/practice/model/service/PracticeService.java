@@ -221,9 +221,9 @@ public class PracticeService {
 
         } else {
 
-            if (practiceCount < 0.01
-                    || Math.abs(practiceCount * 100
-                    - Math.round(practiceCount * 100)) > 0.000001) {
+            if (practiceCount < 0.1
+                    || Math.abs(practiceCount * 10
+                    - Math.round(practiceCount * 10)) > 0.000001) {
 
                 return null;
             }
@@ -623,13 +623,13 @@ public class PracticeService {
         } else {
         	
         	// 소수점 입력이 가능한 실천활동의 수량 검증
-        	if (p.getPracticeCount() < 0.01) {
+        	if (p.getPracticeCount() < 0.1) {
         		return 0;
         	}
         	
         	// 소수점 둘째 자리까지 입력 가능
-        	if (Math.abs(p.getPracticeCount() * 100
-        			- Math.round(p.getPracticeCount() * 100)) > 0.000001) {
+        	if (Math.abs(p.getPracticeCount() * 10
+        			- Math.round(p.getPracticeCount() * 10)) > 0.000001) {
         		return 0;
         	}
         }
@@ -691,20 +691,6 @@ public class PracticeService {
     	RowBounds rowBounds = new RowBounds(offset, pi.getBoardLimit());
     	
     	return mapper.selectPracticeList(memberNo, rowBounds);
-    }
-    
-    // 실천기록 페이징 정보 계산
-    public PageInfo selectPageInfo(int memberNo, int currentPage) {
-    	
-    	int listCount = mapper.selectTotalPracticeCount(memberNo);
-    	
-    	int boardLimit = 10;
-    	
-    	int maxPage = Math.max(1, (int)Math.ceil((double)listCount / boardLimit));
-    	
-    	currentPage = Math.max(1, Math.min(currentPage, maxPage));
-    	
-    	return Pagination.getPageInfo(currentPage, listCount, boardLimit);
     }
     
     // 총 실천기록 수 조회
@@ -810,9 +796,9 @@ public class PracticeService {
 	            return 0;
 	        }
 
-	        // 소수점 둘째 자리까지 입력 가능
-	        if (Math.abs(p.getPracticeCount() * 100
-	                - Math.round(p.getPracticeCount() * 100)) > 0.000001) {
+	        // 소수점 첫째 자리까지 입력 가능
+	        if (Math.abs(p.getPracticeCount() * 10
+	                - Math.round(p.getPracticeCount() * 10)) > 0.000001) {
 	            return 0;
 	        }
 	    }

@@ -614,8 +614,7 @@
         					<div class="mb-3">
         						<label class="form-label">수정 후 예상 포인트</label>
         						<div id="updateExpectedPoint"
-        							 class="form-control bg-light"
-        							 th:data-monthly-point="${monthlyPoint}">0P</div>
+        							 class="form-control bg-light">0P</div>
         					</div>
         					
         					<!-- 포인트 변동량 -->
@@ -1636,12 +1635,6 @@
 			const updateExpectedPoint = document.getElementById('updateExpectedPoint');
 			const pointDifference = document.getElementById('pointDifference');
 			
-			// 이번 달 적립 포인트
-			const monthlyPoint = Number(updateExpectedPoint.getAttribute('data-monthly-point'));
-			
-			// 기존 실천기록의 적립 포인트
-			let oldPoint = 0;
-			
 			// 수정 팝업 일일 적립 한도 관련 요소
 			const updateDailyLimit = document.getElementById('updateDailyLimit');
 			const updateDailyCount = document.getElementById('updateDailyCount');
@@ -1649,10 +1642,7 @@
 			const updateDailyRemainingPoint = document.getElementById('updateDailyRemainingPoint');
 			const updateDailyMessage = document.getElementById('updateDailyMessage');
 			const updateSubmitBtn = document.getElementById('updateSubmitBtn');
-			
-			// 수정 시 남은 일일 적립 가능 포인트
-			let dailyRemainingPoint = 0;
-			
+
 			// 일일 적립 한도 조회 완료 여부
 			let dailyLimitLoaded = false;
 			
@@ -1680,8 +1670,8 @@
 				
 				
 				if(unit == 'km' || unit == 'kWh' || unit == 'm³' || unit == 'kg'){
-					updatePracticeCount.min = 0.01;
-					updatePracticeCount.step = 0.01;
+					updatePracticeCount.min = 0.1;
+					updatePracticeCount.step = 0.1;
 				}else{
 					updatePracticeCount.min = 1;
 					updatePracticeCount.step = 1;
@@ -1700,7 +1690,6 @@
 				
 				// 기존 조회 정보 초기화
 				dailyLimitLoaded = false;
-				dailyRemainingPoint = 0;
 				
 				updateSubmitBtn.disabled = true;
 				
@@ -1751,9 +1740,6 @@
 						updateDailyPoint.innerText = a.dailyPoint + 'P';
 						
 						updateDailyRemainingPoint.innerText = a.dailyRemainingPoint + 'P';
-						
-						// 남은 일일 적립 가능 포인트 저장
-						dailyRemainingPoint = a.dailyRemainingPoint;
 						
 						// 조회 완료
 						dailyLimitLoaded = true;
@@ -1896,10 +1882,7 @@
 					document.getElementById('updatePracticeDate').value = practiceDate;
 					document.getElementById('updatePracticeCount').value = practiceCount;
 					document.getElementById('oldPracticePoint').innerText = practicePoint + 'P';
-					
-					// 기존 적립 포인트 저장
-					oldPoint = Number(practicePoint);
-					
+
 					// 기존 실천활동의 단위 및 입력 조건 설정
 					updateUnit();
 					

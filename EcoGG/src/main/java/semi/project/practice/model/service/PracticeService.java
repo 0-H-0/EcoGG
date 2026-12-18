@@ -91,7 +91,7 @@ public class PracticeService {
         int otherMonthlyPoint = monthlyPoint - oldDailyPoint;
 
         // 재계산에 사용할 수 있는 월간 잔여 포인트
-        int remainingMonthlyPoint = Math.max(0, 7000 - otherMonthlyPoint);
+        int remainingMonthlyPoint = Math.max(0, 120000 - otherMonthlyPoint);
 
         // 누적 실천 수량
         double totalCount = 0;
@@ -260,7 +260,7 @@ public class PracticeService {
             }
 
             int remainingPoint = Math.max(
-                    0, 7000 - (monthlyPoint - oldDailyPoint));
+                    0, 120000 - (monthlyPoint - oldDailyPoint));
 
             int[] expected = calculateExpectedDailyPoint(
                     oldList, activityNo,
@@ -322,7 +322,7 @@ public class PracticeService {
 
         // 기존 활동 재계산에 사용할 월간 한도
         int oldRemainingPoint = Math.max(
-                0, 7000 - (currentMonthlyPoint - remainingOldDailyPoint));
+                0, 120000 - (currentMonthlyPoint - remainingOldDailyPoint));
 
         // 기존 활동의 예상 포인트 계산
         int[] oldExpected = calculateExpectedDailyPoint(
@@ -334,7 +334,7 @@ public class PracticeService {
 
         // 변경할 활동의 월간 잔여 한도 계산
         int newRemainingPoint = Math.max(
-                0, 7000 - (currentMonthlyPoint - newDailyPoint));
+                0, 120000 - (currentMonthlyPoint - newDailyPoint));
 
         // 변경할 활동의 예상 포인트 계산
         int[] newExpected = calculateExpectedDailyPoint(
@@ -447,7 +447,7 @@ public class PracticeService {
 
             // 재계산에 사용할 수 있는 월간 잔여 포인트
             int remainingPoint = Math.max(
-                    0, 7000 - (currentMonthlyPoint - oldDailyPoint));
+                    0, 120000 - (currentMonthlyPoint - oldDailyPoint));
 
             // 삭제 후 예상 적립 포인트 계산
             int[] expected = calculateExpectedDailyPoint(

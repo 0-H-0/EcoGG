@@ -1740,3 +1740,8 @@
     }
 }
 
+/* 실천활동 메모 입력칸 크기 고정 */
+#practiceMemo {
+    resize: none;
+}
+

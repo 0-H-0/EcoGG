@@ -1745,3 +1745,40 @@
     resize: none;
 }
 
+/* 실천활동 홈 도넛 그래프 크기 및 공간 비율 조정 */
+@media (min-width: 1200px) {
+
+    .practice-home-page #activityPointLayout {
+        display: grid;
+        grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+        align-items: center;
+        gap: 24px;
+        width: 100%;
+    }
+
+    .practice-home-page .activity-point-visual {
+        position: relative;
+        width: 100%;
+        max-width: 470px;
+        height: auto;
+        max-height: none;
+        aspect-ratio: 1 / 1;
+        justify-self: center;
+    }
+
+    .practice-home-page .activity-point-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+    }
+
+    .practice-home-page .activity-point-legend {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+}
+

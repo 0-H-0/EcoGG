@@ -25,7 +25,11 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .banner h1 {font-size: 25px; font-weight: 800; color: var(--navy); line-height: 1.4;}
 .banner-text p {font-size: 14px; color: #64748b; margin-top: 8px;}
 /* 배너 버튼 */
-.banner-actions {flex-shrink: 0;}
+.banner-actions {flex-shrink: 0; position: relative;}
+.save-warning {position: absolute; top: 100%; right: 0; margin: 6px 0 0; color: var(--blue); font-size: 12px; font-weight: 500; white-space: nowrap;}
+.save-warning:not([hidden]) {display: flex; align-items: center; gap: 4px;}
+#floatingWarning {background: #eaf3ff; border: 1px solid #b7d2ee; padding: 6px 10px; border-radius: 8px; margin-top: 10px; box-shadow: 0 3px 8px rgba(17,28,52,.08);}
+#floatingWarning::before {content: ''; position: absolute; top: -5px; right: 35px; width: 8px; height: 8px; background: #eaf3ff; border-top: 1px solid #b7d2ee; border-left: 1px solid #b7d2ee; transform: rotate(45deg);}
 .actions {display: flex; gap: 10px;}
 .cancel-btn, .save-btn {width: 100px; height: 42px; padding: 0 20px; border-radius: 8px; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease, color 0.2s ease;}
 .cancel-btn {background: white; color: #475569; border: 1px solid #cbd5e1;}
@@ -41,7 +45,10 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .preview-panel {background: white; border: 1px solid #dce3ed; border-radius: 16px; padding: 24px; min-width: 0;}
 /* 미리보기 제목 및 내부 배치 */
 .section-title {font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 20px;}
-.section-title::before {content: ""; display: inline-block; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; margin-right: 8px; vertical-align: middle;}
+.default-image-section > .section-title, .personal-image-section > .section-title {display: flex; align-items: center;}
+.image-applied-check {margin-left: auto; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: white; font-size: 13px; font-weight: 700; padding-bottom: 2px; box-sizing: border-box;}
+.image-applied-check:not([hidden]) {display: inline-flex; align-items: center; justify-content: center;}
+.section-title::before {content: ""; display: inline-block; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; margin-right: 8px; vertical-align: -2px;}
 .profile-preview {background: #f8fafc; border-radius: 12px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;}
 /* 프로필 이미지 및 테두리 */
 .preview-avatar {width: 160px; height: 160px; position: relative;}
@@ -73,7 +80,11 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .tab-btn.active {color: var(--blue); font-weight: 700; border-bottom-color: var(--blue);}
 
 /* 프로필 테두리 목록 배치 */
-.border-section .section-title {margin-bottom: 8px;}
+.border-section .section-title {margin-bottom: 0; display: flex; align-items: center; line-height: 1.4;}
+.border-heading {display: flex; align-items: center; gap: 8px; margin-bottom: 8px; position: relative;}
+#borderGuideBtn {display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--blue); cursor: pointer;}
+.border-guide-tooltip {position: absolute; background: var(--blue); color: white; padding: 4px 12px; border-radius: 8px; font-size: 12px; white-space: nowrap; z-index: 2; left: 155px; top: 50%; transform: translateY(calc(-50% + 1px));}
+.border-guide-tooltip::before {content: ""; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 7px solid var(--blue);}
 .section-desc {font-size: 13px; color: #64748b; margin-bottom: 16px;}
 .border-list {display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;}
 /* 프로필 테두리 버튼 디자인 */
@@ -92,6 +103,7 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 .border-item.is-focused {background: #eaf5ff; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue);}
 /* 선택한 테두리 상세 영역 */
 .selection-detail {background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;}
+#borderDetailName .border-name {color: var(--blue);}
 .detail-text {flex: 1;}
 .detail-text strong {font-size: 14px; font-weight: 700; color: var(--navy);}
 .detail-text p {font-size: 12px; color: #64748b; margin-top: 4px;}
@@ -170,8 +182,8 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 /* 스크롤 시 고정 영역 */
 .preview-panel {position: sticky; top: 90px;}
 .editor-top {position: sticky; top: 70px; background: white; z-index: 10;}
-.badge-detail-wrapper {position: sticky; top: 140px; background: white; z-index: 9;}
-.floating-actions {display: flex; gap: 8px; flex-shrink: 0;}
+.badge-detail-wrapper {position: sticky; top: 140px; background: white; z-index: 9; padding-bottom: 12px;}
+.floating-actions {display: flex; gap: 8px; flex-shrink: 0; position:relative;}
 
 /* 저장 상태 안내 문구 */
 #saveStatus, #floatingStatus {font-size: 12px; color: #64748b; margin-top: 8px; text-align: right;}
@@ -262,4 +274,7 @@ body {margin: 0; min-height: 100vh; display: flex; flex-direction: column;}
 	.badge-detail-wrapper.is-stuck::after {
 	    opacity: 1;
 	}
+	.editor-top.is-stuck {padding: 12px 0; border-bottom: 1px solid #dce3ed; box-shadow: 0 5px 8px -4px rgba(17, 28, 52, 0.2);}
+	.customize-panel:has(#badgeTab.active) .editor-top.is-stuck {box-shadow: none; border-bottom: none;}
+	.editor-top.is-stuck::before {content: ''; position: absolute; bottom: 100%; left: 0; right: 0; height: 70px; background: white; pointer-events: none;}
 }

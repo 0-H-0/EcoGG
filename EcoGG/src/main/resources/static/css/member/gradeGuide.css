@@ -1,0 +1,29 @@
+/* 만화 영역 */
+.grade-guide .comic-container {position: relative; transform-origin: top left; transition: transform .35s ease-in-out;}
+
+/* 만화 행 */
+.grade-guide .comic-row {display: flex; gap: 16px;}
+
+/* 개별 만화 컷 */
+.grade-guide .comic-cut {flex: 1; min-width: 0; height: 240px; border: 2px solid #dce3ed; border-radius: 12px; background: #f4f8fc; display: flex; align-items: center; justify-content: center;}
+
+/* 만화를 바라보는 카메라 영역 */
+.grade-guide .comic-viewport {position: relative; width: 100%; overflow: hidden;}
+
+/* 애니메이션 재생 중 카메라 영역 */
+.grade-guide .comic-viewport:not(.completed) {height: 420px;}
+
+/* 카메라 이동 및 확대 효과 */
+.grade-guide .comic-container {transform-origin: top left; transition: transform .4s ease;}
+
+/* 완성된 만화 표시 */
+.grade-guide .comic-viewport.completed .comic-container {transform: none;}
+
+/* 애니메이션 제어 버튼 배치 */
+.grade-guide .grade-guide-controls {display: flex; justify-content: flex-end; margin-bottom: 12px;}
+/* 애니메이션 제어 버튼 디자인 */
+.grade-guide .grade-guide-controls button {border: none; background: transparent; color: #64748b; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;}
+.grade-guide .grade-guide-controls button:hover {background: #eaf3ff; color: #1261bd;}
+
+/* 첫 장면 준비 전 만화 숨김 */
+.grade-guide .comic-viewport:not(.ready) {visibility: hidden;}

@@ -470,6 +470,7 @@
     border-radius: 12px;
     padding: 14px;
     height: 100%;
+    min-height: 390px;
     transition: all 0.2s ease;
 }
 
@@ -513,26 +514,14 @@
     font-weight: 700;
 }
 
-/* 일일 적립 한도 소진 상태 */
-.itemExpectedPoint.practice-point-exhausted{
-	background-color: #edf0f2;
-	color: #68737e;
-	box-shadow: inset 0 0 0 1 px #c8cfd6;
-}
-
-/* 남은 일일 적립 포인트 소진 상태 */
-.practice-daily-limit .practice-daily-remaining.practice-point-exhausted,
-.practice-daily-remaining.practice-point-exhausted strong {
-    color: #68737e;
-}
-
 .practice-input-card.active {
     background-color: #f5faff;
     border-color: var(--eco-blue);
     box-shadow: 0 0 0 1px var(--eco-blue);
 }
 
-#selectedActivityCount {
+#selectedActivityCount,
+#calculatedPointSum {
     color: var(--eco-navy);
     font-size: 20px;
     font-weight: 700;
@@ -764,6 +753,23 @@
     border-radius: 8px;
     padding: 10px;
     margin-bottom: 12px;
+}
+
+/* 등록 카드 일일 적립 한도 영역 최소 높이 */
+.practice-input-card .practice-daily-limit {
+    min-height: 120px;
+}
+
+/* 일일 적립 한도 소진 안내 */
+.practice-input-card .practice-daily-limit-exhausted {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #edf0f2;
+    color: #68737e;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
 }
 
 /* 일일 적립 한도 정보 배치 */
@@ -1011,17 +1017,6 @@
     align-items: center;
     gap: 2px;
     margin-top: 10px;
-}
-
-/* 실천활동 대분류 아이콘 */
-.practice-calendar-icon {
-    width: calc(100% / 3);
-    max-width: 80px;
-    min-width: 0;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    flex-shrink: 0;
-    object-fit: contain;
 }
 
 /* 달력 실천기록 조회 상태 안내 */

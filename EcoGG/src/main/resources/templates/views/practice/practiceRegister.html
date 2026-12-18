@@ -252,7 +252,8 @@
             		 	</div>
             		 	
             		 	<!-- 일일 적립 한도 및 당일 실천 정보 -->
-						<div class="practice-daily-limit">
+						<div class="practice-daily-limit"
+							 th:if="${a.dailyRemainingPoint > 0}">
 
     						<div>
         						<span>일일 적립 한도</span>
@@ -274,12 +275,17 @@
         						<strong th:text="${a.dailyPoint + 'P'}"></strong>
     						</div>
 
-    						<div class="practice-daily-remaining"
-     							 th:classappend="${a.dailyRemainingPoint <= 0} ? 'practice-point-exhausted' : ''">
+    						<div class="practice-daily-remaining">
         						<span>남은 일일 적립 포인트</span>
         						<strong th:text="${a.dailyRemainingPoint + 'P'}"></strong>
     						</div>
 
+						</div>
+						
+						<!-- 일일 적립 한도 소진 안내 -->
+						<div class="practice-daily-limit practice-daily-limit-exhausted"
+     						th:if="${a.dailyRemainingPoint <= 0}">
+    						일일 적립 한도 소진
 						</div>
             		 	
             		 <!-- 실천활동 번호 -->
@@ -320,10 +326,9 @@
             		
             		<!-- 활동별 예상 적립 포인트 -->
             		<div>
-            			<label class="form-label">예상 적립 포인트(월간 한도 적용 전)</label>
+            			<label class="form-label">계산 포인트(한도 적용 전)</label>
             			
-            			<div class="itemExpectedPoint"
-     						 th:classappend="${a.dailyRemainingPoint <= 0} ? 'practice-point-exhausted' : ''">
+            			<div class="itemExpectedPoint">
     						0P
 						</div>
             			
@@ -346,7 +351,7 @@
 		<div class="row g-3 mb-3">
 		
 			<!-- 등록할 실천활동 개수 -->
-			<div class="col-6">
+			<div class="col-12 col-md-4">
 			
 				<div class="practice-register-summary">
 				
@@ -361,10 +366,21 @@
 				</div>
 		
 			</div>
+			
+			<!-- 전체 계산 포인트 -->
+				<div class="col-12 col-md-4">
+    				<div class="practice-register-summary">
+        				<label class="form-label">전체 계산 포인트(한도 적용 전)</label>
+
+        				<div id="calculatedPointSum">
+            				0P
+        				</div>
+    				</div>
+				</div>
 		
 
         	<!-- 전체 예상 적립 포인트 -->
-        	<div class="col-6">
+        	<div class="col-12 col-md-4">
         
         		<div class="practice-register-summary practice-point-summary">
         	
@@ -535,6 +551,9 @@
 		// 등록할 실천활동 개수
 		const selectedActivityCount = document.getElementById("selectedActivityCount");
 		
+		// 전체 계산 포인트
+		const calculatedPointSum = document.getElementById("calculatedPointSum");
+		
 		// 전체 예상 적립 포인트
 		const expectedPoint = document.getElementById("expectedPoint");
 		
@@ -550,15 +569,14 @@
 		
 			// 소수형 실천활동
 			if (unit == "km" || unit == "kWh"
-					|| unit == "m³" || unit == "kg") {
-			
-				practiceCount.step = 0.01;
-			
+			        || unit == "m³" || unit == "kg") {
+
+			    practiceCount.step = 0.1;
+
 			} else {
-			
-				//정수형 실천활동
-				practiceCount.step = 1;
-			
+
+			    // 정수형 실천활동
+			    practiceCount.step = 1;
 			}
 		}
 		
@@ -566,6 +584,7 @@
 		function calculateExpectedPoint() {
 			
 			let totalPoint = 0;
+			let totalCalculatedPoint = 0;
 			let selectedCount = 0;
 			
 			for(let i = 0; i < practiceCounts.length; i++) {
@@ -578,6 +597,7 @@
 					Number(practiceCounts[i].dataset.dailyRemainingPoint);
 				
 				let point = 0;
+				let calculatedPoint = 0;
 				
 				// 실천활동 선택 여부 확인
 				const selected = !practiceCardWrappers[i].classList.contains("d-none");
@@ -586,10 +606,11 @@
 				if(selected && count > 0 && practiceCounts[i].validity.valid) {
 					
 					//입력 수량에 따른 적립 포인트 계산
-					point = Math.floor(count * activityPoint + 0.000001);
+					calculatedPoint = Math.floor(count * activityPoint + 0.000001);
+					totalCalculatedPoint += calculatedPoint;
 					
 					// 일일 적립 한도 적용
-					point = Math.min(point, dailyRemainingPoint);
+					point = Math.min(calculatedPoint, dailyRemainingPoint);
 					
 					totalPoint += point;
 					selectedCount++;
@@ -603,12 +624,8 @@
 				    practiceCards[i].classList.remove("active");
 				}
 				
-				// 활동별 예상 적립 포인트 출력
-				if(dailyRemainingPoint <= 0){
-					itemExpectedPoints[i].innerText = "0P . 일일 적립 한도 소진";
-				} else {
-					itemExpectedPoints[i].innerText = point + "P";
-				}
+				// 활동별 계산 포인트 출력
+				itemExpectedPoints[i].innerText = calculatedPoint + "P";
 				
 			}
 			
@@ -627,6 +644,10 @@
 			// 등록할 실천활동 개수 출력
 			selectedActivityCount.innerText = selectedCount + "건";
 			
+			
+			// 전체 계산 포인트 출력
+			calculatedPointSum.innerText = totalCalculatedPoint.toLocaleString('ko-KR') + "P";
+
 			// 전체 예상 적립 포인트 출력
 			expectedPoint.innerText = totalPoint + "P";
 			
@@ -769,18 +790,17 @@
 
 		        } else if (practiceCount.validity.stepMismatch) {
 
-		            // 소수형 실천활동
-		            if (unit == "km" || unit == "kWh"
-		                || unit == "m³" || unit == "kg") {
+		        	// 소수형 실천활동
+		        	if (unit == "km" || unit == "kWh"
+		        	        || unit == "m³" || unit == "kg") {
 
-		                alert("실천 수량은 소수점 둘째 자리까지만 입력해 주십시오.");
+		        	    alert("실천 수량은 소수점 첫째 자리까지만 입력해 주십시오.");
 
-		            } else {
+		        	} else {
 
-		                // 정수형 실천활동
-		                alert("실천 수량은 정수로 입력해 주십시오.");
-
-		            }
+		        	    // 정수형 실천활동
+		        	    alert("실천 수량은 정수로 입력해 주십시오.");
+		        	}
 
 		            practiceCount.value = "";
 

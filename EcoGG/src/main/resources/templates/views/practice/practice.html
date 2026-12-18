@@ -56,7 +56,7 @@
 					<div class="practice-limit-header">
 						<h6>월간 적립 한도</h6>
 						<span id="recordMonthlyPoint"
-								th:text="${(hasSearch ? 0 : monthlyPoint) + ' / 7,000P'}">
+								th:text="${(hasSearch ? 0 : monthlyPoint) + ' / 120,000P'}">
 						</span>
 					</div>
 					
@@ -69,7 +69,7 @@
 					<div class="progress mt-2">
 						<div id="recordMonthlyBar"
 							 class="progress-bar"
-							 th:style="|width: ${hasSearch ? 0 : monthlyPoint / 7000.0 * 100}%|">
+							 th:style="|width: ${hasSearch ? 0 : monthlyPoint / 120000.0 * 100}%|">
 						</div>
 					</div>
 				</div>
@@ -1371,7 +1371,7 @@
 
 			    // 월간 적립 한도 출력
 			    setRecordLimit(monthSelect, monthlyPointMap,
-			        7000, 'recordMonthlyPoint', 'recordMonthlyBar');
+			        120000, 'recordMonthlyPoint', 'recordMonthlyBar');
 			}
 			
 			// 실천기록 조회 화면 전환 관련 요소

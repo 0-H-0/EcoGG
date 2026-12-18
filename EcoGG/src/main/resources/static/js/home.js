@@ -59,7 +59,7 @@ const liveData = {
 const liveInterval = 5000;
 const liveMaxPoints = 20;
 
-let liveTimer = null;
+
 	
 
 
@@ -83,9 +83,7 @@ const formatCarbon = value => value.toLocaleString('ko-KR', {
     minimumFractionDigits: 2, maximumFractionDigits: 2
 });
 const demoBase = [...homeData.carbon];
-const demoCounts = [130, 110, 120];
-const iotCategories = ['ENERGY', 'CAR', 'ACTION'];
-let iotStatus = '연결 중';
+const practiceBase = [...homeData.practices];
 
 // 배열의 전체 합계
 const getTotal = (values) => values.reduce((total, value) => total + value, 0);
@@ -234,14 +232,6 @@ const updateChartValuePositions = (chart) => {
 
 // 실시간 탄소 감축량 차트 생성
 const createCarbonChart = () => {
-<<<<<<< HEAD
-	const options = getChartOptions('kg CO₂e');
-    options.plugins.tooltip.callbacks.label = ({ dataIndex, parsed }) => {
-        const share = parsed.y / getTotal(homeData.carbon) * 100;
-        return formatCarbon(parsed.y) + ' kg CO₂e · 기여도 ' + share.toFixed(1) + '%';
-    };
-	options.scales.x.offset = true;
-=======
 	
 	const canvas = document.getElementById('impactChart');
 	
@@ -250,20 +240,18 @@ const createCarbonChart = () => {
 		type: 'line',
 		
 		data: {
-			labels: [
-				new Date().toLocaleTimeString('ko-KR')
-			],
+			labels: [],
 			
 			datasets: liveCategories.map((category, index) => ({
 				
 				label: category.name,
-				data: [liveData.carbon[index]],
+				data: [],
 				
 				borderColor: category.color,
 				backgroundColor: category.color,
 				
 				fill:false,
-				tension: 0.35,
+				cubicInterpolationMode: 'monotone',
 				borderWidth: 2.5,
 				
 				pointRadius: (context) => {
@@ -284,7 +272,6 @@ const createCarbonChart = () => {
 			
 			animation: {
 			    duration: reduceMotion ? 0 : 700,
->>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 
 			    onProgress: (context) => {
 			        updateChartValuePositions(context.chart);
@@ -320,7 +307,8 @@ const createCarbonChart = () => {
 			scales: {
 				
 				x: {
-					display: false
+                    grid: { display: false },
+                    ticks: { maxTicksLimit: 4, maxRotation: 0, color: '#64748b' }
 				},
 				
 				y: {
@@ -352,130 +340,45 @@ const createCarbonChart = () => {
 // 실시간 시연 데이터 생성 및 갱신
 // ==============================
 
-<<<<<<< HEAD
-// 차트 제목, 설명 및 범례 변경
-const updateChartInfo = () => {
-    document.getElementById('iotStatus').textContent = currentChart === 0 ? iotStatus : '월별 비교';
-    const title = document.getElementById('chartTitle');
-    const sub = document.getElementById('chartSub');
-    const legend = document.getElementById('chartLegend');
-    const canvas = document.getElementById('impactChart');
-
-    const messageLabel = document.querySelector('.impact-message small');
-    const messageText = document.querySelector('.impact-message strong');
-
-    if (currentChart === 0) {
-        title.textContent = '분야별 예상 탄소 감축량';
-        sub.textContent = 'IoT 시연 · ' + formatNumber(getTotal(demoCounts) + homeData.iotEvents)
-            + '건 · 최근 감축량 ' + formatCarbon(homeData.latestCarbon) + ' kg CO₂e';
-        messageLabel.textContent = 'OUR LITTLE ACTIONS';
-        messageText.innerHTML = '작은 실천이 모여<br>더 큰 변화를 만들어요.';
-        canvas.setAttribute('aria-label', '분야별 예상 탄소 감축량 그래프');
-        legend.innerHTML = `
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #1261bd"></i>
-                예상 탄소 감축량
-            </span>
-        `;
-    } else {
-        title.textContent = '분야별 실천활동 추이';
-        sub.textContent = '지난달과 이번 달의 실천 건수 비교';
-        messageLabel.textContent = 'GROWING TOGETHER';
-        messageText.innerHTML = '함께하는 실천이<br>하루하루 늘어나고 있어요.';
-        canvas.setAttribute('aria-label', '월별 분야별 실천 건수 비교 그래프');
-        legend.innerHTML = `
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #1261bd"></i>
-                에너지
-            </span>
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #e99b32"></i>
-                자동차
-            </span>
-            <span class="chart-legend-item">
-                <i class="chart-legend-dot" style="background: #459b77"></i>
-                실천활동
-            </span>
-        `;
-    }
-=======
 // 랜덤 실천활동 데이터 생성
-const generateLiveData = () => {
-	
-	const index = Math.floor(
-		Math.random() * liveCategories.length
-	);
-	
-	const amount = liveCategories[index].amount;
-	
-	// 분야별 탄소 감축량 증가
-	liveData.carbon[index] = Number(
-		(liveData.carbon[index] + amount).toFixed(2)
-	);
-	
-	// 실천 건수 증가
-	liveData.practices[index]++;
-	liveData.receivedCount++;
-	
-	// 최근 감축량 저장
-	liveData.recentCarbon = amount;
-	
-	// 그래프 갱신
-	updateLiveChart();
-	
-	// 실시간 감축량 및 기여도 갱신
-	updateLiveMetrics();
-	
-	// 전체 실천 현황 갱신
-	updateMetrics();
-	
->>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
+// 실제 수신한 누적값만 저장하고, 표시할 때 첫 시점과의 차이를 계산한다.
+const samples = [];
+const modeButton = document.getElementById('impactMode');
+const chartHint = document.getElementById('impactHint');
+const chartIds = ['liveEnergy', 'liveCar', 'livePractice'];
+let showChange = true;
+
+const renderSamples = () => {
+    if (!impactChart || !samples.length) return;
+    const data = impactChart.data;
+    data.labels = samples.map(sample => sample.time);
+    data.datasets.forEach((dataset, i) => {
+        const base = showChange ? samples[0].values[i] : 0;
+        dataset.data = samples.map(sample => Number((sample.values[i] - base).toFixed(2)));
+        document.getElementById(chartIds[i]).textContent = dataset.data.at(-1).toFixed(2);
+    });
+    chartHint.textContent = showChange
+        ? (samples.length === 1 ? '다음 수신부터 변화 표시' : data.labels[0] + ' 이후 증가량') + ' (kg CO₂e)'
+        : '분야별 누적 감축량 (kg CO₂e)';
+    impactChart.canvas.setAttribute('aria-label', chartHint.textContent);
+    impactChart.update();
 };
 
-// 실시간 그래프 갱신
+modeButton.addEventListener('click', () => {
+    showChange = !showChange;
+    modeButton.textContent = showChange ? '누적량 보기' : '변화량 보기';
+    renderSamples();
+});
+
 const updateLiveChart = () => {
-	
-	if(impactChart === null) return;
-	
-	const chartData = impactChart.data;
-	
-	// 현재 시간 추가
-	chartData.labels.push(
-		new Date().toLocaleTimeString('ko-KR')
-	);
-	
-	// 분야별 누적 감축량 추가
-	chartData.datasets.forEach((dataset, index) => {
-		dataset.data.push(liveData.carbon[index]);
-	});
-	
-	// 최대 20개 데이터 유지
-	if(chartData.labels.length > liveMaxPoints) {
-		
-		chartData.labels.shift();
-		
-		chartData.datasets.forEach(dataset => {
-			dataset.data.shift();
-		});
-	}
-	
-	impactChart.update();
-	
+    samples.push({
+        time: new Date().toTimeString().slice(0, 8),
+        values: [...liveData.carbon]
+    });
+    if (samples.length > liveMaxPoints) samples.shift();
+    renderSamples();
 };
 
-// 5초 간격 자동 갱신
-const startLiveTimer = () => {
-	
-	clearInterval(liveTimer);
-	
-	liveTimer = setInterval(() => {
-		generateLiveData();
-	}, liveInterval);
-};
-
-// ==============================
-// 실시간 감축량 및 기여도 갱신
-// ==============================
 const updateLiveMetrics = () => {
 
     // 전체 탄소 감축량 계산
@@ -490,11 +393,7 @@ const updateLiveMetrics = () => {
         '+' + liveData.recentCarbon.toFixed(2) + ' kg';
 
     // 분야별 감축량 ID
-    const carbonIds = [
-        'liveEnergy',
-        'liveCar',
-        'livePractice'
-    ];
+
 
     // 분야별 기여도 ID
     const contributionIds = [
@@ -513,8 +412,7 @@ const updateLiveMetrics = () => {
     liveData.carbon.forEach((value, index) => {
 
         // 분야별 감축량 표시
-        document.getElementById(carbonIds[index]).textContent =
-            value.toFixed(2);
+        if (!samples.length) document.getElementById(chartIds[index]).textContent = '–';
 
         // 기여도 계산
         const ratio = totalCarbon === 0
@@ -535,20 +433,14 @@ const updateLiveMetrics = () => {
 // 전체 실천 현황
 // ==============================
 const updateMetrics = () => {
-<<<<<<< HEAD
-    const totalPractices = getTotal(homeData.practices) + homeData.iotEvents;
-    const totalCarbon = getTotal(homeData.carbon);
-
-=======
 	
 	// 기존 실천 건수 + 실시간 수신 건수
-    const totalPractices = getTotal(homeData.practices) + liveData.receivedCount;
+    const totalPractices = getTotal(homeData.practices);
 	
 	// 실시간 누적 탄소 감축량
     const totalCarbon = getTotal(liveData.carbon);
 	
 	// 참여 회원 수
->>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
     document.getElementById('totalMembers').textContent =
         formatNumber(homeData.totalMembers);
 		
@@ -558,14 +450,7 @@ const updateMetrics = () => {
 		
 	// 누적 탄소 감축량
     document.getElementById('totalCarbon').textContent =
-<<<<<<< HEAD
-        formatCarbon(totalCarbon);
-
-    document.getElementById('totalPoints').textContent =
-        formatNumber(homeData.totalPoints);
-=======
         totalCarbon.toFixed(2);
->>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 };
 
 
@@ -999,9 +884,8 @@ document.getElementById('postPause').addEventListener('click', () => {
 // 실천 데이터 화면 갱신
 // ==============================
 
-<<<<<<< HEAD
-// 매번 기준값과 DB 집계를 다시 합산한다. 회원 포인트와 참여 비율은 그대로 둔다.
 const refreshHomeData = async () => {
+    const status = document.getElementById('iotStatus');
     try {
         const response = await fetch('/api/iot/summary', {
             cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(4500)
@@ -1009,37 +893,29 @@ const refreshHomeData = async () => {
         if (!response.ok) throw new Error('IoT summary unavailable');
         const rows = await response.json();
         const carbon = [...demoBase];
-        let events = 0;
+        const practices = [...practiceBase];
         let latest = 0;
         for (const row of rows) {
-            const index = iotCategories.indexOf(row.category);
+            const index = liveCategories.findIndex(item => item.code === row.category);
             if (index < 0) continue;
-            carbon[index] += row.amount;
-            events += row.events;
-            latest += row.latest;
+            carbon[index] += Number(row.amount);
+            practices[index] += Number(row.events);
+            latest += Number(row.latest);
         }
-        homeData.carbon = carbon;
-        homeData.iotEvents = events;
-        homeData.latestCarbon = latest;
-        iotStatus = 'LIVE';
+        liveData.carbon = carbon;
+        liveData.recentCarbon = latest;
+        homeData.practices = practices;
+        updateLiveMetrics();
         updateMetrics();
-        if (currentChart === 0 && impactChart) {
-            impactChart.data.datasets[0].data = [...carbon];
-            impactChart.update('none');
-        }
-    } catch {
-        iotStatus = '연결 대기';
+        updateParticipation();
+        updateLiveChart();
+        status.textContent = 'LIVE DEMO';
+    } catch (error) {
+        status.textContent = 'OFFLINE';
+        console.warn('IoT summary', error);
     } finally {
-        if (currentChart === 0) updateChartInfo();
-        setTimeout(refreshHomeData, 5000);
+        setTimeout(refreshHomeData, liveInterval);
     }
-=======
-const refreshHomeData = () => {
-
-    updateMetrics();
-    updateParticipation();
-
->>>>>>> 9736320f79b29053ebf6fec12eb1682f897ec232
 };
 
 // ==============================
@@ -1062,7 +938,7 @@ impactChart = createCarbonChart();
 updateLiveMetrics();
 
 // 실시간 시연 데이터 자동 갱신
-startLiveTimer();
+
 
 // 전체 실천 현황 표시
 updateMetrics();

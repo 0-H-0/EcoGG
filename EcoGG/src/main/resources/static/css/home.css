@@ -906,3 +906,24 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     pointer-events: none;
     z-index: 1;
 }
+.impact-mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 24px 0;
+    color: #50647b;
+    font-size: 13px;
+    font-weight: 600;
+}
+.impact-mode button {
+    border: 1px solid #c7def6;
+    border-radius: 18px;
+    background: #f2f8ff;
+    color: #1768b7;
+    font: inherit;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+.impact-mode button:hover { background: #e0efff; }

@@ -1782,3 +1782,24 @@
     }
 }
 
+/* 달력 날짜 및 포인트 가로 배치 */
+.practice-calendar-day-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 2px;
+}
+
+/* 달력 일간 총 적립 포인트 */
+.practice-calendar-point {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--eco-blue);
+    text-align: center;
+}
+
+/* 실천기록이 없는 날짜는 포인트 영역 숨김 */
+.practice-calendar-point:empty {
+    display: none;
+}
+

@@ -1,29 +1,68 @@
-/* 만화 영역 */
-.grade-guide .comic-container {position: relative; transform-origin: top left; transition: transform .35s ease-in-out;}
+/* 성장 이야기 전체 영역 */
+.grade-guide {position: fixed; inset: 80px 0 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; backdrop-filter: blur(10px); background: rgba(255, 255, 255, .65);}
+.grade-guide [hidden], .grade-guide[hidden] {display: none !important;}
 
-/* 만화 행 */
-.grade-guide .comic-row {display: flex; gap: 16px;}
+/* 회원가입 화면 블러 처리 */
+.intro-active .signup-container {filter: blur(6px); pointer-events: none; user-select: none;}
+.intro-active {overflow: hidden;}
 
-/* 개별 만화 컷 */
-.grade-guide .comic-cut {flex: 1; min-width: 0; height: 240px; border: 2px solid #dce3ed; border-radius: 12px; background: #f4f8fc; display: flex; align-items: center; justify-content: center;}
+/* 성장 이야기 제목 */
+.grade-guide-header {text-align: center; margin-bottom: 18px;}
+.grade-guide-header h2 {font-size: 28px; font-weight: 800; color: #1261bd; margin-bottom: 6px;}
+.grade-guide-header p {font-size: 14px; color: #64748b; margin: 0;}
 
-/* 만화를 바라보는 카메라 영역 */
-.grade-guide .comic-viewport {position: relative; width: 100%; overflow: hidden;}
+/* 애니메이션 건너뛰기 */
+.grade-guide-skip {width: 100%; max-width: 1000px; display: flex; justify-content: flex-end; margin-bottom: 12px;}
+#showAllComicBtn {border: none; background: rgba(255,255,255,.9); color: #64748b; padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;}
+#showAllComicBtn:hover {background: #eaf3ff; color: #1261bd;}
 
-/* 애니메이션 재생 중 카메라 영역 */
-.grade-guide .comic-viewport:not(.completed) {height: 420px;}
+/* 만화 전체 배치 */
+.grade-guide .comic-viewport {width: 100%; max-width: 1000px;}
+.grade-guide .comic-container {display: flex; flex-direction: column; gap: 14px;}
+.grade-guide .comic-row {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;}
 
-/* 카메라 이동 및 확대 효과 */
-.grade-guide .comic-container {transform-origin: top left; transition: transform .4s ease;}
+/* 개별 만화 카드 */
+.grade-guide .comic-cut {position: relative; display: flex; align-items: center; gap: 16px; min-height: 155px; padding: 22px 18px 16px; background: rgba(255,255,255,.97); border: 1px solid #dbe7f2; border-radius: 22px; box-shadow: 0 5px 18px rgba(18,97,189,.08); opacity: 0; visibility: hidden; transform: translateY(18px) scale(.97); transition: opacity .5s ease, transform .5s ease, visibility .5s;}
 
-/* 완성된 만화 표시 */
-.grade-guide .comic-viewport.completed .comic-container {transform: none;}
+/* 만화 등장 효과 */
+.grade-guide .comic-cut.visible {opacity: 1; visibility: visible; transform: translateY(0) scale(1);}
 
-/* 애니메이션 제어 버튼 배치 */
-.grade-guide .grade-guide-controls {display: flex; justify-content: flex-end; margin-bottom: 12px;}
-/* 애니메이션 제어 버튼 디자인 */
-.grade-guide .grade-guide-controls button {border: none; background: transparent; color: #64748b; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;}
-.grade-guide .grade-guide-controls button:hover {background: #eaf3ff; color: #1261bd;}
+/* 만화 장면 번호 */
+.grade-guide .comic-number {position: absolute; top: 10px; left: 14px; color: #1261bd; font-size: 12px; font-weight: 800; letter-spacing: 1px;}
 
-/* 첫 장면 준비 전 만화 숨김 */
-.grade-guide .comic-viewport:not(.ready) {visibility: hidden;}
+/* 무무 이미지 */
+.grade-guide .comic-cut img {width: 130px; height: 130px; flex-shrink: 0; object-fit: contain;}
+
+/* 말풍선 */
+.grade-guide .comic-bubble {position: relative; flex: 1; padding: 16px; background: #f0f6fc; border: 1px solid #dce8f4; border-radius: 18px; color: #334155; font-size: 15px; font-weight: 600; line-height: 1.7; word-break: keep-all; overflow-wrap: break-word;}
+.grade-guide .comic-bubble::before {content: ''; position: absolute; top: 50%; left: -7px; width: 12px; height: 12px; background: #f0f6fc; border-left: 1px solid #dce8f4; border-bottom: 1px solid #dce8f4; transform: translateY(-50%) rotate(45deg);}
+
+/* 하단 제어 버튼 */
+.grade-guide-controls {display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 22px;}
+#replayComicBtn, #startEnrollBtn {padding: 12px 26px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s ease, transform .2s ease;}
+
+/* 다시 보기 버튼 */
+#replayComicBtn {border: 1px solid #b7d2ee; background: #fff; color: #1261bd;}
+#replayComicBtn:hover {background: #eaf3ff; transform: translateY(-2px);}
+
+/* 회원가입 버튼 */
+#startEnrollBtn {border: 1px solid #1261bd; background: #1261bd; color: #fff; box-shadow: 0 4px 12px rgba(18,97,189,.2);}
+#startEnrollBtn:hover {background: #0e4f9c; transform: translateY(-2px);}
+
+/* 화면 높이가 낮은 경우 */
+@media (max-height: 850px) {
+    .grade-guide {justify-content: flex-start;}
+    .grade-guide .comic-cut {min-height: 130px;}
+    .grade-guide .comic-cut img {width: 110px; height: 110px;}
+}
+
+/* 모바일 화면 */
+@media (max-width: 768px) {
+    .grade-guide {justify-content: flex-start; padding: 16px;}
+    .grade-guide-header h2 {font-size: 23px;}
+    .grade-guide .comic-row {grid-template-columns: 1fr;}
+    .grade-guide .comic-cut {min-height: 120px; gap: 12px;}
+    .grade-guide .comic-cut img {width: 100px; height: 100px;}
+    .grade-guide .comic-bubble {font-size: 14px; padding: 12px;}
+    .grade-guide-controls {flex-wrap: wrap;}
+}

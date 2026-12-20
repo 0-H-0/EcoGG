@@ -8,34 +8,93 @@
             <h2>무무의 성장 이야기</h2>
             <p>작은 실천으로 시작하는 우리의 성장 이야기</p>
         </div>
-		
-		<!-- 애니메이션 제어 버튼 -->
-		<div class="grade-guide-controls">
-		    <button type="button" id="showAllComicBtn">애니메이션 건너뛰기 »</button>
-		    <button type="button" id="replayComicBtn" hidden>다시 보기 ↻</button>
-		</div>
-		
-        <!-- 만화 재생 화면 -->
-		<div class="comic-viewport">
-		    <div class="comic-container">
-		        <div class="comic-row">
-		            <div class="comic-cut">1컷</div>
-		            <div class="comic-cut">2컷</div>
-		        </div>
-		        <div class="comic-row">
-		            <div class="comic-cut">3컷</div>
-		            <div class="comic-cut">4컷</div>
-		        </div>
-		        <div class="comic-row">
-		            <div class="comic-cut">5컷</div>
-		            <div class="comic-cut">6컷</div>
-		        </div>
-		    </div>
-		</div>
 
-        <!-- 성장 기준표 -->
-        <div class="grade-guide-table">
+        <!-- 애니메이션 건너뛰기 -->
+        <div class="grade-guide-skip">
+            <button type="button" id="showAllComicBtn">건너뛰기 »</button>
+        </div>
 
+        <!-- 성장 이야기 만화 -->
+        <div class="comic-viewport">
+            <div class="comic-container">
+
+                <!-- 첫 번째 줄 -->
+                <div class="comic-row">
+
+                    <!-- 1컷: 성장의 시작 -->
+                    <div class="comic-cut">
+                        <span class="comic-number">01</span>
+                        <img th:src="@{/images/cow/eco-growth-01.png}" alt="새싹을 발견한 무무">
+                        <div class="comic-bubble">
+                            우리의 성장 이야기는 작은 새싹에서 시작해요!
+                        </div>
+                    </div>
+
+                    <!-- 2컷: 포인트 적립 -->
+                    <div class="comic-cut">
+                        <span class="comic-number">02</span>
+                        <img th:src="@{/images/cow/eco-lifestyle.png}" alt="친환경 활동을 실천하는 무무">
+                        <div class="comic-bubble">
+                            지구를 위한 작은 실천마다 포인트가 쌓여요!
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 두 번째 줄 -->
+                <div class="comic-row">
+
+                    <!-- 3컷: 등급 상승 -->
+                    <div class="comic-cut">
+                        <span class="comic-number">03</span>
+                        <img th:src="@{/images/cow/eco-growth-03.png}" alt="새로운 성장 단계를 달성한 무무">
+                        <div class="comic-bubble">
+                            목표 포인트를 모았다면 새로운 성장 단계로 올라갈 수 있어요!
+                        </div>
+                    </div>
+
+                    <!-- 4컷: 새로운 평가 기간 -->
+                    <div class="comic-cut">
+                        <span class="comic-number">04</span>
+                        <img th:src="@{/images/cow/eco-growth-04.png}" alt="새로운 도전을 시작하는 무무">
+                        <div class="comic-bubble">
+                            성장할 때마다 새로운 3개월의 도전이 시작돼요!
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 세 번째 줄 -->
+                <div class="comic-row">
+
+                    <!-- 5컷: 등급 유지 및 하락 -->
+                    <div class="comic-cut">
+                        <span class="comic-number">05</span>
+                        <img th:src="@{/images/cow/eco-growth-05.png}" alt="실천 포인트를 확인하는 무무">
+                        <div class="comic-bubble">
+                            3개월이 지나면 모은 포인트에 따라 현재 단계를 유지하거나 한 단계 내려갈 수 있어요.
+                        </div>
+                    </div>
+
+                    <!-- 6컷: 함께하는 성장 -->
+                    <div class="comic-cut">
+                        <span class="comic-number">06</span>
+                        <img th:src="@{/images/cow/eco-earth.png}" alt="지구를 안고 있는 무무">
+                        <div class="comic-bubble">
+                            서두르지 않아도 괜찮아요.
+                            우리 함께 더 푸른 지구를 만들어 가요!
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 애니메이션 종료 후 버튼 -->
+        <div class="grade-guide-controls" hidden>
+            <button type="button" id="replayComicBtn">↻ 다시 보기</button>
+            <button type="button" id="startEnrollBtn">회원가입 하러 가기 →</button>
         </div>
 
     </div>

@@ -5,20 +5,9 @@
 const categories = ['에너지', '자동차', '실천활동']; // 실천활동 분야
 const categoryColors = ['#1261bd', '#e99b32', '#459b77']; // 분야별 색상
 
-// 전체 실천 현황
+// 실제 회원 실천 현황 (DB 연동 대기)
 const homeData = {
-    totalMembers: 1250,
-    totalPoints: 285600,
-
-    // 분야별 누적 예상 탄소 감축량
-    iotEvents: 0,
-    latestCarbon: 0,
-    // 분야별 누적 실천 건수
-    practices: [0, 0, 0],
-    // 지난달 분야별 실천 건수
-    lastMonth: [620, 280, 490],
-    // 이번 달 분야별 실천 건수
-    thisMonth: [780, 350, 610]
+    practices: [0, 0, 0]
 };
 
 // ==============================
@@ -26,32 +15,28 @@ const homeData = {
 // ==============================
 
 const liveCategories = [
-	{
-		name: '에너지',
-		code: 'ENERGY',
-		color: '#1768c2',
-		amount: 0.48
-	},
-	{
-		name: '자동차',
-		code: 'CAR',
-		color: '#e5a044',
-		amount: 0.63
-	},
-	{
-		name: '실천활동',
-		code: 'ACTION',
-		color: '#319b7b',
-		amount: 0.24
-	}	
+    {
+        name: '에너지',
+        code: 'ENERGY',
+        color: '#1768c2'
+    },
+    {
+        name: '자동차',
+        code: 'CAR',
+        color: '#e5a044'
+    },
+    {
+        name: '실천활동',
+        code: 'ACTION',
+        color: '#319b7b'
+    }
 ];
 
 // 실시간 탄소 감축 데이터
 const liveData = {
     carbon: [0, 0, 0],
     practices: [0, 0, 0],
-    recentCarbon: 0,
-    receivedCount: 0
+    recentCarbon: 0
 };
 
 // 실시간 그래프 관리 변수
@@ -73,9 +58,6 @@ const postInterval = 5000;
 
 // 숫자에 천 단위 구분 기호 적용
 const formatNumber = (number) => number.toLocaleString('ko-KR');
-const formatCarbon = value => value.toLocaleString('ko-KR', {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-});
 
 // 배열의 전체 합계
 const getTotal = (values) => values.reduce((total, value) => total + value, 0);
@@ -326,10 +308,9 @@ const createCarbonChart = () => {
 };
 
 // ==============================
-// 실시간 시연 데이터 생성 및 갱신
+// 실시간 IoT 데이터 조회 및 그래프 갱신
 // ==============================
 
-// 랜덤 실천활동 데이터 생성
 // 실제 수신한 누적값만 저장하고, 표시할 때 첫 시점과의 차이를 계산한다.
 const samples = [];
 const modeButton = document.getElementById('impactMode');
@@ -347,7 +328,7 @@ const renderSamples = () => {
         document.getElementById(chartIds[i]).textContent = dataset.data.at(-1).toFixed(2);
     });
     chartHint.textContent = showChange
-        ? (samples.length === 1 ? '다음 수신부터 변화 표시' : data.labels[0] + ' 이후 증가량') + ' (kg CO₂e)'
+        ? (samples.length === 1 ? '다음 조회부터 변화 표시' : data.labels[0] + ' 이후 증가량') + ' (kg CO₂e)'
         : '분야별 누적 감축량 (kg CO₂e)';
     impactChart.canvas.setAttribute('aria-label', chartHint.textContent);
     impactChart.update();
@@ -380,9 +361,6 @@ const updateLiveMetrics = () => {
     // 최근 감축량
     document.getElementById('recentCarbon').textContent =
         '+' + liveData.recentCarbon.toFixed(2) + ' kg';
-
-    // 분야별 감축량 ID
-
 
     // 분야별 기여도 ID
     const contributionIds = [
@@ -700,7 +678,6 @@ const renderCommunityPosts = () => {
 // 커뮤니티 자동 전환
 // ==============================
 
-// 다음 게시글 표시
 // 다음 게시글 슬라이드
 const showNextPosts = async () => {
 

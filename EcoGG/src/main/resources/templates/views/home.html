@@ -141,10 +141,10 @@
 		
 		                </div>
 		
-		                <div class="premium-live">
-		                    <span></span>
-		                    <b id="iotStatus">CONNECTING</b>
-		                </div>
+		                <div class="premium-live" data-status="connecting">
+						    <span></span>
+						    <b id="iotStatus">CONNECTING</b>
+						</div>
 		
 		            </div>
 		
@@ -154,14 +154,14 @@
 		                <div class="premium-total">
 		                    <small>누적 탄소 감축 추정량</small>
 		                    <strong>
-		                        <span id="liveTotalCarbon">160.50</span>
+		                        <span id="liveTotalCarbon">-</span>
 		                        <span class="premium-unit">kg CO₂e</span>
 		                    </strong>
 		                </div>
 		
 		                <div class="premium-recent">
 		                    <small>최근 실천 감축량</small>
-		                    <strong id="recentCarbon">+0.00 kg</strong>
+		                    <strong id="recentCarbon">-</strong>
 		                </div>
 		
 		            </div>
@@ -185,17 +185,17 @@
 		
 		                    <div class="premium-chart-value car">
 		                        <small>자동차</small>
-		                        <strong id="liveCar">69.30</strong>
+		                        <strong id="liveCar">-</strong>
 		                    </div>
 		
 		                    <div class="premium-chart-value energy">
 		                        <small>에너지</small>
-		                        <strong id="liveEnergy">62.40</strong>
+		                        <strong id="liveEnergy">-</strong>
 		                    </div>
 		
 		                    <div class="premium-chart-value practice">
 		                        <small>실천활동</small>
-		                        <strong id="livePractice">28.80</strong>
+		                        <strong id="livePractice">-</strong>
 		                    </div>
 		
 		                </div>
@@ -208,44 +208,49 @@
 		                <h4>분야별 탄소 감축 기여도</h4>
 		
 		                <div class="premium-progress">
-		                    <div id="energyBar" class="energy"
-		                         style="width:38.9%"></div>
-		                    <div id="carBar" class="car"
-		                         style="width:43.2%"></div>
-		                    <div id="practiceBar" class="practice"
-		                         style="width:17.9%"></div>
-		                </div>
+						    <div id="energyBar" class="energy"
+						         style="width:0%"></div>
+						    <div id="carBar" class="car"
+						         style="width:0%"></div>
+						    <div id="practiceBar" class="practice"
+						         style="width:0%"></div>
+						</div>
 		
 		                <div class="premium-ratios">
 		
 		                    <div class="premium-ratio energy">
 		                        <small>에너지</small>
-		                        <strong id="energyContribution">38.9%</strong>
+		                        <strong id="energyContribution">-</strong>
 		                    </div>
 		
 		                    <div class="premium-ratio car">
 		                        <small>자동차</small>
-		                        <strong id="carContribution">43.2%</strong>
+		                        <strong id="carContribution">-</strong>
 		                    </div>
 		
 		                    <div class="premium-ratio practice">
 		                        <small>실천활동</small>
-		                        <strong id="practiceContribution">17.9%</strong>
+		                        <strong id="practiceContribution">-</strong>
 		                    </div>
 		
 		                </div>
 		
 		            </div>
 		
-		            <!-- 데이터 수신 상태 -->
-		            <div class="premium-footer">
-		                <span class="premium-status">
-		                    <i></i>
-		                    Raspberry Pi · 실시간 데이터 연동
-		                </span>
-		
-		                <span>5초 간격 자동 갱신</span>
-		            </div>
+		            <!-- 데이터 조회 상태 -->
+					<div class="premium-footer">
+					    <span class="premium-status">
+					        <i></i>
+					        <span id="iotStatusMessage">데이터 조회 대기 중</span>
+					    </span>
+					
+					    <span id="iotLastChecked">최근 조회: -</span>
+					</div>
+					
+					<!-- 데이터 산정 기준 안내 -->
+					<div class="premium-data-note">
+					    IoT 시뮬레이션 기반 탄소 감축 추정량
+					</div>
 		
 		        </div>
 		    </div>
@@ -257,7 +262,7 @@
 		    <div class="premium-metric">
 		        <small>함께하는 참여자</small>
 		        <strong>
-		            <span id="totalMembers">1,250</span>
+		            <span id="totalMembers">-</span>
 		            <span class="metric-unit">명</span>
 		        </strong>
 		    </div>
@@ -265,7 +270,7 @@
 		    <div class="premium-metric">
 		        <small>누적 실천 건수</small>
 		        <strong>
-		            <span id="totalPractices">8,420</span>
+		            <span id="totalPractices">-</span>
 		            <span class="metric-unit">건</span>
 		        </strong>
 		    </div>
@@ -273,7 +278,7 @@
 		    <div class="premium-metric">
 		        <small>누적 탄소 감축 추정량</small>
 		        <strong>
-		            <span id="totalCarbon">160.50</span>
+		            <span id="totalCarbon">-</span>
 		            <span class="metric-unit">kg CO₂e</span>
 		        </strong>
 		    </div>

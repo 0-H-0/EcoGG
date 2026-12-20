@@ -11,11 +11,10 @@ const homeData = {
     totalPoints: 285600,
 
     // 분야별 누적 예상 탄소 감축량
-    carbon: [62.40, 69.30, 28.80],
     iotEvents: 0,
     latestCarbon: 0,
     // 분야별 누적 실천 건수
-    practices: [3789, 1684, 2947],
+    practices: [0, 0, 0],
     // 지난달 분야별 실천 건수
     lastMonth: [620, 280, 490],
     // 이번 달 분야별 실천 건수
@@ -47,22 +46,17 @@ const liveCategories = [
 	}	
 ];
 
-// 초기 시연 데이터
+// 실시간 탄소 감축 데이터
 const liveData = {
-	carbon: [62.40, 69.30, 28.80],
-	practices: [130, 110, 120],
-	recentCarbon: 0,
-	receivedCount: 0
+    carbon: [0, 0, 0],
+    practices: [0, 0, 0],
+    recentCarbon: 0,
+    receivedCount: 0
 };
 
 // 실시간 그래프 관리 변수
 const liveInterval = 5000;
 const liveMaxPoints = 20;
-
-
-	
-
-
 
 // 차트 관리 변수
 let impactChart = null;
@@ -82,8 +76,6 @@ const formatNumber = (number) => number.toLocaleString('ko-KR');
 const formatCarbon = value => value.toLocaleString('ko-KR', {
     minimumFractionDigits: 2, maximumFractionDigits: 2
 });
-const demoBase = [...homeData.carbon];
-const practiceBase = [...homeData.practices];
 
 // 배열의 전체 합계
 const getTotal = (values) => values.reduce((total, value) => total + value, 0);
@@ -430,22 +422,21 @@ const updateLiveMetrics = () => {
 // 전체 실천 현황
 // ==============================
 const updateMetrics = () => {
-	
-	// 기존 실천 건수 + 실시간 수신 건수
-    const totalPractices = getTotal(homeData.practices);
-	
-	// 실시간 누적 탄소 감축량
+
+    // IoT 누적 시연 건수
+    const totalPractices = getTotal(liveData.practices);
+
+    // IoT 누적 탄소 감축량
     const totalCarbon = getTotal(liveData.carbon);
-	
-	// 참여 회원 수
-    document.getElementById('totalMembers').textContent =
-        formatNumber(homeData.totalMembers);
-		
-	// 누적 실천 건수
+
+    // 실제 참여 회원 수 연동 대기
+    document.getElementById('totalMembers').textContent = '-';
+
+    // IoT 누적 시연 건수
     document.getElementById('totalPractices').textContent =
         formatNumber(totalPractices);
-		
-	// 누적 탄소 감축량
+
+    // 누적 탄소 감축량
     document.getElementById('totalCarbon').textContent =
         totalCarbon.toFixed(2);
 };
@@ -881,36 +872,110 @@ document.getElementById('postPause').addEventListener('click', () => {
 // 실천 데이터 화면 갱신
 // ==============================
 
-const refreshHomeData = async () => {
+// IoT 데이터 조회 상태 변경
+const updateIotStatus = (state, message) => {
+
     const status = document.getElementById('iotStatus');
+    const badge = status.closest('.premium-live');
+    const statusMessage = document.getElementById('iotStatusMessage');
+
+    // 배지 색상 변경
+    badge.dataset.status = state;
+
+    // 배지 문구 변경
+    status.textContent = state.toUpperCase();
+
+    // 하단 상태 문구 변경
+    statusMessage.textContent = message;
+};
+
+// 실천 데이터 화면 갱신
+const refreshHomeData = async () => {
+
     try {
         const response = await fetch('/api/iot/summary', {
-            cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(4500)
+            cache: 'no-store',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(4500)
         });
-        if (!response.ok) throw new Error('IoT summary unavailable');
-        const rows = await response.json();
-        const carbon = [...demoBase];
-        const practices = [...practiceBase];
-        let latest = 0;
-        for (const row of rows) {
-            const index = liveCategories.findIndex(item => item.code === row.category);
-            if (index < 0) continue;
-            carbon[index] += Number(row.amount);
-            practices[index] += Number(row.events);
-            latest += Number(row.latest);
+
+        if (!response.ok) {
+            throw new Error('IoT summary unavailable');
         }
+
+		const rows = await response.json();
+
+		// API 응답 형식 확인
+		if (!Array.isArray(rows)) {
+		    throw new Error('Invalid IoT response');
+		}
+
+        const carbon = [0, 0, 0];
+        const practices = [0, 0, 0];
+
+        let latest = 0;
+
+        for (const row of rows) {
+
+            const index = liveCategories.findIndex(
+                item => item.code === row.category
+            );
+
+            if (index < 0) continue;
+
+			const amount = Number(row.amount);
+			const events = Number(row.events);
+			const latestAmount = Number(row.latest);
+
+			// 잘못된 데이터 검증
+			if (
+			    !Number.isFinite(amount) || amount < 0 ||
+			    !Number.isSafeInteger(events) || events < 0 ||
+			    !Number.isFinite(latestAmount) || latestAmount < 0
+			) {
+			    throw new Error('Invalid IoT data');
+			}
+
+			carbon[index] += amount;
+			practices[index] += events;
+			latest += latestAmount;
+        }
+
         liveData.carbon = carbon;
         liveData.recentCarbon = latest;
-        homeData.practices = practices;
+        liveData.practices = practices;
+
+        // 화면 데이터 갱신
         updateLiveMetrics();
         updateMetrics();
-        updateParticipation();
         updateLiveChart();
-        status.textContent = 'LIVE';
+
+        // API 정상 조회 상태
+        updateIotStatus('live', 'API 정상 조회');
+
+        // 마지막 조회 성공 시간
+        const checkedTime = new Date().toLocaleTimeString(
+            'ko-KR', {
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }
+        );
+
+        document.getElementById('iotLastChecked').textContent =
+            '최근 조회: ' + checkedTime;
+
     } catch (error) {
-        status.textContent = 'OFFLINE';
+
+        // API 조회 실패 상태
+        updateIotStatus('offline', 'API 조회 실패');
+
         console.warn('IoT summary', error);
+
     } finally {
+
+        // 5초 후 자동 재조회
         setTimeout(refreshHomeData, liveInterval);
     }
 };
@@ -931,18 +996,8 @@ if (reduceMotion) {
 // 메인 차트 초기 생성
 impactChart = createCarbonChart();
 
-// 실시간 수치 초기 표시
-updateLiveMetrics();
-
-// 실시간 시연 데이터 자동 갱신
-
-
-// 전체 실천 현황 표시
-updateMetrics();
-
 // 반원형 도넛 차트 생성
 createParticipationChart();
-updateParticipation();
 
 // 자동 전환 버튼 초기 상태
 updatePostPauseButton();

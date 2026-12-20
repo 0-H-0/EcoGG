@@ -927,3 +927,83 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     cursor: pointer;
 }
 .impact-mode button:hover { background: #e0efff; }
+
+/* =========================================
+   IoT 데이터 조회 상태
+========================================= */
+
+/* 최초 조회 대기 */
+.premium-live[data-status="connecting"] {
+    color: #64748b;
+    border-color: #dbe2ea;
+    background: #f8fafc;
+}
+
+/* API 정상 조회 */
+.premium-live[data-status="live"] {
+    color: #319b7b;
+    border-color: #cce8d9;
+    background: #fff;
+}
+
+/* API 조회 실패 */
+.premium-live[data-status="offline"] {
+    color: #dc4545;
+    border-color: #f2cccc;
+    background: #fff5f5;
+}
+
+/* 상태 표시 원형 아이콘 */
+.premium-live[data-status] > span {
+    background: currentColor;
+}
+
+/* 조회 대기 및 실패 시 애니메이션 중지 */
+.premium-live[data-status="connecting"] > span,
+.premium-live[data-status="offline"] > span {
+    animation: none;
+}
+
+/* 하단 데이터 조회 상태 */
+.premium-panel:has(.premium-live[data-status="connecting"])
+.premium-status i {
+    background: #64748b;
+}
+
+.premium-panel:has(.premium-live[data-status="live"])
+.premium-status i {
+    background: #319b7b;
+}
+
+.premium-panel:has(.premium-live[data-status="offline"])
+.premium-status i {
+    background: #dc4545;
+}
+
+/* 데이터 산정 기준 안내 */
+.premium-data-note {
+    padding: 0 24px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #8293a8;
+    text-align: right;
+}
+
+/* 최근 조회 시간 */
+#iotLastChecked {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 모바일 화면 */
+@media (max-width: 575px) {
+    .premium-data-note {
+        padding: 0 14px 12px;
+        font-size: 10px;
+    }
+
+    .premium-footer {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}

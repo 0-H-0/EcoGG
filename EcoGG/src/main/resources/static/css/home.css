@@ -55,7 +55,7 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 .calculator-panel .section-label { color: #c98928; font-size: 11px; margin-bottom: 8px; }
 .calculator-title { font-size: clamp(20px, 2.2vw, 28px); font-weight: 900; line-height: 1.4; letter-spacing: -1px; margin-bottom: 12px; }
 .calculator-panel .desc { font-size: 14px; color: #756858; margin-bottom: 20px; }
-.calculator-image { display: block; width: 100%; max-width: 260px; max-height: 260px; margin: auto; object-fit: contain; transform: scale(1.25); filter: drop-shadow(0 8px 10px rgba(111, 75, 21, .08)); }
+.calculator-image { display: block; width: 100%; max-width: 260px; max-height: 260px; margin: auto; object-fit: contain; transform: scale(1.1); filter: drop-shadow(0 8px 10px rgba(111, 75, 21, .08)); }
 .calculator-panel .btn-orange { border: 1px solid #e5c38e; padding: 12px 24px; font-size: 14px; color: var(--navy); background: transparent; transition: 0.2s; }
 .calculator-panel .btn-orange:hover { border-color: #e99b32; background: #ffedcf; color: var(--navy); }
 

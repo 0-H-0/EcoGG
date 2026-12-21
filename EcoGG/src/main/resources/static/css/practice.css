@@ -1772,17 +1772,20 @@
 @media (min-width: 1200px) {
 
     .practice-home-page #activityPointLayout {
-        display: grid;
-        grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
-        align-items: center;
-        gap: 24px;
-        width: 100%;
-    }
+    	display: grid;
+    	grid-template-columns: minmax(0, 1fr) 500px;
+    	align-items: center;
+    	gap: 12px;
+    	width: 100%;
+    	max-width: none;
+    	padding-right: 0 10px;
+    	box-sizing: border-box;
+	}
 
     .practice-home-page .activity-point-visual {
         position: relative;
         width: 100%;
-        max-width: 470px;
+        max-width: 490px;
         height: auto;
         max-height: none;
         aspect-ratio: 1 / 1;
@@ -1802,6 +1805,16 @@
         width: 100%;
         min-width: 0;
         max-width: none;
+        padding: 12px;
+        transform: translateX(-15px);
+    }
+    
+    .practice-home-page #activityPointLegend {
+    	column-gap: 12px;
+    }
+    
+    .practice-home-page .activity-point-item {
+    	gap: 6px;
     }
 }
 

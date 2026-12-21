@@ -471,8 +471,8 @@
                        	   	activityNo=${activityNo})}">«</a>
 
                 <!-- 이전 페이지 -->
-                <a th:if="${pi.startPage > 1}"
-                   th:href="@{/data/list(cp=${pi.startPage - 1},
+                <a th:if="${pi.currentPage > 1}"
+                   th:href="@{/data/list(cp=${pi.currentPage - 1},
                        		startDate=${startDate},
                        		endDate=${endDate},
                        		activityNo=${activityNo})}">이전</a>
@@ -487,8 +487,8 @@
                    th:classappend="${page == pi.currentPage} ? 'active'"></a>
 
                 <!-- 다음 페이지 -->
-                <a th:if="${pi.endPage < pi.maxPage}"
-                   th:href="@{/data/list(cp=${pi.endPage + 1},
+                <a th:if="${pi.currentPage < pi.maxPage}"
+                   th:href="@{/data/list(cp=${pi.currentPage + 1},
                        		startDate=${startDate},
                        		endDate=${endDate},
                        		activityNo=${activityNo})}">다음</a>

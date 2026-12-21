@@ -5,7 +5,7 @@ import semi.project.practice.model.vo.PageInfo;
 public class Pagination {
 
 	public static PageInfo getPageInfo(int currentPage, int listCount, int boardLimit) {
-		int pageLimit = 10;
+		int pageLimit = 5;
 		int maxPage = Math.max(1, (int)Math.ceil((double)listCount / boardLimit));
 
 		currentPage = Math.max(1, Math.min(currentPage, maxPage));

@@ -277,7 +277,8 @@
     <!-- 달력 표시용 월별 실천기록 조회 -->
     <select id="selectCalendarPracticeList" resultType="Practice">
     	
-    	SELECT P.*, A.ACTIVITY_CATEGORY, A.ACTIVITY_UNIT
+    	SELECT P.*, A.ACTIVITY_CATEGORY, A.ACTIVITY_UNIT,
+    			TO_CHAR(P.PRACTICE_DATE, 'HH24:MI:SS') AS PRACTICE_TIME
     	FROM PRACTICE P
     	JOIN ACTIVITY A ON P.ACTIVITY_NO = A.ACTIVITY_NO
     	WHERE P.MEMBER_NO = #{memberNo}

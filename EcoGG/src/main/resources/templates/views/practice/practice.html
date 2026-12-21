@@ -1055,7 +1055,18 @@
 			    // 일괄 등록 번호가 없는 기존 실천기록
 			    if(p.practiceBatchNo == null){
 			    	
-			    	calendarDetailList.appendChild(detailItem);
+			    	const oldGroup = document.createElement('div');
+			    	oldGroup.classList.add('practice-calendar-batch');
+			    	
+			    	// 기존 실천기록 등록 시간 표시
+			    	const batchTime = document.createElement('div');
+			    	batchTime.classList.add('practice-calendar-batch-time');
+			    	batchTime.innerText = '등록 시간: ' + p.practiceTime;
+			    	
+			    	oldGroup.appendChild(batchTime);
+			    	oldGroup.appendChild(detailItem);
+			    	
+			    	calendarDetailList.appendChild(oldGroup);
 			    	
 			    }else{
 			    	
@@ -1068,6 +1079,13 @@
 			    		// 일괄 등록 영역 생성
 			    		batchGroup = document.createElement('div');
 			    		batchGroup.classList.add('practice-calendar-batch');
+			    		
+			    		// 일괄 등록 시간 표시
+			    		const batchTime = document.createElement('div');
+			    		batchTime.classList.add('practice-calendar-batch-time');
+			    		batchTime.innerText = '등록 시간: ' + p.practiceTime;
+			    		
+			    		batchGroup.appendChild(batchTime);
 			    		
 			    		//메모가 작성된 경우
 			    		if(p.practiceMemo != null && p.practiceMemo.trim() != ''){

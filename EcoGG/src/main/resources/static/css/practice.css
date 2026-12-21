@@ -1826,3 +1826,14 @@
     display: none;
 }
 
+/* 달력 상세조회 일괄 등록 시간 */
+.practice-calendar-batch-time {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background-color: #eaf4fc;
+    color: #1767b8;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+

@@ -28,6 +28,9 @@ public class Practice {
 	private Integer practiceBatchNo;
 	private String practiceMemo;
 	
+	// 달력 상세조회용 등록 시간
+	private String practiceTime;
+	
 	//ACTIVITY 테이블 JOIN 조회용
 	private String activityCategory;
 	private String activityUnit;

@@ -5,13 +5,13 @@
 const categories = ['에너지', '자동차', '실천활동']; // 실천활동 분야
 const categoryColors = ['#1261bd', '#e99b32', '#459b77']; // 분야별 색상
 
-// 실제 회원 실천 현황 (DB 연동 대기)
+// 실제 회원 실천 현황 (DB 연동)
 const homeData = {
-    practices: [0, 0, 0]
+    practices: [...activityCounts]
 };
 
 // ==============================
-// 라즈베리파이 시연 데이터
+// 라즈베리파이 IoT 데이터
 // ==============================
 
 const liveCategories = [
@@ -45,7 +45,9 @@ const liveMaxPoints = 20;
 
 // 차트 관리 변수
 let impactChart = null;
-let participationChart = null;
+
+// 실시간 그래프 분야별 수치 ID
+const chartIds = ['liveEnergy', 'liveCar', 'livePractice'];
 
 // 커뮤니티 관리 변수
 let currentPost = 0;
@@ -93,13 +95,7 @@ const drawChartConnectors = (chart) => {
 
     svg.replaceChildren();
 
-    const ids = [
-        'liveEnergy',
-        'liveCar',
-        'livePractice'
-    ];
-
-    ids.forEach((id, index) => {
+    chartIds.forEach((id, index) => {
 
         const meta = chart.getDatasetMeta(index);
         const point = meta.data[meta.data.length - 1];
@@ -145,18 +141,12 @@ const updateChartValuePositions = (chart) => {
         '.premium-chart-values'
     );
 
-    const ids = [
-        'liveEnergy',
-        'liveCar',
-        'livePractice'
-    ];
-
     const height = container.clientHeight;
 
     // 수치 사이 최소 간격
     const minGap = 48;
 
-    const positions = ids.map((id, index) => {
+    const positions = chartIds.map((id, index) => {
 
         const meta = chart.getDatasetMeta(index);
         const point = meta.data[meta.data.length - 1];
@@ -216,7 +206,7 @@ const createCarbonChart = () => {
 		data: {
 			labels: [],
 			
-			datasets: liveCategories.map((category, index) => ({
+			datasets: liveCategories.map(category => ({
 				
 				label: category.name,
 				data: [],
@@ -315,7 +305,6 @@ const createCarbonChart = () => {
 const samples = [];
 const modeButton = document.getElementById('impactMode');
 const chartHint = document.getElementById('impactHint');
-const chartIds = ['liveEnergy', 'liveCar', 'livePractice'];
 let showChange = true;
 
 const renderSamples = () => {
@@ -378,9 +367,6 @@ const updateLiveMetrics = () => {
 
     liveData.carbon.forEach((value, index) => {
 
-        // 분야별 감축량 표시
-        if (!samples.length) document.getElementById(chartIds[index]).textContent = '–';
-
         // 기여도 계산
         const ratio = totalCarbon === 0
             ? 0
@@ -407,9 +393,6 @@ const updateMetrics = () => {
     // IoT 누적 탄소 감축량
     const totalCarbon = getTotal(liveData.carbon);
 
-    // 실제 참여 회원 수 연동 대기
-    document.getElementById('totalMembers').textContent = '-';
-
     // IoT 누적 시연 건수
     document.getElementById('totalPractices').textContent =
         formatNumber(totalPractices);
@@ -427,7 +410,7 @@ const updateMetrics = () => {
 // 반원형 도넛 차트 생성
 const createParticipationChart = () => {
     const canvas = document.getElementById('participationChart');
-    participationChart = new Chart(canvas, {
+    new Chart(canvas, {
 
 		        type: 'doughnut',
 
@@ -500,10 +483,6 @@ const updateParticipation = () => {
         document.getElementById(ratioIds[index]).textContent = ratio + '%';
     });
 
-    if (participationChart !== null) {
-        participationChart.data.datasets[0].data = [...homeData.practices];
-        participationChart.update();
-    }
 };
 
 // ==============================
@@ -553,8 +532,6 @@ const fetchCommunityPosts = async () => {
 // ==============================
 // 커뮤니티 게시글 카드 생성
 // ==============================
-
-// 커뮤니티 게시글 카드 생성
 const createCommunityCard = (post) => {
 
     const card = document.createElement('article');
@@ -975,6 +952,9 @@ impactChart = createCarbonChart();
 
 // 반원형 도넛 차트 생성
 createParticipationChart();
+
+// 실제 분야별 실천 건수 및 참여 비율 표시
+updateParticipation();
 
 // 자동 전환 버튼 초기 상태
 updatePostPauseButton();

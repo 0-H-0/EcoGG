@@ -18,17 +18,7 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 
 /* 실천 데이터 시각화 영역 */
 .impact { padding: 64px 0; }
-.impact-aside { display: flex; flex-direction: column; }
-.impact-aside .section-label { color: var(--blue); }
-.impact-aside .section-title { font-size: 32px; line-height: 1.4; }
-.impact-aside .section-title span { color: var(--blue); }
-.impact-aside .desc { font-size: 15px; color: #64748b; }
 .impact-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; padding: 26px; box-shadow: 0 8px 24px rgba(17, 28, 52, .035); }
-.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-
-/* 실시간 데이터 표시 */
-.live-badge { display: flex; align-items: center; gap: 7px; padding: 6px 12px; background: #ecfdf3; color: #16834b; border: 1px solid #ccebd8; border-radius: 20px; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: livePulse 2s infinite; }
 
 @keyframes livePulse {
     0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .4); }
@@ -37,35 +27,9 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 }
 
 .chart-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-#chartSub { font-size: 13px; color: #64748b; }
-.chart-wrap { position: relative; height: 290px; margin-top: 24px; }
-.chart-legend { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 20px; margin-top: 18px; font-size: 13px; }
-.chart-legend-item { display: inline-flex; align-items: center; gap: 7px; color: #64748b; font-weight: 600; }
-.chart-legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-/* 실천 안내 메시지 */
-.impact-message { display: flex; align-items: center; gap: 16px; padding: 24px 18px; margin-top: 24px; background: linear-gradient(120deg, #eaf5ff, #f3f9ff); border: 1px solid #dceaf7; border-radius: 16px; }
-.impact-message-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--blue); font-size: 24px; box-shadow: 0 3px 10px rgba(18, 97, 189, .08); }
-.impact-message small { display: block; font-size: 10px; font-weight: 800; color: var(--blue); letter-spacing: .8px; margin-bottom: 6px; }
-.impact-message strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.6; }
-
-/* 차트 전환 인디케이터 */
-.chart-controls { margin-top: auto; padding-top: 24px; justify-content: flex-end; margin-bottom: 24px; }
-.chart-controls > button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; padding: 0; border: 1px solid #dce5ef; border-radius: 50%; background: #fff; color: var(--navy); font-size: 22px; cursor: pointer; transition: .2s; }
-.chart-controls > button:hover { background: var(--pale); color: var(--blue); }
-.chart-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 10px; background: #cbd5e1; cursor: pointer; transition: .25s; }
-.chart-dots button.active { width: 24px; background: var(--blue); }
 .control-icon { width: 14px; height: 14px; fill: currentColor; }
-#pauseChart { margin-left: 4px; }
-#pauseChart.is-paused { background: var(--pale); color: var(--blue); }
-#prevChart, #nextChart { padding: 0 0 3px; line-height: 1; }
 
-/* 전체 실천 현황 */
-.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 32px; padding: 24px 0; background: var(--pale); border: 1px solid #dce9f5; border-radius: 20px; }
-.metric { padding: 8px 24px; min-width: 0; text-align: center; }
-.metric + .metric { border-left: 1px solid #cbddec; }
-.metric small { display: block; font-size: 13px; font-weight: 700; color: #64748b; margin-bottom: 8px; }
-.metric strong { display: block; font-size: clamp(24px, 2.5vw, 34px); font-weight: 900; color: var(--blue); letter-spacing: -1px; line-height: 1.3; }
 .metric-unit { font-size: 13px; font-weight: 700; letter-spacing: 0; }
 
 /* 분야별 참여 비율 */
@@ -119,8 +83,10 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 .gallery-nav:hover { background: #fff; color: var(--blue); transform: translateY(-50%) scale(1.1); }
 .gallery-nav:active { transform: translateY(-50%) scale(.95); }
 .community-track { --visible-cards: 3; display: flex; align-items: center; gap: 16px; min-height: 240px; transition: transform .6s ease-in-out; }
-.community-track.is-sliding { transform: translateX(calc((100% + 16px) / var(--visible-cards) * -1)); }
-.community-track.is-prev-ready { transform: translateX(calc((100% + 16px) / var(--visible-cards) * -1)); }
+.community-track.is-sliding,
+.community-track.is-prev-ready {
+    transform: translateX(calc((100% + 16px) / var(--visible-cards) * -1));
+}
 .community-track.is-sliding-prev { transform: translateX(0); }
 
 /* 이전 게시글 이동 준비 */
@@ -134,9 +100,10 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 .community-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 270px; padding: 12px 12px 16px; background: #fff; border: 1px solid rgba(255, 255, 255, .9); border-radius: 18px; box-shadow: 0 12px 26px rgba(27, 76, 124, .13); transition: transform .6s ease-in-out, box-shadow .6s ease-in-out; flex: 0 0 calc((100% - 32px) / 3); cursor: pointer; }
 .community-card:nth-child(1) { transform: rotate(-5deg) translateY(8px) scale(.95); }
 .community-card:nth-child(2) { transform: rotate(0deg) translateY(-8px) scale(1.06); z-index: 1; }
-.community-card:nth-child(3) { transform: rotate(5deg) translateY(8px) scale(.95); }
-.community-card:nth-child(4) { transform: rotate(5deg) translateY(8px) scale(.95); }
-
+.community-card:nth-child(3),
+.community-card:nth-child(4) {
+    transform: rotate(5deg) translateY(8px) scale(.95);
+}
 /* 슬라이드 중 다음 위치에 맞춰 카드 모양 변경 */
 .community-track.is-sliding .community-card:nth-child(1) { transform: rotate(-5deg) translateY(8px) scale(.95); }
 .community-track.is-sliding .community-card:nth-child(2) { transform: rotate(-5deg) translateY(8px) scale(.95); z-index: 0; }
@@ -176,16 +143,11 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 .footer { padding: 28px 0; background: #f8fbff; color: #748094; font-size: 13px; }
 
 /* 키보드 접근성 */
-.chart-controls button:focus-visible, #postPause:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+#postPause:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 .community-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
 /* 반응형 화면 */
 @media (max-width: 1199px) {
-    .impact-aside .section-title { font-size: 28px; }
-    .impact-message { padding: 12px; gap: 8px; }
-    .impact-message-icon { width: 30px; height: 30px; font-size: 17px; }
-    .impact-message strong { font-size: 13px; }
-    .metric { padding: 8px 18px; }
     .participation-content { gap: 14px; }
     .stories-layout { padding: 40px 30px; }
 }
@@ -195,15 +157,6 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     .hero-visual { min-height: 260px; }
     .hero-visual img { max-height: 260px; }
     .impact { padding: 48px 0; }
-    .impact-aside .section-title { font-size: 32px; }
-    .impact-message { width: fit-content; padding: 16px 20px; }
-    .impact-message-icon { width: 36px; height: 36px; }
-    .impact-message strong { font-size: 14px; }
-    .chart-controls { margin-top: 18px; }
-    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 20px; }
-    .metric { padding: 20px; }
-    .metric:nth-child(3) { border-left: 0; }
-    .metric:nth-child(n+3) { border-top: 1px solid #cbddec; }
     .participation-content { justify-content: center; gap: 30px; }
     .donut-wrap { width: 45%; max-width: 280px; height: 170px; }
     .participation-legend { max-width: 280px; }
@@ -219,13 +172,7 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     .hero-visual img { max-height: 230px; }
     .impact { padding: 40px 0; }
     .impact-panel { padding: 20px; border-radius: 18px; }
-    .chart-wrap { height: 240px; margin-top: 18px; }
     .chart-title { font-size: 18px; }
-    .chart-legend { gap: 12px; font-size: 11px; }
-    .metrics { padding: 6px 10px; margin-top: 24px; border-radius: 16px; }
-    .metric { padding: 16px 12px; }
-    .metric strong { font-size: 25px; }
-    .metric small { font-size: 12px; }
     .metric-unit { font-size: 11px; }
     .participation-content { gap: 18px; }
     .donut-wrap { width: 50%; height: 145px; }
@@ -248,7 +195,6 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 }
 
 @media (max-width: 380px) {
-    .metric strong { font-size: 21px; }
     .metric-unit { font-size: 10px; }
     .participation-content { flex-direction: column; }
     .donut-wrap { width: 100%; height: 160px; }
@@ -262,7 +208,7 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 
 /* 애니메이션 감소 설정 대응 */
 @media (prefers-reduced-motion: reduce) {
-    .chart-controls button, .chart-dots button, .community-track, .community-card, #postPause { transition: none; }
+	.community-track, .community-card, #postPause { transition: none; }
 }
 
 /* =========================================
@@ -468,7 +414,7 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     color: #8293a8;
 }
 
-/* LIVE DEMO 표시 */
+/* 실시간 API 조회 상태 표시 */
 .premium-live {
     display: flex;
     align-items: center;
@@ -554,6 +500,7 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 ========================================= */
 
 .premium-chart-area {
+    position: relative;
     display: flex;
     align-items: stretch;
     gap: 10px;
@@ -894,10 +841,6 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
 }
 
 /* 그래프 끝점 연결선 */
-.premium-chart-area {
-    position: relative;
-}
-
 .premium-chart-connectors {
     position: absolute;
     inset: 0;
@@ -1000,10 +943,5 @@ body { color: var(--navy); background: #fffdfb; font-family: 'Pretendard', 'Noto
     .premium-data-note {
         padding: 0 14px 12px;
         font-size: 10px;
-    }
-
-    .premium-footer {
-        flex-wrap: wrap;
-        gap: 8px;
     }
 }

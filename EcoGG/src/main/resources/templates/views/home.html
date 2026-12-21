@@ -262,7 +262,10 @@
 		    <div class="premium-metric">
 		        <small>함께하는 참여자</small>
 		        <strong>
-		            <span id="totalMembers">-</span>
+		            <span id="totalMembers" 
+		            	  th:text="${#numbers.formatInteger(memberCount, 1, 'COMMA')}">
+	            	</span>
+	            	
 		            <span class="metric-unit">명</span>
 		        </strong>
 		    </div>
@@ -301,7 +304,7 @@
 
                                     <!-- 도넛 중앙 정보 -->
                                     <div class="donut-center">
-                                        <small>전체 실천</small>
+                                        <small>회원 누적 실천</small>
                                         <strong id="donutTotal">-</strong>
                                         <small>건</small>
                                     </div>
@@ -427,6 +430,12 @@
     <!-- JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- 분야별 실제 실천 건수 전달 -->
+    <script th:inline="javascript">
+    	const activityCounts = /*[[${activityCounts}]]*/ [0, 0, 0];
+    </script>
+    
     <script th:src="@{/js/home.js}"></script>
 
 </body>

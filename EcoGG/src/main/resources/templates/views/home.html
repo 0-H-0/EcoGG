@@ -113,6 +113,28 @@
 		            </div>
 		
 		        </div>
+		        
+		        <!-- 누적 실천 현황 -->
+				<div class="premium-metrics">
+				
+				    <div class="premium-metric">
+				        <small>누적 실천 건수</small>
+				        <strong>
+				            <span id="totalPractices">-</span>
+				            <span class="metric-unit">건</span>
+				        </strong>
+				    </div>
+				
+				    <div class="premium-metric">
+				        <small>누적 탄소 감축 추정량</small>
+				        <strong>
+				            <span id="totalCarbon">-</span>
+				            <span class="metric-unit">kg CO₂e</span>
+				        </strong>
+				    </div>
+				
+				</div>
+				
 		    </div>
 		
 		    <!-- 오른쪽 실시간 그래프 -->
@@ -256,39 +278,6 @@
 		    </div>
 		</div>
 		
-		<!-- 전체 실천 현황 -->
-		<div class="premium-metrics">
-		
-		    <div class="premium-metric">
-		        <small>함께하는 참여자</small>
-		        <strong>
-		            <span id="totalMembers" 
-		            	  th:text="${#numbers.formatInteger(memberCount, 1, 'COMMA')}">
-	            	</span>
-	            	
-		            <span class="metric-unit">명</span>
-		        </strong>
-		    </div>
-		
-		    <div class="premium-metric">
-		        <small>누적 실천 건수</small>
-		        <strong>
-		            <span id="totalPractices">-</span>
-		            <span class="metric-unit">건</span>
-		        </strong>
-		    </div>
-		
-		    <div class="premium-metric">
-		        <small>누적 탄소 감축 추정량</small>
-		        <strong>
-		            <span id="totalCarbon">-</span>
-		            <span class="metric-unit">kg CO₂e</span>
-		        </strong>
-		    </div>
-		
-		</div>
-
-
                 <!-- 분야별 참여 비율 및 포인트 계산기 -->
                 <div class="row g-4 impact-lower">
 

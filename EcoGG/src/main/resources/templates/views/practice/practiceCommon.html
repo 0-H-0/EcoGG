@@ -297,8 +297,8 @@
 		
 		<!-- Chart.js -->
 		<th:block th:if="${activeTab == 'home'}">
-    	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.2.1/dist/chart.umd.min.js"
-    		integrity="sha384-gdQErvCNWvHQZj6XZM0dNsAoY4v+j5P1XDpNkcM3HJG1Yx04ecqIHk7+4VBOCHOG"
+    	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+    		integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
     		crossorigin="anonymous"></script>
     	
     	<script th:inline="javascript">
@@ -523,7 +523,7 @@
     	    if(values.length == 0){
     	    	
     	    	// 그래프 숨김
-    	    	document.getElementById('activityPointLayot')
+    	    	document.getElementById('activityPointLayout')
     	    			.classList.add('d-none');
     	    	
     	    	// 안내 영역 표시

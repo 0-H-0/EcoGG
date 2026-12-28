@@ -1197,7 +1197,13 @@ public class AdminController {
 					return "redirect:/admin/product";
 				}
 				String savedName = UUID.randomUUID() + "." + extension.toLowerCase();
-				s3Service.uploadImage("product-images/" + savedName, productImage);
+				try {
+					s3Service.uploadImage("product-images/" + savedName, productImage);
+				} catch (SdkException e) {
+					log.error("제품 이미지 S3 업로드 실패", e);
+					redirectAttributes.addFlashAttribute("errorMessage", "이미지 저장에 실패했습니다. 서버의 AWS 연결 및 권한을 확인해 주세요.");
+					return "redirect:/admin/product";
+				}
 				imagePath = "/product-images/" + savedName;
 			}
 
@@ -1210,6 +1216,7 @@ public class AdminController {
 			productService.insertProduct(product);
 			redirectAttributes.addFlashAttribute("successMessage", "상품이 등록되었습니다.");
 		} catch (Exception e) {
+			log.error("제품 등록 실패", e);
 			redirectAttributes.addFlashAttribute("errorMessage", "상품 등록에 실패했습니다. 입력값과 이미지 크기를 확인해 주세요.");
 		}
 		return "redirect:/admin/product";

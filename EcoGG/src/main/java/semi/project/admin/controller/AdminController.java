@@ -17,7 +17,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,6 +51,7 @@ import semi.project.info.model.vo.PrivateInquiry;
 import semi.project.member.model.vo.Member;
 import semi.project.practice.common.Pagination;
 import semi.project.practice.model.vo.PageInfo;
+import semi.project.common.service.S3Service;
 import semi.project.product.model.vo.Product;
 import semi.project.product.service.ProductService;
 import software.amazon.awssdk.core.exception.SdkException;
@@ -65,8 +65,7 @@ public class AdminController {
 	private final AdminService aService;
 	private final PrivateInquiryService piService;
 	private final ProductService productService;
-	@Value("${image.upload.path:${user.home}/Documents/EcoGG-upload/}")
-	private String imageUploadPath;
+	private final S3Service s3Service;
 	private static final Path LOG_PATH = Path.of("logs", "visitor", "visitor.log");
 
 	@GetMapping("/home")
@@ -1198,9 +1197,7 @@ public class AdminController {
 					return "redirect:/admin/product";
 				}
 				String savedName = UUID.randomUUID() + "." + extension.toLowerCase();
-				Path uploadDirectory = Path.of(imageUploadPath).toAbsolutePath().normalize();
-				Files.createDirectories(uploadDirectory);
-				productImage.transferTo(uploadDirectory.resolve(savedName));
+				s3Service.uploadImage("product-images/" + savedName, productImage);
 				imagePath = "/product-images/" + savedName;
 			}
 

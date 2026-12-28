@@ -1,9 +1,7 @@
 package semi.project.common.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import lombok.RequiredArgsConstructor;
@@ -15,15 +13,8 @@ import semi.project.common.config.interceptor.VisitorInterceptor;
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
 
-	@Value("${image.upload.path:${user.home}/Documents/EcoGG-upload/}")
-	private String imageUploadPath;
 	private final CheckMemberStatusInterceptor cmsInterceptor;
 
-	@Override
-	public void addResourceHandlers(ResourceHandlerRegistry registry) {
-		String location = java.nio.file.Path.of(imageUploadPath).toAbsolutePath().normalize().toUri().toString();
-		registry.addResourceHandler("/product-images/**").addResourceLocations(location);
-	}
 
     // 관리자 접근 제한
     @Override
